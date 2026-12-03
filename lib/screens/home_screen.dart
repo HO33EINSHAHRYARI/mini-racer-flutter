@@ -160,14 +160,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: 14,
                     bottom: 12,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Color(0xCC141418),
-                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
-                    border: Border(
-                      bottom: BorderSide(color: Color(0x55FFFFFF), width: 1),
-                      left: BorderSide(color: Color(0x22FFFFFF), width: 1),
-                      right: BorderSide(color: Color(0x22FFFFFF), width: 1),
-                    ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC141418),
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
+                    border: Border.all(color: const Color(0x44FFFFFF), width: 1),
                   ),
                   child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -259,14 +255,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: 10,
                     bottom: MediaQuery.of(context).padding.bottom + 10,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Color(0xCC141418),
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                    border: Border(
-                      top: BorderSide(color: Color(0x55FFFFFF), width: 1),
-                      left: BorderSide(color: Color(0x22FFFFFF), width: 1),
-                      right: BorderSide(color: Color(0x22FFFFFF), width: 1),
-                    ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC141418),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+                    border: Border.all(color: const Color(0x44FFFFFF), width: 1),
                   ),
                   child: Row(
                 children: [
