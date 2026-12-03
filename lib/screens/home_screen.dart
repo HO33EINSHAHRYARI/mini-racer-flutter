@@ -148,24 +148,24 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: const Color(0xFF0D0D0D),
         body: Column(
           children: [
-            // Flush-Top Glassmorphic App Header (only bottom corners rounded, no top border)
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
-              child: CustomPaint(
-                foregroundPainter: const _GlassEdgeBorderPainter(isTopBar: true, radius: 26),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
-                    padding: EdgeInsets.only(
-                      top: MediaQuery.of(context).padding.top + 10,
-                      left: 14,
-                      right: 14,
-                      bottom: 12,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: Color(0xCC141418),
-                    ),
-                    child: Row(
+            // Glassmorphic Top App Header
+            GlassContainer.card(
+              useOwnLayer: true,
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
+              padding: EdgeInsets.only(
+                top: MediaQuery.of(context).padding.top + 10,
+                left: 14,
+                right: 14,
+                bottom: 12,
+              ),
+              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
@@ -226,9 +226,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-                ),
-              ),
-            ),
             ),
 
             // Body Content
@@ -244,24 +241,24 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            // Flush-Bottom Glassmorphic Navigation Dock (only top corners rounded, no bottom border)
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-              child: CustomPaint(
-                foregroundPainter: const _GlassEdgeBorderPainter(isTopBar: false, radius: 26),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
-                    padding: EdgeInsets.only(
-                      top: 10,
-                      left: 10,
-                      right: 10,
-                      bottom: MediaQuery.of(context).padding.bottom + 10,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: Color(0xCC141418),
-                    ),
-                    child: Row(
+            // Glassmorphic Bottom Navigation Dock
+            GlassContainer.card(
+              useOwnLayer: true,
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
+              padding: EdgeInsets.only(
+                top: 10,
+                left: 10,
+                right: 10,
+                bottom: MediaQuery.of(context).padding.bottom + 10,
+              ),
+              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
+              child: Row(
                 children: [
                   _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
                   const SizedBox(width: 6),
@@ -272,9 +269,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   _navTab(3, Icons.emoji_events_rounded, 'رکوردها'),
                 ],
               ),
-                ),
-              ),
-            ),
             ),
           ],
         ),
