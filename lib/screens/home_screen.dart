@@ -148,24 +148,24 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: const Color(0xFF0D0D0D),
         body: Column(
           children: [
-            // Flush-Top Glassmorphic App Header (only bottom corners rounded)
+            // Flush-Top Glassmorphic App Header (only bottom corners rounded, no top border)
             ClipRRect(
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: Container(
-                  padding: EdgeInsets.only(
-                    top: MediaQuery.of(context).padding.top + 10,
-                    left: 14,
-                    right: 14,
-                    bottom: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xCC141418),
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
-                    border: Border.all(color: const Color(0x44FFFFFF), width: 1),
-                  ),
-                  child: Row(
+              child: CustomPaint(
+                foregroundPainter: const _GlassEdgeBorderPainter(isTopBar: true, radius: 26),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: Container(
+                    padding: EdgeInsets.only(
+                      top: MediaQuery.of(context).padding.top + 10,
+                      left: 14,
+                      right: 14,
+                      bottom: 12,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Color(0xCC141418),
+                    ),
+                    child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
@@ -229,6 +229,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+            ),
 
             // Body Content
             Expanded(
@@ -243,24 +244,24 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            // Flush-Bottom Glassmorphic Navigation Dock (only top corners rounded)
+            // Flush-Bottom Glassmorphic Navigation Dock (only top corners rounded, no bottom border)
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: Container(
-                  padding: EdgeInsets.only(
-                    top: 10,
-                    left: 10,
-                    right: 10,
-                    bottom: MediaQuery.of(context).padding.bottom + 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xCC141418),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-                    border: Border.all(color: const Color(0x44FFFFFF), width: 1),
-                  ),
-                  child: Row(
+              child: CustomPaint(
+                foregroundPainter: const _GlassEdgeBorderPainter(isTopBar: false, radius: 26),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: Container(
+                    padding: EdgeInsets.only(
+                      top: 10,
+                      left: 10,
+                      right: 10,
+                      bottom: MediaQuery.of(context).padding.bottom + 10,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Color(0xCC141418),
+                    ),
+                    child: Row(
                 children: [
                   _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
                   const SizedBox(width: 6),
@@ -273,6 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
                 ),
               ),
+            ),
             ),
           ],
         ),
@@ -926,4 +928,26 @@ class _SingleCarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SingleCarPainter oldDelegate) => oldDelegate.skin.id != skin.id;
+}
+
+class _GlassEdgeBorderPainter extends CustomPainter {
+  final bool isTopBar;
+  final double radius;
+  const _GlassEdgeBorderPainter({required this.isTopBar, required this.radius});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0x44FFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    final rect = isTopBar
+        ? Rect.fromLTWH(0.5, -3.0, size.width - 1.0, size.height + 2.5)
+        : Rect.fromLTWH(0.5, 0.5, size.width - 1.0, size.height + 3.0);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlassEdgeBorderPainter oldDelegate) =>
+      oldDelegate.isTopBar != isTopBar || oldDelegate.radius != radius;
 }
