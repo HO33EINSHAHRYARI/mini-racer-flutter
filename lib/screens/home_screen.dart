@@ -753,7 +753,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildLeaderboardTab() {
     final options = [
-      (id: getDailyConfig(0).id, label: 'مسابقه امروز'),
+      (id: getDailyConfig(0).id, label: 'مسابقه امروز (${jalaliDateLabel(0)})'),
       ...kCampaignStages.map((s) => (id: s.id, label: s.title)),
     ];
     return ListView(
@@ -762,12 +762,21 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           children: [
             Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: const Color(0xFF080B14), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF2C2C2E))),
+              child: GlassContainer.card(
+                useOwnLayer: true,
+                settings: const LiquidGlassSettings(
+                  thickness: 14,
+                  glassColor: Color(0x2A23232E),
+                  lightIntensity: 1.5,
+                  ambientStrength: 0.45,
+                  saturation: 1.25,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                shape: const LiquidRoundedSuperellipse(borderRadius: 16),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _lbTrackId,
+                    isExpanded: true,
                     dropdownColor: const Color(0xFF1A1A1A),
                     style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
                     items: options.map((o) => DropdownMenuItem(value: o.id, child: Text(o.label))).toList(),
@@ -779,45 +788,123 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            IconButton(
-              onPressed: () => _loadLeaderboard(_lbTrackId),
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-              style: IconButton.styleFrom(backgroundColor: const Color(0xFF1D253D)),
+            GlassContainer.card(
+              useOwnLayer: true,
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
+              padding: EdgeInsets.zero,
+              shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+              child: IconButton(
+                onPressed: () => _loadLeaderboard(_lbTrackId),
+                icon: const Icon(Icons.refresh_rounded, color: Color(0xFFA78BFA)),
+              ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         if (_lbLoading)
           const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFF7C3AED))))
         else if (_lbEntries.isEmpty)
-          const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('هنوز رکوردی ثبت نشده — اولین نفر باشید!', style: TextStyle(color: Color(0xFF8E8E93)))))
+          GlassContainer.card(
+            useOwnLayer: true,
+            settings: const LiquidGlassSettings(
+              thickness: 14,
+              glassColor: Color(0x2A23232E),
+              lightIntensity: 1.5,
+              ambientStrength: 0.45,
+              saturation: 1.25,
+            ),
+            padding: const EdgeInsets.all(24),
+            shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+            child: const Center(child: Text('هنوز رکوردی ثبت نشده — اولین نفر باشید!', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700))),
+          )
         else
-          ..._lbEntries.asMap().entries.map((entry) {
-            final i = entry.key;
-            final r = entry.value;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 7),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-              decoration: BoxDecoration(
-                color: i == 0 ? const Color(0x22FBBF24) : const Color(0xFF141414),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: i == 0 ? const Color(0x55FBBF24) : Colors.white10),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Text('#${i + 1}', style: TextStyle(color: i == 0 ? const Color(0xFFFBBF24) : const Color(0xFF8E8E93), fontWeight: FontWeight.w900)),
-                      const SizedBox(width: 10),
-                      Text(r.player, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                    ],
+          Stack(
+            children: [
+              Positioned(
+                top: 10,
+                right: 20,
+                child: Container(
+                  width: 150,
+                  height: 150,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: [Color(0x44FBBF24), Color(0x00FBBF24)]),
                   ),
-                  Text(formatTime(r.timeMs), style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w800)),
-                ],
+                ),
               ),
-            );
-          }),
+              Positioned(
+                bottom: 10,
+                left: 20,
+                child: Container(
+                  width: 150,
+                  height: 150,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: [Color(0x447C3AED), Color(0x007C3AED)]),
+                  ),
+                ),
+              ),
+              AdaptiveLiquidGlassLayer(
+                settings: const LiquidGlassSettings(
+                  thickness: 14,
+                  glassColor: Color(0x2A23232E),
+                  lightIntensity: 1.5,
+                  ambientStrength: 0.45,
+                  saturation: 1.25,
+                ),
+                child: Column(
+                  children: _lbEntries.asMap().entries.map((entry) {
+                    final i = entry.key;
+                    final r = entry.value;
+                    final rankColor = i == 0
+                        ? const Color(0xFFFBBF24)
+                        : (i == 1 ? const Color(0xFFE2E8F0) : (i == 2 ? const Color(0xFFFB923C) : const Color(0xFF8E8E93)));
+                    return GlassContainer.card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 28,
+                                height: 28,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: rankColor.withOpacity(0.18),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: rankColor.withOpacity(0.45)),
+                                ),
+                                child: Text('#${i + 1}', style: TextStyle(color: rankColor, fontWeight: FontWeight.w900, fontSize: 12)),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(r.player, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                            ],
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0x2234D399),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(formatTime(r.timeMs), style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w800, fontSize: 12)),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }
