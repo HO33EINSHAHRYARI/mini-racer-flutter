@@ -269,6 +269,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     camY += (lookY - camY) * min(1.0, dt * 8.5);
     camShake = max(0.0, camShake - dt * 22);
     _sound.updateEngine(carSpeed);
+    _sound.updateDrift(drifting);
 
     setState(() {});
   }

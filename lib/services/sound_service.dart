@@ -7,7 +7,10 @@ class SoundService {
   AudioSource? _goSrc;
   AudioSource? _bumpSrc;
   AudioSource? _finishSrc;
+  AudioSource? _driftSrc;
   SoundHandle? _engineHandle;
+  SoundHandle? _driftHandle;
+  bool _driftPlaying = false;
 
   bool enabled = true;
   bool _ready = false;
@@ -22,6 +25,7 @@ class SoundService {
       _goSrc = await _soloud.loadAsset('assets/audio/go.wav');
       _bumpSrc = await _soloud.loadAsset('assets/audio/bump.wav');
       _finishSrc = await _soloud.loadAsset('assets/audio/finish.wav');
+      _driftSrc = await _soloud.loadAsset('assets/audio/drift.wav');
       _ready = true;
     } catch (_) {}
   }
@@ -46,6 +50,30 @@ class SoundService {
   Future<void> stopEngine() async {
     if (_ready && _engineHandle != null) {
       _soloud.setPause(_engineHandle!, true);
+    }
+    updateDrift(false);
+  }
+
+  void updateDrift(bool isDrifting) {
+    if (!enabled || !_ready || _driftSrc == null) {
+      if (_driftPlaying && _driftHandle != null) {
+        _soloud.setPause(_driftHandle!, true);
+        _driftPlaying = false;
+      }
+      return;
+    }
+    if (isDrifting && !_driftPlaying) {
+      if (_driftHandle == null) {
+        _driftHandle = _soloud.play(_driftSrc!, volume: 0.22, looping: true);
+      } else {
+        _soloud.setPause(_driftHandle!, false);
+      }
+      _driftPlaying = true;
+    } else if (!isDrifting && _driftPlaying) {
+      if (_driftHandle != null) {
+        _soloud.setPause(_driftHandle!, true);
+      }
+      _driftPlaying = false;
     }
   }
 
@@ -86,6 +114,11 @@ class SoundService {
     if (_engineHandle != null) {
       _soloud.stop(_engineHandle!);
       _engineHandle = null;
+    }
+    if (_driftHandle != null) {
+      _soloud.stop(_driftHandle!);
+      _driftHandle = null;
+      _driftPlaying = false;
     }
   }
 }
