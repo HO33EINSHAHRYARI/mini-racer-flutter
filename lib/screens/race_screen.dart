@@ -426,20 +426,65 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       ),
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xCC141418),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0x887C3AED), width: 1.4),
-                          boxShadow: const [BoxShadow(color: Color(0x447C3AED), blurRadius: 14)],
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xDD1E1E28), Color(0xDD111116)],
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0x997C3AED), width: 1.5),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x447C3AED), blurRadius: 16),
+                            BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 4)),
+                          ],
                         ),
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              formatTime(raceElapsedMs.round()),
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: racePhase == 'racing' ? const Color(0xFF22C55E) : const Color(0xFFF59E0B),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: (racePhase == 'racing' ? const Color(0xFF22C55E) : const Color(0xFFF59E0B)).withValues(alpha: 0.7),
+                                        blurRadius: 6,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  formatTime(raceElapsedMs.round()),
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                    letterSpacing: 0.6,
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(deltaText, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: deltaCol)),
+                            const SizedBox(height: 3),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: deltaCol.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                deltaText,
+                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: deltaCol),
+                              ),
+                            ),
                           ],
                         ),
                       ),
