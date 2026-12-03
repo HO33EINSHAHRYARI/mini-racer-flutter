@@ -29,7 +29,7 @@ class SoundService {
   Future<void> startEngine() async {
     if (!enabled || !_ready || _engineSrc == null) return;
     if (_engineHandle == null) {
-      _engineHandle = _soloud.play(_engineSrc!, volume: 0.12, looping: true);
+      _engineHandle = _soloud.play(_engineSrc!, volume: 0.22, looping: true);
     } else {
       _soloud.setPause(_engineHandle!, false);
     }
@@ -40,7 +40,7 @@ class SoundService {
     final ratio = (speed / 600.0).clamp(0.0, 1.0);
     final curved = ratio * ratio * 0.35 + ratio * 0.65;
     _soloud.setRelativePlaySpeed(_engineHandle!, 0.75 + curved * 0.70);
-    _soloud.setVolume(_engineHandle!, 0.10 + curved * 0.26);
+    _soloud.setVolume(_engineHandle!, 0.20 + curved * 0.32);
   }
 
   Future<void> stopEngine() async {
