@@ -130,12 +130,9 @@ String jalaliDateLabel(int daysAgo) {
       ((gy2 + 399) ~/ 400) +
       gd +
       gdm[gm - 1];
-  int jy = -1595 + 33 * (days ~/ 12053);
   days %= 12053;
-  jy += 4 * (days ~/ 1461);
   days %= 1461;
   if (days > 365) {
-    jy += (days - 1) ~/ 365;
     days = (days - 1) % 365;
   }
   final int jm = (days < 186) ? 1 + (days ~/ 31) : 7 + ((days - 186) ~/ 30);

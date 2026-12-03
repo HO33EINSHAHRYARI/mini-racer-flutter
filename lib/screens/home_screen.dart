@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -952,26 +951,4 @@ class _SingleCarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SingleCarPainter oldDelegate) => oldDelegate.skin.id != skin.id;
-}
-
-class _GlassEdgeBorderPainter extends CustomPainter {
-  final bool isTopBar;
-  final double radius;
-  const _GlassEdgeBorderPainter({required this.isTopBar, required this.radius});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0x44FFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    final rect = isTopBar
-        ? Rect.fromLTWH(0.5, -3.0, size.width - 1.0, size.height + 2.5)
-        : Rect.fromLTWH(0.5, 0.5, size.width - 1.0, size.height + 3.0);
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _GlassEdgeBorderPainter oldDelegate) =>
-      oldDelegate.isTopBar != isTopBar || oldDelegate.radius != radius;
 }

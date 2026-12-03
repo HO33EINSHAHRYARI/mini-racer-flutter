@@ -11,6 +11,7 @@ class SoundService {
 
   bool enabled = true;
   bool _ready = false;
+  bool _engineShouldPlay = false;
 
   Future<void> init() async {
     try {
@@ -27,6 +28,7 @@ class SoundService {
   }
 
   Future<void> startEngine() async {
+    _engineShouldPlay = true;
     if (!enabled || !_ready || _engineSrc == null) return;
     if (_engineHandle == null) {
       _engineHandle = _soloud.play(_engineSrc!, volume: 0.22, looping: true);
@@ -44,6 +46,7 @@ class SoundService {
   }
 
   Future<void> stopEngine() async {
+    _engineShouldPlay = false;
     if (_ready && _engineHandle != null) {
       _soloud.setPause(_engineHandle!, true);
     }
@@ -76,9 +79,11 @@ class SoundService {
   void toggle() {
     enabled = !enabled;
     if (!enabled) {
-      stopEngine();
-    } else if (_engineHandle != null) {
-      _soloud.setPause(_engineHandle!, false);
+      if (_ready && _engineHandle != null) {
+        _soloud.setPause(_engineHandle!, true);
+      }
+    } else if (_engineShouldPlay) {
+      startEngine();
     }
   }
 

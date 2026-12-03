@@ -358,8 +358,8 @@ class RacePainter extends CustomPainter {
       canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withOpacity(op * 0.65));
     }
 
-    // Ghost Car (#1 Server Record)
-    if (activeGhost != null && isRacing && activeGhost!.frames.length >= 2) {
+    // Ghost Car (#1 Server Record) — visible on starting grid during countdown too
+    if (activeGhost != null && activeGhost!.frames.length >= 2) {
       final gp = _sampleGhost(activeGhost!, raceElapsedSec);
       if (gp != null) {
         final gSkin = kCarSkins.firstWhere((s) => s.id == activeGhost!.car, orElse: () => kCarSkins[1]);
