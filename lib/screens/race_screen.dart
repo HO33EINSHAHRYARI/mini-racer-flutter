@@ -426,19 +426,22 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       ),
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [Color(0xDD1E1E28), Color(0xDD111116)],
                           ),
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: const Color(0x997C3AED), width: 1.2),
                           boxShadow: const [BoxShadow(color: Color(0x337C3AED), blurRadius: 10)],
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Row(
                               mainAxisSize: MainAxisSize.min,
@@ -455,19 +458,19 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                 Text(
                                   formatTime(raceElapsedMs.round()),
                                   style: const TextStyle(
-                                    fontSize: 15,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.w900,
                                     color: Colors.white,
+                                    height: 1.05,
                                     letterSpacing: 0.4,
                                     fontFeatures: [FontFeature.tabularFigures()],
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 2),
                             Text(
                               deltaText,
-                              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: deltaCol),
+                              style: TextStyle(fontSize: 8.5, height: 1.1, fontWeight: FontWeight.w700, color: deltaCol),
                             ),
                           ],
                         ),
@@ -475,10 +478,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       const SizedBox(width: 6),
                       Flexible(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: const Color(0xCC141418),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: const Color(0x33FFFFFF)),
                           ),
                           child: Text(
@@ -540,7 +545,16 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           border: Border.all(color: const Color(0x44FFFFFF)),
                           boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12)],
                         ),
-                        child: CustomPaint(painter: MinimapPainter(track: track, carX: carX, carY: carY, carAngle: carAngle)),
+                        child: CustomPaint(
+                          painter: MinimapPainter(
+                            track: track,
+                            carX: carX,
+                            carY: carY,
+                            carAngle: carAngle,
+                            activeGhost: activeGhost,
+                            raceElapsedSec: raceElapsedMs / 1000.0,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -660,8 +674,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-          width: 38,
-          height: 38,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0x33FFFFFF)),

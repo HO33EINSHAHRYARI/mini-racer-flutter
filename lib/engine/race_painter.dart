@@ -437,7 +437,16 @@ class TrackPreviewPainter extends CustomPainter {
 class MinimapPainter extends CustomPainter {
   final BuiltTrack track;
   final double carX, carY, carAngle;
-  MinimapPainter({required this.track, required this.carX, required this.carY, required this.carAngle});
+  final GhostData? activeGhost;
+  final double raceElapsedSec;
+  MinimapPainter({
+    required this.track,
+    required this.carX,
+    required this.carY,
+    required this.carAngle,
+    this.activeGhost,
+    this.raceElapsedSec = 0,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -463,6 +472,38 @@ class MinimapPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.5,
     );
+
+    // Opponent (ghost) dot on minimap
+    if (activeGhost != null && activeGhost!.frames.length >= 2) {
+      final frames = activeGhost!.frames;
+      double gx = frames.first[1];
+      double gy = frames.first[2];
+      if (raceElapsedSec >= frames.last[0]) {
+        gx = frames.last[1];
+        gy = frames.last[2];
+      } else if (raceElapsedSec > frames.first[0]) {
+        for (int i = 0; i < frames.length - 1; i++) {
+          final f0 = frames[i];
+          final f1 = frames[i + 1];
+          if (raceElapsedSec >= f0[0] && raceElapsedSec <= f1[0]) {
+            final u = (f1[0] - f0[0]) == 0 ? 0.0 : (raceElapsedSec - f0[0]) / (f1[0] - f0[0]);
+            gx = f0[1] + (f1[1] - f0[1]) * u;
+            gy = f0[2] + (f1[2] - f0[2]) * u;
+            break;
+          }
+        }
+      }
+      final gp = Offset(gx * scale + ox, gy * scale + oy);
+      canvas.drawCircle(gp, 4.0, Paint()..color = const Color(0xFF06B6D4));
+      canvas.drawCircle(
+        gp,
+        4.0,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0,
+      );
+    }
 
     canvas.save();
     canvas.translate(carX * scale + ox, carY * scale + oy);
