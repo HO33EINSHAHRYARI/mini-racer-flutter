@@ -1,78 +1,90 @@
-import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_soloud/flutter_soloud.dart';
 
 class SoundService {
-  final AudioPlayer _enginePlayer = AudioPlayer();
-  final AudioPlayer _sfxPlayer = AudioPlayer();
+  final _soloud = SoLoud.instance;
+  AudioSource? _engineSrc;
+  AudioSource? _beepSrc;
+  AudioSource? _goSrc;
+  AudioSource? _bumpSrc;
+  AudioSource? _finishSrc;
+  SoundHandle? _engineHandle;
+
   bool enabled = true;
-  bool _engineStarted = false;
-  DateTime _lastEngineUpdate = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _ready = false;
 
   Future<void> init() async {
-    await _enginePlayer.setReleaseMode(ReleaseMode.loop);
-    await _sfxPlayer.setReleaseMode(ReleaseMode.release);
+    try {
+      if (!_soloud.isInitialized) {
+        await _soloud.init();
+      }
+      _engineSrc = await _soloud.loadAsset('assets/audio/engine.wav');
+      _beepSrc = await _soloud.loadAsset('assets/audio/beep.wav');
+      _goSrc = await _soloud.loadAsset('assets/audio/go.wav');
+      _bumpSrc = await _soloud.loadAsset('assets/audio/bump.wav');
+      _finishSrc = await _soloud.loadAsset('assets/audio/finish.wav');
+      _ready = true;
+    } catch (_) {}
   }
 
   Future<void> startEngine() async {
-    if (!enabled) return;
-    if (!_engineStarted) {
-      _engineStarted = true;
-      await _enginePlayer.setVolume(0.18);
-      await _enginePlayer.play(AssetSource('audio/engine.wav'));
+    if (!enabled || !_ready || _engineSrc == null) return;
+    if (_engineHandle == null) {
+      _engineHandle = await _soloud.play(_engineSrc!, volume: 0.25, looping: true);
     } else {
-      await _enginePlayer.resume();
+      _soloud.setPause(_engineHandle!, false);
     }
   }
 
   void updateEngine(double speed) {
-    if (!enabled || !_engineStarted) return;
-    final now = DateTime.now();
-    if (now.difference(_lastEngineUpdate).inMilliseconds < 65) return;
-    _lastEngineUpdate = now;
-
+    if (!enabled || !_ready || _engineHandle == null) return;
     final ratio = (speed / 600.0).clamp(0.0, 1.0);
-    final rate = 0.65 + ratio * 1.15;
-    final vol = 0.14 + ratio * 0.36;
-    _enginePlayer.setPlaybackRate(rate);
-    _enginePlayer.setVolume(vol);
+    _soloud.setRelativePlaySpeed(_engineHandle!, 0.75 + ratio * 0.95);
+    _soloud.setVolume(_engineHandle!, 0.18 + ratio * 0.35);
   }
 
   Future<void> stopEngine() async {
-    if (_engineStarted) {
-      await _enginePlayer.pause();
+    if (_ready && _engineHandle != null) {
+      _soloud.setPause(_engineHandle!, true);
     }
   }
 
   void playBeep() {
-    if (!enabled) return;
-    _sfxPlayer.play(AssetSource('audio/beep.wav'), volume: 0.45);
+    if (enabled && _ready && _beepSrc != null) {
+      _soloud.play(_beepSrc!, volume: 0.65);
+    }
   }
 
   void playGo() {
-    if (!enabled) return;
-    _sfxPlayer.play(AssetSource('audio/go.wav'), volume: 0.55);
+    if (enabled && _ready && _goSrc != null) {
+      _soloud.play(_goSrc!, volume: 0.75);
+    }
   }
 
   void playBump() {
-    if (!enabled) return;
-    _sfxPlayer.play(AssetSource('audio/bump.wav'), volume: 0.45);
+    if (enabled && _ready && _bumpSrc != null) {
+      _soloud.play(_bumpSrc!, volume: 0.65);
+    }
   }
 
   void playFinish() {
-    if (!enabled) return;
-    _sfxPlayer.play(AssetSource('audio/finish.wav'), volume: 0.55);
+    if (enabled && _ready && _finishSrc != null) {
+      _soloud.play(_finishSrc!, volume: 0.75);
+    }
   }
 
   void toggle() {
     enabled = !enabled;
     if (!enabled) {
       stopEngine();
-    } else if (_engineStarted) {
-      _enginePlayer.resume();
+    } else if (_engineHandle != null) {
+      _soloud.setPause(_engineHandle!, false);
     }
   }
 
   void dispose() {
-    _enginePlayer.dispose();
-    _sfxPlayer.dispose();
+    if (_engineHandle != null) {
+      _soloud.stop(_engineHandle!);
+      _engineHandle = null;
+    }
   }
 }
