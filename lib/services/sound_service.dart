@@ -29,7 +29,7 @@ class SoundService {
   Future<void> startEngine() async {
     if (!enabled || !_ready || _engineSrc == null) return;
     if (_engineHandle == null) {
-      _engineHandle = await _soloud.play(_engineSrc!, volume: 0.25, looping: true);
+      _engineHandle = _soloud.play(_engineSrc!, volume: 0.25, looping: true);
     } else {
       _soloud.setPause(_engineHandle!, false);
     }
