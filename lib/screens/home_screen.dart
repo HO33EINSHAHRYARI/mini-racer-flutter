@@ -147,23 +147,23 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: const Color(0xFF0D0D0D),
         body: Column(
           children: [
-            // Curved Top App Header
-            Container(
+            // Glassmorphic Top App Header
+            GlassContainer.card(
+              useOwnLayer: true,
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
               padding: EdgeInsets.only(
                 top: MediaQuery.of(context).padding.top + 10,
                 left: 14,
                 right: 14,
                 bottom: 12,
               ),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF141414), Color(0xFF141414)],
-                ),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-                boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 20, offset: Offset(0, 8))],
-              ),
+              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -240,24 +240,23 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            // Curved Bottom Navigation Dock
-            Container(
+            // Glassmorphic Bottom Navigation Dock
+            GlassContainer.card(
+              useOwnLayer: true,
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
               padding: EdgeInsets.only(
                 top: 10,
                 left: 10,
                 right: 10,
                 bottom: MediaQuery.of(context).padding.bottom + 10,
               ),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF141414), Color(0xFF141414)],
-                ),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border(top: BorderSide(color: const Color(0xFF2C2C2E))),
-                boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 24, offset: Offset(0, -8))],
-              ),
+              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
               child: Row(
                 children: [
                   _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
@@ -316,15 +315,48 @@ class _HomeScreenState extends State<HomeScreen> {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1A1A1A),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF2C2C2E), width: 1.8),
-            boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 20, offset: Offset(0, 8))],
-          ),
-          child: Column(
+        Stack(
+          children: [
+            Positioned(
+              top: -10,
+              left: 20,
+              child: Container(
+                width: 140,
+                height: 140,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [Color(0x557C3AED), Color(0x007C3AED)],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: -10,
+              right: 20,
+              child: Container(
+                width: 130,
+                height: 130,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [Color(0x4406B6D4), Color(0x0006B6D4)],
+                  ),
+                ),
+              ),
+            ),
+            GlassContainer.card(
+              useOwnLayer: true,
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
+              padding: const EdgeInsets.all(16),
+              shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+              child: Column(
             children: [
               Row(
                 children: [
@@ -380,6 +412,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
+        ),
+          ],
         ),
         const SizedBox(height: 16),
         const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 13)),
