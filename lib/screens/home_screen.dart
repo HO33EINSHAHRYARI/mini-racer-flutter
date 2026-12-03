@@ -291,12 +291,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           height: 52,
           decoration: BoxDecoration(
             gradient: active
-                ? const LinearGradient(colors: [Color(0xFFFF631F), Color(0xFFD43600)])
-                : const LinearGradient(colors: [Color(0xFF212B46), Color(0xFF151C2F)]),
+                ? const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)])
+                : const LinearGradient(colors: [Color(0xFF1A1A1A), Color(0xFF141414)]),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: active ? const Color(0x88FFB982) : Colors.white12),
+            border: Border.all(color: active ? const Color(0xFFA78BFA) : const Color(0xFF2C2C2E), width: 1.4),
             boxShadow: active
-                ? [const BoxShadow(color: Color(0x55FF4500), blurRadius: 12, offset: Offset(0, 4))]
+                ? [const BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 4))]
                 : [const BoxShadow(color: Colors.black38, blurRadius: 6, offset: Offset(0, 3))],
           ),
           child: Column(
@@ -391,9 +391,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF273355), Color(0xFF141B2F)]),
+            color: const Color(0xFF1A1A1A),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xAAFF7D37), width: 2),
+            border: Border.all(color: const Color(0xFF2C2C2E), width: 1.8),
             boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 20, offset: Offset(0, 8))],
           ),
           child: Column(
