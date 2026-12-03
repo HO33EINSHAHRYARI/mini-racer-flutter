@@ -371,6 +371,28 @@ class RacePainter extends CustomPainter {
     drawOpenWheelCar(canvas, carX, carY, carAngle, skin, wheelAngle);
 
     canvas.restore();
+
+    // Subtle speed streaks at high speed
+    if (carSpeed > 420 && isRacing) {
+      final intensity = ((carSpeed - 420) / 180).clamp(0.0, 1.0);
+      final streakPaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.08 + intensity * 0.10)
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round;
+      final cx = size.width / 2;
+      final cy = size.height / 2;
+      final maxR = sqrt(cx * cx + cy * cy);
+      for (int i = 0; i < 14; i++) {
+        final ang = (i * 0.4488) + (raceElapsedSec * 1.4);
+        final innerR = maxR * (0.68 + 0.12 * sin(raceElapsedSec * 9 + i));
+        final outerR = maxR * 0.98;
+        canvas.drawLine(
+          Offset(cx + cos(ang) * innerR, cy + sin(ang) * innerR),
+          Offset(cx + cos(ang) * outerR, cy + sin(ang) * outerR),
+          streakPaint,
+        );
+      }
+    }
   }
 
   ({double x, double y, double a})? _sampleGhost(GhostData g, double timeSec) {
@@ -473,7 +495,7 @@ class MinimapPainter extends CustomPainter {
       ..lineTo(-2, 0)
       ..lineTo(-3.8, 3.5)
       ..close();
-    canvas.drawPath(arrow, Paint()..color = const Color(0xFFFF4500));
+    canvas.drawPath(arrow, Paint()..color = const Color(0xFF7C3AED));
     canvas.restore();
   }
 

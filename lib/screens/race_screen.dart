@@ -366,7 +366,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       duration: const Duration(milliseconds: 100),
                       decoration: BoxDecoration(
                         gradient: leftHeld
-                            ? LinearGradient(colors: [const Color(0xFFFF4500).withOpacity(0.18), Colors.transparent])
+                            ? LinearGradient(colors: [const Color(0xFF7C3AED).withValues(alpha: 0.22), Colors.transparent])
                             : null,
                       ),
                     ),
@@ -382,7 +382,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       duration: const Duration(milliseconds: 100),
                       decoration: BoxDecoration(
                         gradient: rightHeld
-                            ? LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [const Color(0xFFFF4500).withOpacity(0.18), Colors.transparent])
+                            ? LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [const Color(0xFF7C3AED).withValues(alpha: 0.22), Colors.transparent])
                             : null,
                       ),
                     ),
@@ -419,15 +419,16 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xE0111626),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0x66FF4500)),
+                          color: const Color(0xCC141418),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0x887C3AED), width: 1.4),
+                          boxShadow: const [BoxShadow(color: Color(0x447C3AED), blurRadius: 14)],
                         ),
                         child: Column(
                           children: [
                             Text(
                               formatTime(raceElapsedMs.round()),
-                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white),
                             ),
                             Text(deltaText, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: deltaCol)),
                           ],
@@ -436,9 +437,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xE0111626),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.white12),
+                          color: const Color(0xCC141418),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0x33FFFFFF)),
                         ),
                         child: Text(widget.config.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                       ),
@@ -451,22 +452,23 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xE0111626),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.white12),
+                          color: const Color(0xCC141418),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0x33FFFFFF)),
+                          boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12)],
                         ),
                         child: Row(
                           children: [
                             Container(
-                              width: 26,
-                              height: 26,
+                              width: 28,
+                              height: 28,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: const Color(0x40FF4500),
-                                borderRadius: BorderRadius.circular(7),
-                                border: Border.all(color: const Color(0x88FF4500)),
+                                gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFFA78BFA)),
                               ),
-                              child: Text('$gear', style: const TextStyle(color: Color(0xFFFED7AA), fontWeight: FontWeight.w800, fontSize: 12)),
+                              child: Text('$gear', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
                             ),
                             const SizedBox(width: 10),
                             Text('$kmh km/h', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
@@ -474,7 +476,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                decoration: BoxDecoration(color: const Color(0xFFFF4500), borderRadius: BorderRadius.circular(6)),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF7C3AED),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: const Color(0xFFA78BFA)),
+                                ),
                                 child: const Text('DRIFT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
                               ),
                             ],
@@ -482,13 +488,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                         ),
                       ),
                       Container(
-                        width: 92,
-                        height: 92,
+                        width: 94,
+                        height: 94,
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xE0111626),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white24),
+                          color: const Color(0xCC141418),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0x44FFFFFF)),
+                          boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12)],
                         ),
                         child: CustomPaint(painter: MinimapPainter(track: track, carX: carX, carY: carY, carAngle: carAngle)),
                       ),
@@ -505,9 +512,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
                 decoration: BoxDecoration(
-                  color: const Color(0xE60C101C),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: Colors.white24),
+                  color: const Color(0xDD141418),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0x44FFFFFF)),
+                  boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 24)],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -549,9 +557,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                 constraints: const BoxConstraints(maxWidth: 420),
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF141A2D),
+                  color: const Color(0xEE141418),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white24),
+                  border: Border.all(color: const Color(0x557C3AED), width: 1.5),
                   boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 30, offset: Offset(0, 14))],
                 ),
                 child: Column(
@@ -603,17 +611,17 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   Widget _hudIconBtn(IconData icon, VoidCallback onTap) {
     return Material(
-      color: const Color(0xE0111626),
-      borderRadius: BorderRadius.circular(13),
+      color: const Color(0xCC141418),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Colors.white24),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0x33FFFFFF)),
           ),
           child: Icon(icon, color: Colors.white, size: 20),
         ),
