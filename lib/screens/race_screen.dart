@@ -222,7 +222,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     }
 
     final rng = Random();
-    if (drifting || !onRoad || isDirt) {
+    if (drifting) {
       if (rng.nextDouble() < 0.72) {
         final pCol = !onRoad ? const Color(0xFF86EFAC) : (isDirt ? const Color(0xFFC29262) : widget.trailSkin.color);
         particles.add(RaceParticle(
