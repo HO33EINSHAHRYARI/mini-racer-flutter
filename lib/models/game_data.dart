@@ -53,18 +53,18 @@ class TrackConfig {
 }
 
 const List<CarSkin> kCarSkins = [
-  CarSkin(id: 'crimson', name: 'فرمولای آتشین', color: Color(0xFFEF4444), stripe: Colors.white, style: 'f1', reqMedals: 0, desc: 'فرمولای سبک‌وزن چرخ‌باز با تعادل عالی.'),
-  CarSkin(id: 'cobalt', name: 'سوپر GT کبالت', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', reqMedals: 0, desc: 'بدنه آیرودینامیک GT با کنترل دقیق در پیچ‌ها.'),
-  CarSkin(id: 'emerald', name: 'سایبر ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'cyber', reqMedals: 0, desc: 'هایپرکار زاویه‌دار آینده‌نگر با خط نئونی.'),
+  CarSkin(id: 'crimson', name: 'آتشین کلاسیک', color: Color(0xFFEF4444), stripe: Colors.white, style: 'gt', reqMedals: 0, desc: 'فرمولای مسابقه‌ای سبک با تعادل عالی.'),
+  CarSkin(id: 'cobalt', name: 'کبالت مسابقه‌ای', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', reqMedals: 0, desc: 'شاسی آبی کبالت با کنترل دقیق در پیچ‌ها.'),
+  CarSkin(id: 'emerald', name: 'سبز ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', reqMedals: 0, desc: 'شتاب نرم و پاسخ سریع فرمان.'),
   CarSkin(id: 'amber', name: 'رالی طلایی', color: Color(0xFFF59E0B), stripe: Color(0xFF1E293B), style: 'rally', reqMedals: 0, desc: 'مجهز به چراغ سقفی رالی مخصوص پیست خاکی.'),
-  CarSkin(id: 'violet', name: 'ماسکل ویولت', color: Color(0xFF8B5CF6), stripe: Color(0xFFF5D0FE), style: 'muscle', reqMedals: 0, desc: 'ماسکل‌کار قدرتمند با دو خط مسابقه‌ای و سوپرشارژر.'),
-  CarSkin(id: 'obsidian_gt', name: 'آفرود تروفی', color: Color(0xFF334155), stripe: Color(0xFF00E5FF), style: 'pickup', reqMedals: 0, desc: 'وانت مسابقه‌ای آفرود با لاستیک زاپاس و گارد جلو.'),
-  CarSkin(id: 'carbon', name: 'فرمولای کربن', color: Color(0xFF334155), stripe: Color(0xFFEF4444), style: 'f1', reqMedals: 0, desc: 'نسخه کربن فرمولای مسابقه‌ای با باله آتشین.'),
-  CarSkin(id: 'gold', name: 'GT قهرمانان', color: Color(0xFFF59E0B), stripe: Colors.white, style: 'gt', reqMedals: 0, desc: 'سوپر GT طلایی ویژه قهرمانان.'),
-  CarSkin(id: 'cyan_pulse', name: 'سایبر پالس', color: Color(0xFF3B82F6), stripe: Color(0xFF00E5FF), style: 'cyber', reqMedals: 0, desc: 'بدنه سایبر با خط نئونی آبی یخی.'),
-  CarSkin(id: 'rose_fury', name: 'ماسکل آتشین', color: Color(0xFFEF4444), stripe: Color(0xFFFDE047), style: 'muscle', reqMedals: 0, desc: 'ماسکل‌کار کلاسیک قرمز با موتور سوپرشارژ.'),
-  CarSkin(id: 'desert_fox', name: 'تروفی صحرا', color: Color(0xFFF59E0B), stripe: Color(0xFFFEF3C7), style: 'pickup', reqMedals: 0, desc: 'تروفی‌تراک خاکی برای مسیرهای سخت.'),
-  CarSkin(id: 'snow_ghost', name: 'رالی ویولت', color: Color(0xFF8B5CF6), stripe: Colors.white, style: 'rally', reqMedals: 0, desc: 'مدل رالی کلاب با چراغ‌های شب و باله عقب.'),
+  CarSkin(id: 'violet', name: 'ویولت شب', color: Color(0xFF8B5CF6), stripe: Color(0xFFF5D0FE), style: 'gt', reqMedals: 0, desc: 'ثبات بالا در دریفت‌های طولانی.'),
+  CarSkin(id: 'carbon', name: 'کربن مخفی', color: Color(0xFF334155), stripe: Color(0xFFFF4500), style: 'gt', reqMedals: 0, desc: 'بدنه کربن مات با رگه‌های نارنجی آتشین.'),
+  CarSkin(id: 'gold', name: 'تاج طلا', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', reqMedals: 0, desc: 'مدل افسانه‌ای قهرمانان.'),
+  CarSkin(id: 'cyan_pulse', name: 'پالس نئون', color: Color(0xFF06B6D4), stripe: Color(0xFFCFFAFE), style: 'gt', reqMedals: 0, desc: 'طراحی سایبرپانک با خطوط نئونی فیروزه‌ای.'),
+  CarSkin(id: 'rose_fury', name: 'خشم رز', color: Color(0xFFF43F5E), stripe: Color(0xFFFFE4E6), style: 'gt', reqMedals: 0, desc: 'شتاب‌گیری سریع و چسبندگی فوق‌العاده در پیچ.'),
+  CarSkin(id: 'snow_ghost', name: 'شبح سفید', color: Color(0xFFF8FAFC), stripe: Color(0xFF7C3AED), style: 'gt', reqMedals: 0, desc: 'بدنه سفید صدفی با خط مسابقه‌ای بنفش کلاب.'),
+  CarSkin(id: 'desert_fox', name: 'روباه صحرا', color: Color(0xFFD97706), stripe: Color(0xFFFEF3C7), style: 'rally', reqMedals: 0, desc: 'رالی تقویت‌شده برای مسیرهای سخت و خاکی.'),
+  CarSkin(id: 'obsidian_gt', name: 'ابسیدین نایت', color: Color(0xFF18181B), stripe: Color(0xFF00E5FF), style: 'gt', reqMedals: 0, desc: 'مشکی متالیک با رگه‌های الکتریکی یخی.'),
 ];
 
 const List<TrailSkin> kTrailSkins = [

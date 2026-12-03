@@ -58,25 +58,22 @@ void drawOpenWheelCar(
     Paint()..color = Colors.black.withOpacity(0.48 * alpha),
   );
 
-  // 2. Exposed A-Arm Suspension Wishbones (F1 open-wheel only)
-  if (skin.style == 'f1') {
-    final suspPaint = Paint()
-      ..color = const Color(0xFF64748B).withOpacity(alpha)
-      ..strokeWidth = 1.9
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(9, -4), const Offset(11.5, -12.5), suspPaint);
-    canvas.drawLine(const Offset(14, -3), const Offset(11.5, -12.5), suspPaint);
-    canvas.drawLine(const Offset(9, 4), const Offset(11.5, 12.5), suspPaint);
-    canvas.drawLine(const Offset(14, 3), const Offset(11.5, 12.5), suspPaint);
-    canvas.drawLine(const Offset(-7, -5), const Offset(-11.5, -13), suspPaint);
-    canvas.drawLine(const Offset(-14, -4), const Offset(-11.5, -13), suspPaint);
-    canvas.drawLine(const Offset(-7, 5), const Offset(-11.5, 13), suspPaint);
-    canvas.drawLine(const Offset(-14, 4), const Offset(-11.5, 13), suspPaint);
-  }
+  // 2. Exposed A-Arm Suspension Wishbones
+  final suspPaint = Paint()
+    ..color = const Color(0xFF64748B).withOpacity(alpha)
+    ..strokeWidth = 1.9
+    ..strokeCap = StrokeCap.round;
+  canvas.drawLine(const Offset(9, -4), const Offset(11.5, -12.5), suspPaint);
+  canvas.drawLine(const Offset(14, -3), const Offset(11.5, -12.5), suspPaint);
+  canvas.drawLine(const Offset(9, 4), const Offset(11.5, 12.5), suspPaint);
+  canvas.drawLine(const Offset(14, 3), const Offset(11.5, 12.5), suspPaint);
+  canvas.drawLine(const Offset(-7, -5), const Offset(-11.5, -13), suspPaint);
+  canvas.drawLine(const Offset(-14, -4), const Offset(-11.5, -13), suspPaint);
+  canvas.drawLine(const Offset(-7, 5), const Offset(-11.5, 13), suspPaint);
+  canvas.drawLine(const Offset(-14, 4), const Offset(-11.5, 13), suspPaint);
 
-  // 3. Tires (tucked for closed-wheel, wider for open-wheel/pickup)
-  final tireY = skin.style == 'f1' ? 13.2 : (skin.style == 'pickup' ? 12.4 : 11.4);
-  for (final wy in [-tireY, tireY]) {
+  // 3. 4 Chunky Open-Wheel Tires
+  for (final wy in [-13.2, 13.2]) {
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromLTWH(-16.5, wy - 2.9, 10.2, 5.8), const Radius.circular(1.8)),
       Paint()..color = darkOutline,
@@ -86,8 +83,7 @@ void drawOpenWheelCar(
       Paint()..color = const Color(0xFF273043).withOpacity(alpha),
     );
   }
-  final frontTireY = skin.style == 'f1' ? 12.6 : (skin.style == 'pickup' ? 12.0 : 11.0);
-  for (final wy in [-frontTireY, frontTireY]) {
+  for (final wy in [-12.6, 12.6]) {
     canvas.save();
     canvas.translate(11.5, wy);
     canvas.rotate(wheelAngle);
@@ -102,181 +98,86 @@ void drawOpenWheelCar(
     canvas.restore();
   }
 
-  final bodyGrad = LinearGradient(
+  // 4. Front Wing + Endplates
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(const Rect.fromLTWH(15.2, -11.2, 5.4, 22.4), const Radius.circular(1.8)),
+    Paint()..color = darkOutline,
+  );
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(const Rect.fromLTWH(15.8, -10.4, 4.2, 20.8), const Radius.circular(1.3)),
+    Paint()..color = shadeColor(baseCol, -24),
+  );
+  canvas.drawRect(const Rect.fromLTWH(15.8, -10.4, 4.2, 2.0), Paint()..color = accentCol);
+  canvas.drawRect(const Rect.fromLTWH(15.8, 8.4, 4.2, 2.0), Paint()..color = accentCol);
+
+  // 5. Rear Wing + Endplates + Central F1 Rain Light
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(const Rect.fromLTWH(-20.5, -11.8, 5.2, 23.6), const Radius.circular(1.8)),
+    Paint()..color = darkOutline,
+  );
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(const Rect.fromLTWH(-19.8, -11.0, 3.8, 22.0), const Radius.circular(1.2)),
+    Paint()..color = shadeColor(baseCol, -30),
+  );
+  canvas.drawRect(const Rect.fromLTWH(-19.8, -11.0, 3.8, 2.1), Paint()..color = accentCol);
+  canvas.drawRect(const Rect.fromLTWH(-19.8, 8.9, 3.8, 2.1), Paint()..color = accentCol);
+  canvas.drawRect(const Rect.fromLTWH(-20.6, -1.4, 1.8, 2.8), Paint()..color = const Color(0xFFEF4444).withOpacity(alpha));
+
+  // 6. Sculpted Sidepods
+  final podPathOut = Path()
+    ..moveTo(-14.5, -7.2)
+    ..quadraticBezierTo(-4, -10.8, 5, -8.5)
+    ..lineTo(8, -4.5)
+    ..lineTo(8, 4.5)
+    ..lineTo(5, 8.5)
+    ..quadraticBezierTo(-4, 10.8, -14.5, 7.2)
+    ..close();
+  canvas.drawPath(podPathOut, Paint()..color = darkOutline);
+
+  final podGrad = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [shadeColor(baseCol, 28), baseCol, shadeColor(baseCol, -34)],
-  ).createShader(const Rect.fromLTWH(-20, -12, 42, 24));
+  ).createShader(const Rect.fromLTWH(-15, -10, 24, 20));
 
-  if (skin.style == 'f1') {
-    // F1 Front Wing + Endplates
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(15.2, -11.2, 5.4, 22.4), const Radius.circular(1.8)),
-      Paint()..color = darkOutline,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(15.8, -10.4, 4.2, 20.8), const Radius.circular(1.3)),
-      Paint()..color = shadeColor(baseCol, -24),
-    );
-    canvas.drawRect(const Rect.fromLTWH(15.8, -10.4, 4.2, 2.0), Paint()..color = accentCol);
-    canvas.drawRect(const Rect.fromLTWH(15.8, 8.4, 4.2, 2.0), Paint()..color = accentCol);
+  final podPathIn = Path()
+    ..moveTo(-13.7, -6.4)
+    ..quadraticBezierTo(-4, -9.8, 4.4, -7.6)
+    ..lineTo(7.2, -3.8)
+    ..lineTo(7.2, 3.8)
+    ..lineTo(4.4, 7.6)
+    ..quadraticBezierTo(-4, 9.8, -13.7, 6.4)
+    ..close();
+  canvas.drawPath(podPathIn, Paint()..shader = podGrad);
 
-    // F1 Rear Wing
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-20.5, -11.8, 5.2, 23.6), const Radius.circular(1.8)),
-      Paint()..color = darkOutline,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-19.8, -11.0, 3.8, 22.0), const Radius.circular(1.2)),
-      Paint()..color = shadeColor(baseCol, -30),
-    );
-    canvas.drawRect(const Rect.fromLTWH(-19.8, -11.0, 3.8, 2.1), Paint()..color = accentCol);
-    canvas.drawRect(const Rect.fromLTWH(-19.8, 8.9, 3.8, 2.1), Paint()..color = accentCol);
-    canvas.drawRect(const Rect.fromLTWH(-20.6, -1.4, 1.8, 2.8), Paint()..color = const Color(0xFFEF4444).withOpacity(alpha));
+  // 7. Central Tapered Monocoque & Needle Nose
+  final noseOut = Path()
+    ..moveTo(-15.5, -5.2)
+    ..lineTo(4, -5.4)
+    ..lineTo(21.5, -1.6)
+    ..lineTo(21.5, 1.6)
+    ..lineTo(4, 5.4)
+    ..lineTo(-15.5, 5.2)
+    ..close();
+  canvas.drawPath(noseOut, Paint()..color = darkOutline);
 
-    // F1 Sidepods + Needle Nose
-    final podPathOut = Path()
-      ..moveTo(-14.5, -7.2)
-      ..quadraticBezierTo(-4, -10.8, 5, -8.5)
-      ..lineTo(8, -4.5)
-      ..lineTo(8, 4.5)
-      ..lineTo(5, 8.5)
-      ..quadraticBezierTo(-4, 10.8, -14.5, 7.2)
-      ..close();
-    canvas.drawPath(podPathOut, Paint()..color = darkOutline);
-    final podPathIn = Path()
-      ..moveTo(-13.7, -6.4)
-      ..quadraticBezierTo(-4, -9.8, 4.4, -7.6)
-      ..lineTo(7.2, -3.8)
-      ..lineTo(7.2, 3.8)
-      ..lineTo(4.4, 7.6)
-      ..quadraticBezierTo(-4, 9.8, -13.7, 6.4)
-      ..close();
-    canvas.drawPath(podPathIn, Paint()..shader = bodyGrad);
+  final noseIn = Path()
+    ..moveTo(-14.8, -4.4)
+    ..lineTo(3.8, -4.6)
+    ..lineTo(20.6, -1.0)
+    ..lineTo(20.6, 1.0)
+    ..lineTo(3.8, 4.6)
+    ..lineTo(-14.8, 4.4)
+    ..close();
+  canvas.drawPath(noseIn, Paint()..shader = podGrad);
 
-    final noseOut = Path()
-      ..moveTo(-15.5, -5.2)
-      ..lineTo(4, -5.4)
-      ..lineTo(21.5, -1.6)
-      ..lineTo(21.5, 1.6)
-      ..lineTo(4, 5.4)
-      ..lineTo(-15.5, 5.2)
-      ..close();
-    canvas.drawPath(noseOut, Paint()..color = darkOutline);
-    final noseIn = Path()
-      ..moveTo(-14.8, -4.4)
-      ..lineTo(3.8, -4.6)
-      ..lineTo(20.6, -1.0)
-      ..lineTo(20.6, 1.0)
-      ..lineTo(3.8, 4.6)
-      ..lineTo(-14.8, 4.4)
-      ..close();
-    canvas.drawPath(noseIn, Paint()..shader = bodyGrad);
-    canvas.drawRect(const Rect.fromLTWH(6, -1.0, 13.5, 2.0), Paint()..color = accentCol);
-  } else if (skin.style == 'cyber') {
-    // Cyber Hypercar: Angular stealth wedge + glowing center spine
-    final wedgeOut = Path()
-      ..moveTo(-19.5, -10.5)
-      ..lineTo(6, -11.2)
-      ..lineTo(21.8, -4.5)
-      ..lineTo(21.8, 4.5)
-      ..lineTo(6, 11.2)
-      ..lineTo(-19.5, 10.5)
-      ..close();
-    canvas.drawPath(wedgeOut, Paint()..color = darkOutline);
-    final wedgeIn = Path()
-      ..moveTo(-18.5, -9.5)
-      ..lineTo(5.6, -10.2)
-      ..lineTo(20.6, -3.8)
-      ..lineTo(20.6, 3.8)
-      ..lineTo(5.6, 10.2)
-      ..lineTo(-18.5, 9.5)
-      ..close();
-    canvas.drawPath(wedgeIn, Paint()..shader = bodyGrad);
-    canvas.drawRect(const Rect.fromLTWH(-17, -1.1, 35, 2.2), Paint()..color = accentCol);
-    canvas.drawRect(const Rect.fromLTWH(-19.5, -8.5, 2.2, 17.0), Paint()..color = shadeColor(baseCol, -36));
-  } else if (skin.style == 'muscle') {
-    // Muscle Car: Broad squared body + twin racing stripes + hood blower
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-19.5, -11.4, 40.0, 22.8), const Radius.circular(4.2)),
-      Paint()..color = darkOutline,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-18.6, -10.5, 38.2, 21.0), const Radius.circular(3.4)),
-      Paint()..shader = bodyGrad,
-    );
-    // Twin stripes
-    canvas.drawRect(const Rect.fromLTWH(-18, -3.4, 37, 2.2), Paint()..color = accentCol);
-    canvas.drawRect(const Rect.fromLTWH(-18, 1.2, 37, 2.2), Paint()..color = accentCol);
-    // Hood supercharger intake
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(7.5, -2.8, 6.5, 5.6), const Radius.circular(1.2)),
-      Paint()..color = const Color(0xFFCBD5E1).withOpacity(alpha),
-    );
-  } else if (skin.style == 'rally') {
-    // Rally Car: Boxy widebody + hood scoop + roof spotlights + rear spoiler
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-19.0, -11.2, 38.8, 22.4), const Radius.circular(5.0)),
-      Paint()..color = darkOutline,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-18.0, -10.2, 36.8, 20.4), const Radius.circular(4.2)),
-      Paint()..shader = bodyGrad,
-    );
-    // Hood scoop + rally lights
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(8.5, -3.2, 5.5, 6.4), const Radius.circular(1.5)),
-      Paint()..color = shadeColor(baseCol, -35),
-    );
-    canvas.drawRect(const Rect.fromLTWH(-18.5, -9.5, 3.2, 19.0), Paint()..color = accentCol);
+  canvas.drawRect(const Rect.fromLTWH(6, -1.0, 13.5, 2.0), Paint()..color = accentCol);
+
+  if (skin.style == 'rally') {
     final lightPaint = Paint()..color = const Color(0xFFFEF08A).withOpacity(alpha);
-    for (final ly in [-3.2, 0.0, 3.2]) {
-      canvas.drawCircle(Offset(19.0, ly), 1.1, lightPaint);
+    for (final ly in [-2.4, 0.0, 2.4]) {
+      canvas.drawCircle(Offset(19.2, ly), 1.0, lightPaint);
     }
-  } else if (skin.style == 'pickup') {
-    // Off-Road Trophy Truck: Rugged cab + rear cargo bed with spare tire
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-20.0, -11.6, 40.5, 23.2), const Radius.circular(4.0)),
-      Paint()..color = darkOutline,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-19.0, -10.6, 38.5, 21.2), const Radius.circular(3.2)),
-      Paint()..shader = bodyGrad,
-    );
-    // Rear cargo bed
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-17.8, -8.4, 12.2, 16.8), const Radius.circular(2.0)),
-      Paint()..color = const Color(0xFF0F172A).withOpacity(alpha),
-    );
-    // Spare tire in bed
-    canvas.drawCircle(const Offset(-11.8, 0), 4.6, Paint()..color = const Color(0xFF334155).withOpacity(alpha));
-    canvas.drawCircle(const Offset(-11.8, 0), 2.1, Paint()..color = accentCol);
-    // Front bullbar
-    canvas.drawRect(const Rect.fromLTWH(18.5, -7.5, 2.0, 15.0), Paint()..color = accentCol);
-  } else {
-    // GT Supercar (default): Sleek aerodynamic shell + rear GT wing + side vents
-    final gtOut = Path()
-      ..moveTo(-19.0, -10.6)
-      ..quadraticBezierTo(0, -12.0, 15.5, -9.2)
-      ..quadraticBezierTo(21.5, -5.5, 21.5, 0)
-      ..quadraticBezierTo(21.5, 5.5, 15.5, 9.2)
-      ..quadraticBezierTo(0, 12.0, -19.0, 10.6)
-      ..close();
-    canvas.drawPath(gtOut, Paint()..color = darkOutline);
-    final gtIn = Path()
-      ..moveTo(-18.0, -9.6)
-      ..quadraticBezierTo(0, -11.0, 14.8, -8.4)
-      ..quadraticBezierTo(20.4, -4.8, 20.4, 0)
-      ..quadraticBezierTo(20.4, 4.8, 14.8, 8.4)
-      ..quadraticBezierTo(0, 11.0, -18.0, 9.6)
-      ..close();
-    canvas.drawPath(gtIn, Paint()..shader = bodyGrad);
-    canvas.drawRect(const Rect.fromLTWH(6, -1.1, 13.0, 2.2), Paint()..color = accentCol);
-    // Rear GT wing
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-20.2, -10.8, 3.6, 21.6), const Radius.circular(1.2)),
-      Paint()..color = shadeColor(baseCol, -35),
-    );
   }
 
   // 8. Teardrop Glass Canopy
