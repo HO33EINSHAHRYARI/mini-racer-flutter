@@ -65,6 +65,18 @@ flutter:
     - assets/audio/
     - assets/images/
 
+  fonts:
+    - family: Peyda
+      fonts:
+        - asset: assets/fonts/Peyda-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Peyda-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Peyda-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Peyda-ExtraBold.ttf
+          weight: 800
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

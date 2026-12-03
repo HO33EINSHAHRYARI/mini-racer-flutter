@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
@@ -142,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: GoogleFonts.vazirmatnTextTheme(Theme.of(context).textTheme),
+        textTheme: Theme.of(context).textTheme.apply(fontFamily: 'Peyda'),
       ),
       child: Directionality(
         textDirection: TextDirection.rtl,
