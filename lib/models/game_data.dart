@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+
+class CarSkin {
+  final String id;
+  final String name;
+  final Color color;
+  final Color stripe;
+  final String style;
+  final int reqMedals;
+  final String desc;
+
+  const CarSkin({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.stripe,
+    required this.style,
+    required this.reqMedals,
+    required this.desc,
+  });
+}
+
+class TrailSkin {
+  final String id;
+  final String name;
+  final Color color;
+  final int reqMedals;
+
+  const TrailSkin({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.reqMedals,
+  });
+}
+
+class TrackConfig {
+  final String id;
+  final String title;
+  final String env; // street | dirt | track
+  final int seed;
+  final double complexity;
+  final double roadWidth;
+
+  const TrackConfig({
+    required this.id,
+    required this.title,
+    required this.env,
+    required this.seed,
+    this.complexity = 0.32,
+    this.roadWidth = 148,
+  });
+}
+
+const List<CarSkin> kCarSkins = [
+  CarSkin(id: 'crimson', name: 'آتشین کلاسیک', color: Color(0xFFEF4444), stripe: Colors.white, style: 'gt', reqMedals: 0, desc: 'فرمولای مسابقه‌ای سبک با تعادل عالی.'),
+  CarSkin(id: 'cobalt', name: 'کبالت مسابقه‌ای', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', reqMedals: 0, desc: 'شاسی آبی کبالت با کنترل دقیق در پیچ‌ها.'),
+  CarSkin(id: 'emerald', name: 'سبز ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', reqMedals: 2, desc: 'شتاب نرم و پاسخ سریع فرمان.'),
+  CarSkin(id: 'amber', name: 'رالی طلایی', color: Color(0xFFF59E0B), stripe: Color(0xFF1E293B), style: 'rally', reqMedals: 4, desc: 'مجهز به چراغ سقفی رالی مخصوص پیست خاکی.'),
+  CarSkin(id: 'violet', name: 'ویولت شب', color: Color(0xFF8B5CF6), stripe: Color(0xFFF5D0FE), style: 'gt', reqMedals: 6, desc: 'ثبات بالا در دریفت‌های طولانی.'),
+  CarSkin(id: 'carbon', name: 'کربن مخفی', color: Color(0xFF334155), stripe: Color(0xFFFF4500), style: 'gt', reqMedals: 12, desc: 'بدنه کربن مات با رگه‌های نارنجی آتشین.'),
+  CarSkin(id: 'gold', name: 'تاج طلا', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', reqMedals: 16, desc: 'مدل افسانه‌ای قهرمانان.'),
+];
+
+const List<TrailSkin> kTrailSkins = [
+  TrailSkin(id: 'smoke', name: 'دود کلاسیک', color: Color(0x73E2E8F0), reqMedals: 0),
+  TrailSkin(id: 'ember', name: 'جرقه آتش', color: Color(0xADFB923C), reqMedals: 3),
+  TrailSkin(id: 'cyan', name: 'رد لیزر آبی', color: Color(0xAD38BDF8), reqMedals: 6),
+  TrailSkin(id: 'emerald', name: 'رد نئون سبز', color: Color(0xAD34D399), reqMedals: 10),
+  TrailSkin(id: 'violet', name: 'پلاسمای بنفش', color: Color(0xADC084FC), reqMedals: 14),
+  TrailSkin(id: 'gold', name: 'گرد طلا', color: Color(0xBFFBBF24), reqMedals: 18),
+];
+
+const List<TrackConfig> kCampaignStages = [
+  TrackConfig(id: 'stage_1', title: 'بلوار نئون', env: 'street', seed: 1011, complexity: 0.22, roadWidth: 156),
+  TrackConfig(id: 'stage_2', title: 'تقاطع مرکزی', env: 'street', seed: 2044, complexity: 0.30, roadWidth: 148),
+  TrackConfig(id: 'stage_3', title: 'تور شبانه شهر', env: 'street', seed: 3099, complexity: 0.38, roadWidth: 142),
+  TrackConfig(id: 'stage_4', title: 'دره خاکی', env: 'dirt', seed: 4120, complexity: 0.26, roadWidth: 158),
+  TrackConfig(id: 'stage_5', title: 'رالی کوهستان', env: 'dirt', seed: 5288, complexity: 0.34, roadWidth: 150),
+  TrackConfig(id: 'stage_6', title: 'تپه‌های سرخ', env: 'dirt', seed: 6391, complexity: 0.42, roadWidth: 144),
+  TrackConfig(id: 'stage_7', title: 'پیست آئورا', env: 'track', seed: 7415, complexity: 0.30, roadWidth: 152),
+  TrackConfig(id: 'stage_8', title: 'گرندپری سرعت', env: 'track', seed: 8532, complexity: 0.39, roadWidth: 144),
+  TrackConfig(id: 'stage_9', title: 'فینال قهرمانان', env: 'track', seed: 9677, complexity: 0.47, roadWidth: 138),
+];
+
+double Function() mulberry32(int seed) {
+  int a = seed & 0xFFFFFFFF;
+  return () {
+    a = (a + 0x6D2B79F5) & 0xFFFFFFFF;
+    int t = (a ^ (a >> 15)) * (a | 1);
+    t &= 0xFFFFFFFF;
+    t ^= (t + ((t ^ (t >> 7)) * (t | 61))) & 0xFFFFFFFF;
+    return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0;
+  };
+}
+
+String dateStrOffset(int daysAgo) {
+  final d = DateTime.now().subtract(Duration(days: daysAgo));
+  final y = d.year.toString();
+  final m = d.month.toString().padLeft(2, '0');
+  final day = d.day.toString().padLeft(2, '0');
+  return '$y-$m-$day';
+}
+
+int hashString(String str) {
+  int h = 2166136261;
+  for (int i = 0; i < str.length; i++) {
+    h ^= str.codeUnitAt(i);
+    h = (h * 16777619) & 0xFFFFFFFF;
+  }
+  return h;
+}
+
+TrackConfig getDailyConfig(int daysAgo) {
+  final ds = dateStrOffset(daysAgo);
+  const envs = ['street', 'dirt', 'track'];
+  final seed = hashString('mr_$ds');
+  final env = envs[seed % 3];
+  return TrackConfig(
+    id: 'daily_$ds',
+    title: daysAgo == 0 ? 'پیست روزانه' : 'پیست $ds',
+    env: env,
+    seed: seed,
+    complexity: 0.28 + (seed % 18) * 0.01,
+    roadWidth: 146,
+  );
+}
+
+String formatTime(int ms) {
+  final mins = ms ~/ 60000;
+  final secs = (ms % 60000) ~/ 1000;
+  final cs = (ms % 1000) ~/ 10;
+  return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}.${cs.toString().padLeft(2, '0')}';
+}

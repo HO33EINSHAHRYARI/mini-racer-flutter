@@ -1,0 +1,605 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import '../models/game_data.dart';
+import '../services/api_service.dart';
+import '../engine/track_builder.dart';
+import '../engine/race_painter.dart';
+
+class RaceScreen extends StatefulWidget {
+  final TrackConfig config;
+  final String playerName;
+  final CarSkin carSkin;
+  final TrailSkin trailSkin;
+  final void Function(int timeMs, int medals) onFinish;
+
+  const RaceScreen({
+    super.key,
+    required this.config,
+    required this.playerName,
+    required this.carSkin,
+    required this.trailSkin,
+    required this.onFinish,
+  });
+
+  @override
+  State<RaceScreen> createState() => _RaceScreenState();
+}
+
+class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMixin {
+  late BuiltTrack track;
+  late Ticker _ticker;
+  Duration _lastTick = Duration.zero;
+
+  double carX = 0, carY = 0, carVx = 0, carVy = 0, carAngle = 0, carSpeed = 0;
+  double steerInput = 0, wheelAngle = 0;
+  bool drifting = false, onRoad = true;
+  int nearestIdx = 0;
+  Offset? prevRearL, prevRearR;
+  double camX = 0, camY = 0, camShake = 0;
+
+  bool leftHeld = false, rightHeld = false;
+  String racePhase = 'countdown'; // countdown | racing | finished
+  double countdownTimer = 2.4;
+  int lastBeepSec = 4;
+  double raceElapsedMs = 0;
+  final Set<int> checkpoints = {};
+  final List<SkidSegment> skidSegments = [];
+  final List<RaceParticle> particles = [];
+  final List<List<double>> recordedGhost = [];
+  double lastGhostSampleMs = -100;
+  GhostData? activeGhost;
+  double wallHitCooldown = 0;
+  bool wasTouchingWall = false;
+  String? finishRankMsg;
+
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    track = buildTrack(widget.config);
+    _resetRace();
+    _loadGhost();
+    _ticker = createTicker(_onTick)..start();
+  }
+
+  Future<void> _loadGhost() async {
+    final res = await ApiService.getLeaderboard(widget.config.id);
+    if (mounted && res.topGhost != null) {
+      setState(() => activeGhost = res.topGhost);
+    }
+  }
+
+  void _resetRace() {
+    final sp = track.pts[0];
+    carX = sp.x;
+    carY = sp.y;
+    carAngle = atan2(sp.ty, sp.tx);
+    carSpeed = 0;
+    carVx = 0;
+    carVy = 0;
+    steerInput = 0;
+    wheelAngle = 0;
+    drifting = false;
+    onRoad = true;
+    nearestIdx = 0;
+    prevRearL = null;
+    prevRearR = null;
+    camX = carX;
+    camY = carY;
+    camShake = 0;
+    leftHeld = false;
+    rightHeld = false;
+    skidSegments.clear();
+    particles.clear();
+    recordedGhost.clear();
+    lastGhostSampleMs = -100;
+    checkpoints.clear();
+    raceElapsedMs = 0;
+    racePhase = 'countdown';
+    countdownTimer = 2.4;
+    lastBeepSec = 4;
+    wallHitCooldown = 0;
+    wasTouchingWall = false;
+    finishRankMsg = null;
+  }
+
+  void _onTick(Duration elapsed) {
+    final dt = _lastTick == Duration.zero
+        ? 0.016
+        : ((elapsed - _lastTick).inMicroseconds / 1000000.0).clamp(0.001, 0.05);
+    _lastTick = elapsed;
+
+    if (racePhase == 'countdown') {
+      countdownTimer -= dt;
+      final sec = (countdownTimer / 0.8).ceil();
+      if (sec != lastBeepSec && sec >= 1 && sec <= 3) {
+        lastBeepSec = sec;
+        HapticFeedback.lightImpact();
+      }
+      if (countdownTimer <= 0) {
+        racePhase = 'racing';
+        HapticFeedback.mediumImpact();
+      }
+      setState(() {});
+      return;
+    }
+
+    if (racePhase != 'racing') return;
+
+    raceElapsedMs += dt * 1000;
+    final targetSteer = (rightHeld ? 1.0 : 0.0) - (leftHeld ? 1.0 : 0.0);
+    steerInput += (targetSteer - steerInput) * min(1.0, dt * 14);
+    wheelAngle = steerInput * 0.45;
+
+    final isDirt = track.config.env == 'dirt';
+    final isTrack = track.config.env == 'track';
+    final maxSpeed = isDirt ? 525.0 : (isTrack ? 615.0 : 575.0);
+    final accel = isDirt ? 375.0 : 445.0;
+    final turnRate = isDirt ? 3.15 : (isTrack ? 3.35 : 3.25);
+
+    final steerAbs = steerInput.abs();
+    final speedFactor = (carSpeed / 240).clamp(0.28, 1.0);
+    carAngle += steerInput * turnRate * speedFactor * dt;
+
+    final targetCruise = onRoad ? maxSpeed : maxSpeed * 0.56;
+    final turnDrag = steerAbs * (isDirt ? 180.0 : 150.0);
+    if (carSpeed < targetCruise) {
+      carSpeed = min(targetCruise, carSpeed + (accel - turnDrag * 0.45) * dt);
+    } else {
+      carSpeed = max(targetCruise, carSpeed - 280 * dt);
+    }
+    if (steerAbs > 0.15) carSpeed = max(185.0, carSpeed - turnDrag * dt);
+
+    final grip = isDirt ? (onRoad ? 4.4 : 3.2) : (onRoad ? 7.5 : 4.2);
+    carVx += (cos(carAngle) * carSpeed - carVx) * min(1.0, grip * dt);
+    carVy += (sin(carAngle) * carSpeed - carVy) * min(1.0, grip * dt);
+    carX += carVx * dt;
+    carY += carVy * dt;
+
+    final prevIdx = nearestIdx;
+    final near = findNearestTrackPoint(track, carX, carY, prevIdx);
+    nearestIdx = near.idx;
+
+    final halfRoad = track.config.roadWidth * 0.5;
+    final wallLimit = halfRoad + 26;
+    onRoad = near.dist <= halfRoad + 4;
+
+    if (wallHitCooldown > 0) wallHitCooldown -= dt;
+    final touchingWall = near.dist > wallLimit;
+    if (touchingWall) {
+      final dx = carX - near.pt.x;
+      final dy = carY - near.pt.y;
+      final nx = dx / (near.dist == 0 ? 1 : near.dist);
+      final ny = dy / (near.dist == 0 ? 1 : near.dist);
+      carX = near.pt.x + nx * wallLimit;
+      carY = near.pt.y + ny * wallLimit;
+      final vDotN = carVx * nx + carVy * ny;
+      if (vDotN > 0) {
+        carVx -= vDotN * nx * 1.15;
+        carVy -= vDotN * ny * 1.15;
+      }
+      carSpeed = max(190.0, carSpeed * 0.92);
+      if (!wasTouchingWall && wallHitCooldown <= 0) {
+        wallHitCooldown = 0.55;
+        camShake = min(6.0, camShake + 3.5);
+        HapticFeedback.heavyImpact();
+      }
+    }
+    wasTouchingWall = touchingWall;
+
+    final vAng = atan2(carVy, carVx);
+    final slipAngle = atan2(sin(carAngle - vAng), cos(carAngle - vAng)).abs();
+    drifting = (slipAngle > 0.15 && carSpeed > 210) || (steerAbs > 0.68 && carSpeed > 280);
+
+    final rearX = carX - cos(carAngle) * 14;
+    final rearY = carY - sin(carAngle) * 14;
+    final perpX = -sin(carAngle) * 8.5;
+    final perpY = cos(carAngle) * 8.5;
+    final rL = Offset(rearX + perpX, rearY + perpY);
+    final rR = Offset(rearX - perpX, rearY - perpY);
+
+    if ((drifting && onRoad) || isDirt) {
+      if (prevRearL != null && prevRearR != null) {
+        final a = isDirt ? 0.18 : 0.36;
+        skidSegments.add(SkidSegment(prevRearL!.dx, prevRearL!.dy, rL.dx, rL.dy, a));
+        skidSegments.add(SkidSegment(prevRearR!.dx, prevRearR!.dy, rR.dx, rR.dy, a));
+        if (skidSegments.length > 420) skidSegments.removeRange(0, 2);
+      }
+      prevRearL = rL;
+      prevRearR = rR;
+    } else {
+      prevRearL = null;
+      prevRearR = null;
+    }
+
+    final rng = Random();
+    if (drifting || !onRoad || isDirt) {
+      if (rng.nextDouble() < 0.72) {
+        final pCol = !onRoad ? const Color(0xFF86EFAC) : (isDirt ? const Color(0xFFC29262) : widget.trailSkin.color);
+        particles.add(RaceParticle(
+          x: rearX + (rng.nextDouble() - 0.5) * 12,
+          y: rearY + (rng.nextDouble() - 0.5) * 12,
+          vx: -carVx * 0.12 + (rng.nextDouble() - 0.5) * 35,
+          vy: -carVy * 0.12 + (rng.nextDouble() - 0.5) * 35,
+          life: 0.42,
+          maxLife: 0.42,
+          size: 4 + rng.nextDouble() * 4.5,
+          color: pCol,
+        ));
+      }
+    }
+
+    for (int i = particles.length - 1; i >= 0; i--) {
+      final p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.removeAt(i);
+    }
+
+    if (raceElapsedMs - lastGhostSampleMs >= 40 && recordedGhost.length < 900) {
+      lastGhostSampleMs = raceElapsedMs;
+      recordedGhost.add([
+        double.parse((raceElapsedMs / 1000).toStringAsFixed(3)),
+        double.parse(carX.toStringAsFixed(1)),
+        double.parse(carY.toStringAsFixed(1)),
+        double.parse(carAngle.toStringAsFixed(3)),
+      ]);
+    }
+
+    final n = track.pts.length;
+    final sector = ((near.idx / n) * 4).floor();
+    if (sector >= 1 && sector <= 3) checkpoints.add(sector);
+    if (prevIdx > n * 0.85 && near.idx < n * 0.15 && checkpoints.length >= 3) {
+      _finishRace();
+    }
+
+    final lookX = carX + cos(carAngle) * (carSpeed * 0.16);
+    final lookY = carY + sin(carAngle) * (carSpeed * 0.16);
+    camX += (lookX - camX) * min(1.0, dt * 8.5);
+    camY += (lookY - camY) * min(1.0, dt * 8.5);
+    camShake = max(0.0, camShake - dt * 22);
+
+    setState(() {});
+  }
+
+  Future<void> _finishRace() async {
+    racePhase = 'finished';
+    leftHeld = false;
+    rightHeld = false;
+    HapticFeedback.mediumImpact();
+
+    final finalMs = raceElapsedMs.round();
+    int medals = 0;
+    if (finalMs <= track.bronzeMs) medals = 1;
+    if (finalMs <= track.silverMs) medals = 2;
+    if (finalMs <= track.goldMs) medals = 3;
+    widget.onFinish(finalMs, medals);
+
+    setState(() => finishRankMsg = 'در حال ثبت رکورد در جدول آنلاین...');
+    final res = await ApiService.submitScore(
+      trackId: widget.config.id,
+      player: widget.playerName,
+      timeMs: finalMs,
+      car: widget.carSkin.id,
+      ghost: recordedGhost,
+    );
+    if (mounted) {
+      setState(() {
+        finishRankMsg = res.ok && res.rank != null
+            ? 'رتبه شما در جدول آنلاین: #${res.rank} از ${res.total} راننده'
+            : 'رکورد به‌صورت محلی ذخیره شد';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kmh = (carSpeed * 0.36).round();
+    final gear = (kmh / 38).ceil().clamp(1, 6);
+    final topMs = activeGhost?.timeMs;
+    String deltaText = 'اولین رکورد را ثبت کن!';
+    Color deltaCol = const Color(0xFF94A3B8);
+    if (topMs != null) {
+      final diff = (raceElapsedMs - topMs) / 1000.0;
+      deltaText = diff <= 0 ? 'نفر اول ${diff.toStringAsFixed(2)}s' : '+${diff.toStringAsFixed(2)}s تا رکورد';
+      deltaCol = diff <= 0 ? const Color(0xFF34D399) : const Color(0xFFFB7185);
+    }
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF080B12),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: RacePainter(
+                track: track,
+                carX: carX,
+                carY: carY,
+                carAngle: carAngle,
+                carSpeed: carSpeed,
+                wheelAngle: wheelAngle,
+                camX: camX,
+                camY: camY,
+                camShake: camShake,
+                skin: widget.carSkin,
+                skidSegments: skidSegments,
+                particles: particles,
+                activeGhost: activeGhost,
+                raceElapsedSec: raceElapsedMs / 1000.0,
+                isRacing: racePhase == 'racing',
+              ),
+            ),
+          ),
+
+          // Left / Right Touch Zones
+          Positioned.fill(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Listener(
+                    behavior: HitTestBehavior.translucent,
+                    onPointerDown: (_) => setState(() => leftHeld = true),
+                    onPointerUp: (_) => setState(() => leftHeld = false),
+                    onPointerCancel: (_) => setState(() => leftHeld = false),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 100),
+                      decoration: BoxDecoration(
+                        gradient: leftHeld
+                            ? LinearGradient(colors: [const Color(0xFFFF4500).withOpacity(0.18), Colors.transparent])
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Listener(
+                    behavior: HitTestBehavior.translucent,
+                    onPointerDown: (_) => setState(() => rightHeld = true),
+                    onPointerUp: (_) => setState(() => rightHeld = false),
+                    onPointerCancel: (_) => setState(() => rightHeld = false),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 100),
+                      decoration: BoxDecoration(
+                        gradient: rightHeld
+                            ? LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [const Color(0xFFFF4500).withOpacity(0.18), Colors.transparent])
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Top HUD
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          _hudIconBtn(Icons.menu_rounded, () => Navigator.pop(context)),
+                          const SizedBox(width: 8),
+                          _hudIconBtn(Icons.refresh_rounded, () => setState(_resetRace)),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xE0111626),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0x66FF4500)),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              formatTime(raceElapsedMs.round()),
+                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+                            ),
+                            Text(deltaText, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: deltaCol)),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xE0111626),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Text(widget.config.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xE0111626),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 26,
+                              height: 26,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: const Color(0x40FF4500),
+                                borderRadius: BorderRadius.circular(7),
+                                border: Border.all(color: const Color(0x88FF4500)),
+                              ),
+                              child: Text('$gear', style: const TextStyle(color: Color(0xFFFED7AA), fontWeight: FontWeight.w800, fontSize: 12)),
+                            ),
+                            const SizedBox(width: 10),
+                            Text('$kmh km/h', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
+                            if (drifting) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(color: const Color(0xFFFF4500), borderRadius: BorderRadius.circular(6)),
+                                child: const Text('DRIFT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      Container(
+                        width: 92,
+                        height: 92,
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xE0111626),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.white24),
+                        ),
+                        child: CustomPaint(painter: MinimapPainter(track: track, carX: carX, carY: carY, carAngle: carAngle)),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // F1 Countdown Overlay
+          if (racePhase == 'countdown')
+            Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+                decoration: BoxDecoration(
+                  color: const Color(0xE60C101C),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(3, (i) {
+                        final on = lastBeepSec <= (3 - i);
+                        return Container(
+                          width: 22,
+                          height: 22,
+                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: on ? const Color(0xFFEF4444) : const Color(0xFF1E293B),
+                            boxShadow: on ? [const BoxShadow(color: Color(0xFFEF4444), blurRadius: 16)] : null,
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${lastBeepSec.clamp(1, 3)}',
+                      style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+          // Finish Modal
+          if (racePhase == 'finished')
+            Container(
+              color: Colors.black54,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(20),
+              child: Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(maxWidth: 420),
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF141A2D),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.white24),
+                  boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 30, offset: Offset(0, 14))],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(widget.config.title, style: const TextStyle(color: Color(0xFF38BDF8), fontWeight: FontWeight.w800, fontSize: 13)),
+                    const SizedBox(height: 6),
+                    Text(formatTime(raceElapsedMs.round()), style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: Colors.white)),
+                    const SizedBox(height: 6),
+                    Text(finishRankMsg ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13)),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFFF4500),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(0, 48),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            onPressed: () => setState(_resetRace),
+                            child: const Text('تکرار مسابقه', style: TextStyle(fontWeight: FontWeight.w800)),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Colors.white24),
+                              minimumSize: const Size(0, 48),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('منوی اصلی', style: TextStyle(fontWeight: FontWeight.w700)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hudIconBtn(IconData icon, VoidCallback onTap) {
+    return Material(
+      color: const Color(0xE0111626),
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: Colors.white24),
+          ),
+          child: Icon(icon, color: Colors.white, size: 20),
+        ),
+      ),
+    );
+  }
+}

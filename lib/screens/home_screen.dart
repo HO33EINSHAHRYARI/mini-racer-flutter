@@ -1,0 +1,648 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/game_data.dart';
+import '../services/api_service.dart';
+import '../engine/track_builder.dart';
+import '../engine/race_painter.dart';
+import 'race_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _tabIndex = 0; // 0: Daily, 1: Campaign, 2: Garage, 3: Leaderboard
+  String _playerName = 'راننده_${100 + Random().nextInt(899)}';
+  String _selectedCarId = 'crimson';
+  String _selectedTrailId = 'smoke';
+  final Map<String, int> _bestTimes = {};
+  final Map<String, int> _medals = {};
+
+  String? _dailyTopRecordText;
+  String _lbTrackId = '';
+  List<LeaderboardEntry> _lbEntries = [];
+  bool _lbLoading = false;
+  final TextEditingController _nameCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _lbTrackId = getDailyConfig(0).id;
+    _loadPrefs();
+    _loadDailyTop();
+  }
+
+  Future<void> _loadPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      setState(() {
+        _playerName = prefs.getString('mr_name') ?? _playerName;
+        _selectedCarId = prefs.getString('mr_car') ?? 'crimson';
+        _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
+        _nameCtrl.text = _playerName;
+        for (final st in kCampaignStages) {
+          final bt = prefs.getInt('mr_bt_${st.id}');
+          final md = prefs.getInt('mr_md_${st.id}');
+          if (bt != null) _bestTimes[st.id] = bt;
+          if (md != null) _medals[st.id] = md;
+        }
+        for (int d = 0; d <= 6; d++) {
+          final cfg = getDailyConfig(d);
+          final bt = prefs.getInt('mr_bt_${cfg.id}');
+          if (bt != null) _bestTimes[cfg.id] = bt;
+        }
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _savePrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('mr_name', _playerName);
+      await prefs.setString('mr_car', _selectedCarId);
+      await prefs.setString('mr_trail', _selectedTrailId);
+      for (final e in _bestTimes.entries) {
+        await prefs.setInt('mr_bt_${e.key}', e.value);
+      }
+      for (final e in _medals.entries) {
+        await prefs.setInt('mr_md_${e.key}', e.value);
+      }
+    } catch (_) {}
+  }
+
+  int get _totalMedals => _medals.values.fold(0, (a, b) => a + b);
+
+  Future<void> _loadDailyTop() async {
+    final res = await ApiService.getLeaderboard(getDailyConfig(0).id);
+    if (!mounted) return;
+    setState(() {
+      if (res.entries.isNotEmpty) {
+        final top = res.entries.first;
+        _dailyTopRecordText = 'بهترین رکورد: ${top.player} (${formatTime(top.timeMs)})';
+      } else {
+        _dailyTopRecordText = 'بهترین رکورد: هنوز ثبت نشده';
+      }
+    });
+  }
+
+  Future<void> _loadLeaderboard(String trackId) async {
+    setState(() {
+      _lbTrackId = trackId;
+      _lbLoading = true;
+    });
+    final res = await ApiService.getLeaderboard(trackId);
+    if (!mounted) return;
+    setState(() {
+      _lbEntries = res.entries;
+      _lbLoading = false;
+    });
+  }
+
+  void _startTrack(TrackConfig cfg) {
+    final car = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
+    final trail = kTrailSkins.firstWhere((t) => t.id == _selectedTrailId, orElse: () => kTrailSkins.first);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RaceScreen(
+          config: cfg,
+          playerName: _playerName,
+          carSkin: car,
+          trailSkin: trail,
+          onFinish: (timeMs, medals) {
+            setState(() {
+              final prev = _bestTimes[cfg.id];
+              if (prev == null || timeMs < prev) _bestTimes[cfg.id] = timeMs;
+              final prevM = _medals[cfg.id] ?? 0;
+              if (medals > prevM) _medals[cfg.id] = medals;
+            });
+            _savePrefs();
+            _loadDailyTop();
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF080B12),
+        body: Column(
+          children: [
+            // Curved Top App Header
+            Container(
+              padding: EdgeInsets.only(
+                top: MediaQuery.of(context).padding.top + 10,
+                left: 14,
+                right: 14,
+                bottom: 12,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF1C243D), Color(0xFF121727)],
+                ),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 20, offset: Offset(0, 8))],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFFF631F), Color(0xFFD43600)]),
+                          borderRadius: BorderRadius.circular(11),
+                          boxShadow: const [BoxShadow(color: Color(0x55FF4500), blurRadius: 12)],
+                        ),
+                        child: const Text('MR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                      ),
+                      const SizedBox(width: 10),
+                      const Text('Mini Racer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0x28FBBF24),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0x66FBBF24)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 16),
+                            const SizedBox(width: 4),
+                            Text('$_totalMedals', style: const TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 104,
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF070A12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: TextField(
+                          controller: _nameCtrl,
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                          decoration: const InputDecoration(border: InputBorder.none, isDense: true, hintText: 'نام راننده', hintStyle: TextStyle(color: Colors.white38)),
+                          onChanged: (v) {
+                            _playerName = v.trim().isEmpty ? 'راننده' : v.trim();
+                            _savePrefs();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Body Content
+            Expanded(
+              child: IndexedStack(
+                index: _tabIndex,
+                children: [
+                  _buildDailyTab(),
+                  _buildCampaignTab(),
+                  _buildGarageTab(),
+                  _buildLeaderboardTab(),
+                ],
+              ),
+            ),
+
+            // Curved Bottom Navigation Dock
+            Container(
+              padding: EdgeInsets.only(
+                top: 10,
+                left: 10,
+                right: 10,
+                bottom: MediaQuery.of(context).padding.bottom + 10,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF161D31), Color(0xFF090C16)],
+                ),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border(top: BorderSide(color: Colors.white12)),
+                boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 24, offset: Offset(0, -8))],
+              ),
+              child: Row(
+                children: [
+                  _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
+                  const SizedBox(width: 6),
+                  _navTab(1, Icons.flag_rounded, 'کمپین'),
+                  const SizedBox(width: 6),
+                  _navTab(2, Icons.directions_car_rounded, 'گاراژ'),
+                  const SizedBox(width: 6),
+                  _navTab(3, Icons.emoji_events_rounded, 'رکوردها'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _navTab(int idx, IconData icon, String label) {
+    final active = _tabIndex == idx;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() => _tabIndex = idx);
+          if (idx == 3) _loadLeaderboard(_lbTrackId);
+        },
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(
+            gradient: active
+                ? const LinearGradient(colors: [Color(0xFFFF631F), Color(0xFFD43600)])
+                : const LinearGradient(colors: [Color(0xFF212B46), Color(0xFF151C2F)]),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: active ? const Color(0x88FFB982) : Colors.white12),
+            boxShadow: active
+                ? [const BoxShadow(color: Color(0x55FF4500), blurRadius: 12, offset: Offset(0, 4))]
+                : [const BoxShadow(color: Colors.black38, blurRadius: 6, offset: Offset(0, 3))],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: active ? Colors.white : const Color(0xFF94A3B8)),
+              const SizedBox(height: 2),
+              Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? Colors.white : const Color(0xFF94A3B8))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDailyTab() {
+    final todayCfg = getDailyConfig(0);
+    final todayBuilt = buildTrack(todayCfg);
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFF273355), Color(0xFF141B2F)]),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x88FF7D37)),
+            boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 20, offset: Offset(0, 8))],
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 82,
+                    height: 82,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF070A12),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white12),
+                    ),
+                    child: CustomPaint(painter: TrackPreviewPainter(todayBuilt)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('چالش روزانه', style: TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 12)),
+                        const SizedBox(height: 2),
+                        const Text('پیست روزانه', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF070A12),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0x5534D399)),
+                          ),
+                          child: Text(
+                            _dailyTopRecordText ?? 'بهترین رکورد: در حال بررسی...',
+                            style: const TextStyle(color: Color(0xFF34D399), fontSize: 11, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF4500),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () => _startTrack(todayCfg),
+                  child: const Text('شروع مسابقه امروز', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w700, fontSize: 13)),
+        const SizedBox(height: 10),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: 6,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.45,
+          ),
+          itemBuilder: (_, i) {
+            final cfg = getDailyConfig(i + 1);
+            final built = buildTrack(cfg);
+            final bt = _bestTimes[cfg.id];
+            return _stageCard(cfg, built, bt, true);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCampaignTab() {
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('خیابانی • رالی خاکی • پیست', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
+            Text('$_totalMedals / 27 مدال', style: const TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 12)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: (_totalMedals / 27).clamp(0.0, 1.0),
+            minHeight: 8,
+            backgroundColor: const Color(0xFF070A12),
+            valueColor: const AlwaysStoppedAnimation(Color(0xFFFF4500)),
+          ),
+        ),
+        const SizedBox(height: 14),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: kCampaignStages.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.45,
+          ),
+          itemBuilder: (_, i) {
+            final st = kCampaignStages[i];
+            final unlocked = i == 0 || (_medals[kCampaignStages[i - 1].id] ?? 0) >= 1;
+            final built = buildTrack(st);
+            return _stageCard(st, built, _bestTimes[st.id], unlocked);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _stageCard(TrackConfig cfg, BuiltTrack built, int? bestMs, bool unlocked) {
+    final envCol = cfg.env == 'dirt' ? const Color(0xFFFBBF24) : (cfg.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
+    final envLabel = cfg.env == 'dirt' ? 'خاکی' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
+    return GestureDetector(
+      onTap: unlocked ? () => _startTrack(cfg) : null,
+      child: Opacity(
+        opacity: unlocked ? 1.0 : 0.45,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFF232D49), Color(0xFF141A2D)]),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white12),
+            boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 4))],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(color: envCol.withOpacity(0.16), borderRadius: BorderRadius.circular(7)),
+                    child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 10, fontWeight: FontWeight.w800)),
+                  ),
+                  SizedBox(width: 34, height: 34, child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol))),
+                ],
+              ),
+              Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(unlocked ? 'آماده' : 'قفل', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                  Text(bestMs != null ? formatTime(bestMs) : '--:--.--', style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w700, fontSize: 11)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGarageTab() {
+    final meds = _totalMedals;
+    final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFF212B46), Color(0xFF121829)]),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 120,
+                height: 70,
+                decoration: BoxDecoration(color: const Color(0xFF070A12), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white12)),
+                child: CustomPaint(painter: _SingleCarPainter(curCar)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(curCar.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                    const SizedBox(height: 4),
+                    Text(curCar.desc, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        const Text('انتخاب بدنه ماشین', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+        const SizedBox(height: 8),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: kCarSkins.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 9, crossAxisSpacing: 9, childAspectRatio: 1.65),
+          itemBuilder: (_, i) {
+            final sk = kCarSkins[i];
+            final unlocked = meds >= sk.reqMedals;
+            final selected = _selectedCarId == sk.id;
+            return GestureDetector(
+              onTap: unlocked
+                  ? () {
+                      setState(() => _selectedCarId = sk.id);
+                      _savePrefs();
+                    }
+                  : null,
+              child: Opacity(
+                opacity: unlocked ? 1.0 : 0.45,
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: selected ? const Color(0x38FF4500) : const Color(0xFF1B2338),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: selected ? const Color(0xFFFF4500) : Colors.white12),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(width: 70, height: 34, child: CustomPaint(painter: _SingleCarPainter(sk))),
+                      const SizedBox(height: 4),
+                      Text(sk.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                      Text(unlocked ? (selected ? 'انتخاب‌شده' : 'باز') : 'نیاز: ${sk.reqMedals} مدال', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLeaderboardTab() {
+    final options = [
+      (id: getDailyConfig(0).id, label: 'مسابقه امروز'),
+      ...kCampaignStages.map((s) => (id: s.id, label: s.title)),
+    ];
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(color: const Color(0xFF080B14), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white12)),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _lbTrackId,
+                    dropdownColor: const Color(0xFF141A2D),
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                    items: options.map((o) => DropdownMenuItem(value: o.id, child: Text(o.label))).toList(),
+                    onChanged: (v) {
+                      if (v != null) _loadLeaderboard(v);
+                    },
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: () => _loadLeaderboard(_lbTrackId),
+              icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+              style: IconButton.styleFrom(backgroundColor: const Color(0xFF1D253D)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (_lbLoading)
+          const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFFFF4500))))
+        else if (_lbEntries.isEmpty)
+          const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('هنوز رکوردی ثبت نشده — اولین نفر باشید!', style: TextStyle(color: Color(0xFF94A3B8)))))
+        else
+          ..._lbEntries.asMap().entries.map((entry) {
+            final i = entry.key;
+            final r = entry.value;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              decoration: BoxDecoration(
+                color: i == 0 ? const Color(0x22FBBF24) : const Color(0xFF161D31),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: i == 0 ? const Color(0x55FBBF24) : Colors.white10),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Text('#${i + 1}', style: TextStyle(color: i == 0 ? const Color(0xFFFBBF24) : const Color(0xFF94A3B8), fontWeight: FontWeight.w900)),
+                      const SizedBox(width: 10),
+                      Text(r.player, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                  Text(formatTime(r.timeMs), style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w800)),
+                ],
+              ),
+            );
+          }),
+      ],
+    );
+  }
+}
+
+class _SingleCarPainter extends CustomPainter {
+  final CarSkin skin;
+  _SingleCarPainter(this.skin);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    drawOpenWheelCar(canvas, size.width / 2, size.height / 2, 0, skin, 0.12);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SingleCarPainter oldDelegate) => oldDelegate.skin.id != skin.id;
+}
