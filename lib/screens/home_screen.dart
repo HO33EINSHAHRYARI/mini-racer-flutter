@@ -148,24 +148,35 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: const Color(0xFF0D0D0D),
         body: Column(
           children: [
-            // Glassmorphic Top App Header
-            GlassContainer.card(
-              useOwnLayer: true,
-              settings: const LiquidGlassSettings(
-                thickness: 14,
-                glassColor: Color(0x2A23232E),
-                lightIntensity: 1.5,
-                ambientStrength: 0.45,
-                saturation: 1.25,
-              ),
-              padding: EdgeInsets.only(
-                top: MediaQuery.of(context).padding.top + 10,
-                left: 14,
-                right: 14,
-                bottom: 12,
-              ),
-              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
-              child: Row(
+            // Glassmorphic Top App Header (top & side edges clipped off-screen, only bottom corners rounded)
+            SizedBox(
+              height: MediaQuery.of(context).padding.top + 60,
+              width: double.infinity,
+              child: Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  Positioned(
+                    top: -26,
+                    left: -2,
+                    right: -2,
+                    bottom: 0,
+                    child: GlassContainer.card(
+                      useOwnLayer: true,
+                      settings: const LiquidGlassSettings(
+                        thickness: 14,
+                        glassColor: Color(0x2A23232E),
+                        lightIntensity: 1.5,
+                        ambientStrength: 0.45,
+                        saturation: 1.25,
+                      ),
+                      padding: EdgeInsets.only(
+                        top: MediaQuery.of(context).padding.top + 36,
+                        left: 16,
+                        right: 16,
+                        bottom: 12,
+                      ),
+                      shape: const LiquidRoundedSuperellipse(borderRadius: 24),
+                      child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
@@ -227,6 +238,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+                  ),
+                ],
+              ),
+            ),
 
             // Body Content
             Expanded(
@@ -241,24 +256,35 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            // Glassmorphic Bottom Navigation Dock
-            GlassContainer.card(
-              useOwnLayer: true,
-              settings: const LiquidGlassSettings(
-                thickness: 14,
-                glassColor: Color(0x2A23232E),
-                lightIntensity: 1.5,
-                ambientStrength: 0.45,
-                saturation: 1.25,
-              ),
-              padding: EdgeInsets.only(
-                top: 10,
-                left: 10,
-                right: 10,
-                bottom: MediaQuery.of(context).padding.bottom + 10,
-              ),
-              shape: const LiquidRoundedSuperellipse(borderRadius: 24),
-              child: Row(
+            // Glassmorphic Bottom Navigation Dock (bottom & side edges clipped off-screen, only top corners rounded)
+            SizedBox(
+              height: MediaQuery.of(context).padding.bottom + 72,
+              width: double.infinity,
+              child: Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  Positioned(
+                    top: 0,
+                    left: -2,
+                    right: -2,
+                    bottom: -26,
+                    child: GlassContainer.card(
+                      useOwnLayer: true,
+                      settings: const LiquidGlassSettings(
+                        thickness: 14,
+                        glassColor: Color(0x2A23232E),
+                        lightIntensity: 1.5,
+                        ambientStrength: 0.45,
+                        saturation: 1.25,
+                      ),
+                      padding: EdgeInsets.only(
+                        top: 10,
+                        left: 12,
+                        right: 12,
+                        bottom: MediaQuery.of(context).padding.bottom + 36,
+                      ),
+                      shape: const LiquidRoundedSuperellipse(borderRadius: 24),
+                      child: Row(
                 children: [
                   _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
                   const SizedBox(width: 6),
@@ -267,6 +293,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   _navTab(2, Icons.directions_car_rounded, 'گاراژ'),
                   const SizedBox(width: 6),
                   _navTab(3, Icons.emoji_events_rounded, 'رکوردها'),
+                ],
+              ),
+            ),
+                  ),
                 ],
               ),
             ),
