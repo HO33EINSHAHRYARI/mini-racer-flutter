@@ -501,7 +501,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                   ),
                   const SizedBox(height: 6),
                   Builder(builder: (_) {
-                    final playerProg = track.pts.isEmpty ? 0.0 : (prevIdx / track.pts.length).clamp(0.0, 1.0);
+                    final playerProg = track.pts.isEmpty ? 0.0 : (nearestIdx / track.pts.length).clamp(0.0, 1.0);
                     final ghostMs = activeGhost?.timeMs;
                     final ghostProg = (ghostMs != null && ghostMs > 0) ? (raceElapsedMs / ghostMs).clamp(0.0, 1.0) : null;
                     return Container(
