@@ -466,43 +466,40 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xCC141418),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0x33FFFFFF)),
-                          boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12)],
-                        ),
-                        child: Row(
-                          children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Container(
+                            width: 94,
+                            height: 94,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xCC141418),
+                              border: Border.all(color: const Color(0x44FFFFFF), width: 1.5),
+                              boxShadow: const [
+                                BoxShadow(color: Color(0x337C3AED), blurRadius: 14),
+                                BoxShadow(color: Colors.black54, blurRadius: 12),
+                              ],
+                            ),
+                            child: CustomPaint(
+                              painter: _SpeedometerGaugePainter(speed: carSpeed, gear: gear, kmh: kmh),
+                            ),
+                          ),
+                          if (drifting) ...[
+                            const SizedBox(width: 8),
                             Container(
-                              width: 28,
-                              height: 28,
-                              alignment: Alignment.center,
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
+                                color: const Color(0xFF7C3AED),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(color: const Color(0xFFA78BFA)),
+                                boxShadow: const [BoxShadow(color: Color(0x557C3AED), blurRadius: 10)],
                               ),
-                              child: Text('$gear', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+                              child: const Text('DRIFT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white)),
                             ),
-                            const SizedBox(width: 10),
-                            Text('$kmh km/h', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
-                            if (drifting) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF7C3AED),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: const Color(0xFFA78BFA)),
-                                ),
-                                child: const Text('DRIFT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
-                              ),
-                            ],
                           ],
-                        ),
+                        ],
                       ),
                       Container(
                         width: 94,
@@ -645,4 +642,118 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       ),
     );
   }
+}
+
+class _SpeedometerGaugePainter extends CustomPainter {
+  final double speed;
+  final int gear;
+  final int kmh;
+
+  _SpeedometerGaugePainter({required this.speed, required this.gear, required this.kmh});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 - 8;
+    const startAngle = 140 * pi / 180;
+    const sweepTotal = 260 * pi / 180;
+    final ratio = (speed / 600.0).clamp(0.0, 1.0);
+
+    // Background arc
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      sweepTotal,
+      false,
+      Paint()
+        ..color = const Color(0x33FFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.5
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Redline zone (last 20%)
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle + sweepTotal * 0.80,
+      sweepTotal * 0.20,
+      false,
+      Paint()
+        ..color = const Color(0x66EF4444)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.5
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Active speed arc
+    if (ratio > 0.01) {
+      final activeColor = ratio > 0.80 ? const Color(0xFFEF4444) : const Color(0xFF7C3AED);
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        startAngle,
+        sweepTotal * ratio,
+        false,
+        Paint()
+          ..color = activeColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4.5
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    // Tick marks
+    for (int i = 0; i <= 10; i++) {
+      final a = startAngle + (sweepTotal * (i / 10));
+      final isMajor = i % 2 == 0;
+      final rIn = radius - (isMajor ? 9 : 6);
+      final rOut = radius - 3;
+      canvas.drawLine(
+        Offset(center.dx + cos(a) * rIn, center.dy + sin(a) * rIn),
+        Offset(center.dx + cos(a) * rOut, center.dy + sin(a) * rOut),
+        Paint()
+          ..color = i >= 8 ? const Color(0xFFEF4444) : const Color(0x88FFFFFF)
+          ..strokeWidth = isMajor ? 1.6 : 1.0,
+      );
+    }
+
+    // Needle (عقربه)
+    final needleAngle = startAngle + sweepTotal * ratio;
+    final needleTip = Offset(
+      center.dx + cos(needleAngle) * (radius - 7),
+      center.dy + sin(needleAngle) * (radius - 7),
+    );
+    canvas.drawLine(
+      center,
+      needleTip,
+      Paint()
+        ..color = const Color(0xFFEF4444)
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(center, 4.5, Paint()..color = Colors.white);
+    canvas.drawCircle(center, 2.5, Paint()..color = const Color(0xFF7C3AED));
+
+    // Digital km/h & gear at bottom
+    final tp = TextPainter(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: '$kmh\n',
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, height: 1.0),
+          ),
+          TextSpan(
+            text: 'G$gear',
+            style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 9, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy + 11));
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpeedometerGaugePainter oldDelegate) =>
+      oldDelegate.kmh != kmh || oldDelegate.gear != gear || (oldDelegate.speed - speed).abs() > 1.0;
 }
