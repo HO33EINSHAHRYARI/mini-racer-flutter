@@ -362,14 +362,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     onPointerDown: (_) => setState(() => leftHeld = true),
                     onPointerUp: (_) => setState(() => leftHeld = false),
                     onPointerCancel: (_) => setState(() => leftHeld = false),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 100),
-                      decoration: BoxDecoration(
-                        gradient: leftHeld
-                            ? LinearGradient(colors: [const Color(0xFF7C3AED).withValues(alpha: 0.22), Colors.transparent])
-                            : null,
-                      ),
-                    ),
+                    child: const SizedBox.expand(),
                   ),
                 ),
                 Expanded(
@@ -378,14 +371,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     onPointerDown: (_) => setState(() => rightHeld = true),
                     onPointerUp: (_) => setState(() => rightHeld = false),
                     onPointerCancel: (_) => setState(() => rightHeld = false),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 100),
-                      decoration: BoxDecoration(
-                        gradient: rightHeld
-                            ? LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [const Color(0xFF7C3AED).withValues(alpha: 0.22), Colors.transparent])
-                            : null,
-                      ),
-                    ),
+                    child: const SizedBox.expand(),
                   ),
                 ),
               ],
