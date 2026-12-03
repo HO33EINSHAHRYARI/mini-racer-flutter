@@ -209,9 +209,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         height: 36,
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF070A12),
+                          color: const Color(0xFF131313),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: const Color(0xFF2C2C2E)),
                         ),
                         child: TextField(
                           controller: _nameCtrl,
@@ -257,7 +257,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   colors: [Color(0xFF141414), Color(0xFF141414)],
                 ),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border(top: BorderSide(color: Colors.white12)),
+                border: Border(top: BorderSide(color: const Color(0xFF2C2C2E))),
                 boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 24, offset: Offset(0, -8))],
               ),
               child: Row(
@@ -302,9 +302,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 18, color: active ? Colors.white : const Color(0xFF94A3B8)),
+              Icon(icon, size: 18, color: active ? Colors.white : const Color(0xFF8E8E93)),
               const SizedBox(height: 2),
-              Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? Colors.white : const Color(0xFF94A3B8))),
+              Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? Colors.white : const Color(0xFF8E8E93))),
             ],
           ),
         ),
@@ -327,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               height: 158,
               margin: const EdgeInsets.only(bottom: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFF090D16),
+                color: const Color(0xFF0D0D0D),
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: Color.lerp(const Color(0xFF00E5FF), const Color(0xFF7C3AED), t)!, width: 2),
                 boxShadow: [
@@ -365,9 +365,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xCCFF631F),
+                              color: const Color(0xCC7C3AED),
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFFFB982), width: 1),
+                              border: Border.all(color: const Color(0xFFA78BFA), width: 1),
                             ),
                             child: const Text('TURBO ARCADE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
                           ),
@@ -404,9 +404,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     width: 82,
                     height: 82,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF070A12),
+                      color: const Color(0xFF131313),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: const Color(0xFF2C2C2E)),
                     ),
                     child: CustomPaint(painter: TrackPreviewPainter(todayBuilt)),
                   ),
@@ -422,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF070A12),
+                            color: const Color(0xFF131313),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0x5534D399)),
                           ),
@@ -442,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF4500),
+                    backgroundColor: const Color(0xFF7C3AED),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
@@ -454,7 +454,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
         const SizedBox(height: 16),
-        const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w700, fontSize: 13)),
+        const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 13)),
         const SizedBox(height: 10),
         GridView.builder(
           shrinkWrap: true,
@@ -484,7 +484,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('خیابانی • رالی خاکی • پیست', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
+            const Text('خیابانی • رالی خاکی • پیست', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 12)),
             Text('$_totalMedals / 27 مدال', style: const TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 12)),
           ],
         ),
@@ -494,8 +494,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: LinearProgressIndicator(
             value: (_totalMedals / 27).clamp(0.0, 1.0),
             minHeight: 8,
-            backgroundColor: const Color(0xFF070A12),
-            valueColor: const AlwaysStoppedAnimation(Color(0xFFFF4500)),
+            backgroundColor: const Color(0xFF131313),
+            valueColor: const AlwaysStoppedAnimation(Color(0xFF7C3AED)),
           ),
         ),
         const SizedBox(height: 14),
@@ -530,9 +530,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF232D49), Color(0xFF141A2D)]),
+            gradient: const LinearGradient(colors: [Color(0xFF1A1A1A), Color(0xFF1A1A1A)]),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: const Color(0xFF2C2C2E)),
             boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 4))],
           ),
           child: Column(
@@ -554,7 +554,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(unlocked ? 'آماده' : 'قفل', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                  Text(unlocked ? 'آماده' : 'قفل', style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11)),
                   Text(bestMs != null ? formatTime(bestMs) : '--:--.--', style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w700, fontSize: 11)),
                 ],
               ),
@@ -576,14 +576,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [Color(0xFF232326), Color(0xFF121829)]),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: const Color(0xFF2C2C2E)),
           ),
           child: Row(
             children: [
               Container(
                 width: 120,
                 height: 70,
-                decoration: BoxDecoration(color: const Color(0xFF070A12), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white12)),
+                decoration: BoxDecoration(color: const Color(0xFF131313), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF2C2C2E))),
                 child: CustomPaint(painter: _SingleCarPainter(curCar)),
               ),
               const SizedBox(width: 12),
@@ -593,7 +593,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   children: [
                     Text(curCar.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
                     const SizedBox(height: 4),
-                    Text(curCar.desc, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                    Text(curCar.desc, style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11)),
                   ],
                 ),
               ),
@@ -626,7 +626,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   decoration: BoxDecoration(
                     color: selected ? const Color(0x38FF4500) : const Color(0xFF1B2338),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: selected ? const Color(0xFFFF4500) : Colors.white12),
+                    border: Border.all(color: selected ? const Color(0xFF7C3AED) : const Color(0xFF2C2C2E)),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -634,7 +634,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       SizedBox(width: 70, height: 34, child: CustomPaint(painter: _SingleCarPainter(sk))),
                       const SizedBox(height: 4),
                       Text(sk.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
-                      Text(unlocked ? (selected ? 'انتخاب‌شده' : 'باز') : 'نیاز: ${sk.reqMedals} مدال', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
+                      Text(unlocked ? (selected ? 'انتخاب‌شده' : 'باز') : 'نیاز: ${sk.reqMedals} مدال', style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 10)),
                     ],
                   ),
                 ),
@@ -659,11 +659,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Expanded(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: const Color(0xFF080B14), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white12)),
+                decoration: BoxDecoration(color: const Color(0xFF080B14), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF2C2C2E))),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _lbTrackId,
-                    dropdownColor: const Color(0xFF141A2D),
+                    dropdownColor: const Color(0xFF1A1A1A),
                     style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
                     items: options.map((o) => DropdownMenuItem(value: o.id, child: Text(o.label))).toList(),
                     onChanged: (v) {
@@ -683,9 +683,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
         const SizedBox(height: 12),
         if (_lbLoading)
-          const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFFFF4500))))
+          const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFF7C3AED))))
         else if (_lbEntries.isEmpty)
-          const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('هنوز رکوردی ثبت نشده — اولین نفر باشید!', style: TextStyle(color: Color(0xFF94A3B8)))))
+          const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('هنوز رکوردی ثبت نشده — اولین نفر باشید!', style: TextStyle(color: Color(0xFF8E8E93)))))
         else
           ..._lbEntries.asMap().entries.map((entry) {
             final i = entry.key;
@@ -703,7 +703,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 children: [
                   Row(
                     children: [
-                      Text('#${i + 1}', style: TextStyle(color: i == 0 ? const Color(0xFFFBBF24) : const Color(0xFF94A3B8), fontWeight: FontWeight.w900)),
+                      Text('#${i + 1}', style: TextStyle(color: i == 0 ? const Color(0xFFFBBF24) : const Color(0xFF8E8E93), fontWeight: FontWeight.w900)),
                       const SizedBox(width: 10),
                       Text(r.player, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                     ],
