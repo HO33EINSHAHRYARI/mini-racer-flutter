@@ -605,76 +605,147 @@ class _HomeScreenState extends State<HomeScreen> {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF232326), Color(0xFF121829)]),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF2C2C2E)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 120,
-                height: 70,
-                decoration: BoxDecoration(color: const Color(0xFF131313), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF2C2C2E))),
-                child: CustomPaint(painter: _SingleCarPainter(curCar)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(curCar.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
-                    const SizedBox(height: 4),
-                    Text(curCar.desc, style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11)),
-                  ],
+        Stack(
+          children: [
+            Positioned(
+              top: -12,
+              right: 24,
+              child: Container(
+                width: 130,
+                height: 130,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [curCar.color.withOpacity(0.38), curCar.color.withOpacity(0.0)],
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+            GlassContainer.card(
+              useOwnLayer: true,
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
+              padding: const EdgeInsets.all(14),
+              shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+              child: Row(
+                children: [
+                  Container(
+                    width: 120,
+                    height: 70,
+                    decoration: BoxDecoration(
+                      color: const Color(0x660D0D0D),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: curCar.color.withOpacity(0.45)),
+                    ),
+                    child: CustomPaint(painter: _SingleCarPainter(curCar)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(curCar.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                        const SizedBox(height: 4),
+                        Text(curCar.desc, style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 14),
         const Text('انتخاب بدنه ماشین', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
         const SizedBox(height: 8),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: kCarSkins.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 9, crossAxisSpacing: 9, childAspectRatio: 1.65),
-          itemBuilder: (_, i) {
-            final sk = kCarSkins[i];
-            final unlocked = meds >= sk.reqMedals;
-            final selected = _selectedCarId == sk.id;
-            return GestureDetector(
-              onTap: unlocked
-                  ? () {
-                      setState(() => _selectedCarId = sk.id);
-                      _savePrefs();
-                    }
-                  : null,
-              child: Opacity(
-                opacity: unlocked ? 1.0 : 0.45,
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: selected ? const Color(0x38FF4500) : const Color(0xFF1B2338),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: selected ? const Color(0xFF7C3AED) : const Color(0xFF2C2C2E)),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(width: 70, height: 34, child: CustomPaint(painter: _SingleCarPainter(sk))),
-                      const SizedBox(height: 4),
-                      Text(sk.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
-                      Text(unlocked ? (selected ? 'انتخاب‌شده' : 'باز') : 'نیاز: ${sk.reqMedals} مدال', style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 10)),
-                    ],
-                  ),
+        Stack(
+          children: [
+            Positioned(
+              top: 40,
+              left: 20,
+              child: Container(
+                width: 160,
+                height: 160,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [Color(0x447C3AED), Color(0x007C3AED)]),
                 ),
               ),
-            );
-          },
+            ),
+            Positioned(
+              bottom: 30,
+              right: 20,
+              child: Container(
+                width: 160,
+                height: 160,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [Color(0x3806B6D4), Color(0x0006B6D4)]),
+                ),
+              ),
+            ),
+            AdaptiveLiquidGlassLayer(
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: kCarSkins.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.55),
+                itemBuilder: (_, i) {
+                  final sk = kCarSkins[i];
+                  final unlocked = meds >= sk.reqMedals;
+                  final selected = _selectedCarId == sk.id;
+                  return GestureDetector(
+                    onTap: unlocked
+                        ? () {
+                            setState(() => _selectedCarId = sk.id);
+                            _savePrefs();
+                          }
+                        : null,
+                    child: Opacity(
+                      opacity: unlocked ? 1.0 : 0.45,
+                      child: GlassContainer.card(
+                        padding: const EdgeInsets.all(10),
+                        shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(width: 72, height: 34, child: CustomPaint(painter: _SingleCarPainter(sk))),
+                            const SizedBox(height: 5),
+                            Text(sk.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                            const SizedBox(height: 2),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: selected ? const Color(0x337C3AED) : const Color(0x18FFFFFF),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: selected ? const Color(0xFFA78BFA) : Colors.transparent),
+                              ),
+                              child: Text(
+                                unlocked ? (selected ? 'انتخاب‌شده' : 'آماده') : 'نیاز: ${sk.reqMedals} مدال',
+                                style: TextStyle(color: selected ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93), fontSize: 10, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ],
     );
