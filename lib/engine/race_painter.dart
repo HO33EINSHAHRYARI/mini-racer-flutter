@@ -42,6 +42,7 @@ void drawOpenWheelCar(
   double wheelAngle, {
   double alpha = 1.0,
   String? label,
+  double flameIntensity = 0.0,
 }) {
   canvas.save();
   canvas.translate(x, y);
@@ -57,6 +58,23 @@ void drawOpenWheelCar(
     Rect.fromCenter(center: const Offset(0, 1.5), width: 44, height: 29),
     Paint()..color = Colors.black.withOpacity(0.48 * alpha),
   );
+
+  // High-speed exhaust flame
+  if (flameIntensity > 0.02) {
+    final len = 7.0 + flameIntensity * 11.0;
+    final outerFlame = Path()
+      ..moveTo(-20.2, -3.0)
+      ..lineTo(-20.2 - len, 0)
+      ..lineTo(-20.2, 3.0)
+      ..close();
+    canvas.drawPath(outerFlame, Paint()..color = const Color(0xCCFB923C).withValues(alpha: 0.85 * alpha));
+    final innerFlame = Path()
+      ..moveTo(-20.2, -1.5)
+      ..lineTo(-20.2 - len * 0.62, 0)
+      ..lineTo(-20.2, 1.5)
+      ..close();
+    canvas.drawPath(innerFlame, Paint()..color = const Color(0xFF7C3AED).withValues(alpha: 0.9 * alpha));
+  }
 
   // 2. Exposed A-Arm Suspension Wishbones
   final suspPaint = Paint()
@@ -368,7 +386,10 @@ class RacePainter extends CustomPainter {
     }
 
     // Player Car
-    drawOpenWheelCar(canvas, carX, carY, carAngle, skin, wheelAngle);
+    final flame = (isRacing && carSpeed > 440)
+        ? ((carSpeed - 440) / 160).clamp(0.0, 1.0) * (0.72 + 0.28 * sin(raceElapsedSec * 36))
+        : 0.0;
+    drawOpenWheelCar(canvas, carX, carY, carAngle, skin, wheelAngle, flameIntensity: flame);
 
     canvas.restore();
   }

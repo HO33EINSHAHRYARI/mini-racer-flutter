@@ -69,11 +69,11 @@ const List<CarSkin> kCarSkins = [
 
 const List<TrailSkin> kTrailSkins = [
   TrailSkin(id: 'smoke', name: 'دود کلاسیک', color: Color(0x73E2E8F0), reqMedals: 0),
-  TrailSkin(id: 'ember', name: 'جرقه آتش', color: Color(0xADFB923C), reqMedals: 3),
-  TrailSkin(id: 'cyan', name: 'رد لیزر آبی', color: Color(0xAD38BDF8), reqMedals: 6),
-  TrailSkin(id: 'emerald', name: 'رد نئون سبز', color: Color(0xAD34D399), reqMedals: 10),
-  TrailSkin(id: 'violet', name: 'پلاسمای بنفش', color: Color(0xADC084FC), reqMedals: 14),
-  TrailSkin(id: 'gold', name: 'گرد طلا', color: Color(0xBFFBBF24), reqMedals: 18),
+  TrailSkin(id: 'ember', name: 'جرقه آتش', color: Color(0xADFB923C), reqMedals: 0),
+  TrailSkin(id: 'cyan', name: 'رد لیزر آبی', color: Color(0xAD38BDF8), reqMedals: 0),
+  TrailSkin(id: 'emerald', name: 'رد نئون سبز', color: Color(0xAD34D399), reqMedals: 0),
+  TrailSkin(id: 'violet', name: 'پلاسمای بنفش', color: Color(0xADC084FC), reqMedals: 0),
+  TrailSkin(id: 'gold', name: 'گرد طلا', color: Color(0xBFFBBF24), reqMedals: 0),
 ];
 
 const List<TrackConfig> kCampaignStages = [

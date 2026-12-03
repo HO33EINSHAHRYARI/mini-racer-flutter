@@ -407,9 +407,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
                       Row(
                         children: [
                           _hudIconBtn(Icons.menu_rounded, () => Navigator.pop(context)),
@@ -494,6 +497,52 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Builder(builder: (_) {
+                    final playerProg = track.pts.isEmpty ? 0.0 : (prevIdx / track.pts.length).clamp(0.0, 1.0);
+                    final ghostMs = activeGhost?.timeMs;
+                    final ghostProg = (ghostMs != null && ghostMs > 0) ? (raceElapsedMs / ghostMs).clamp(0.0, 1.0) : null;
+                    return Container(
+                      height: 6,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: const Color(0x88141418),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: const Color(0x22FFFFFF), width: 0.6),
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, c) => Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 80),
+                              width: c.maxWidth * playerProg,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFFA78BFA)]),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                            ),
+                            if (ghostProg != null)
+                              Positioned(
+                                left: (c.maxWidth * ghostProg - 4).clamp(0.0, c.maxWidth - 8),
+                                top: -1.5,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xFF06B6D4),
+                                    border: Border.all(color: Colors.white, width: 1),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                     ],
                   ),
                   Row(

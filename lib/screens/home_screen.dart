@@ -777,6 +777,60 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+        const SizedBox(height: 16),
+        const Text('افکت دود و رد دریفت', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+        const SizedBox(height: 8),
+        AdaptiveLiquidGlassLayer(
+          settings: const LiquidGlassSettings(
+            thickness: 14,
+            glassColor: Color(0x2A23232E),
+            lightIntensity: 1.5,
+            ambientStrength: 0.45,
+            saturation: 1.25,
+          ),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: kTrailSkins.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1.45),
+            itemBuilder: (_, i) {
+              final tr = kTrailSkins[i];
+              final selected = _selectedTrailId == tr.id;
+              return GestureDetector(
+                onTap: () {
+                  setState(() => _selectedTrailId = tr.id);
+                  _savePrefs();
+                },
+                child: GlassContainer.card(
+                  padding: const EdgeInsets.all(8),
+                  shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tr.color,
+                          border: Border.all(color: selected ? const Color(0xFFA78BFA) : Colors.white38, width: selected ? 2.2 : 1),
+                          boxShadow: [BoxShadow(color: tr.color.withValues(alpha: 0.55), blurRadius: 10)],
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        tr.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: selected ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ],
     );
   }
