@@ -362,7 +362,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     onPointerDown: (_) => setState(() => leftHeld = true),
                     onPointerUp: (_) => setState(() => leftHeld = false),
                     onPointerCancel: (_) => setState(() => leftHeld = false),
-                    child: const SizedBox.expand(),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 90),
+                        width: 44,
+                        decoration: BoxDecoration(
+                          gradient: leftHeld
+                              ? LinearGradient(colors: [const Color(0xFF7C3AED).withValues(alpha: 0.18), Colors.transparent])
+                              : null,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 Expanded(
@@ -371,7 +382,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     onPointerDown: (_) => setState(() => rightHeld = true),
                     onPointerUp: (_) => setState(() => rightHeld = false),
                     onPointerCancel: (_) => setState(() => rightHeld = false),
-                    child: const SizedBox.expand(),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 90),
+                        width: 44,
+                        decoration: BoxDecoration(
+                          gradient: rightHeld
+                              ? LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [const Color(0xFF7C3AED).withValues(alpha: 0.18), Colors.transparent])
+                              : null,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
