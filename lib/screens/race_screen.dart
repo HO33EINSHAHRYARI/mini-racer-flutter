@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
+import '../services/sound_service.dart';
 import '../engine/track_builder.dart';
 import '../engine/race_painter.dart';
 
@@ -30,6 +31,7 @@ class RaceScreen extends StatefulWidget {
 class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMixin {
   late BuiltTrack track;
   late Ticker _ticker;
+  final SoundService _sound = SoundService();
   Duration _lastTick = Duration.zero;
 
   double carX = 0, carY = 0, carVx = 0, carVy = 0, carAngle = 0, carSpeed = 0;
@@ -58,6 +60,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    _sound.init();
     track = buildTrack(widget.config);
     _resetRace();
     _loadGhost();
@@ -117,10 +120,13 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       if (sec != lastBeepSec && sec >= 1 && sec <= 3) {
         lastBeepSec = sec;
         HapticFeedback.lightImpact();
+        _sound.playBeep();
       }
       if (countdownTimer <= 0) {
         racePhase = 'racing';
         HapticFeedback.mediumImpact();
+        _sound.playGo();
+        _sound.startEngine();
       }
       setState(() {});
       return;
@@ -185,6 +191,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         wallHitCooldown = 0.55;
         camShake = min(6.0, camShake + 3.5);
         HapticFeedback.heavyImpact();
+        _sound.playBump();
       }
     }
     wasTouchingWall = touchingWall;
@@ -261,6 +268,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     camX += (lookX - camX) * min(1.0, dt * 8.5);
     camY += (lookY - camY) * min(1.0, dt * 8.5);
     camShake = max(0.0, camShake - dt * 22);
+    _sound.updateEngine(carSpeed);
 
     setState(() {});
   }
@@ -270,6 +278,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     leftHeld = false;
     rightHeld = false;
     HapticFeedback.mediumImpact();
+    _sound.stopEngine();
+    _sound.playFinish();
 
     final finalMs = raceElapsedMs.round();
     int medals = 0;
@@ -298,6 +308,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   @override
   void dispose() {
     _ticker.dispose();
+    _sound.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
@@ -395,7 +406,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                         children: [
                           _hudIconBtn(Icons.menu_rounded, () => Navigator.pop(context)),
                           const SizedBox(width: 8),
-                          _hudIconBtn(Icons.refresh_rounded, () => setState(_resetRace)),
+                          _hudIconBtn(Icons.refresh_rounded, () {
+                            _sound.stopEngine();
+                            setState(_resetRace);
+                          }),
+                          const SizedBox(width: 8),
+                          _hudIconBtn(_sound.enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, () {
+                            setState(() => _sound.toggle());
+                          }),
                         ],
                       ),
                       Container(
