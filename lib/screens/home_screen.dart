@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
@@ -383,22 +384,63 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 16),
         const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 13)),
         const SizedBox(height: 10),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: 6,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.45,
-          ),
-          itemBuilder: (_, i) {
-            final cfg = getDailyConfig(i + 1);
-            final built = buildTrack(cfg);
-            final bt = _bestTimes[cfg.id];
-            return _stageCard(cfg, built, bt, true);
-          },
+        Stack(
+          children: [
+            Positioned(
+              top: 24,
+              right: 20,
+              child: Container(
+                width: 150,
+                height: 150,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [Color(0x557C3AED), Color(0x007C3AED)],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 16,
+              left: 20,
+              child: Container(
+                width: 160,
+                height: 160,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [Color(0x4406B6D4), Color(0x0006B6D4)],
+                  ),
+                ),
+              ),
+            ),
+            AdaptiveLiquidGlassLayer(
+              settings: const LiquidGlassSettings(
+                thickness: 14,
+                glassColor: Color(0x2A23232E),
+                lightIntensity: 1.5,
+                ambientStrength: 0.45,
+                saturation: 1.25,
+              ),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: 6,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.38,
+                ),
+                itemBuilder: (_, i) {
+                  final cfg = getDailyConfig(i + 1);
+                  final built = buildTrack(cfg);
+                  final bt = _bestTimes[cfg.id];
+                  return _stageCard(cfg, built, bt, true);
+                },
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -426,22 +468,31 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: kCampaignStages.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.45,
+        AdaptiveLiquidGlassLayer(
+          settings: const LiquidGlassSettings(
+            thickness: 14,
+            glassColor: Color(0x2A23232E),
+            lightIntensity: 1.5,
+            ambientStrength: 0.45,
+            saturation: 1.25,
           ),
-          itemBuilder: (_, i) {
-            final st = kCampaignStages[i];
-            final unlocked = i == 0 || (_medals[kCampaignStages[i - 1].id] ?? 0) >= 1;
-            final built = buildTrack(st);
-            return _stageCard(st, built, _bestTimes[st.id], unlocked);
-          },
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: kCampaignStages.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.38,
+            ),
+            itemBuilder: (_, i) {
+              final st = kCampaignStages[i];
+              final unlocked = i == 0 || (_medals[kCampaignStages[i - 1].id] ?? 0) >= 1;
+              final built = buildTrack(st);
+              return _stageCard(st, built, _bestTimes[st.id], unlocked);
+            },
+          ),
         ),
       ],
     );
@@ -454,14 +505,9 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: unlocked ? () => _startTrack(cfg) : null,
       child: Opacity(
         opacity: unlocked ? 1.0 : 0.45,
-        child: Container(
+        child: GlassContainer.card(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF1A1A1A), Color(0xFF1A1A1A)]),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF2C2C2E)),
-            boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 4))],
-          ),
+          shape: const LiquidRoundedSuperellipse(borderRadius: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -470,19 +516,46 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(color: envCol.withOpacity(0.16), borderRadius: BorderRadius.circular(7)),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: envCol.withOpacity(0.18),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: envCol.withOpacity(0.45), width: 1),
+                    ),
                     child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 10, fontWeight: FontWeight.w800)),
                   ),
-                  SizedBox(width: 34, height: 34, child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol))),
+                  Container(
+                    width: 38,
+                    height: 38,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: const Color(0x660D0D0D),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: envCol.withOpacity(0.30)),
+                    ),
+                    child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+                  ),
                 ],
               ),
               Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(unlocked ? 'آماده' : 'قفل', style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11)),
-                  Text(bestMs != null ? formatTime(bestMs) : '--:--.--', style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w700, fontSize: 11)),
+                  Row(
+                    children: [
+                      Icon(unlocked ? Icons.play_circle_fill_rounded : Icons.lock_rounded, size: 14, color: unlocked ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93)),
+                      const SizedBox(width: 4),
+                      Text(unlocked ? 'آماده' : 'قفل', style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: bestMs != null ? const Color(0x2234D399) : const Color(0x18FFFFFF),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(bestMs != null ? formatTime(bestMs) : '--:--.--', style: TextStyle(color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 10)),
+                  ),
                 ],
               ),
             ],
