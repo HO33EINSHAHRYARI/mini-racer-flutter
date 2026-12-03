@@ -14,8 +14,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _heroCtrl;
+class _HomeScreenState extends State<HomeScreen> {
   int _tabIndex = 0; // 0: Daily, 1: Campaign, 2: Garage, 3: Leaderboard
   String _playerName = 'راننده_${100 + Random().nextInt(899)}';
   String _selectedCarId = 'crimson';
@@ -32,7 +31,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _heroCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat(reverse: true);
     _lbTrackId = getDailyConfig(0).id;
     _loadPrefs();
     _loadDailyTop();
@@ -40,7 +38,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
-    _heroCtrl.dispose();
     _nameCtrl.dispose();
     super.dispose();
   }
@@ -318,76 +315,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        // Animated Hero Car Banner
-        AnimatedBuilder(
-          animation: _heroCtrl,
-          builder: (context, child) {
-            final t = Curves.easeInOut.transform(_heroCtrl.value);
-            return Container(
-              height: 158,
-              margin: const EdgeInsets.only(bottom: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0D0D0D),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Color.lerp(const Color(0xFF00E5FF), const Color(0xFF7C3AED), t)!, width: 2),
-                boxShadow: [
-                  BoxShadow(color: const Color(0x4400E5FF), blurRadius: 18 + t * 8, offset: const Offset(0, 6)),
-                  const BoxShadow(color: Color(0x557C3AED), blurRadius: 14, offset: Offset(0, 8)),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Transform.translate(
-                      offset: Offset(0, -4 + t * 8),
-                      child: Transform.scale(
-                        scale: 1.04 + t * 0.03,
-                        child: Image.asset('assets/images/hero_car.jpg', fit: BoxFit.cover),
-                      ),
-                    ),
-                    Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x22000000), Color(0xCC070A12)],
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      right: 14,
-                      bottom: 12,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xCC7C3AED),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFA78BFA), width: 1),
-                            ),
-                            child: const Text('TURBO ARCADE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text('آماده رقابت سرعتی!', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
-                        ],
-                      ),
-                    ),
-                    const Positioned(
-                      left: 14,
-                      top: 12,
-                      child: Icon(Icons.bolt_rounded, color: Color(0xFF00E5FF), size: 26),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
