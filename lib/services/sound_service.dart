@@ -39,7 +39,7 @@ class SoundService {
     if (!enabled || !_ready || _engineHandle == null) return;
     final ratio = (speed / 600.0).clamp(0.0, 1.0);
     final curved = ratio * ratio * 0.35 + ratio * 0.65;
-    _soloud.setRelativePlaySpeed(_engineHandle!, 0.62 + curved * 1.15);
+    _soloud.setRelativePlaySpeed(_engineHandle!, 0.75 + curved * 0.70);
     _soloud.setVolume(_engineHandle!, 0.10 + curved * 0.26);
   }
 
