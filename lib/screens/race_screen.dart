@@ -242,11 +242,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     if ((drifting && onRoad) || isDirt) {
       if (prevRearL != null && prevRearR != null) {
-        final isSmoke = widget.trailSkin.id == 'smoke';
-        final segCol = isSmoke ? const Color(0xFF0A0C12) : widget.trailSkin.color;
-        final a = isSmoke ? (isDirt ? 0.22 : 0.36) : (drifting ? 0.62 : 0.25);
-        skidSegments.add(SkidSegment(prevRearL!.dx, prevRearL!.dy, rL.dx, rL.dy, a, color: segCol));
-        skidSegments.add(SkidSegment(prevRearR!.dx, prevRearR!.dy, rR.dx, rR.dy, a, color: segCol));
+        final a = isDirt ? 0.18 : 0.34;
+        skidSegments.add(SkidSegment(prevRearL!.dx, prevRearL!.dy, rL.dx, rL.dy, a));
+        skidSegments.add(SkidSegment(prevRearR!.dx, prevRearR!.dy, rR.dx, rR.dy, a));
         if (skidSegments.length > 420) skidSegments.removeRange(0, 2);
       }
       prevRearL = rL;
@@ -258,20 +256,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final rng = Random();
     if (drifting) {
-      if (rng.nextDouble() < 0.85) {
-        final pCol = !onRoad ? const Color(0xFF86EFAC) : widget.trailSkin.color;
-        for (final pos in [rL, rR]) {
-          particles.add(RaceParticle(
-            x: pos.dx + (rng.nextDouble() - 0.5) * 5,
-            y: pos.dy + (rng.nextDouble() - 0.5) * 5,
-            vx: -carVx * 0.14 + (rng.nextDouble() - 0.5) * 42,
-            vy: -carVy * 0.14 + (rng.nextDouble() - 0.5) * 42,
-            life: 0.46,
-            maxLife: 0.46,
-            size: 3.8 + rng.nextDouble() * 4.2,
-            color: pCol,
-          ));
-        }
+      if (rng.nextDouble() < 0.72) {
+        final pCol = !onRoad ? const Color(0xFF86EFAC) : const Color(0x73E2E8F0);
+        particles.add(RaceParticle(
+          x: rearX + (rng.nextDouble() - 0.5) * 12,
+          y: rearY + (rng.nextDouble() - 0.5) * 12,
+          vx: -carVx * 0.12 + (rng.nextDouble() - 0.5) * 35,
+          vy: -carVy * 0.12 + (rng.nextDouble() - 0.5) * 35,
+          life: 0.42,
+          maxLife: 0.42,
+          size: 4 + rng.nextDouble() * 4.5,
+          color: pCol,
+        ));
       }
     }
 
