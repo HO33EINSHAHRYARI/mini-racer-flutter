@@ -10,9 +10,10 @@ final Map<String, ui.Image> carSpriteCache = {};
 
 Future<void> preloadCarSprites() async {
   for (final sk in kCarSkins) {
-    if (carSpriteCache.containsKey(sk.id)) continue;
+    final asset = sk.topAsset;
+    if (asset == null || carSpriteCache.containsKey(sk.id)) continue;
     try {
-      final data = await rootBundle.load(sk.topAsset);
+      final data = await rootBundle.load(asset);
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       final frame = await codec.getNextFrame();
       carSpriteCache[sk.id] = frame.image;
@@ -76,8 +77,9 @@ void drawOpenWheelCar(
       canvas.drawOval(Rect.fromCenter(center: Offset(-22.0 - fLen * 0.4, 0), width: fLen, height: 7.0), fPaint);
     }
     canvas.rotate(pi / 2);
+    final sz = 72.0 * skin.topScale;
     final src = Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble());
-    final dst = Rect.fromCenter(center: Offset.zero, width: 72, height: 72);
+    final dst = Rect.fromCenter(center: Offset.zero, width: sz, height: sz);
     canvas.drawImageRect(
       sprite,
       src,

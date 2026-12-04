@@ -2363,10 +2363,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(13),
-                  child: Transform.scale(
-                    scale: 1.58,
-                    child: Image.asset(curCar.isoAsset, fit: BoxFit.contain),
-                  ),
+                  child: curCar.isoAsset != null
+                      ? Transform.scale(
+                          scale: curCar.isoScale,
+                          child: Image.asset(curCar.isoAsset!, fit: BoxFit.contain),
+                        )
+                      : CustomPaint(painter: _SingleCarPainter(curCar)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -2454,10 +2456,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           width: 126,
                           height: 74,
                           child: ClipRect(
-                            child: Transform.scale(
-                              scale: 1.55,
-                              child: Image.asset(sk.isoAsset, fit: BoxFit.contain),
-                            ),
+                            child: sk.isoAsset != null
+                                ? Transform.scale(
+                                    scale: sk.isoScale,
+                                    child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                                  )
+                                : CustomPaint(painter: _SingleCarPainter(sk)),
                           ),
                         ),
                         const SizedBox(height: 5),
