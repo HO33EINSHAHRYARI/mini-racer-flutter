@@ -1025,19 +1025,36 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
         const SizedBox(height: 10),
 
-        // Horizontal Carousel Cards
-        SizedBox(
-          height: 126,
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            scrollDirection: Axis.horizontal,
-            itemCount: modes.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (_, i) {
-              final cfg = modes[i];
-              final built = buildTrack(cfg);
-              return _suggestedTrackCard(cfg, built, _bestTimes[cfg.id]);
-            },
+        // 2x2 Suggested Tracks Grid (all 4 tracks visible without horizontal scroll)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Column(
+            children: [
+              for (int r = 0; r < modes.length; r += 2) ...[
+                if (r > 0) const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _suggestedTrackCard(
+                        modes[r],
+                        buildTrack(modes[r]),
+                        _bestTimes[modes[r].id],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: (r + 1 < modes.length)
+                          ? _suggestedTrackCard(
+                              modes[r + 1],
+                              buildTrack(modes[r + 1]),
+                              _bestTimes[modes[r + 1].id],
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ],
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -1134,7 +1151,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return GestureDetector(
       onTap: () => _startTrack(cfg),
       child: Container(
-        width: 174,
+        height: 122,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: const Color(0x33A78BFA), width: 1.1),

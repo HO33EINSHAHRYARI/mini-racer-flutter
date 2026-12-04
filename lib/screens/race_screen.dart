@@ -189,8 +189,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     nearestIdx = near.idx;
 
     final halfRoad = track.config.roadWidth * 0.5;
-    final wallLimit = halfRoad + 26;
-    onRoad = near.dist <= halfRoad + 4;
+    final wallLimit = halfRoad + 4;
+    onRoad = near.dist <= halfRoad + 2;
 
     if (wallHitCooldown > 0) wallHitCooldown -= dt;
     final touchingWall = near.dist > wallLimit;
