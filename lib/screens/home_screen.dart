@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
+import '../services/sound_service.dart';
 import '../engine/track_builder.dart';
 import '../engine/race_painter.dart';
 import 'race_screen.dart';
@@ -17,7 +18,9 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _bgCtrl;
+  final SoundService _uiSound = SoundService();
   int _tabIndex = 0; // 0: Daily, 1: Campaign, 2: Garage, 3: Leaderboard
   String _playerName = 'راننده_${100 + Random().nextInt(899)}';
   String _selectedCarId = 'crimson';
@@ -40,6 +43,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _bgCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 7))..repeat();
+    _uiSound.init();
     _lbTrackId = getDailyConfig(0).id;
     _loadPrefs();
     _loadDailyTop();
@@ -47,6 +52,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _bgCtrl.dispose();
+    _uiSound.dispose();
     _nameCtrl.dispose();
     super.dispose();
   }
@@ -458,6 +465,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _startTrack(TrackConfig cfg) {
+    _uiSound.playClick();
     final car = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     final trail = kTrailSkins.firstWhere((t) => t.id == _selectedTrailId, orElse: () => kTrailSkins.first);
     Navigator.push(
@@ -513,7 +521,17 @@ class _HomeScreenState extends State<HomeScreen> {
         textDirection: TextDirection.rtl,
         child: Scaffold(
         backgroundColor: const Color(0xFF0D0D0D),
-        body: Column(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _bgCtrl,
+                  builder: (_, __) => CustomPaint(painter: _RacingBgPainter(_bgCtrl.value)),
+                ),
+              ),
+            ),
+            Column(
           children: [
             // Glassmorphic Top App Header (top & side edges clipped off-screen, only bottom corners rounded)
             SizedBox(
@@ -694,6 +712,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+          ],
+        ),
       ),
     ),
     );
@@ -704,6 +724,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () {
+          _uiSound.playClick();
           setState(() => _tabIndex = idx);
           if (idx == 3) _loadLeaderboard(_lbTrackId);
         },
@@ -737,6 +758,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildDailyTab() {
     final todayCfg = getDailyConfig(0);
     final todayBuilt = buildTrack(todayCfg);
+    final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
@@ -832,20 +854,83 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  AnimatedBuilder(
+                    animation: _bgCtrl,
+                    builder: (_, __) {
+                      final dy = sin(_bgCtrl.value * pi * 2 * 2) * 1.8;
+                      return Transform.translate(
+                        offset: Offset(0, dy),
+                        child: Container(
+                          width: 58,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0x880D0D0D),
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: curCar.color.withValues(alpha: 0.45)),
+                            boxShadow: [BoxShadow(color: curCar.color.withValues(alpha: 0.25), blurRadius: 10)],
+                          ),
+                          child: CustomPaint(painter: _SingleCarPainter(curCar)),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7C3AED),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  onPressed: () => _startTrack(todayCfg),
-                  child: const Text('شروع مسابقه امروز', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+              GestureDetector(
+                onTap: () => _startTrack(todayCfg),
+                child: AnimatedBuilder(
+                  animation: _bgCtrl,
+                  builder: (_, __) {
+                    final sheen = (_bgCtrl.value * 2.2) % 2.2 - 0.6;
+                    return Container(
+                      width: double.infinity,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+                        ),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: const Color(0xAAA78BFA), width: 1.2),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x667C3AED), blurRadius: 16, offset: Offset(0, 4)),
+                          BoxShadow(color: Color(0xFF4C1D95), blurRadius: 0, offset: Offset(0, 3)),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned.fill(
+                              child: FractionallySizedBox(
+                                widthFactor: 0.45,
+                                alignment: Alignment(sheen * 2 - 1, 0),
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [Colors.transparent, Color(0x33FFFFFF), Colors.transparent],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
+                                SizedBox(width: 6),
+                                Text('شروع مسابقه امروز', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -1463,6 +1548,42 @@ class _SingleCarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SingleCarPainter oldDelegate) => oldDelegate.skin.id != skin.id;
+}
+
+class _RacingBgPainter extends CustomPainter {
+  final double phase;
+  _RacingBgPainter(this.phase);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Subtle diagonal asphalt speed streaks
+    final linePaint = Paint()
+      ..color = const Color(0x0F7C3AED)
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+
+    for (int i = 0; i < 12; i++) {
+      final t = (phase + i / 12.0) % 1.0;
+      final y = t * (size.height + 120) - 60;
+      final x = (i * 47.0) % size.width;
+      canvas.drawLine(Offset(x, y), Offset(x - 28, y + 64), linePaint);
+    }
+
+    final cyanPaint = Paint()
+      ..color = const Color(0x0B06B6D4)
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+
+    for (int i = 0; i < 8; i++) {
+      final t = (phase * 1.4 + i / 8.0) % 1.0;
+      final y = t * (size.height + 100) - 50;
+      final x = ((i * 73.0) + 30) % size.width;
+      canvas.drawLine(Offset(x, y), Offset(x - 20, y + 48), cyanPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RacingBgPainter oldDelegate) => oldDelegate.phase != phase;
 }
 
 class _StaticGlassLayer extends StatelessWidget {

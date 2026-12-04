@@ -7,6 +7,7 @@ class SoundService {
   AudioSource? _goSrc;
   AudioSource? _bumpSrc;
   AudioSource? _finishSrc;
+  AudioSource? _clickSrc;
   SoundHandle? _engineHandle;
 
   bool enabled = true;
@@ -23,6 +24,7 @@ class SoundService {
       _goSrc = await _soloud.loadAsset('assets/audio/go.wav');
       _bumpSrc = await _soloud.loadAsset('assets/audio/bump.wav');
       _finishSrc = await _soloud.loadAsset('assets/audio/finish.wav');
+      _clickSrc = await _soloud.loadAsset('assets/audio/click.wav');
       _ready = true;
     } catch (_) {}
   }
@@ -73,6 +75,12 @@ class SoundService {
   void playFinish() {
     if (enabled && _ready && _finishSrc != null) {
       _soloud.play(_finishSrc!, volume: 0.75);
+    }
+  }
+
+  void playClick() {
+    if (enabled && _ready && _clickSrc != null) {
+      _soloud.play(_clickSrc!, volume: 0.45);
     }
   }
 
