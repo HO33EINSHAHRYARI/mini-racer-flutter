@@ -526,7 +526,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-        backgroundColor: const Color(0xFF0D0D0D),
+        backgroundColor: const Color(0xFF0A0812),
         body: Stack(
           children: [
             Positioned.fill(
@@ -539,118 +539,143 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             Column(
           children: [
-            // Glassmorphic Top App Header (top & side edges clipped off-screen, only bottom corners rounded)
-            SizedBox(
-              height: MediaQuery.of(context).padding.top + 60,
-              width: double.infinity,
-              child: Stack(
-                clipBehavior: Clip.hardEdge,
-                children: [
-                  Positioned(
-                    top: -26,
-                    left: -2,
-                    right: -2,
-                    bottom: 0,
-                    child: _StaticGlassCard(
-                      
-                      
-                      padding: EdgeInsets.only(
-                        top: MediaQuery.of(context).padding.top + 36,
-                        left: 16,
-                        right: 16,
-                        bottom: 12,
-                      ),
-                      radius: 24,
-                      child: Row(
+            // Mockup-Style Top App Header (Profile + Lv bar | Medals + Settings)
+            Padding(
+              padding: EdgeInsets.only(
+                top: MediaQuery.of(context).padding.top + 8,
+                left: 14,
+                right: 14,
+                bottom: 6,
+              ),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xAAA78BFA), width: 1.2),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x667C3AED), blurRadius: 12, offset: Offset(0, 4)),
-                            BoxShadow(color: Color(0xFF4C1D95), blurRadius: 0, offset: Offset(0, 3)),
-                          ],
-                        ),
-                        child: const Icon(Icons.sports_motorsports_rounded, color: Colors.white, size: 20),
+                  // Profile Pill with Lv & XP bar
+                  GestureDetector(
+                    onTap: () {
+                      _uiSound.playClick();
+                      _openProfileSheet();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC161324),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: const Color(0x33A78BFA), width: 1.1),
                       ),
-                      const SizedBox(width: 10),
-                      const Text('Mini Racer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Container(
-                        height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0x30FBBF24), Color(0x14F59E0B)]),
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: const Color(0x66FBBF24)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 16),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$_totalMedals',
-                              style: const TextStyle(
-                                color: Color(0xFFFBBF24),
-                                fontWeight: FontWeight.w900,
-                                fontSize: 13,
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: _openProfileSheet,
-                        child: Container(
-                          height: 36,
-                          padding: const EdgeInsets.symmetric(horizontal: 9),
-                          decoration: BoxDecoration(
-                            color: const Color(0xBB111116),
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(color: const Color(0xFF2C2C2E)),
-                          ),
-                          child: Row(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _avatarCircle(_avatarFor(_playerName), 34, borderColor: const Color(0xAAA78BFA), allowCustomPhoto: true),
+                          const SizedBox(width: 9),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              _avatarCircle(_avatarFor(_playerName), 22, allowCustomPhoto: true),
-                              const SizedBox(width: 6),
                               ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 78),
+                                constraints: const BoxConstraints(maxWidth: 96),
                                 child: Text(
                                   _playerName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.1),
                                 ),
+                              ),
+                              const SizedBox(height: 3),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Lv.${(_totalMedals ~/ 3) + 1}',
+                                    style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 9.5, fontWeight: FontWeight.w800),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    width: 44,
+                                    height: 4.5,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0x33FFFFFF),
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                    child: FractionallySizedBox(
+                                      alignment: Alignment.centerRight,
+                                      widthFactor: ((_totalMedals % 3) + 0.35) / 3.0,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                                          borderRadius: BorderRadius.circular(99),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Medals Pill + Settings Gear
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          _uiSound.playClick();
+                          setState(() => _tabIndex = 1);
+                        },
+                        child: Container(
+                          height: 38,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xCC161324),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: const Color(0x44FBBF24), width: 1.1),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.stars_rounded, color: Color(0xFFFBBF24), size: 18),
+                              const SizedBox(width: 5),
+                              Text(
+                                '$_totalMedals',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 13,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                width: 18,
+                                height: 18,
+                                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF7C3AED)),
+                                child: const Icon(Icons.add_rounded, size: 13, color: Colors.white),
                               ),
                             ],
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () {
+                          _uiSound.playClick();
+                          _openProfileSheet();
+                        },
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xCC161324),
+                            border: Border.all(color: const Color(0x33FFFFFF), width: 1.1),
+                          ),
+                          child: const Icon(Icons.settings_rounded, color: Colors.white70, size: 19),
+                        ),
+                      ),
                     ],
-                  ),
-                ],
-              ),
-            ),
                   ),
                 ],
               ),
@@ -766,158 +791,110 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildDailyTab() {
     final todayCfg = getDailyConfig(0);
-    final todayBuilt = buildTrack(todayCfg);
-    final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
+    final modes = [getWeeklyConfig(), ...kAlwaysOnModes];
+    final topTimeStr = _dailyTopEntry != null ? formatTime(_dailyTopEntry!.timeMs) : '--:--.--';
+    final rankStr = _bestRank != null ? '#$_bestRank' : '#--';
+
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: EdgeInsets.zero,
       children: [
-        Stack(
-          children: [
-            Positioned(
-              top: -10,
-              left: 20,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [Color(0x777C3AED), Color(0x007C3AED)],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -10,
-              right: 20,
-              child: Container(
-                width: 130,
-                height: 130,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [Color(0x6606B6D4), Color(0x0006B6D4)],
-                  ),
-                ),
-              ),
-            ),
-            _StaticGlassCard(
-              padding: const EdgeInsets.all(16),
-              radius: 22,
-              borderColor: const Color(0x88A78BFA),
-              shadows: const [BoxShadow(color: Color(0x307C3AED), blurRadius: 18, offset: Offset(0, 6))],
-              child: Column(
+        // Hero Neon Supercar Showcase
+        SizedBox(
+          height: 224,
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 82,
-                    height: 82,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF131313),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF2C2C2E)),
-                    ),
-                    child: CustomPaint(painter: TrackPreviewPainter(todayBuilt)),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.local_fire_department_rounded, color: Color(0xFFFBBF24), size: 14),
-                            SizedBox(width: 4),
-                            Text('چالش روزانه', style: TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 12)),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(todayCfg.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF131313),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0x5534D399)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (_dailyTopEntry != null) ...[
-                                _avatarCircle(
-                                  _avatarFor(_dailyTopEntry!.player),
-                                  20,
-                                  allowCustomPhoto: _isMe(_dailyTopEntry!.player),
-                                ),
-                                const SizedBox(width: 6),
-                              ],
-                              Flexible(
-                                child: Text(
-                                  _dailyTopEntry != null
-                                      ? 'بهترین رکورد: ${_isMe(_dailyTopEntry!.player) ? _playerName : _dailyTopEntry!.player} (${formatTime(_dailyTopEntry!.timeMs)})'
-                                      : (_dailyTopRecordText ?? 'بهترین رکورد: در حال بررسی...'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Color(0xFF34D399), fontSize: 11, fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  AnimatedBuilder(
-                    animation: _bgCtrl,
-                    builder: (_, __) {
-                      final dy = sin(_bgCtrl.value * pi * 2 * 2) * 2.0;
-                      return Transform.translate(
-                        offset: Offset(0, dy),
-                        child: Container(
-                          width: 46,
-                          height: 58,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [curCar.color.withValues(alpha: 0.28), curCar.color.withValues(alpha: 0.0)],
-                            ),
-                          ),
-                          child: CustomPaint(painter: _SingleCarPainter(curCar, vertical: true)),
-                        ),
-                      );
-                    },
-                  ),
-                ],
+              Positioned.fill(
+                child: Image.asset('assets/images/hero_night.jpg', fit: BoxFit.cover),
               ),
-              const SizedBox(height: 12),
-              GestureDetector(
-                onTap: () => _startTrack(todayCfg),
+              Positioned.fill(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xCC0A0812),
+                        Color(0x220A0812),
+                        Color(0xEE0A0812),
+                      ],
+                      stops: [0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+              // Title & tagline (Top-Right in RTL)
+              Positioned(
+                top: 8,
+                right: 16,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RichText(
+                      text: const TextSpan(
+                        children: [
+                          TextSpan(
+                            text: 'Mini ',
+                            style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic),
+                          ),
+                          TextSpan(
+                            text: 'Racer',
+                            style: TextStyle(color: Color(0xFFC084FC), fontSize: 28, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Text(
+                      'مسابقه بده • رکورد بزن • پیشرفت کن',
+                      style: TextStyle(color: Color(0xBBE2E8F0), fontSize: 10.5, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+              // Floating Record & Rank Pills (Left in RTL)
+              Positioned(
+                left: 14,
+                bottom: 24,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    _heroStatPill('بهترین رکورد', topTimeStr, Icons.emoji_events_rounded, const Color(0xFFFBBF24)),
+                    const SizedBox(height: 8),
+                    _heroStatPill('رتبه شما', rankStr, Icons.bar_chart_rounded, const Color(0xFFC084FC)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Skewed Parallelogram Glowing CTA Button
+        Transform.translate(
+          offset: const Offset(0, -14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 26),
+            child: GestureDetector(
+              onTap: () => _startTrack(todayCfg),
+              child: Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.skewX(-0.22),
                 child: AnimatedBuilder(
                   animation: _bgCtrl,
                   builder: (_, __) {
                     final sheen = (_bgCtrl.value * 2.2) % 2.2 - 0.6;
                     return Container(
-                      width: double.infinity,
-                      height: 48,
+                      height: 52,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+                          colors: [Color(0xFFA855F7), Color(0xFF7C3AED), Color(0xFF6D28D9)],
                         ),
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(color: const Color(0xAAA78BFA), width: 1.2),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xCCE9D5FF), width: 1.4),
                         boxShadow: const [
-                          BoxShadow(color: Color(0x667C3AED), blurRadius: 16, offset: Offset(0, 4)),
-                          BoxShadow(color: Color(0xFF4C1D95), blurRadius: 0, offset: Offset(0, 3)),
+                          BoxShadow(color: Color(0x889333EA), blurRadius: 22, offset: Offset(0, 6)),
                         ],
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(13),
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
@@ -934,13 +911,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 ),
                               ),
                             ),
-                            const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
-                                SizedBox(width: 6),
-                                Text('شروع مسابقه امروز', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
-                              ],
+                            Transform(
+                              alignment: Alignment.center,
+                              transform: Matrix4.skewX(0.22),
+                              child: const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.sports_score_rounded, color: Colors.white, size: 22),
+                                  SizedBox(width: 8),
+                                  Text('شروع مسابقه', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
+                                  SizedBox(width: 6),
+                                  Icon(Icons.chevron_left_rounded, color: Colors.white, size: 22),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -949,36 +932,289 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   },
                 ),
               ),
+            ),
+          ),
+        ),
+
+        // 3 Quick-Action Glass Cards Row
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: _quickActionCard(
+                  icon: Icons.calendar_month_rounded,
+                  iconColor: Colors.white,
+                  title: 'چالش روزانه',
+                  subtitle: 'پیست امروز',
+                  badge: '1',
+                  onTap: () => _startTrack(todayCfg),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _quickActionCard(
+                  icon: Icons.emoji_events_rounded,
+                  iconColor: const Color(0xFFFBBF24),
+                  title: 'مسابقات لیگ',
+                  subtitle: 'جدول رکوردها',
+                  onTap: () {
+                    _uiSound.playClick();
+                    setState(() => _tabIndex = 3);
+                    _loadLeaderboard(_lbTrackId);
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _quickActionCard(
+                  icon: Icons.directions_car_rounded,
+                  iconColor: const Color(0xFFA855F7),
+                  title: 'گاراژ',
+                  subtitle: 'ماشین‌های شما',
+                  onTap: () {
+                    _uiSound.playClick();
+                    setState(() => _tabIndex = 2);
+                  },
+                ),
+              ),
             ],
           ),
         ),
-          ],
+
+        const SizedBox(height: 16),
+
+        // Suggested Tracks Horizontal Carousel Header
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 18),
+                  SizedBox(width: 5),
+                  Text('پیست‌های پیشنهادی', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
+                ],
+              ),
+              GestureDetector(
+                onTap: () {
+                  _uiSound.playClick();
+                  setState(() => _tabIndex = 1);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1A162B),
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: const Color(0x44A78BFA)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('مشاهده همه', style: TextStyle(color: Color(0xFFC084FC), fontSize: 10.5, fontWeight: FontWeight.w800)),
+                      SizedBox(width: 2),
+                      Icon(Icons.chevron_left_rounded, size: 14, color: Color(0xFFC084FC)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        const Text('چالش هفته و پیست‌های دائمی', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 12)),
-        const SizedBox(height: 8),
-        Builder(builder: (_) {
-          final modes = [getWeeklyConfig(), ...kAlwaysOnModes];
-          return GridView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+
+        const SizedBox(height: 10),
+
+        // Horizontal Carousel Cards
+        SizedBox(
+          height: 126,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            scrollDirection: Axis.horizontal,
             itemCount: modes.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 1.35,
-            ),
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
             itemBuilder: (_, i) {
               final cfg = modes[i];
               final built = buildTrack(cfg);
-              final bt = _bestTimes[cfg.id];
-              return _stageCard(cfg, built, bt, true);
+              return _suggestedTrackCard(cfg, built, _bestTimes[cfg.id]);
             },
-          );
-        }),
+          ),
+        ),
+        const SizedBox(height: 12),
       ],
+    );
+  }
+
+  Widget _heroStatPill(String label, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xCC161324),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x44A78BFA), width: 1),
+        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 12)],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.w700)),
+              Text(
+                value,
+                style: TextStyle(
+                  color: color == const Color(0xFFFBBF24) ? Colors.white : color,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickActionCard({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    String? badge,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+        decoration: BoxDecoration(
+          color: const Color(0xFF151221),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0x33A78BFA), width: 1),
+          boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(0, 4))],
+        ),
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(icon, color: iconColor, size: 22),
+                if (badge != null)
+                  Positioned(
+                    top: -4,
+                    right: -7,
+                    child: Container(
+                      width: 15,
+                      height: 15,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFEF4444)),
+                      child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 2),
+            Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 9.5, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _suggestedTrackCard(TrackConfig cfg, BuiltTrack built, int? bestMs) {
+    final envCol = cfg.env == 'dirt' ? const Color(0xFFFBBF24) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
+    final diffLabel = cfg.complexity >= 0.42 ? 'سخت' : (cfg.complexity >= 0.34 ? 'متوسط' : 'آسان');
+    final stars = cfg.complexity >= 0.42 ? 4 : (cfg.complexity >= 0.34 ? 3 : 2);
+    return GestureDetector(
+      onTap: () => _startTrack(cfg),
+      child: Container(
+        width: 174,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0x33A78BFA), width: 1.1),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [envCol.withValues(alpha: 0.24), const Color(0xFF151221), const Color(0xFF0E0B16)],
+          ),
+          boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, 4))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(17),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 36),
+                  child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                left: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC161324),
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: envCol.withValues(alpha: 0.55)),
+                  ),
+                  child: Text(diffLabel, style: TextStyle(color: envCol, fontSize: 9, fontWeight: FontWeight.w800)),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(10, 14, 10, 8),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Color(0xEE0C0914)],
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+                      const SizedBox(height: 3),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: List.generate(
+                              5,
+                              (i) => Icon(Icons.star_rounded, size: 11, color: i < stars ? const Color(0xFFFBBF24) : const Color(0x33FFFFFF)),
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              const Icon(Icons.timer_outlined, size: 11, color: Color(0xFF94A3B8)),
+                              const SizedBox(width: 3),
+                              Text(
+                                bestMs != null ? formatTime(bestMs) : '--:--.--',
+                                style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()]),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
