@@ -505,41 +505,95 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     final ghostMs = activeGhost?.timeMs;
                     final ghostProg = (ghostMs != null && ghostMs > 0) ? (raceElapsedMs / ghostMs).clamp(0.0, 1.0) : null;
                     return Container(
-                      height: 6,
-                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0x88141418),
-                        borderRadius: BorderRadius.circular(99),
-                        border: Border.all(color: const Color(0x22FFFFFF), width: 0.6),
+                        color: const Color(0xBB141418),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0x28FFFFFF), width: 0.8),
                       ),
-                      child: LayoutBuilder(
-                        builder: (context, c) => Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 80),
-                              width: c.maxWidth * playerProg,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFFA78BFA)]),
-                                borderRadius: BorderRadius.circular(99),
-                              ),
+                      child: Row(
+                        children: [
+                          Text(
+                            '${(playerProg * 100).round()}%',
+                            style: const TextStyle(
+                              color: Color(0xFFA78BFA),
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w900,
+                              fontFeatures: [FontFeature.tabularFigures()],
                             ),
-                            if (ghostProg != null)
-                              Positioned(
-                                left: (c.maxWidth * ghostProg - 4).clamp(0.0, c.maxWidth - 8),
-                                top: -1.5,
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: const Color(0xFF06B6D4),
-                                    border: Border.all(color: Colors.white, width: 1),
-                                  ),
+                          ),
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: SizedBox(
+                              height: 12,
+                              child: LayoutBuilder(
+                                builder: (context, c) => Stack(
+                                  alignment: Alignment.centerLeft,
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    // Track rail
+                                    Container(
+                                      height: 4.5,
+                                      width: c.maxWidth,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0x33FFFFFF),
+                                        borderRadius: BorderRadius.circular(99),
+                                      ),
+                                    ),
+                                    // Sector ticks (25%, 50%, 75%)
+                                    for (final s in [0.25, 0.50, 0.75])
+                                      Positioned(
+                                        left: c.maxWidth * s - 0.5,
+                                        child: Container(width: 1, height: 7, color: const Color(0x44FFFFFF)),
+                                      ),
+                                    // Player filled progress
+                                    AnimatedContainer(
+                                      duration: const Duration(milliseconds: 80),
+                                      height: 4.5,
+                                      width: c.maxWidth * playerProg,
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(colors: [Color(0xFF5B21B6), Color(0xFFA78BFA)]),
+                                        borderRadius: BorderRadius.circular(99),
+                                        boxShadow: const [BoxShadow(color: Color(0x667C3AED), blurRadius: 6)],
+                                      ),
+                                    ),
+                                    // Opponent (ghost) marker
+                                    if (ghostProg != null)
+                                      Positioned(
+                                        left: (c.maxWidth * ghostProg - 4.5).clamp(0.0, c.maxWidth - 9),
+                                        child: Container(
+                                          width: 9,
+                                          height: 9,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: const Color(0xFF06B6D4),
+                                            border: Border.all(color: Colors.white, width: 1.2),
+                                            boxShadow: const [BoxShadow(color: Color(0x8806B6D4), blurRadius: 6)],
+                                          ),
+                                        ),
+                                      ),
+                                    // Player leading marker
+                                    Positioned(
+                                      left: (c.maxWidth * playerProg - 5).clamp(0.0, c.maxWidth - 10),
+                                      child: Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: const Color(0xFF7C3AED),
+                                          border: Border.all(color: Colors.white, width: 1.5),
+                                          boxShadow: const [BoxShadow(color: Color(0xAA7C3AED), blurRadius: 8)],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                          ],
-                        ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.flag_rounded, size: 13, color: Color(0xFFFBBF24)),
+                        ],
                       ),
                     );
                   }),
