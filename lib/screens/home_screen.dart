@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_data.dart';
@@ -2333,6 +2334,61 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
+        // Interactive 3D Showroom Stage (1980s-sports-car.glb)
+        Container(
+          height: 205,
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.center,
+              radius: 0.9,
+              colors: [curCar.color.withValues(alpha: 0.25), const Color(0xFF171226), const Color(0xFF0C0914)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x66A78BFA), width: 1.3),
+            boxShadow: const [
+              BoxShadow(color: Color(0x337C3AED), blurRadius: 18, offset: Offset(0, 4)),
+              BoxShadow(color: Colors.black54, blurRadius: 12, offset: Offset(0, 6)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(19),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: Flutter3DViewer(
+                    src: 'assets/models/1980s-sports-car.glb',
+                    progressBarColor: Color(0xFFA855F7),
+                    enableTouch: true,
+                    activeGestureInterceptor: true,
+                  ),
+                ),
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC161324),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: const Color(0x66A78BFA)),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.view_in_ar_rounded, color: Color(0xFFC084FC), size: 14),
+                          SizedBox(width: 5),
+                          Text('نمای ۳بعدی • با انگشت بچرخانید', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         // Neon Showroom Showcase Card
         Container(
           padding: const EdgeInsets.all(14),
