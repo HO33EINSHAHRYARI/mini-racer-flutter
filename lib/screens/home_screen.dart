@@ -582,49 +582,71 @@ class _HomeScreenState extends State<HomeScreen> {
                     Container(
                       width: double.infinity,
                       height: double.infinity,
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0x770D0D0D),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: envCol.withValues(alpha: 0.30)),
+                        gradient: RadialGradient(
+                          colors: [
+                            envCol.withValues(alpha: 0.16),
+                            const Color(0x990D0D0D),
+                          ],
+                          radius: 0.95,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: envCol.withValues(alpha: 0.35), width: 1.1),
                       ),
                       child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
                     ),
                     Positioned(
-                      top: 4,
-                      right: 4,
+                      top: 5,
+                      right: 5,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: envCol.withValues(alpha: 0.22),
+                          color: const Color(0xCC0D0D0D),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: envCol.withValues(alpha: 0.50), width: 1),
+                          border: Border.all(color: envCol.withValues(alpha: 0.55), width: 0.9),
                         ),
                         child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w800)),
                       ),
                     ),
+                    if (bestMs != null)
+                      const Positioned(
+                        top: 5,
+                        left: 5,
+                        child: Icon(Icons.verified_rounded, size: 13, color: Color(0xFF34D399)),
+                      ),
                   ],
                 ),
               ),
-              const SizedBox(height: 5),
-              Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+              const SizedBox(height: 6),
+              Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12.5)),
+              const SizedBox(height: 3),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
-                      Icon(unlocked ? Icons.play_circle_fill_rounded : Icons.lock_rounded, size: 14, color: unlocked ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93)),
-                      const SizedBox(width: 4),
-                      Text(unlocked ? 'آماده' : 'قفل', style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11, fontWeight: FontWeight.w600)),
+                      Icon(unlocked ? Icons.play_circle_fill_rounded : Icons.lock_rounded, size: 13, color: unlocked ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93)),
+                      const SizedBox(width: 3),
+                      Text(unlocked ? 'آماده' : 'قفل', style: TextStyle(color: unlocked ? const Color(0xFFD4D4D8) : const Color(0xFF8E8E93), fontSize: 10.5, fontWeight: FontWeight.w700)),
                     ],
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: bestMs != null ? const Color(0x2234D399) : const Color(0x18FFFFFF),
+                      color: bestMs != null ? const Color(0x2234D399) : const Color(0x14FFFFFF),
                       borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: bestMs != null ? const Color(0x4434D399) : Colors.transparent, width: 0.8),
                     ),
-                    child: Text(bestMs != null ? formatTime(bestMs) : '--:--.--', style: TextStyle(color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 10)),
+                    child: Text(
+                      bestMs != null ? formatTime(bestMs) : '--:--.--',
+                      style: TextStyle(
+                        color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF8E8E93),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 10,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ],
               ),
