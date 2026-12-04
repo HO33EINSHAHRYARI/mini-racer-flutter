@@ -2696,6 +2696,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               borderRadius: BorderRadius.circular(21),
               child: Stack(
                 children: [
+                  // AAA Showroom diagonal light shafts & subtle floor grid
+                  Positioned.fill(
+                    child: CustomPaint(painter: _ShowroomBgPainter(curCar.color)),
+                  ),
                   // Top glossy 3D highlight rim
                   Positioned(
                     top: 0,
@@ -2752,26 +2756,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
-                  // Active car on the showcase floor
+                  // Active car on the showcase floor with smooth swap animation
                   Positioned(
                     left: 14,
                     top: 16,
                     bottom: 22,
                     width: 154,
                     child: Center(
-                      child: curCar.isoAsset != null
-                          ? Transform.translate(
-                              offset: const Offset(0, -14),
-                              child: Transform.scale(
-                                scale: curCar.isoScale * 1.28,
-                                child: Image.asset(curCar.isoAsset!, fit: BoxFit.contain),
-                              ),
-                            )
-                          : SizedBox(
-                              width: 138,
-                              height: 74,
-                              child: CustomPaint(painter: _SingleCarPainter(curCar)),
-                            ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 280),
+                        switchInCurve: Curves.easeOutBack,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: ScaleTransition(scale: Tween(begin: 0.86, end: 1.0).animate(anim), child: child),
+                        ),
+                        child: KeyedSubtree(
+                          key: ValueKey(curCar.id),
+                          child: curCar.isoAsset != null
+                              ? Transform.translate(
+                                  offset: const Offset(0, -14),
+                                  child: Transform.scale(
+                                    scale: curCar.isoScale * 1.30,
+                                    child: Image.asset(curCar.isoAsset!, fit: BoxFit.contain),
+                                  ),
+                                )
+                              : SizedBox(
+                                  width: 138,
+                                  height: 74,
+                                  child: CustomPaint(painter: _SingleCarPainter(curCar)),
+                                ),
+                        ),
+                      ),
                     ),
                   ),
                   // Right-side title, badge, and description
@@ -3514,4 +3529,52 @@ class _StaticGlassCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ShowroomBgPainter extends CustomPainter {
+  final Color accent;
+  const _ShowroomBgPainter(this.accent);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Diagonal showroom light shafts from top-left
+    for (int i = 0; i < 3; i++) {
+      final x0 = 18.0 + i * 44.0;
+      final shaft = Path()
+        ..moveTo(x0, 0)
+        ..lineTo(x0 + 26, 0)
+        ..lineTo(x0 + 90, size.height)
+        ..lineTo(x0 + 46, size.height)
+        ..close();
+      canvas.drawPath(
+        shaft,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white.withValues(alpha: i == 1 ? 0.06 : 0.035),
+              accent.withValues(alpha: 0.02),
+              Colors.transparent,
+            ],
+          ).createShader(Offset.zero & size),
+      );
+    }
+    // Subtle horizon line + floor perspective lines
+    final floorY = size.height * 0.72;
+    canvas.drawLine(
+      Offset(0, floorY),
+      Offset(size.width, floorY),
+      Paint()..color = const Color(0x1EA78BFA)..strokeWidth = 1.0,
+    );
+    final linePaint = Paint()..color = const Color(0x12C084FC)..strokeWidth = 0.8;
+    for (int i = -3; i <= 5; i++) {
+      final topX = size.width * 0.28 + i * 38.0;
+      final botX = size.width * 0.28 + i * 64.0;
+      canvas.drawLine(Offset(topX, floorY), Offset(botX, size.height), linePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShowroomBgPainter oldDelegate) => oldDelegate.accent != accent;
 }
