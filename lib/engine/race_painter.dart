@@ -209,18 +209,51 @@ void drawOpenWheelCar(
   canvas.restore();
 
   if (label != null && label.isNotEmpty) {
+    final av = kDriverAvatars[hashString(label) % kDriverAvatars.length];
     final tp = TextPainter(
       text: TextSpan(
         text: label,
         style: TextStyle(
-          color: Colors.white.withOpacity(0.9),
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+          color: Colors.white.withValues(alpha: 0.95),
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
         ),
       ),
       textDirection: TextDirection.rtl,
     )..layout();
-    tp.paint(canvas, Offset(x - tp.width / 2, y - 30));
+
+    final pillW = tp.width + 26;
+    const pillH = 20.0;
+    final pillRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(x, y - 32), width: pillW, height: pillH),
+      const Radius.circular(99),
+    );
+    canvas.drawRRect(pillRect, Paint()..color = const Color(0xBB0D0D14));
+    canvas.drawRRect(
+      pillRect,
+      Paint()
+        ..color = av.c1.withValues(alpha: 0.7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0,
+    );
+
+    final avCenter = Offset(x - pillW / 2 + 10, y - 32);
+    canvas.drawCircle(avCenter, 7.5, Paint()..color = av.c1);
+    final iconTp = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(av.icon.codePoint),
+        style: TextStyle(
+          fontSize: 9.5,
+          fontFamily: av.icon.fontFamily,
+          package: av.icon.fontPackage,
+          color: Colors.white,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    iconTp.paint(canvas, Offset(avCenter.dx - iconTp.width / 2, avCenter.dy - iconTp.height / 2));
+
+    tp.paint(canvas, Offset(avCenter.dx + 11, y - 32 - tp.height / 2));
   }
 }
 
