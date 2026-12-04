@@ -2888,7 +2888,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: kCarSkins.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 11, crossAxisSpacing: 11, childAspectRatio: 1.06),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 11, crossAxisSpacing: 11, childAspectRatio: 0.98),
           itemBuilder: (_, i) {
             final sk = kCarSkins[i];
             final unlocked = meds >= sk.reqMedals;
@@ -2937,6 +2937,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       borderRadius: BorderRadius.circular(17),
                       child: Stack(
                         children: [
+                          // Mini showroom light shafts & perspective floor
+                          Positioned.fill(
+                            child: Opacity(
+                              opacity: selected ? 0.90 : 0.42,
+                              child: CustomPaint(painter: _ShowroomBgPainter(sk.color)),
+                            ),
+                          ),
                           // Top glossy sheen
                           Positioned(
                             top: 0,
@@ -2948,22 +2955,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: [Color(0x2BFFFFFF), Colors.transparent],
+                                  colors: [Color(0x2EFFFFFF), Colors.transparent],
                                 ),
                               ),
                             ),
                           ),
-                          // Subtle colored radial spotlight behind car
+                          // Colored radial spotlight behind car
                           Positioned.fill(
                             child: Center(
                               child: Container(
-                                width: 112,
-                                height: 84,
+                                width: 118,
+                                height: 88,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   gradient: RadialGradient(
                                     colors: [
-                                      sk.color.withValues(alpha: selected ? 0.30 : 0.14),
+                                      sk.color.withValues(alpha: selected ? 0.34 : 0.16),
                                       Colors.transparent,
                                     ],
                                   ),
@@ -2971,28 +2978,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Column(
-                          children: [
-                            Row(
+                          // Soft ground shadow under car
+                          Positioned(
+                            left: 24,
+                            right: 24,
+                            bottom: 36,
+                            height: 18,
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.all(Radius.elliptical(100, 18)),
+                                gradient: RadialGradient(colors: [Color(0x99000000), Colors.transparent]),
+                              ),
+                            ),
+                          ),
+                          // Top row: status pill + color dot
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            right: 8,
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    sk.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2.5),
                                   decoration: BoxDecoration(
-                                    color: selected ? const Color(0x557C3AED) : const Color(0x3310B981),
+                                    color: selected ? const Color(0x667C3AED) : const Color(0x3310B981),
                                     borderRadius: BorderRadius.circular(99),
-                                    border: Border.all(color: selected ? const Color(0xFFC084FC) : const Color(0x5534D399)),
+                                    border: Border.all(color: selected ? const Color(0xFFD8B4FE) : const Color(0x6634D399)),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -3013,30 +3025,84 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     ],
                                   ),
                                 ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xAA0B0814),
+                                    borderRadius: BorderRadius.circular(99),
+                                    border: Border.all(color: sk.color.withValues(alpha: 0.65), width: 0.9),
+                                  ),
+                                  child: Text(
+                                    sk.style == 'rally' ? 'RALLY' : 'GT',
+                                    style: const TextStyle(color: Colors.white70, fontSize: 7.5, fontWeight: FontWeight.w900, letterSpacing: 0.4),
+                                  ),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            Expanded(
-                              child: ClipRect(
-                                child: Center(
-                                  child: sk.isoAsset != null
-                                      ? Transform.translate(
-                                          offset: const Offset(0, -14),
-                                          child: Transform.scale(
-                                            scale: sk.isoScale * 1.15,
-                                            child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
-                                          ),
-                                        )
-                                      : SizedBox(
-                                          width: 150,
-                                          height: 78,
-                                          child: CustomPaint(painter: _SingleCarPainter(sk)),
+                          ),
+                          // Centered car preview above nameplate
+                          Positioned(
+                            top: 26,
+                            left: 6,
+                            right: 6,
+                            bottom: 34,
+                            child: ClipRect(
+                              child: Center(
+                                child: sk.isoAsset != null
+                                    ? Transform.translate(
+                                        offset: const Offset(0, -10),
+                                        child: Transform.scale(
+                                          scale: sk.isoScale * 1.18,
+                                          child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
                                         ),
-                                ),
+                                      )
+                                    : SizedBox(
+                                        width: 150,
+                                        height: 78,
+                                        child: CustomPaint(painter: _SingleCarPainter(sk)),
+                                      ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                          // Frosted dark showroom nameplate footer
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(9, 6, 9, 7),
+                              decoration: BoxDecoration(
+                                color: const Color(0xCC0A0714),
+                                border: Border(
+                                  top: BorderSide(
+                                    color: selected ? sk.color.withValues(alpha: 0.72) : const Color(0x28A78BFA),
+                                    width: selected ? 1.1 : 0.8,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      sk.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: sk.color,
+                                      boxShadow: [BoxShadow(color: sk.color.withValues(alpha: 0.75), blurRadius: 6)],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                           if (selected)
                             Positioned(
@@ -3045,12 +3111,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               right: 0,
                               child: Center(
                                 child: Container(
-                                  width: 36,
+                                  width: 38,
                                   height: 2.5,
                                   decoration: BoxDecoration(
                                     color: sk.color,
                                     borderRadius: BorderRadius.circular(99),
-                                    boxShadow: [BoxShadow(color: sk.color.withValues(alpha: 0.8), blurRadius: 8)],
+                                    boxShadow: [BoxShadow(color: sk.color.withValues(alpha: 0.85), blurRadius: 8)],
                                   ),
                                 ),
                               ),
