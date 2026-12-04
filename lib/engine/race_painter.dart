@@ -346,9 +346,9 @@ class RacePainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = Colors.black.withOpacity(0.48)
+        ..color = Colors.black.withValues(alpha: 0.50)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth + 70
+        ..strokeWidth = track.config.roadWidth + 72
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
@@ -370,6 +370,43 @@ class RacePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
+
+    // Alternating Red & White Racing Curbs along both road edges
+    final halfW = track.config.roadWidth / 2 + 4;
+    final curbRed = Paint()
+      ..color = env == 'dirt' ? const Color(0xFFD97706) : const Color(0xFFEF4444)
+      ..strokeWidth = 8.0
+      ..strokeCap = StrokeCap.butt;
+    final curbWhite = Paint()
+      ..color = env == 'dirt' ? const Color(0xFFFEF3C7) : const Color(0xFFF8FAFC)
+      ..strokeWidth = 8.0
+      ..strokeCap = StrokeCap.butt;
+    for (int i = 0; i < pts.length; i++) {
+      final p0 = pts[i];
+      final p1 = pts[(i + 1) % pts.length];
+      final cp = (i ~/ 2) % 2 == 0 ? curbRed : curbWhite;
+      canvas.drawLine(
+        Offset(p0.x + p0.nx * halfW, p0.y + p0.ny * halfW),
+        Offset(p1.x + p1.nx * halfW, p1.y + p1.ny * halfW),
+        cp,
+      );
+      canvas.drawLine(
+        Offset(p0.x - p0.nx * halfW, p0.y - p0.ny * halfW),
+        Offset(p1.x - p1.nx * halfW, p1.y - p1.ny * halfW),
+        cp,
+      );
+    }
+
+    // Subtle Dashed Center Line
+    final dashPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.14)
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    for (int i = 0; i < pts.length; i += 4) {
+      final p0 = pts[i];
+      final p1 = pts[(i + 2) % pts.length];
+      canvas.drawLine(Offset(p0.x, p0.y), Offset(p1.x, p1.y), dashPaint);
+    }
 
     // Checkered Start/Finish Line
     final sp = pts[0];
@@ -397,15 +434,47 @@ class RacePainter extends CustomPainter {
       canvas.drawLine(Offset(sm.x1, sm.y1), Offset(sm.x2, sm.y2), skidPaint);
     }
 
+    // Trackside Lamp Glows & Tire Stacks
+    final tireOffset = track.config.roadWidth / 2 + 34;
+    for (int i = 0; i < pts.length; i += 24) {
+      final p = pts[i];
+      final side = (i ~/ 24) % 2 == 0 ? 1.0 : -1.0;
+      final lx = p.x + p.nx * (tireOffset + 12) * side;
+      final ly = p.y + p.ny * (tireOffset + 12) * side;
+      // Warm amber lamp glow pool
+      canvas.drawCircle(
+        Offset(lx, ly),
+        52,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [Color(0x33FBBF24), Color(0x00FBBF24)],
+          ).createShader(Rect.fromCircle(center: Offset(lx, ly), radius: 52)),
+      );
+      canvas.drawCircle(Offset(lx, ly), 4.0, Paint()..color = const Color(0xFFFDE047));
+
+      // 3-tire stack near curve
+      for (int t = -1; t <= 1; t++) {
+        final tx = p.x + p.nx * tireOffset * (-side) + p.tx * t * 11;
+        final ty = p.y + p.ny * tireOffset * (-side) + p.ty * t * 11;
+        canvas.drawCircle(Offset(tx + 2, ty + 2), 6.5, Paint()..color = Colors.black.withValues(alpha: 0.4));
+        canvas.drawCircle(Offset(tx, ty), 6.2, Paint()..color = const Color(0xFF1E293B));
+        canvas.drawCircle(Offset(tx, ty), 2.8, Paint()..color = const Color(0xFF090D16));
+      }
+    }
+
     // 3D Extruded Scenery Props
     for (final pr in track.props) {
       if (pr.kind == 'tree') {
-        canvas.drawCircle(Offset(pr.x + 4, pr.y + 5), pr.w * 0.42, Paint()..color = Colors.black.withOpacity(0.34));
-        canvas.drawCircle(
-          Offset(pr.x, pr.y),
-          pr.w * 0.42,
-          Paint()..color = env == 'dirt' ? const Color(0xFF78716C) : const Color(0xFF166534),
-        );
+        final r = pr.w * 0.44;
+        canvas.drawCircle(Offset(pr.x + 5, pr.y + 6), r, Paint()..color = Colors.black.withValues(alpha: 0.36));
+        if (env == 'dirt') {
+          canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF57534E));
+          canvas.drawCircle(Offset(pr.x - r * 0.14, pr.y - r * 0.14), r * 0.70, Paint()..color = const Color(0xFF78716C));
+        } else {
+          canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF14532D));
+          canvas.drawCircle(Offset(pr.x - r * 0.12, pr.y - r * 0.14), r * 0.74, Paint()..color = const Color(0xFF166534));
+          canvas.drawCircle(Offset(pr.x - r * 0.20, pr.y - r * 0.20), r * 0.42, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.55));
+        }
       } else {
         final dxCam = (pr.x - camX) * 0.04;
         final dyCam = (pr.y - camY) * 0.04;
