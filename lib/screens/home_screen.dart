@@ -426,10 +426,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                height: 42,
+                height: 46,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF7C3AED),
@@ -492,9 +492,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 itemCount: 6,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 8,
+                  mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 1.56,
+                  childAspectRatio: 1.34,
                 ),
                 itemBuilder: (_, i) {
                   final cfg = getDailyConfig(i + 1);
