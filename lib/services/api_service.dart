@@ -70,6 +70,14 @@ class LeaderboardResponse {
   LeaderboardResponse({this.ok = false, required this.entries, this.topGhost});
 }
 
+class TrackTopSummary {
+  final LeaderboardEntry top;
+  final int? myRank;
+  final int? myTimeMs;
+
+  TrackTopSummary({required this.top, this.myRank, this.myTimeMs});
+}
+
 class AuthUser {
   final String token;
   final String email;
@@ -126,6 +134,10 @@ class AuthResult {
 
 class ApiService {
   static const String _base = 'https://arefazad.ir/mini-racer/api.php';
+  static final Map<String, ({LeaderboardResponse res, DateTime at})> _lbCache = {};
+  static final Map<String, Future<LeaderboardResponse>> _inflightLb = {};
+  static Future<Map<String, TrackTopSummary>?>? _inflightTops;
+  static ({Map<String, TrackTopSummary> data, DateTime at})? _topsCache;
 
   static Future<AuthResult> register({
     required String email,
@@ -224,30 +236,95 @@ class ApiService {
     }
   }
 
-  static Future<LeaderboardResponse> getLeaderboard(String trackId) async {
-    for (int attempt = 0; attempt < 2; attempt++) {
+  static Future<Map<String, TrackTopSummary>?> getTrackTops(
+    List<String> trackIds, {
+    List<String> myNames = const [],
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh &&
+        _topsCache != null &&
+        DateTime.now().difference(_topsCache!.at) < const Duration(seconds: 20)) {
+      return _topsCache!.data;
+    }
+    if (_inflightTops != null) return _inflightTops!;
+
+    final future = () async {
       try {
         final ts = DateTime.now().millisecondsSinceEpoch;
-        final uri = Uri.parse('$_base?action=get_leaderboard&track=${Uri.encodeComponent(trackId)}&_=$ts');
+        final tracks = trackIds.map(Uri.encodeComponent).join(',');
+        final me = myNames.where((s) => s.trim().isNotEmpty).map(Uri.encodeComponent).join(',');
+        final uri = Uri.parse('$_base?action=get_track_tops&tracks=$tracks&me=$me&_=$ts');
         final res = await http.get(uri).timeout(const Duration(seconds: 9));
-        if (res.statusCode != 200) continue;
+        if (res.statusCode != 200) return null;
         final json = jsonDecode(res.body) as Map<String, dynamic>;
-        if (json['ok'] != true) continue;
-        final list = ((json['entries'] as List?) ?? [])
-            .whereType<Map<String, dynamic>>()
-            .map(LeaderboardEntry.fromJson)
-            .toList();
-        final tg = json['top_ghost'] is Map<String, dynamic>
-            ? GhostData.fromJson(json['top_ghost'] as Map<String, dynamic>)
-            : null;
-        return LeaderboardResponse(ok: true, entries: list, topGhost: tg);
-      } catch (_) {
-        if (attempt == 0) {
-          await Future.delayed(const Duration(milliseconds: 500));
+        if (json['ok'] != true || json['tops'] is! Map) return null;
+        final rawTops = json['tops'] as Map<String, dynamic>;
+        final out = <String, TrackTopSummary>{};
+        for (final e in rawTops.entries) {
+          if (e.value is! Map<String, dynamic>) continue;
+          final v = e.value as Map<String, dynamic>;
+          if (v['top'] is! Map<String, dynamic>) continue;
+          out[e.key] = TrackTopSummary(
+            top: LeaderboardEntry.fromJson(v['top'] as Map<String, dynamic>),
+            myRank: (v['my_rank'] as num?)?.toInt(),
+            myTimeMs: (v['my_time_ms'] as num?)?.toInt(),
+          );
         }
+        _topsCache = (data: out, at: DateTime.now());
+        return out;
+      } catch (_) {
+        return null;
+      } finally {
+        _inflightTops = null;
+      }
+    }();
+    _inflightTops = future;
+    return future;
+  }
+
+  static Future<LeaderboardResponse> getLeaderboard(String trackId, {bool forceRefresh = false}) async {
+    if (!forceRefresh) {
+      final cached = _lbCache[trackId];
+      if (cached != null && DateTime.now().difference(cached.at) < const Duration(seconds: 15)) {
+        return cached.res;
       }
     }
-    return LeaderboardResponse(ok: false, entries: []);
+    final inflight = _inflightLb[trackId];
+    if (inflight != null) return inflight;
+
+    final future = () async {
+      try {
+        for (int attempt = 0; attempt < 2; attempt++) {
+          try {
+            final ts = DateTime.now().millisecondsSinceEpoch;
+            final uri = Uri.parse('$_base?action=get_leaderboard&track=${Uri.encodeComponent(trackId)}&_=$ts');
+            final res = await http.get(uri).timeout(const Duration(seconds: 9));
+            if (res.statusCode != 200) continue;
+            final json = jsonDecode(res.body) as Map<String, dynamic>;
+            if (json['ok'] != true) continue;
+            final list = ((json['entries'] as List?) ?? [])
+                .whereType<Map<String, dynamic>>()
+                .map(LeaderboardEntry.fromJson)
+                .toList();
+            final tg = json['top_ghost'] is Map<String, dynamic>
+                ? GhostData.fromJson(json['top_ghost'] as Map<String, dynamic>)
+                : null;
+            final out = LeaderboardResponse(ok: true, entries: list, topGhost: tg);
+            _lbCache[trackId] = (res: out, at: DateTime.now());
+            return out;
+          } catch (_) {
+            if (attempt == 0) {
+              await Future.delayed(const Duration(milliseconds: 500));
+            }
+          }
+        }
+        return LeaderboardResponse(ok: false, entries: []);
+      } finally {
+        _inflightLb.remove(trackId);
+      }
+    }();
+    _inflightLb[trackId] = future;
+    return future;
   }
 
   static Future<({bool ok, int? rank, int? total})> submitScore({
@@ -281,6 +358,8 @@ class ApiService {
       if (res.statusCode != 200) return (ok: false, rank: null, total: null);
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) {
+        _lbCache.remove(trackId);
+        _topsCache = null;
         return (
           ok: true,
           rank: (json['rank'] as num?)?.toInt(),

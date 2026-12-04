@@ -801,7 +801,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Future<void> _loadDailyTop() async {
+  Future<void> _loadDailyTop({bool forceRefresh = false}) async {
     final todayId = getDailyConfig(0).id;
     final allTrackIds = <String>{
       todayId,
@@ -810,33 +810,57 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ...kCampaignStages.map((s) => s.id),
     }.toList();
 
-    final results = await Future.wait(
-      allTrackIds.map((id) => ApiService.getLeaderboard(id)),
+    // Single batch request (prevents triggering server rate-limit/IP ban)
+    final tops = await ApiService.getTrackTops(
+      allTrackIds,
+      myNames: [_playerName, ..._myAliases],
+      forceRefresh: forceRefresh,
     );
     if (!mounted) return;
-    setState(() {
-      for (int i = 0; i < allTrackIds.length; i++) {
-        final id = allTrackIds[i];
-        final res = results[i];
-        if (!res.ok) continue;
-        if (res.entries.isNotEmpty) {
-          final top = res.entries.first;
-          _trackTopEntries[id] = top;
-          if (id == todayId) _dailyTopEntry = top;
-          final myIdx = res.entries.indexWhere((e) => _isMe(e.player));
-          if (myIdx >= 0) {
-            _trackBestRanks[id] = myIdx + 1;
-            final myMs = res.entries[myIdx].timeMs;
-            final prev = _bestTimes[id];
-            if (prev == null || myMs < prev) _bestTimes[id] = myMs;
+    if (tops != null) {
+      setState(() {
+        for (final id in allTrackIds) {
+          final summary = tops[id];
+          if (summary != null) {
+            _trackTopEntries[id] = summary.top;
+            if (id == todayId) _dailyTopEntry = summary.top;
+            if (summary.myRank != null) {
+              _trackBestRanks[id] = summary.myRank!;
+              if (summary.myTimeMs != null) {
+                final prev = _bestTimes[id];
+                if (prev == null || summary.myTimeMs! < prev) {
+                  _bestTimes[id] = summary.myTimeMs!;
+                }
+              }
+            } else {
+              _trackBestRanks.remove(id);
+            }
           } else {
+            _trackTopEntries.remove(id);
+            if (id == todayId) _dailyTopEntry = null;
             _trackBestRanks.remove(id);
           }
-        } else {
-          _trackTopEntries.remove(id);
-          if (id == todayId) _dailyTopEntry = null;
-          _trackBestRanks.remove(id);
         }
+      });
+      return;
+    }
+
+    // Fallback if backend hasn't been updated yet: fetch ONLY today's track (1 request, never 14)
+    final res = await ApiService.getLeaderboard(todayId, forceRefresh: forceRefresh);
+    if (!mounted || !res.ok) return;
+    setState(() {
+      if (res.entries.isNotEmpty) {
+        final top = res.entries.first;
+        _trackTopEntries[todayId] = top;
+        _dailyTopEntry = top;
+        final myIdx = res.entries.indexWhere((e) => _isMe(e.player));
+        if (myIdx >= 0) {
+          _trackBestRanks[todayId] = myIdx + 1;
+        }
+      } else {
+        _trackTopEntries.remove(todayId);
+        _dailyTopEntry = null;
+        _trackBestRanks.remove(todayId);
       }
     });
   }
@@ -977,7 +1001,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               if (medals > prevM) _medals[cfg.id] = medals;
             });
             _savePrefs();
-            _loadDailyTop();
+            _loadDailyTop(forceRefresh: true);
           },
           onRank: (rank) {
             setState(() {

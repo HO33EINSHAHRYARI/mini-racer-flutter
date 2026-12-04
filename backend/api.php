@@ -339,6 +339,74 @@ if ($action === 'update_profile') {
     mr_json_out(['ok' => true, 'user' => $res['user']]);
 }
 
+if ($action === 'get_track_tops') {
+    $tracksParam = trim((string)($_GET['tracks'] ?? ''));
+    $trackList = $tracksParam !== '' ? array_filter(array_map('mr_clean_track', explode(',', $tracksParam))) : [];
+    $meParam = trim((string)($_GET['me'] ?? ''));
+    $meKeys = [];
+    if ($meParam !== '') {
+        foreach (explode(',', $meParam) as $n) {
+            $k = mb_strtolower(trim($n));
+            if ($k !== '') $meKeys[$k] = true;
+        }
+    }
+
+    $users = mr_load_json($usersFile);
+    $userByName = [];
+    $userByEmail = [];
+    foreach ($users as $uEmail => $u) {
+        $uname = mb_strtolower(trim((string)($u['username'] ?? '')));
+        if ($uname !== '') $userByName[$uname] = $u;
+        $userByEmail[mb_strtolower((string)$uEmail)] = $u;
+    }
+
+    $tops = [];
+    foreach (array_slice($trackList, 0, 30) as $track) {
+        $file = $dataDir . '/lb_' . $track . '.json';
+        $rows = mr_load_json($file);
+        if (empty($rows)) continue;
+
+        $first = $rows[0];
+        $rEmail = isset($first['user_email']) ? mb_strtolower(trim((string)$first['user_email'])) : null;
+        $pKey = mb_strtolower(trim((string)($first['player'] ?? '')));
+        $uMatch = ($rEmail && isset($userByEmail[$rEmail])) ? $userByEmail[$rEmail] : ($userByName[$pKey] ?? null);
+
+        $myRank = null;
+        $myTimeMs = null;
+        if (!empty($meKeys)) {
+            foreach ($rows as $idx => $r) {
+                $re = isset($r['user_email']) ? mb_strtolower(trim((string)$r['user_email'])) : null;
+                $pk = mb_strtolower(trim((string)($r['player'] ?? '')));
+                $um = ($re && isset($userByEmail[$re])) ? $userByEmail[$re] : ($userByName[$pk] ?? null);
+                $resolvedName = mb_strtolower(trim((string)($um['username'] ?? ($r['player'] ?? ''))));
+                if (isset($meKeys[$pk]) || ($resolvedName !== '' && isset($meKeys[$resolvedName]))) {
+                    $myRank = $idx + 1;
+                    $myTimeMs = (int)($r['time_ms'] ?? 0);
+                    break;
+                }
+            }
+        }
+
+        $tops[$track] = [
+            'top' => [
+                'player' => $uMatch['username'] ?? ($first['player'] ?? 'راننده'),
+                'time_ms' => (int)($first['time_ms'] ?? 0),
+                'car' => $first['car'] ?? 'crimson',
+                'avatar_id' => $uMatch['avatar_id'] ?? ($first['avatar_id'] ?? null),
+                'avatar_photo' => $uMatch['avatar_photo'] ?? null,
+                'updated_at' => (int)($first['updated_at'] ?? 0),
+            ],
+            'my_rank' => $myRank,
+            'my_time_ms' => $myTimeMs,
+        ];
+    }
+
+    mr_json_out([
+        'ok' => true,
+        'tops' => $tops,
+    ]);
+}
+
 if ($action === 'get_leaderboard') {
     $track = mr_clean_track((string)($_GET['track'] ?? ''));
     $file = $dataDir . '/lb_' . $track . '.json';
