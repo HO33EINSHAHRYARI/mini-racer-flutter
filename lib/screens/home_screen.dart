@@ -492,16 +492,28 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            // Body Content
+            // Body Content with smooth tab transition
             Expanded(
-              child: IndexedStack(
-                index: _tabIndex,
-                children: [
-                  _buildDailyTab(),
-                  _buildCampaignTab(),
-                  _buildGarageTab(),
-                  _buildLeaderboardTab(),
-                ],
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: KeyedSubtree(
+                  key: ValueKey(_tabIndex),
+                  child: switch (_tabIndex) {
+                    0 => _buildDailyTab(),
+                    1 => _buildCampaignTab(),
+                    2 => _buildGarageTab(),
+                    _ => _buildLeaderboardTab(),
+                  },
+                ),
               ),
             ),
 
@@ -558,7 +570,9 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() => _tabIndex = idx);
           if (idx == 3) _loadLeaderboard(_lbTrackId);
         },
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
           height: 52,
           decoration: BoxDecoration(
             gradient: active
