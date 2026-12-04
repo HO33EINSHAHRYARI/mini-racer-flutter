@@ -343,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final todayCfg = getDailyConfig(0);
     final todayBuilt = buildTrack(todayCfg);
     return ListView(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       children: [
         Stack(
           children: [
@@ -426,10 +426,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 42,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF7C3AED),
@@ -445,9 +445,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
           ],
         ),
-        const SizedBox(height: 16),
-        const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 13)),
         const SizedBox(height: 10),
+        const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 12)),
+        const SizedBox(height: 8),
         Stack(
           children: [
             Positioned(
@@ -492,9 +492,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 itemCount: 6,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.12,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 1.56,
                 ),
                 itemBuilder: (_, i) {
                   final cfg = getDailyConfig(i + 1);
@@ -512,7 +512,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCampaignTab() {
     return ListView(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -570,8 +570,8 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Opacity(
         opacity: unlocked ? 1.0 : 0.45,
         child: GlassContainer.card(
-          padding: const EdgeInsets.all(12),
-          shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+          padding: const EdgeInsets.all(9),
+          shape: const LiquidRoundedSuperellipse(borderRadius: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -582,32 +582,32 @@ class _HomeScreenState extends State<HomeScreen> {
                     Container(
                       width: double.infinity,
                       height: double.infinity,
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: const Color(0x770D0D0D),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: envCol.withValues(alpha: 0.30)),
                       ),
                       child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
                     ),
                     Positioned(
-                      top: 6,
-                      right: 6,
+                      top: 4,
+                      right: 4,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                         decoration: BoxDecoration(
                           color: envCol.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(7),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: envCol.withValues(alpha: 0.50), width: 1),
                         ),
-                        child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                        child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w800)),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+              const SizedBox(height: 5),
+              Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -639,7 +639,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final meds = _totalMedals;
     final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     return ListView(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       children: [
         Stack(
           children: [
@@ -847,7 +847,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ...kCampaignStages.map((s) => (id: s.id, label: s.title)),
     ];
     return ListView(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       children: [
         Row(
           children: [
