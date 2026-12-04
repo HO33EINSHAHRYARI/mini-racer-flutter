@@ -35,7 +35,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final Map<String, int> _trackBestRanks = {};
   int? _bestRank;
 
-  String? _dailyTopRecordText;
   LeaderboardEntry? _dailyTopEntry;
   String _lbTrackId = '';
   List<LeaderboardEntry> _lbEntries = [];
@@ -253,6 +252,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 }
               });
               await _savePrefs();
+              _loadDailyTop();
               if (ctx.mounted) Navigator.pop(ctx);
             }
           }
@@ -763,15 +763,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       if (res.entries.isNotEmpty) {
         final top = res.entries.first;
         _dailyTopEntry = top;
-        final shownName = _isMe(top.player) ? _playerName : top.player;
-        _dailyTopRecordText = 'بهترین رکورد: $shownName (${formatTime(top.timeMs)})';
         final myIdx = res.entries.indexWhere((e) => _isMe(e.player));
         if (myIdx >= 0) {
           _trackBestRanks[todayId] = myIdx + 1;
         }
       } else {
         _dailyTopEntry = null;
-        _dailyTopRecordText = 'بهترین رکورد: هنوز ثبت نشده';
         _trackBestRanks.remove(todayId);
       }
     });
@@ -2789,9 +2786,13 @@ class _StaticGlassCard extends StatelessWidget {
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              color: const Color(0x99181822),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xD8211B38), Color(0xD8130F21)],
+              ),
               borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: borderColor ?? const Color(0x38FFFFFF), width: borderColor != null ? 1.4 : 1.1),
+              border: Border.all(color: borderColor ?? const Color(0x44A78BFA), width: borderColor != null ? 1.4 : 1.1),
             ),
             child: child,
           ),
