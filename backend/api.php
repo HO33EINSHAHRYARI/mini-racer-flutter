@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+if (extension_loaded('zlib') && !headers_sent() && !ini_get('zlib.output_compression')) {
+    @ob_start('ob_gzhandler');
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Access-Control-Allow-Origin: *');
