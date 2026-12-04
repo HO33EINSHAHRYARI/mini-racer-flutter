@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
@@ -11,294 +12,359 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-// --- Database Configuration (update with your cPanel/DirectAdmin MySQL credentials) ---
-$DB_HOST = getenv('MR_DB_HOST') ?: 'localhost';
-$DB_NAME = getenv('MR_DB_NAME') ?: 'arefazad_miniracer';
-$DB_USER = getenv('MR_DB_USER') ?: 'arefazad_miniracer';
-$DB_PASS = getenv('MR_DB_PASS') ?: '';
-$MAIL_FROM = getenv('MR_MAIL_FROM') ?: 'noreply@arefazad.ir';
+$dataDir = __DIR__ . '/data';
+if (!is_dir($dataDir)) {
+    @mkdir($dataDir, 0755, true);
+}
+$htFile = $dataDir . '/.htaccess';
+if (!file_exists($htFile)) {
+    @file_put_contents($htFile, "Deny from all\n");
+}
 
-function respond(array $data, int $code = 200): void {
+function mr_json_out(array $payload, int $code = 200): void {
     http_response_code($code);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-try {
-    $pdo = new PDO(
-        "mysql:host={$DB_HOST};dbname={$DB_NAME};charset=utf8mb4",
-        $DB_USER,
-        $DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]
-    );
-} catch (Throwable $e) {
-    respond(['ok' => false, 'message' => 'خطا در اتصال به دیتابیس'], 500);
+function mr_clean_track(string $track): string {
+    $clean = preg_replace('/[^a-zA-Z0-9_\-]/', '', $track);
+    return $clean ?: 'daily_' . date('Y-m-d');
 }
 
-// Auto-bootstrap tables if not created yet
-$pdo->exec("
-CREATE TABLE IF NOT EXISTS mr_users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(190) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
-  username VARCHAR(64) NOT NULL,
-  avatar_id VARCHAR(32) NOT NULL DEFAULT 'helmet',
-  selected_car VARCHAR(32) NOT NULL DEFAULT 'crimson',
-  selected_trail VARCHAR(32) NOT NULL DEFAULT 'smoke',
-  medals_json TEXT NULL,
-  auth_token VARCHAR(128) NULL,
-  reset_code VARCHAR(12) NULL,
-  reset_expires DATETIME NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_token (auth_token)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-");
+function mr_load_json(string $file): array {
+    if (!file_exists($file)) return [];
+    $raw = @file_get_contents($file);
+    $decoded = $raw ? json_decode($raw, true) : null;
+    return is_array($decoded) ? $decoded : [];
+}
 
-$pdo->exec("
-CREATE TABLE IF NOT EXISTS mr_records (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  user_id INT NULL,
-  track_id VARCHAR(64) NOT NULL,
-  player_name VARCHAR(64) NOT NULL,
-  avatar_id VARCHAR(32) NOT NULL DEFAULT 'helmet',
-  car_id VARCHAR(32) NOT NULL DEFAULT 'crimson',
-  time_ms INT NOT NULL,
-  ghost_json LONGTEXT NULL,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_track_player (track_id, player_name),
-  INDEX idx_track_time (track_id, time_ms)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-");
-
-$action = $_GET['action'] ?? '';
-$rawBody = file_get_contents('php://input');
-$body = $rawBody ? (json_decode($rawBody, true) ?: []) : [];
-
-function userPayload(PDO $pdo, array $u): array {
-    $stmt = $pdo->prepare('SELECT track_id, time_ms FROM mr_records WHERE user_id = ?');
-    $stmt->execute([(int)$u['id']]);
-    $bestTimes = [];
-    foreach ($stmt->fetchAll() as $row) {
-        $bestTimes[$row['track_id']] = (int)$row['time_ms'];
+function mr_with_locked_json(string $file, callable $fn) {
+    $fp = fopen($file, 'c+');
+    if (!$fp) {
+        mr_json_out(['ok' => false, 'message' => 'خطا در دسترسی به حافظه سرور'], 500);
     }
-    $medals = $u['medals_json'] ? (json_decode($u['medals_json'], true) ?: []) : [];
+    flock($fp, LOCK_EX);
+    $contents = stream_get_contents($fp);
+    $data = $contents ? json_decode($contents, true) : [];
+    if (!is_array($data)) $data = [];
+
+    $result = $fn($data);
+
+    ftruncate($fp, 0);
+    rewind($fp);
+    fwrite($fp, json_encode($data, JSON_UNESCAPED_UNICODE));
+    fflush($fp);
+    flock($fp, LOCK_UN);
+    fclose($fp);
+    return $result;
+}
+
+function mr_user_payload(array $u): array {
     return [
-        'id' => (int)$u['id'],
-        'email' => $u['email'],
-        'username' => $u['username'],
-        'avatar_id' => $u['avatar_id'],
-        'selected_car' => $u['selected_car'],
-        'selected_trail' => $u['selected_trail'],
-        'medals' => $medals,
-        'best_times' => $bestTimes,
-        'token' => $u['auth_token'],
+        'email' => $u['email'] ?? '',
+        'username' => $u['username'] ?? 'راننده',
+        'avatar_id' => $u['avatar_id'] ?? 'helmet',
+        'selected_car' => $u['selected_car'] ?? 'crimson',
+        'selected_trail' => $u['selected_trail'] ?? 'smoke',
+        'medals' => is_array($u['medals'] ?? null) ? $u['medals'] : [],
+        'best_times' => is_array($u['best_times'] ?? null) ? $u['best_times'] : [],
+        'token' => $u['token'] ?? '',
     ];
 }
 
-switch ($action) {
-    case 'register': {
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $password = (string)($body['password'] ?? '');
-        $username = trim((string)($body['username'] ?? ''));
-        $avatarId = trim((string)($body['avatar_id'] ?? 'helmet'));
-        $car = trim((string)($body['selected_car'] ?? 'crimson'));
-        $trail = trim((string)($body['selected_trail'] ?? 'smoke'));
+$usersFile = $dataDir . '/users.json';
+$action = $_GET['action'] ?? ($_POST['action'] ?? 'get_leaderboard');
+$rawInput = file_get_contents('php://input');
+$body = $rawInput ? (json_decode($rawInput, true) ?: []) : [];
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            respond(['ok' => false, 'message' => 'ایمیل وارد شده معتبر نیست.'], 400);
-        }
-        if (strlen($password) < 6) {
-            respond(['ok' => false, 'message' => 'رمز عبور باید حداقل ۶ کاراکتر باشد.'], 400);
-        }
-        if ($username === '') {
-            $username = explode('@', $email)[0];
-        }
+if ($action === 'register') {
+    $email = strtolower(trim((string)($body['email'] ?? '')));
+    $password = (string)($body['password'] ?? '');
+    $username = trim((string)($body['username'] ?? ''));
+    $avatarId = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['avatar_id'] ?? 'helmet')) ?: 'helmet';
+    $car = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['selected_car'] ?? 'crimson')) ?: 'crimson';
+    $trail = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['selected_trail'] ?? 'smoke')) ?: 'smoke';
 
-        $exists = $pdo->prepare('SELECT id FROM mr_users WHERE email = ? LIMIT 1');
-        $exists->execute([$email]);
-        if ($exists->fetch()) {
-            respond(['ok' => false, 'message' => 'این ایمیل قبلاً ثبت‌نام شده است.'], 409);
-        }
-
-        $token = bin2hex(random_bytes(32));
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        $ins = $pdo->prepare('INSERT INTO mr_users (email, password_hash, username, avatar_id, selected_car, selected_trail, auth_token) VALUES (?, ?, ?, ?, ?, ?, ?)');
-        $ins->execute([$email, $hash, $username, $avatarId, $car, $trail, $token]);
-
-        $uid = (int)$pdo->lastInsertId();
-        $uStmt = $pdo->prepare('SELECT * FROM mr_users WHERE id = ?');
-        $uStmt->execute([$uid]);
-        $user = $uStmt->fetch();
-        respond(['ok' => true, 'message' => 'ثبت‌نام با موفقیت انجام شد.', 'user' => userPayload($pdo, $user)]);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        mr_json_out(['ok' => false, 'message' => 'ایمیل وارد شده معتبر نیست.'], 400);
     }
-
-    case 'login': {
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $password = (string)($body['password'] ?? '');
-        $stmt = $pdo->prepare('SELECT * FROM mr_users WHERE email = ? LIMIT 1');
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
-
-        if (!$user || !password_verify($password, $user['password_hash'])) {
-            respond(['ok' => false, 'message' => 'ایمیل یا رمز عبور اشتباه است.'], 401);
-        }
-
-        $token = bin2hex(random_bytes(32));
-        $upd = $pdo->prepare('UPDATE mr_users SET auth_token = ? WHERE id = ?');
-        $upd->execute([$token, (int)$user['id']]);
-        $user['auth_token'] = $token;
-        respond(['ok' => true, 'message' => 'خوش آمدید!', 'user' => userPayload($pdo, $user)]);
+    if (strlen($password) < 6) {
+        mr_json_out(['ok' => false, 'message' => 'رمز عبور باید حداقل ۶ کاراکتر باشد.'], 400);
     }
+    if ($username === '') {
+        $username = explode('@', $email)[0];
+    }
+    $username = mb_substr($username, 0, 24);
 
-    case 'forgot_password': {
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $stmt = $pdo->prepare('SELECT id, username FROM mr_users WHERE email = ? LIMIT 1');
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
-        if (!$user) {
-            respond(['ok' => false, 'message' => 'کاربری با این ایمیل پیدا نشد.'], 404);
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password, $username, $avatarId, $car, $trail) {
+        if (isset($users[$email])) {
+            return ['ok' => false, 'code' => 409, 'message' => 'این ایمیل قبلاً ثبت‌نام شده است.'];
         }
+        $token = bin2hex(random_bytes(24));
+        $users[$email] = [
+            'email' => $email,
+            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            'username' => $username,
+            'avatar_id' => $avatarId,
+            'selected_car' => $car,
+            'selected_trail' => $trail,
+            'medals' => [],
+            'best_times' => [],
+            'token' => $token,
+            'reset_code' => null,
+            'reset_expires' => 0,
+            'created_at' => time(),
+        ];
+        return ['ok' => true, 'user' => mr_user_payload($users[$email])];
+    });
 
+    if (!$res['ok']) {
+        mr_json_out(['ok' => false, 'message' => $res['message']], $res['code'] ?? 400);
+    }
+    mr_json_out(['ok' => true, 'message' => 'ثبت‌نام با موفقیت انجام شد.', 'user' => $res['user']]);
+}
+
+if ($action === 'login') {
+    $email = strtolower(trim((string)($body['email'] ?? '')));
+    $password = (string)($body['password'] ?? '');
+
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password) {
+        if (!isset($users[$email]) || !password_verify($password, (string)($users[$email]['password_hash'] ?? ''))) {
+            return ['ok' => false, 'code' => 401, 'message' => 'ایمیل یا رمز عبور اشتباه است.'];
+        }
+        $users[$email]['token'] = bin2hex(random_bytes(24));
+        return ['ok' => true, 'user' => mr_user_payload($users[$email])];
+    });
+
+    if (!$res['ok']) {
+        mr_json_out(['ok' => false, 'message' => $res['message']], $res['code'] ?? 401);
+    }
+    mr_json_out(['ok' => true, 'message' => 'خوش آمدید!', 'user' => $res['user']]);
+}
+
+if ($action === 'forgot_password') {
+    $email = strtolower(trim((string)($body['email'] ?? '')));
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($email) {
+        if (!isset($users[$email])) {
+            return ['ok' => false, 'code' => 404, 'message' => 'کاربری با این ایمیل پیدا نشد.'];
+        }
         $code = (string)random_int(100000, 999999);
-        $expires = date('Y-m-d H:i:s', time() + 900);
-        $pdo->prepare('UPDATE mr_users SET reset_code = ?, reset_expires = ? WHERE id = ?')
-            ->execute([$code, $expires, (int)$user['id']]);
+        $users[$email]['reset_code'] = $code;
+        $users[$email]['reset_expires'] = time() + 900;
+        return ['ok' => true, 'code' => $code, 'username' => $users[$email]['username'] ?? 'راننده'];
+    });
 
-        $subject = 'کد بازیابی رمز عبور Mini Racer';
-        $msg = "سلام {$user['username']}،\n\nکد بازیابی رمز عبور شما در Mini Racer:\n{$code}\n\nاین کد تا ۱۵ دقیقه معتبر است.";
-        $headers = "From: {$MAIL_FROM}\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-        @mail($email, $subject, $msg, $headers);
-
-        respond(['ok' => true, 'message' => 'کد ۶ رقمی بازیابی به ایمیل شما ارسال شد.']);
+    if (!$res['ok']) {
+        mr_json_out(['ok' => false, 'message' => $res['message']], $res['code'] ?? 404);
     }
 
-    case 'reset_password': {
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $code = trim((string)($body['code'] ?? ''));
-        $newPass = (string)($body['new_password'] ?? '');
-        if (strlen($newPass) < 6) {
-            respond(['ok' => false, 'message' => 'رمز عبور جدید باید حداقل ۶ کاراکتر باشد.'], 400);
+    $subject = 'کد بازیابی رمز عبور Mini Racer';
+    $msg = "سلام {$res['username']}،\n\nکد بازیابی رمز عبور شما در Mini Racer:\n{$res['code']}\n\nاین کد تا ۱۵ دقیقه معتبر است.";
+    $headers = "From: noreply@arefazad.ir\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+    @mail($email, $subject, $msg, $headers);
+
+    mr_json_out(['ok' => true, 'message' => 'کد ۶ رقمی بازیابی به ایمیل شما ارسال شد.']);
+}
+
+if ($action === 'reset_password') {
+    $email = strtolower(trim((string)($body['email'] ?? '')));
+    $code = trim((string)($body['code'] ?? ''));
+    $newPass = (string)($body['new_password'] ?? '');
+
+    if (strlen($newPass) < 6) {
+        mr_json_out(['ok' => false, 'message' => 'رمز عبور جدید باید حداقل ۶ کاراکتر باشد.'], 400);
+    }
+
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $code, $newPass) {
+        if (!isset($users[$email])) {
+            return ['ok' => false, 'message' => 'کاربر یافت نشد.'];
         }
-
-        $stmt = $pdo->prepare('SELECT id, reset_code, reset_expires FROM mr_users WHERE email = ? LIMIT 1');
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
-        if (!$user || $user['reset_code'] !== $code || strtotime((string)$user['reset_expires']) < time()) {
-            respond(['ok' => false, 'message' => 'کد بازیابی نامعتبر یا منقضی شده است.'], 400);
+        $u = &$users[$email];
+        if ((string)($u['reset_code'] ?? '') !== $code || (int)($u['reset_expires'] ?? 0) < time()) {
+            return ['ok' => false, 'message' => 'کد بازیابی نامعتبر یا منقضی شده است.'];
         }
+        $u['password_hash'] = password_hash($newPass, PASSWORD_DEFAULT);
+        $u['reset_code'] = null;
+        $u['reset_expires'] = 0;
+        return ['ok' => true];
+    });
 
-        $hash = password_hash($newPass, PASSWORD_DEFAULT);
-        $pdo->prepare('UPDATE mr_users SET password_hash = ?, reset_code = NULL, reset_expires = NULL WHERE id = ?')
-            ->execute([$hash, (int)$user['id']]);
+    if (!$res['ok']) {
+        mr_json_out(['ok' => false, 'message' => $res['message']], 400);
+    }
+    mr_json_out(['ok' => true, 'message' => 'رمز عبور با موفقیت تغییر یافت. اکنون وارد شوید.']);
+}
 
-        respond(['ok' => true, 'message' => 'رمز عبور با موفقیت تغییر یافت. اکنون وارد شوید.']);
+if ($action === 'update_profile') {
+    $token = trim((string)($body['token'] ?? ''));
+    if ($token === '') {
+        mr_json_out(['ok' => false, 'message' => 'توکن نامعتبر است.'], 401);
     }
 
-    case 'update_profile': {
-        $token = trim((string)($body['token'] ?? ''));
-        if ($token === '') respond(['ok' => false, 'message' => 'توکن نامعتبر است.'], 401);
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($token, $body) {
+        foreach ($users as &$u) {
+            if (($u['token'] ?? '') === $token) {
+                if (!empty($body['username'])) {
+                    $u['username'] = mb_substr(trim((string)$body['username']), 0, 24);
+                }
+                if (!empty($body['avatar_id'])) {
+                    $u['avatar_id'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['avatar_id']) ?: 'helmet';
+                }
+                if (!empty($body['selected_car'])) {
+                    $u['selected_car'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['selected_car']) ?: 'crimson';
+                }
+                if (!empty($body['selected_trail'])) {
+                    $u['selected_trail'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['selected_trail']) ?: 'smoke';
+                }
+                if (is_array($body['medals'] ?? null)) {
+                    $u['medals'] = $body['medals'];
+                }
+                return ['ok' => true, 'user' => mr_user_payload($u)];
+            }
+        }
+        return ['ok' => false, 'message' => 'نشست کاربری معتبر نیست.'];
+    });
 
-        $stmt = $pdo->prepare('SELECT * FROM mr_users WHERE auth_token = ? LIMIT 1');
-        $stmt->execute([$token]);
-        $user = $stmt->fetch();
-        if (!$user) respond(['ok' => false, 'message' => 'نشست کاربری معتبر نیست.'], 401);
+    if (!$res['ok']) {
+        mr_json_out(['ok' => false, 'message' => $res['message']], 401);
+    }
+    mr_json_out(['ok' => true, 'user' => $res['user']]);
+}
 
-        $username = trim((string)($body['username'] ?? $user['username']));
-        $avatarId = trim((string)($body['avatar_id'] ?? $user['avatar_id']));
-        $car = trim((string)($body['selected_car'] ?? $user['selected_car']));
-        $trail = trim((string)($body['selected_trail'] ?? $user['selected_trail']));
-        $medalsJson = isset($body['medals']) ? json_encode($body['medals'], JSON_UNESCAPED_UNICODE) : $user['medals_json'];
+if ($action === 'get_leaderboard') {
+    $track = mr_clean_track((string)($_GET['track'] ?? ''));
+    $file = $dataDir . '/lb_' . $track . '.json';
+    $rows = mr_load_json($file);
 
-        $pdo->prepare('UPDATE mr_users SET username = ?, avatar_id = ?, selected_car = ?, selected_trail = ?, medals_json = ? WHERE id = ?')
-            ->execute([$username, $avatarId, $car, $trail, $medalsJson, (int)$user['id']]);
-
-        $user['username'] = $username;
-        $user['avatar_id'] = $avatarId;
-        $user['selected_car'] = $car;
-        $user['selected_trail'] = $trail;
-        $user['medals_json'] = $medalsJson;
-
-        respond(['ok' => true, 'user' => userPayload($pdo, $user)]);
+    $publicRows = [];
+    foreach (array_slice($rows, 0, 50) as $r) {
+        $publicRows[] = [
+            'player' => $r['player'] ?? 'راننده',
+            'time_ms' => (int)($r['time_ms'] ?? 0),
+            'car' => $r['car'] ?? 'crimson',
+            'avatar_id' => $r['avatar_id'] ?? null,
+            'updated_at' => (int)($r['updated_at'] ?? 0),
+        ];
     }
 
-    case 'get_leaderboard': {
-        $track = trim((string)($_GET['track'] ?? ''));
-        if ($track === '') respond(['ok' => false, 'entries' => []]);
+    $topGhost = null;
+    if (!empty($rows[0]['ghost']) && is_array($rows[0]['ghost'])) {
+        $topGhost = [
+            'player' => $rows[0]['player'] ?? 'قهرمان',
+            'time_ms' => (int)($rows[0]['time_ms'] ?? 0),
+            'car' => $rows[0]['car'] ?? 'crimson',
+            'avatar_id' => $rows[0]['avatar_id'] ?? null,
+            'frames' => $rows[0]['ghost'],
+        ];
+    }
 
-        $stmt = $pdo->prepare('SELECT player_name AS player, time_ms, car_id AS car, avatar_id FROM mr_records WHERE track_id = ? ORDER BY time_ms ASC LIMIT 50');
-        $stmt->execute([$track]);
-        $entries = $stmt->fetchAll();
+    mr_json_out([
+        'ok' => true,
+        'track' => $track,
+        'entries' => $publicRows,
+        'top_ghost' => $topGhost,
+    ]);
+}
 
-        $gStmt = $pdo->prepare('SELECT player_name AS player, time_ms, car_id AS car, avatar_id, ghost_json FROM mr_records WHERE track_id = ? AND ghost_json IS NOT NULL ORDER BY time_ms ASC LIMIT 1');
-        $gStmt->execute([$track]);
-        $topRow = $gStmt->fetch();
-        $topGhost = null;
-        if ($topRow && $topRow['ghost_json']) {
-            $frames = json_decode($topRow['ghost_json'], true) ?: [];
-            $topGhost = [
-                'player' => $topRow['player'],
-                'time_ms' => (int)$topRow['time_ms'],
-                'car' => $topRow['car'],
-                'avatar_id' => $topRow['avatar_id'],
-                'frames' => $frames,
+if ($action === 'submit_score') {
+    if (!is_array($body) || empty($body)) {
+        mr_json_out(['ok' => false, 'error' => 'Invalid JSON payload'], 400);
+    }
+
+    $track = mr_clean_track((string)($body['track'] ?? ''));
+    $player = trim((string)($body['player'] ?? ''));
+    if ($player === '') $player = 'راننده مهمان';
+    $player = mb_substr($player, 0, 24);
+    $timeMs = (int)($body['time_ms'] ?? 0);
+    $car = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['car'] ?? 'crimson')) ?: 'crimson';
+    $avatarId = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['avatar_id'] ?? '')) ?: null;
+    $token = trim((string)($body['token'] ?? ''));
+    $ghost = $body['ghost'] ?? [];
+
+    if ($timeMs < 3000 || $timeMs > 600000) {
+        mr_json_out(['ok' => false, 'error' => 'Invalid race time'], 400);
+    }
+
+    $cleanGhost = [];
+    if (is_array($ghost)) {
+        foreach (array_slice($ghost, 0, 900) as $f) {
+            if (is_array($f) && count($f) >= 4) {
+                $cleanGhost[] = [
+                    round((float)$f[0], 3),
+                    round((float)$f[1], 1),
+                    round((float)$f[2], 1),
+                    round((float)$f[3], 3),
+                ];
+            }
+        }
+    }
+
+    $file = $dataDir . '/lb_' . $track . '.json';
+    $rankResult = mr_with_locked_json($file, function (&$rows) use ($player, $timeMs, $car, $avatarId, $cleanGhost) {
+        $found = false;
+        foreach ($rows as &$r) {
+            if (mb_strtolower((string)($r['player'] ?? '')) === mb_strtolower($player)) {
+                $found = true;
+                if ($avatarId) $r['avatar_id'] = $avatarId;
+                if ($timeMs < (int)($r['time_ms'] ?? PHP_INT_MAX)) {
+                    $r['time_ms'] = $timeMs;
+                    $r['car'] = $car;
+                    $r['ghost'] = $cleanGhost;
+                    $r['updated_at'] = time();
+                }
+                break;
+            }
+        }
+        unset($r);
+
+        if (!$found) {
+            $rows[] = [
+                'player' => $player,
+                'time_ms' => $timeMs,
+                'car' => $car,
+                'avatar_id' => $avatarId,
+                'ghost' => $cleanGhost,
+                'updated_at' => time(),
             ];
         }
 
-        respond(['ok' => true, 'entries' => $entries, 'top_ghost' => $topGhost]);
-    }
+        usort($rows, function ($a, $b) {
+            return ((int)($a['time_ms'] ?? 0)) <=> ((int)($b['time_ms'] ?? 0));
+        });
+        $rows = array_slice($rows, 0, 50);
 
-    case 'submit_score': {
-        $track = trim((string)($body['track'] ?? ''));
-        $player = trim((string)($body['player'] ?? 'راننده'));
-        $timeMs = (int)($body['time_ms'] ?? 0);
-        $car = trim((string)($body['car'] ?? 'crimson'));
-        $avatarId = trim((string)($body['avatar_id'] ?? 'helmet'));
-        $token = trim((string)($body['token'] ?? ''));
-        $ghost = $body['ghost'] ?? [];
-
-        if ($track === '' || $timeMs <= 0) {
-            respond(['ok' => false, 'message' => 'داده رکورد نامعتبر است.'], 400);
-        }
-
-        $userId = null;
-        if ($token !== '') {
-            $uStmt = $pdo->prepare('SELECT id FROM mr_users WHERE auth_token = ? LIMIT 1');
-            $uStmt->execute([$token]);
-            if ($uRow = $uStmt->fetch()) {
-                $userId = (int)$uRow['id'];
+        $rank = 1;
+        foreach ($rows as $idx => $r) {
+            if (mb_strtolower((string)($r['player'] ?? '')) === mb_strtolower($player)) {
+                $rank = $idx + 1;
+                break;
             }
         }
+        return ['rank' => $rank, 'total' => count($rows)];
+    });
 
-        $ghostJson = is_array($ghost) && count($ghost) > 0 ? json_encode($ghost) : null;
-        $chk = $pdo->prepare('SELECT id, time_ms FROM mr_records WHERE track_id = ? AND player_name = ? LIMIT 1');
-        $chk->execute([$track, $player]);
-        $existing = $chk->fetch();
-
-        if ($existing) {
-            if ($timeMs < (int)$existing['time_ms']) {
-                $pdo->prepare('UPDATE mr_records SET user_id = COALESCE(?, user_id), avatar_id = ?, car_id = ?, time_ms = ?, ghost_json = COALESCE(?, ghost_json) WHERE id = ?')
-                    ->execute([$userId, $avatarId, $car, $timeMs, $ghostJson, (int)$existing['id']]);
+    if ($token !== '') {
+        mr_with_locked_json($usersFile, function (&$users) use ($token, $track, $timeMs) {
+            foreach ($users as &$u) {
+                if (($u['token'] ?? '') === $token) {
+                    if (!is_array($u['best_times'] ?? null)) $u['best_times'] = [];
+                    $prev = $u['best_times'][$track] ?? null;
+                    if ($prev === null || $timeMs < (int)$prev) {
+                        $u['best_times'][$track] = $timeMs;
+                    }
+                    break;
+                }
             }
-        } else {
-            $pdo->prepare('INSERT INTO mr_records (user_id, track_id, player_name, avatar_id, car_id, time_ms, ghost_json) VALUES (?, ?, ?, ?, ?, ?, ?)')
-                ->execute([$userId, $track, $player, $avatarId, $car, $timeMs, $ghostJson]);
-        }
-
-        $rStmt = $pdo->prepare('SELECT COUNT(*) + 1 AS rk FROM mr_records WHERE track_id = ? AND time_ms < ?');
-        $rStmt->execute([$track, $timeMs]);
-        $rank = (int)$rStmt->fetch()['rk'];
-
-        $tStmt = $pdo->prepare('SELECT COUNT(*) AS tot FROM mr_records WHERE track_id = ?');
-        $tStmt->execute([$track]);
-        $total = (int)$tStmt->fetch()['tot'];
-
-        respond(['ok' => true, 'rank' => $rank, 'total' => $total]);
+            return true;
+        });
     }
 
-    default:
-        respond(['ok' => false, 'message' => 'Action not supported'], 404);
+    mr_json_out([
+        'ok' => true,
+        'rank' => $rankResult['rank'],
+        'total' => $rankResult['total'],
+    ]);
 }
+
+mr_json_out(['ok' => false, 'error' => 'Unsupported action'], 400);
