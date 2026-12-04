@@ -71,6 +71,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _sound.init();
+    preloadCarSprites();
     track = buildTrack(widget.config);
     _resetRace();
     _loadGhost();

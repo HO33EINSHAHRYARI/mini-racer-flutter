@@ -2417,7 +2417,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: curCar.color.withValues(alpha: 0.55)),
                 ),
-                child: CustomPaint(painter: _SingleCarPainter(curCar)),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Image.asset(curCar.isoAsset, fit: BoxFit.contain),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -2457,7 +2460,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: kCarSkins.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.50),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.38),
           itemBuilder: (_, i) {
             final sk = kCarSkins[i];
             final unlocked = meds >= sk.reqMedals;
@@ -2500,7 +2503,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(width: 72, height: 34, child: CustomPaint(painter: _SingleCarPainter(sk))),
+                        SizedBox(width: 82, height: 48, child: Image.asset(sk.isoAsset, fit: BoxFit.contain)),
                         const SizedBox(height: 5),
                         Text(sk.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
                         const SizedBox(height: 3),

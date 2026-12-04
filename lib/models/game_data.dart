@@ -29,8 +29,12 @@ class CarSkin {
   final Color color;
   final Color stripe;
   final String style;
+  final String spriteSlug;
   final int reqMedals;
   final String desc;
+
+  String get topAsset => 'assets/cars/top/${spriteSlug}_top.png';
+  String get isoAsset => 'assets/cars/iso/${spriteSlug}_iso.png';
 
   const CarSkin({
     required this.id,
@@ -38,6 +42,7 @@ class CarSkin {
     required this.color,
     required this.stripe,
     required this.style,
+    required this.spriteSlug,
     required this.reqMedals,
     required this.desc,
   });
@@ -76,18 +81,18 @@ class TrackConfig {
 }
 
 const List<CarSkin> kCarSkins = [
-  CarSkin(id: 'crimson', name: 'آتشین کلاسیک', color: Color(0xFFEF4444), stripe: Colors.white, style: 'gt', reqMedals: 0, desc: 'فرمولای مسابقه‌ای سبک با تعادل عالی.'),
-  CarSkin(id: 'cobalt', name: 'کبالت مسابقه‌ای', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', reqMedals: 0, desc: 'شاسی آبی کبالت با کنترل دقیق در پیچ‌ها.'),
-  CarSkin(id: 'emerald', name: 'سبز ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', reqMedals: 0, desc: 'شتاب نرم و پاسخ سریع فرمان.'),
-  CarSkin(id: 'amber', name: 'رالی طلایی', color: Color(0xFFF59E0B), stripe: Color(0xFF1E293B), style: 'rally', reqMedals: 0, desc: 'مجهز به چراغ سقفی رالی مخصوص پیست خاکی.'),
-  CarSkin(id: 'violet', name: 'ویولت شب', color: Color(0xFF8B5CF6), stripe: Color(0xFFF5D0FE), style: 'gt', reqMedals: 0, desc: 'ثبات بالا در دریفت‌های طولانی.'),
-  CarSkin(id: 'carbon', name: 'کربن مخفی', color: Color(0xFF334155), stripe: Color(0xFFFF4500), style: 'gt', reqMedals: 0, desc: 'بدنه کربن مات با رگه‌های نارنجی آتشین.'),
-  CarSkin(id: 'gold', name: 'تاج طلا', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', reqMedals: 0, desc: 'مدل افسانه‌ای قهرمانان.'),
-  CarSkin(id: 'cyan_pulse', name: 'پالس نئون', color: Color(0xFF06B6D4), stripe: Color(0xFFCFFAFE), style: 'gt', reqMedals: 0, desc: 'طراحی سایبرپانک با خطوط نئونی فیروزه‌ای.'),
-  CarSkin(id: 'rose_fury', name: 'خشم رز', color: Color(0xFFF43F5E), stripe: Color(0xFFFFE4E6), style: 'gt', reqMedals: 0, desc: 'شتاب‌گیری سریع و چسبندگی فوق‌العاده در پیچ.'),
-  CarSkin(id: 'snow_ghost', name: 'شبح سفید', color: Color(0xFFF8FAFC), stripe: Color(0xFF7C3AED), style: 'gt', reqMedals: 0, desc: 'بدنه سفید صدفی با خط مسابقه‌ای بنفش کلاب.'),
-  CarSkin(id: 'desert_fox', name: 'روباه صحرا', color: Color(0xFFD97706), stripe: Color(0xFFFEF3C7), style: 'rally', reqMedals: 0, desc: 'رالی تقویت‌شده برای مسیرهای سخت و خاکی.'),
-  CarSkin(id: 'obsidian_gt', name: 'ابسیدین نایت', color: Color(0xFF18181B), stripe: Color(0xFF00E5FF), style: 'gt', reqMedals: 0, desc: 'مشکی متالیک با رگه‌های الکتریکی یخی.'),
+  CarSkin(id: 'crimson', name: 'آتشین کلاسیک', color: Color(0xFFEF4444), stripe: Colors.white, style: 'gt', spriteSlug: 'sports-car', reqMedals: 0, desc: 'فرمولای مسابقه‌ای سبک با تعادل عالی.'),
+  CarSkin(id: 'cobalt', name: 'کبالت مسابقه‌ای', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', spriteSlug: 'coupe', reqMedals: 0, desc: 'شاسی آبی کبالت با کنترل دقیق در پیچ‌ها.'),
+  CarSkin(id: 'emerald', name: 'سبز ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', spriteSlug: 'compact-car', reqMedals: 0, desc: 'شتاب نرم و پاسخ سریع فرمان.'),
+  CarSkin(id: 'amber', name: 'رالی طلایی', color: Color(0xFFF59E0B), stripe: Color(0xFF1E293B), style: 'rally', spriteSlug: 'dune-buggy', reqMedals: 0, desc: 'مجهز به چراغ سقفی رالی مخصوص پیست خاکی.'),
+  CarSkin(id: 'violet', name: 'ویولت شب', color: Color(0xFF8B5CF6), stripe: Color(0xFFF5D0FE), style: 'gt', spriteSlug: 'convertible', reqMedals: 0, desc: 'ثبات بالا در دریفت‌های طولانی.'),
+  CarSkin(id: 'carbon', name: 'کربن مخفی', color: Color(0xFF334155), stripe: Color(0xFFFF4500), style: 'gt', spriteSlug: 'muscle-car', reqMedals: 0, desc: 'بدنه کربن مات با رگه‌های نارنجی آتشین.'),
+  CarSkin(id: 'gold', name: 'تاج طلا', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', spriteSlug: 'classic-car', reqMedals: 0, desc: 'مدل افسانه‌ای قهرمانان.'),
+  CarSkin(id: 'cyan_pulse', name: 'پالس نئون', color: Color(0xFF06B6D4), stripe: Color(0xFFCFFAFE), style: 'gt', spriteSlug: 'electric-car', reqMedals: 0, desc: 'طراحی سایبرپانک با خطوط نئونی فیروزه‌ای.'),
+  CarSkin(id: 'rose_fury', name: 'خشم رز', color: Color(0xFFF43F5E), stripe: Color(0xFFFFE4E6), style: 'gt', spriteSlug: 'suv', reqMedals: 0, desc: 'شتاب‌گیری سریع و چسبندگی فوق‌العاده در پیچ.'),
+  CarSkin(id: 'snow_ghost', name: 'شبح سفید', color: Color(0xFFF8FAFC), stripe: Color(0xFF7C3AED), style: 'gt', spriteSlug: 'pickup-truck', reqMedals: 0, desc: 'بدنه سفید صدفی با خط مسابقه‌ای بنفش کلاب.'),
+  CarSkin(id: 'desert_fox', name: 'روباه صحرا', color: Color(0xFFD97706), stripe: Color(0xFFFEF3C7), style: 'rally', spriteSlug: 'off-road-4x4', reqMedals: 0, desc: 'رالی تقویت‌شده برای مسیرهای سخت و خاکی.'),
+  CarSkin(id: 'obsidian_gt', name: 'ابسیدین نایت', color: Color(0xFF18181B), stripe: Color(0xFF00E5FF), style: 'gt', spriteSlug: 'monster-truck', reqMedals: 0, desc: 'مشکی متالیک با رگه‌های الکتریکی یخی.'),
 ];
 
 const List<TrailSkin> kTrailSkins = [

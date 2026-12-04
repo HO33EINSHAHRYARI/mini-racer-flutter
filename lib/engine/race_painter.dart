@@ -1,8 +1,24 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
 import 'track_builder.dart';
+
+final Map<String, ui.Image> carSpriteCache = {};
+
+Future<void> preloadCarSprites() async {
+  for (final sk in kCarSkins) {
+    if (carSpriteCache.containsKey(sk.id)) continue;
+    try {
+      final data = await rootBundle.load(sk.topAsset);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      carSpriteCache[sk.id] = frame.image;
+    } catch (_) {}
+  }
+}
 
 class SkidSegment {
   final double x1, y1, x2, y2, alpha;
@@ -48,6 +64,34 @@ void drawOpenWheelCar(
   canvas.translate(x, y);
   canvas.rotate(angle);
   canvas.scale(1.18, 1.18);
+
+  final sprite = carSpriteCache[skin.id];
+  if (sprite != null) {
+    // 3D-rendered top-down sprite (oriented North/-Y in asset, rotate +90deg to align with +X angle)
+    if (flameIntensity > 0.05) {
+      final fLen = 8.0 + flameIntensity * 14.0;
+      final fPaint = Paint()
+        ..color = Color.fromRGBO(255, 165, 0, (0.85 * flameIntensity * alpha).clamp(0.0, 1.0))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+      canvas.drawOval(Rect.fromCenter(center: Offset(-22.0 - fLen * 0.4, 0), width: fLen, height: 7.0), fPaint);
+    }
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(-1.5, 3.0), width: 42, height: 24),
+      Paint()..color = Colors.black.withValues(alpha: 0.42 * alpha),
+    );
+    canvas.rotate(pi / 2);
+    final src = Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble());
+    final dst = Rect.fromCenter(center: Offset.zero, width: 32, height: 50);
+    canvas.drawImageRect(
+      sprite,
+      src,
+      dst,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = Color.fromRGBO(255, 255, 255, alpha),
+    );
+    canvas.restore();
+  } else {
 
   final baseCol = skin.color.withOpacity(alpha);
   final accentCol = skin.stripe.withOpacity(alpha);
@@ -207,6 +251,7 @@ void drawOpenWheelCar(
   );
 
   canvas.restore();
+  }
 
   if (label != null && label.isNotEmpty) {
     final av = kDriverAvatars[hashString(label) % kDriverAvatars.length];
