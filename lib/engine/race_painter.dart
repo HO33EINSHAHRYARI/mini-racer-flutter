@@ -76,12 +76,12 @@ void drawOpenWheelCar(
       canvas.drawOval(Rect.fromCenter(center: Offset(-22.0 - fLen * 0.4, 0), width: fLen, height: 7.0), fPaint);
     }
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(-1.5, 3.0), width: 58, height: 34),
+      Rect.fromCenter(center: const Offset(-1.5, 3.0), width: 58, height: 36),
       Paint()..color = Colors.black.withValues(alpha: 0.42 * alpha),
     );
     canvas.rotate(pi / 2);
     final src = Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble());
-    final dst = Rect.fromCenter(center: Offset.zero, width: 48, height: 74);
+    final dst = Rect.fromCenter(center: Offset.zero, width: 72, height: 72);
     canvas.drawImageRect(
       sprite,
       src,

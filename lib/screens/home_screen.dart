@@ -2364,7 +2364,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(13),
                   child: Transform.scale(
-                    scale: 1.32,
+                    scale: 1.58,
                     child: Image.asset(curCar.isoAsset, fit: BoxFit.contain),
                   ),
                 ),
@@ -2407,7 +2407,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: kCarSkins.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.38),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.15),
           itemBuilder: (_, i) {
             final sk = kCarSkins[i];
             final unlocked = meds >= sk.reqMedals;
@@ -2451,11 +2451,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SizedBox(
-                          width: 112,
-                          height: 62,
-                          child: Transform.scale(
-                            scale: 1.35,
-                            child: Image.asset(sk.isoAsset, fit: BoxFit.contain),
+                          width: 126,
+                          height: 74,
+                          child: ClipRect(
+                            child: Transform.scale(
+                              scale: 1.55,
+                              child: Image.asset(sk.isoAsset, fit: BoxFit.contain),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 5),
