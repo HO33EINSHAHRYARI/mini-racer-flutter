@@ -21,8 +21,6 @@ const List<DriverAvatar> kDriverAvatars = [
   DriverAvatar(id: 'crown', icon: Icons.workspace_premium_rounded, c1: Color(0xFFF59E0B), c2: Color(0xFFB45309)),
   DriverAvatar(id: 'rocket', icon: Icons.rocket_launch_rounded, c1: Color(0xFFEC4899), c2: Color(0xFF9D174D)),
   DriverAvatar(id: 'shield', icon: Icons.shield_rounded, c1: Color(0xFF10B981), c2: Color(0xFF065F46)),
-  DriverAvatar(id: 'star', icon: Icons.auto_awesome_rounded, c1: Color(0xFF3B82F6), c2: Color(0xFF1E40AF)),
-  DriverAvatar(id: 'flash', icon: Icons.speed_rounded, c1: Color(0xFF8B5CF6), c2: Color(0xFF3730A3)),
 ];
 
 class CarSkin {

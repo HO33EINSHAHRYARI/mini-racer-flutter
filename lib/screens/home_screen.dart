@@ -1305,17 +1305,17 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Expanded(
                               child: _lbEntries.length >= 2
-                                  ? _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 102)
+                                  ? _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 112)
                                   : const SizedBox(),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 120),
+                              child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 130),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: _lbEntries.length >= 3
-                                  ? _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 96)
+                                  ? _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 106)
                                   : const SizedBox(),
                             ),
                           ],
@@ -1346,7 +1346,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   child: Text('#${i + 1}', style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93), fontWeight: FontWeight.w900, fontSize: 12)),
                                 ),
                                 const SizedBox(width: 8),
-                                _avatarCircle(_avatarFor(r.player), 24, allowCustomPhoto: isMe),
+                                _avatarCircle(_avatarFor(r.player), 32, allowCustomPhoto: isMe),
                                 const SizedBox(width: 8),
                                 Text(r.player, style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                               ],
@@ -1393,7 +1393,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text('#$rank', style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: rank == 1 ? 14 : 12)),
               ],
             ),
-            _avatarCircle(av, rank == 1 ? 32 : 26, borderColor: color.withValues(alpha: 0.7), allowCustomPhoto: isMe),
+            _avatarCircle(av, rank == 1 ? 42 : 34, borderColor: color.withValues(alpha: 0.7), allowCustomPhoto: isMe),
             Text(
               e.player,
               maxLines: 1,
