@@ -184,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(kDriverAvatars.length + 1, (idx) {
                           if (idx == 0) {
                             final hasPhoto = _avatarImagePath != null && File(_avatarImagePath!).existsSync();
