@@ -83,6 +83,187 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int get _totalMedals => _medals.values.fold(0, (a, b) => a + b);
 
+  void _openProfileSheet() {
+    _nameCtrl.text = _playerName;
+    final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+            decoration: const BoxDecoration(
+              color: Color(0xFF141418),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+              border: Border(top: BorderSide(color: Color(0x44FFFFFF), width: 1)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 14),
+                    decoration: BoxDecoration(color: const Color(0xFF3F3F46), borderRadius: BorderRadius.circular(99)),
+                  ),
+                ),
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
+                        border: Border.all(color: const Color(0x88A78BFA), width: 1.5),
+                      ),
+                      child: const Icon(Icons.person_rounded, color: Colors.white, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('پروفایل راننده', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
+                        Text('ماشین فعلی: ${curCar.name}', style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Text('نام راننده در جدول رکوردها', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0D0D0D),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFF2C2C2E)),
+                        ),
+                        child: TextField(
+                          controller: _nameCtrl,
+                          maxLength: 16,
+                          textAlignVertical: TextAlignVertical.center,
+                          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            counterText: '',
+                            hintText: 'نام راننده را وارد کنید',
+                            hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      height: 44,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF7C3AED),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () {
+                          final v = _nameCtrl.text.trim();
+                          setState(() => _playerName = v.isEmpty ? 'راننده' : v);
+                          _savePrefs();
+                          Navigator.pop(ctx);
+                        },
+                        child: const Text('ذخیره', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    _profileStatBox('مدال‌ها', '$_totalMedals / 27', const Color(0xFFFBBF24), Icons.star_rounded),
+                    const SizedBox(width: 8),
+                    _profileStatBox('رکوردهای شما', '${_bestTimes.length} پیست', const Color(0xFF34D399), Icons.flag_rounded),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Color(0xFF2C2C2E)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          setState(() => _tabIndex = 2);
+                        },
+                        icon: const Icon(Icons.directions_car_rounded, size: 17, color: Color(0xFFA78BFA)),
+                        label: const Text('تغییر ماشین', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Color(0xFF2C2C2E)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          setState(() => _tabIndex = 3);
+                          _loadLeaderboard(_lbTrackId);
+                        },
+                        icon: const Icon(Icons.emoji_events_rounded, size: 17, color: Color(0xFFFBBF24)),
+                        label: const Text('جدول رکوردها', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _profileStatBox(String label, String value, Color color, IconData icon) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A1A1F),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF2C2C2E)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 10, fontWeight: FontWeight.w600)),
+                Text(value, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w900)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _loadDailyTop() async {
     final res = await ApiService.getLeaderboard(getDailyConfig(0).id);
     if (!mounted) return;
@@ -224,41 +405,40 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Container(
-                        width: 112,
-                        height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 9),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: const Color(0xBB111116),
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: const Color(0xFF2C2C2E)),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _nameCtrl,
-                                maxLength: 16,
-                                textAlignVertical: TextAlignVertical.center,
-                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                                decoration: const InputDecoration(
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                  counterText: '',
-                                  contentPadding: EdgeInsets.zero,
-                                  hintText: 'نام راننده',
-                                  hintStyle: TextStyle(color: Colors.white38, fontSize: 11),
+                      GestureDetector(
+                        onTap: _openProfileSheet,
+                        child: Container(
+                          height: 36,
+                          padding: const EdgeInsets.symmetric(horizontal: 9),
+                          decoration: BoxDecoration(
+                            color: const Color(0xBB111116),
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: const Color(0xFF2C2C2E)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 22,
+                                height: 22,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
                                 ),
-                                onChanged: (v) {
-                                  _playerName = v.trim().isEmpty ? 'راننده' : v.trim();
-                                  _savePrefs();
-                                },
+                                child: const Icon(Icons.person_rounded, size: 14, color: Colors.white),
                               ),
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(Icons.edit_rounded, size: 13, color: Color(0xFF8E8E93)),
-                          ],
+                              const SizedBox(width: 6),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 78),
+                                child: Text(
+                                  _playerName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
