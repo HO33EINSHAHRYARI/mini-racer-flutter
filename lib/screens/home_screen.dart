@@ -1065,6 +1065,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: _StaticGlassCard(
           padding: const EdgeInsets.all(9),
           radius: 16,
+          borderColor: unlocked ? envCol.withValues(alpha: 0.45) : null,
+          shadows: unlocked ? [BoxShadow(color: envCol.withValues(alpha: 0.16), blurRadius: 12, offset: const Offset(0, 4))] : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
