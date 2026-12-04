@@ -887,9 +887,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                         ],
                       ),
-                      padding: const EdgeInsets.only(bottom: 5),
+                      padding: const EdgeInsets.only(bottom: 4),
                       child: Container(
-                        height: 46,
+                        height: 40,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
@@ -919,11 +919,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
+                                padding: const EdgeInsets.fromLTRB(11, 3, 5, 3),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    _avatarCircle(_avatarFor(_playerName), 34, borderColor: const Color(0xCCC4B5FD), allowCustomPhoto: true),
+                                    _avatarCircle(_avatarFor(_playerName), 30, borderColor: const Color(0xCCC4B5FD), allowCustomPhoto: true),
                                     const SizedBox(width: 9),
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -998,9 +998,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                             ],
                           ),
-                          padding: const EdgeInsets.only(bottom: 5),
+                          padding: const EdgeInsets.only(bottom: 4),
                           child: Container(
-                            height: 46,
+                            height: 40,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
@@ -1087,10 +1087,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                             ],
                           ),
-                          padding: const EdgeInsets.only(bottom: 5),
+                          padding: const EdgeInsets.only(bottom: 4),
                           child: Container(
-                            width: 46,
-                            height: 46,
+                            width: 40,
+                            height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: const LinearGradient(
