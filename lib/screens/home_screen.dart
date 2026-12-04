@@ -627,7 +627,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final todayCfg = getDailyConfig(0);
     final todayBuilt = buildTrack(todayCfg);
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
         Stack(
           children: [
@@ -765,9 +765,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 itemCount: 6,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 10,
+                  mainAxisSpacing: 8,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 1.22,
+                  childAspectRatio: 1.28,
                 ),
                 itemBuilder: (_, i) {
                   final cfg = getDailyConfig(i + 1);
@@ -785,7 +785,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCampaignTab() {
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -929,7 +929,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final meds = _totalMedals;
     final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
         Stack(
           children: [
@@ -1121,7 +1121,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ...kCampaignStages.map((s) => (id: s.id, label: s.title)),
     ];
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
         Row(
           children: [
