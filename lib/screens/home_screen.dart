@@ -1476,7 +1476,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             // Matching Midnight-Plum 3D Bottom Navigation Dock
             Container(
               padding: EdgeInsets.only(
-                top: 9,
+                top: 10,
                 left: 12,
                 right: 12,
                 bottom: MediaQuery.of(context).padding.bottom + 8,
@@ -1485,13 +1485,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xF519132B), Color(0xFF0B0814)],
+                  colors: [Color(0xFA1F1736), Color(0xFF0A0714)],
                 ),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border(top: BorderSide(color: Color(0x66A78BFA), width: 1.3)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
                 boxShadow: [
-                  BoxShadow(color: Color(0x337C3AED), blurRadius: 18, offset: Offset(0, -4)),
-                  BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, -2)),
+                  BoxShadow(color: Color(0x4A7C3AED), blurRadius: 24, offset: Offset(0, -5)),
+                  BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, -2)),
                 ],
               ),
               child: Row(
@@ -1524,81 +1524,105 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           setState(() => _tabIndex = idx);
           if (idx == 3) _loadLeaderboard(_lbTrackId);
         },
-        child: AnimatedContainer(
+        child: AnimatedScale(
+          scale: active ? 1.03 : 0.98,
           duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            color: active ? const Color(0xFF3B0764) : const Color(0xFF0E0A18),
-            boxShadow: active
-                ? const [
-                    BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 3)),
-                    BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 4)),
-                  ]
-                : const [
-                    BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
-                  ],
-          ),
-          padding: EdgeInsets.only(bottom: active ? 4 : 3),
-          child: Container(
-            height: 48,
+          curve: Curves.easeOutBack,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              gradient: active
-                  ? const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xFFA855F7), Color(0xFF7C3AED), Color(0xFF5B21B6)],
-                    )
-                  : const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xFF231B38), Color(0xFF151024)],
-                    ),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: active ? const Color(0x99E9D5FF) : const Color(0x44A78BFA),
-                width: active ? 1.3 : 1.1,
-              ),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(13),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 14,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            active ? const Color(0x30FFFFFF) : const Color(0x14FFFFFF),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, size: 18, color: active ? Colors.white : const Color(0xFFC4B5FD)),
-                      const SizedBox(height: 2),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w900,
-                          color: active ? Colors.white : const Color(0xFFCBD5E1),
-                        ),
-                      ),
+              borderRadius: BorderRadius.circular(16),
+              color: active ? const Color(0xFF4C1D95) : const Color(0xFF0E0A18),
+              boxShadow: active
+                  ? const [
+                      BoxShadow(color: Color(0x88A855F7), blurRadius: 18, offset: Offset(0, 3)),
+                      BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
+                    ]
+                  : const [
+                      BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
                     ],
-                  ),
-                ],
+            ),
+            padding: EdgeInsets.only(bottom: active ? 5.5 : 3),
+            child: Container(
+              height: 50,
+              decoration: BoxDecoration(
+                gradient: active
+                    ? const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFC084FC), Color(0xFF8B5CF6), Color(0xFF5B21B6)],
+                      )
+                    : const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF261E3D), Color(0xFF151024)],
+                      ),
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(
+                  color: active ? const Color(0xCCE9D5FF) : const Color(0x55A78BFA),
+                  width: active ? 1.5 : 1.1,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 17,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              active ? const Color(0x48FFFFFF) : const Color(0x18FFFFFF),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          icon,
+                          size: active ? 20 : 18.5,
+                          color: active ? Colors.white : const Color(0xFFC4B5FD),
+                          shadows: active ? const [Shadow(color: Color(0xAAFFFFFF), blurRadius: 8)] : null,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w900,
+                            color: active ? Colors.white : const Color(0xFFCBD5E1),
+                            shadows: active ? const [Shadow(color: Colors.black54, blurRadius: 3)] : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (active)
+                      Positioned(
+                        bottom: 2.5,
+                        child: Container(
+                          width: 20,
+                          height: 2.5,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3E8FF),
+                            borderRadius: BorderRadius.circular(99),
+                            boxShadow: const [BoxShadow(color: Colors.white, blurRadius: 6)],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
