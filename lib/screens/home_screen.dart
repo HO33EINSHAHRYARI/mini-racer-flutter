@@ -112,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     } catch (_) {}
   }
 
-  Future<void> _savePrefs() async {
+  Future<void> _savePrefs({bool syncRemote = true}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('mr_name', _playerName);
@@ -153,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       for (final e in _trackBestRanks.entries) {
         await prefs.setInt('mr_rk_${e.key}', e.value);
       }
-      if (_authToken != null && _authToken!.isNotEmpty) {
+      if (syncRemote && _authToken != null && _authToken!.isNotEmpty) {
         ApiService.syncProfile(
           token: _authToken!,
           username: _playerName,
@@ -815,7 +815,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     // Single batch request (prevents triggering server rate-limit/IP ban)
     final tops = await ApiService.getTrackTops(
       allTrackIds,
-      myNames: [_playerName, ..._myAliases],
+      myNames: {_playerName, ..._myAliases}.toList(),
       forceRefresh: forceRefresh,
     );
     if (!mounted) return;
@@ -1011,7 +1011,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               if (prevTr == null || rank < prevTr) _trackBestRanks[cfg.id] = rank;
               if (_bestRank == null || rank < _bestRank!) _bestRank = rank;
             });
-            _savePrefs();
+            _savePrefs(syncRemote: false);
           },
         ),
         transitionsBuilder: (_, anim, __, child) {
