@@ -2990,6 +2990,7 @@ class _RacingBgPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
     // Subtle diagonal asphalt speed streaks
     final linePaint = Paint()
       ..color = const Color(0x0F7C3AED)

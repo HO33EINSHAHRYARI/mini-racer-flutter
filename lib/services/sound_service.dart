@@ -26,6 +26,9 @@ class SoundService {
       _finishSrc = await _soloud.loadAsset('assets/audio/finish.wav');
       _clickSrc = await _soloud.loadAsset('assets/audio/click.wav');
       _ready = true;
+      if (_engineShouldPlay && enabled) {
+        startEngine();
+      }
     } catch (_) {}
   }
 
@@ -96,9 +99,25 @@ class SoundService {
   }
 
   void dispose() {
+    _engineShouldPlay = false;
     if (_engineHandle != null) {
-      _soloud.stop(_engineHandle!);
+      try {
+        _soloud.stop(_engineHandle!);
+      } catch (_) {}
       _engineHandle = null;
     }
+    for (final src in [_engineSrc, _beepSrc, _goSrc, _bumpSrc, _finishSrc, _clickSrc]) {
+      if (src != null) {
+        try {
+          _soloud.disposeSource(src);
+        } catch (_) {}
+      }
+    }
+    _engineSrc = null;
+    _beepSrc = null;
+    _goSrc = null;
+    _bumpSrc = null;
+    _finishSrc = null;
+    _clickSrc = null;
   }
 }

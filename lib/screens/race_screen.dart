@@ -86,6 +86,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   }
 
   void _resetRace() {
+    _sound.stopEngine();
     final sp = track.pts[0];
     carX = sp.x;
     carY = sp.y;
@@ -119,6 +120,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     finishRankMsg = null;
     isNewRecord = false;
     _confetti.clear();
+    _loadGhost();
   }
 
   void _onTick(Duration elapsed) {

@@ -338,11 +338,13 @@ if ($action === 'get_leaderboard') {
 
     $topGhost = null;
     if (!empty($rows[0]['ghost']) && is_array($rows[0]['ghost'])) {
+        $topKey = mb_strtolower(trim((string)($rows[0]['player'] ?? '')));
+        $topUser = $userByName[$topKey] ?? null;
         $topGhost = [
             'player' => $rows[0]['player'] ?? 'قهرمان',
             'time_ms' => (int)($rows[0]['time_ms'] ?? 0),
             'car' => $rows[0]['car'] ?? 'crimson',
-            'avatar_id' => $rows[0]['avatar_id'] ?? null,
+            'avatar_id' => $rows[0]['avatar_id'] ?? ($topUser['avatar_id'] ?? null),
             'frames' => $rows[0]['ghost'],
         ];
     }
