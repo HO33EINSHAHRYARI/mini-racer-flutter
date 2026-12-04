@@ -319,7 +319,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (beatPersonal) {
       _sessionBestMs = finalMs;
     }
-    final beatWorld = activeGhost != null && finalMs < activeGhost!.timeMs;
+    final beatWorld = activeGhost?.timeMs != null && finalMs < activeGhost!.timeMs!;
     if (beatPersonal || beatWorld) {
       isNewRecord = true;
       _spawnConfetti();
