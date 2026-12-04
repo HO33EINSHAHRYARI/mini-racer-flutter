@@ -2921,7 +2921,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             final sk = kCarSkins[i];
             final unlocked = meds >= sk.reqMedals;
             final selected = _selectedCarId == sk.id;
-            final cardLip = selected ? Color.lerp(sk.color, const Color(0xFF0A0812), 0.58)! : const Color(0xFF171029);
             return GestureDetector(
               onTap: unlocked
                   ? () {
@@ -2936,34 +2935,36 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   duration: const Duration(milliseconds: 220),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    color: cardLip,
                     boxShadow: [
                       if (selected)
                         BoxShadow(color: sk.color.withValues(alpha: 0.42), blurRadius: 18, offset: const Offset(0, 4))
                       else
-                        const BoxShadow(color: Color(0x227C3AED), blurRadius: 10, offset: Offset(0, 3)),
-                      const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+                        const BoxShadow(color: Color(0x287C3AED), blurRadius: 12, offset: Offset(0, 3)),
+                      const BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 6)),
                     ],
                   ),
-                  padding: EdgeInsets.only(bottom: selected ? 5 : 4),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: selected
-                            ? [Color.lerp(const Color(0xFF2E1E54), sk.color, 0.16)!, const Color(0xFF140C24)]
-                            : [Color.lerp(const Color(0xFF211838), sk.color, 0.06)!, const Color(0xFF0E091A)],
-                      ),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: selected ? const Color(0xFFD8B4FE) : const Color(0x55A78BFA),
-                        width: selected ? 1.6 : 1.15,
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(17),
-                      child: Stack(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: selected
+                                ? [
+                                    Color.lerp(const Color(0x6E3F2970), sk.color.withValues(alpha: 0.45), 0.32)!,
+                                    const Color(0x441A1032),
+                                  ]
+                                : [
+                                    Color.lerp(const Color(0x482B1E4A), sk.color.withValues(alpha: 0.28), 0.18)!,
+                                    const Color(0x2A120B22),
+                                  ],
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Stack(
                         children: [
                           // Mini showroom light shafts & perspective floor
                           Positioned.fill(
@@ -3123,20 +3124,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                           ),
-                          // Frosted dark showroom nameplate footer
+                          // Soft faded glass nameplate (no black box)
                           Positioned(
                             left: 0,
                             right: 0,
                             bottom: 0,
                             child: Container(
-                              padding: const EdgeInsets.fromLTRB(9, 6, 9, 7),
-                              decoration: BoxDecoration(
-                                color: const Color(0xD40A0714),
-                                border: Border(
-                                  top: BorderSide(
-                                    color: selected ? sk.color.withValues(alpha: 0.78) : const Color(0x28A78BFA),
-                                    width: selected ? 1.2 : 0.8,
-                                  ),
+                              padding: const EdgeInsets.fromLTRB(9, 14, 9, 8),
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Color(0x401D1336),
+                                    Color(0x70140D26),
+                                  ],
                                 ),
                               ),
                               child: Row(
@@ -3189,7 +3192,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             child: IgnorePointer(
                               child: CustomPaint(
                                 painter: _GradientBorderPainter(
-                                  radius: 17,
+                                  radius: 18,
                                   strokeWidth: selected ? 2.0 : 1.25,
                                   colors: selected
                                       ? [
