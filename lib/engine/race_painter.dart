@@ -214,7 +214,7 @@ void drawOpenWheelCar(
       text: TextSpan(
         text: label,
         style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.95),
+          color: Colors.white.withValues(alpha: 0.96),
           fontSize: 10.5,
           fontWeight: FontWeight.w800,
         ),
@@ -222,28 +222,55 @@ void drawOpenWheelCar(
       textDirection: TextDirection.rtl,
     )..layout();
 
-    final pillW = tp.width + 26;
-    const pillH = 20.0;
-    final pillRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(x, y - 32), width: pillW, height: pillH),
-      const Radius.circular(99),
-    );
-    canvas.drawRRect(pillRect, Paint()..color = const Color(0xBB0D0D14));
+    final pillW = tp.width + 32;
+    const pillH = 22.0;
+    const cy = -34.0;
+    final rect = Rect.fromCenter(center: Offset(x, y + cy), width: pillW, height: pillH);
+    final pillRRect = RRect.fromRectAndRadius(rect, const Radius.circular(99));
+
+    // Drop shadow + gradient pill
+    canvas.drawRRect(pillRRect.shift(const Offset(0, 2)), Paint()..color = const Color(0x66000000));
     canvas.drawRRect(
-      pillRect,
+      pillRRect,
       Paint()
-        ..color = av.c1.withValues(alpha: 0.7)
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xEE1E1E28), Color(0xEE101016)],
+        ).createShader(rect),
+    );
+    canvas.drawRRect(
+      pillRRect,
+      Paint()
+        ..color = av.c1.withValues(alpha: 0.85)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0,
+        ..strokeWidth = 1.1,
     );
 
-    final avCenter = Offset(x - pillW / 2 + 10, y - 32);
-    canvas.drawCircle(avCenter, 7.5, Paint()..color = av.c1);
+    // Pointer triangle toward the opponent car
+    final tri = Path()
+      ..moveTo(x - 3.5, y + cy + pillH / 2 - 0.5)
+      ..lineTo(x + 3.5, y + cy + pillH / 2 - 0.5)
+      ..lineTo(x, y + cy + pillH / 2 + 4.0)
+      ..close();
+    canvas.drawPath(tri, Paint()..color = av.c1.withValues(alpha: 0.9));
+
+    // Avatar circle with white ring
+    final avCenter = Offset(x - pillW / 2 + 12, y + cy);
+    canvas.drawCircle(avCenter, 8.2, Paint()..color = av.c1);
+    canvas.drawCircle(
+      avCenter,
+      8.2,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.65)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9,
+    );
     final iconTp = TextPainter(
       text: TextSpan(
         text: String.fromCharCode(av.icon.codePoint),
         style: TextStyle(
-          fontSize: 9.5,
+          fontSize: 10.0,
           fontFamily: av.icon.fontFamily,
           package: av.icon.fontPackage,
           color: Colors.white,
@@ -253,7 +280,7 @@ void drawOpenWheelCar(
     )..layout();
     iconTp.paint(canvas, Offset(avCenter.dx - iconTp.width / 2, avCenter.dy - iconTp.height / 2));
 
-    tp.paint(canvas, Offset(avCenter.dx + 11, y - 32 - tp.height / 2));
+    tp.paint(canvas, Offset(avCenter.dx + 12, y + cy - tp.height / 2));
   }
 }
 
