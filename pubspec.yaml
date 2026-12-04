@@ -41,7 +41,6 @@ dependencies:
   google_fonts: ^8.2.1
   liquid_glass_widgets: ^1.25.1
   image_picker: ^1.2.4
-  flutter_3d_controller: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -67,7 +66,6 @@ flutter:
   assets:
     - assets/audio/
     - assets/images/
-    - assets/models/
     - assets/cars/top/
     - assets/cars/iso/
 
