@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import 'track_builder.dart';
 
 final Map<String, ui.Image> carSpriteCache = {};
+final Map<String, ui.Image> natureSpriteCache = {};
 
 Future<void> preloadCarSprites() async {
   for (final sk in kCarSkins) {
@@ -17,6 +18,16 @@ Future<void> preloadCarSprites() async {
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       final frame = await codec.getNextFrame();
       carSpriteCache[sk.id] = frame.image;
+    } catch (_) {}
+  }
+  const natureKeys = ['oak', 'pine', 'autumn', 'dead', 'bush', 'boulder', 'rock', 'stump'];
+  for (final k in natureKeys) {
+    if (natureSpriteCache.containsKey(k)) continue;
+    try {
+      final data = await rootBundle.load('assets/nature/$k.png');
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      natureSpriteCache[k] = frame.image;
     } catch (_) {}
   }
 }
@@ -526,15 +537,27 @@ class RacePainter extends CustomPainter {
     // 3D Extruded Scenery Props
     for (final pr in track.props) {
       if (pr.kind == 'tree') {
-        final r = pr.w * 0.44;
-        canvas.drawCircle(Offset(pr.x + 5, pr.y + 6), r, Paint()..color = Colors.black.withValues(alpha: 0.36));
-        if (env == 'dirt') {
-          canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF57534E));
-          canvas.drawCircle(Offset(pr.x - r * 0.14, pr.y - r * 0.14), r * 0.70, Paint()..color = const Color(0xFF78716C));
+        const dirtPool = ['boulder', 'autumn', 'dead', 'rock', 'stump'];
+        const greenPool = ['oak', 'pine', 'bush', 'rock', 'oak'];
+        final pool = env == 'dirt' ? dirtPool : greenPool;
+        final key = pool[(pr.x.round() * 31 + pr.y.round() * 17).abs() % pool.length];
+        final nImg = natureSpriteCache[key];
+        if (nImg != null) {
+          final sz = pr.w * 2.15;
+          final src = Rect.fromLTWH(0, 0, nImg.width.toDouble(), nImg.height.toDouble());
+          final dst = Rect.fromCenter(center: Offset(pr.x, pr.y - sz * 0.08), width: sz, height: sz);
+          canvas.drawImageRect(nImg, src, dst, Paint()..filterQuality = FilterQuality.medium);
         } else {
-          canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF14532D));
-          canvas.drawCircle(Offset(pr.x - r * 0.12, pr.y - r * 0.14), r * 0.74, Paint()..color = const Color(0xFF166534));
-          canvas.drawCircle(Offset(pr.x - r * 0.20, pr.y - r * 0.20), r * 0.42, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.55));
+          final r = pr.w * 0.44;
+          canvas.drawCircle(Offset(pr.x + 5, pr.y + 6), r, Paint()..color = Colors.black.withValues(alpha: 0.36));
+          if (env == 'dirt') {
+            canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF57534E));
+            canvas.drawCircle(Offset(pr.x - r * 0.14, pr.y - r * 0.14), r * 0.70, Paint()..color = const Color(0xFF78716C));
+          } else {
+            canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF14532D));
+            canvas.drawCircle(Offset(pr.x - r * 0.12, pr.y - r * 0.14), r * 0.74, Paint()..color = const Color(0xFF166534));
+            canvas.drawCircle(Offset(pr.x - r * 0.20, pr.y - r * 0.20), r * 0.42, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.55));
+          }
         }
       } else {
         final dxCam = (pr.x - camX) * 0.04;

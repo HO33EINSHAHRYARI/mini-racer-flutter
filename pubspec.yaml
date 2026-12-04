@@ -68,6 +68,7 @@ flutter:
     - assets/images/
     - assets/cars/top/
     - assets/cars/iso/
+    - assets/nature/
 
   fonts:
     - family: Peyda
