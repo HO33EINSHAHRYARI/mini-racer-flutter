@@ -2373,69 +2373,112 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
-        // Neon Showroom Showcase Card
+        // Neon Hero Showroom Stage (matching mockup, no details button)
         Container(
-          padding: const EdgeInsets.all(14),
+          height: 168,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [curCar.color.withValues(alpha: 0.24), const Color(0xFF1C1630), const Color(0xFF100D1B)],
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF2B1B4D), Color(0xFF17102B), Color(0xFF0D0918)],
             ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: curCar.color.withValues(alpha: 0.6), width: 1.3),
-            boxShadow: [
-              BoxShadow(color: curCar.color.withValues(alpha: 0.22), blurRadius: 18, offset: const Offset(0, 4)),
-              const BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 5)),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0x77A855F7), width: 1.3),
+            boxShadow: const [
+              BoxShadow(color: Color(0x447C3AED), blurRadius: 22, offset: Offset(0, 6)),
+              BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
             ],
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 136,
-                height: 88,
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    colors: [curCar.color.withValues(alpha: 0.28), const Color(0xDD0B0914)],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: curCar.color.withValues(alpha: 0.55)),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: curCar.isoAsset != null
-                      ? Transform.translate(
-                          offset: const Offset(0, -16),
-                          child: Transform.scale(
-                            scale: curCar.isoScale * 1.22,
-                            child: Image.asset(curCar.isoAsset!, fit: BoxFit.contain),
-                          ),
-                        )
-                      : CustomPaint(painter: _SingleCarPainter(curCar)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: curCar.color.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: curCar.color.withValues(alpha: 0.5)),
-                      ),
-                      child: const Text('خودرو فعال', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(21),
+            child: Stack(
+              children: [
+                // Ambient purple spotlight
+                Positioned(
+                  left: -20,
+                  top: -20,
+                  child: Container(
+                    width: 220,
+                    height: 200,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(colors: [Color(0x55A855F7), Colors.transparent]),
                     ),
-                    const SizedBox(height: 5),
-                    Text(curCar.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-                    const SizedBox(height: 2),
-                    Text(curCar.desc, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFA1A1AA), fontSize: 11)),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                // Concentric neon podium rings under active car (left side in RTL)
+                Positioned(
+                  left: 16,
+                  bottom: 18,
+                  child: _neonPodiumRings(width: 150, height: 42, glowColor: const Color(0xFFC084FC)),
+                ),
+                // Active car on the podium
+                Positioned(
+                  left: 14,
+                  top: 18,
+                  bottom: 24,
+                  width: 154,
+                  child: Center(
+                    child: curCar.isoAsset != null
+                        ? Transform.translate(
+                            offset: const Offset(0, -14),
+                            child: Transform.scale(
+                              scale: curCar.isoScale * 1.25,
+                              child: Image.asset(curCar.isoAsset!, fit: BoxFit.contain),
+                            ),
+                          )
+                        : SizedBox(
+                            width: 138,
+                            height: 74,
+                            child: CustomPaint(painter: _SingleCarPainter(curCar)),
+                          ),
+                  ),
+                ),
+                // Right-side title, badge, and description
+                Positioned(
+                  right: 16,
+                  top: 18,
+                  bottom: 18,
+                  left: 174,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: const Color(0x88E9D5FF)),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.workspace_premium_rounded, color: Color(0xFFFBBF24), size: 12),
+                            SizedBox(width: 4),
+                            Text('خودرو فعال', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        curCar.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19, shadows: [Shadow(color: Colors.black54, blurRadius: 6)]),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        curCar.desc,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11, height: 1.35, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -2483,62 +2526,93 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: selected
-                            ? [sk.color.withValues(alpha: 0.25), const Color(0xFF171326)]
-                            : const [Color(0xFF1E1930), Color(0xFF13101F)],
+                            ? [const Color(0xFF2E1E54), const Color(0xFF160E29)]
+                            : const [Color(0xFF1C1430), Color(0xFF0E091A)],
                       ),
                       borderRadius: BorderRadius.circular(17),
                       border: Border.all(
-                        color: selected ? const Color(0xFFC084FC) : const Color(0x33A78BFA),
+                        color: selected ? const Color(0xFFC084FC) : const Color(0x44A78BFA),
                         width: selected ? 1.6 : 1.0,
                       ),
                     ),
-                    child: Column(
+                    child: Stack(
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                sk.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
-                              ),
+                        // Bottom purple spotlight + concentric neon podium rings
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 2,
+                          child: Center(
+                            child: _neonPodiumRings(
+                              width: 122,
+                              height: 36,
+                              glowColor: selected ? const Color(0xFFC084FC) : const Color(0xFF7C3AED),
                             ),
-                            const SizedBox(width: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: selected ? const Color(0x447C3AED) : const Color(0x18FFFFFF),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: selected ? const Color(0xFFC084FC) : Colors.transparent),
-                              ),
-                              child: Text(
-                                unlocked ? (selected ? 'انتخاب‌شده' : 'آماده') : '${sk.reqMedals} مدال',
-                                style: TextStyle(color: selected ? Colors.white : const Color(0xFFA1A1AA), fontSize: 9, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    sk.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: selected ? const Color(0x557C3AED) : const Color(0x3310B981),
+                                    borderRadius: BorderRadius.circular(99),
+                                    border: Border.all(color: selected ? const Color(0xFFC084FC) : const Color(0x5534D399)),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: selected ? const Color(0xFFE9D5FF) : const Color(0xFF34D399),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        unlocked ? (selected ? 'فعال' : 'آماده') : '${sk.reqMedals} مدال',
+                                        style: TextStyle(color: selected ? Colors.white : const Color(0xFF6EE7B7), fontSize: 8.5, fontWeight: FontWeight.w900),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Expanded(
+                              child: ClipRect(
+                                child: Center(
+                                  child: sk.isoAsset != null
+                                      ? Transform.translate(
+                                          offset: const Offset(0, -14),
+                                          child: Transform.scale(
+                                            scale: sk.isoScale * 1.15,
+                                            child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                                          ),
+                                        )
+                                      : SizedBox(
+                                          width: 150,
+                                          height: 78,
+                                          child: CustomPaint(painter: _SingleCarPainter(sk)),
+                                        ),
+                                ),
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 4),
-                        Expanded(
-                          child: ClipRect(
-                            child: Center(
-                              child: sk.isoAsset != null
-                                  ? Transform.translate(
-                                      offset: const Offset(0, -14),
-                                      child: Transform.scale(
-                                        scale: sk.isoScale * 1.15,
-                                        child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
-                                      ),
-                                    )
-                                  : SizedBox(
-                                      width: 150,
-                                      height: 78,
-                                      child: CustomPaint(painter: _SingleCarPainter(sk)),
-                                    ),
-                            ),
-                          ),
                         ),
                       ],
                     ),
@@ -2625,6 +2699,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           },
         ),
       ],
+    );
+  }
+
+  Widget _neonPodiumRings({required double width, required double height, required Color glowColor}) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.elliptical(width, height)),
+              gradient: RadialGradient(
+                colors: [glowColor.withValues(alpha: 0.28), Colors.transparent],
+              ),
+              border: Border.all(color: glowColor.withValues(alpha: 0.45), width: 1.2),
+            ),
+          ),
+          Container(
+            width: width * 0.72,
+            height: height * 0.66,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.elliptical(width * 0.72, height * 0.66)),
+              border: Border.all(color: glowColor.withValues(alpha: 0.65), width: 1.1),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
