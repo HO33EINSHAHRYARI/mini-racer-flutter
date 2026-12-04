@@ -889,6 +889,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Container(
+                        height: 46,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
@@ -999,7 +1000,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Container(
-                            height: 38,
+                            height: 46,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
@@ -1088,8 +1089,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Container(
-                            width: 38,
-                            height: 38,
+                            width: 46,
+                            height: 46,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: const LinearGradient(
