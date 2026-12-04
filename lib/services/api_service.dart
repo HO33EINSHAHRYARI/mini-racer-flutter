@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -328,7 +329,7 @@ class ApiService {
     return future;
   }
 
-  static Future<({bool ok, int? rank, int? total})> submitScore({
+  static Future<({bool ok, int? rank, int? total, String? error})> submitScore({
     required String trackId,
     required String player,
     required int timeMs,
@@ -357,10 +358,15 @@ class ApiService {
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode(payload),
           )
-          .timeout(const Duration(seconds: 10));
+          .timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) {
-        if (queueOnFailure) await _queueOfflineScore(payload);
-        return (ok: false, rank: null, total: null);
+        debugPrint('submitScore HTTP ${res.statusCode}: ${res.body}');
+        if (res.statusCode >= 500 && queueOnFailure) {
+          await _queueOfflineScore(payload);
+        } else if (res.statusCode == 403 || res.statusCode == 429) {
+          if (queueOnFailure) await _queueOfflineScore(payload);
+        }
+        return (ok: false, rank: null, total: null, error: 'HTTP ${res.statusCode}');
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) {
@@ -370,12 +376,15 @@ class ApiService {
           ok: true,
           rank: (json['rank'] as num?)?.toInt(),
           total: (json['total'] as num?)?.toInt(),
+          error: null,
         );
       }
-      return (ok: false, rank: null, total: null);
-    } catch (_) {
+      debugPrint('submitScore ok=false: ${res.body}');
+      return (ok: false, rank: null, total: null, error: json['error']?.toString() ?? 'server_rejected');
+    } catch (e) {
+      debugPrint('submitScore exception: $e');
       if (queueOnFailure) await _queueOfflineScore(payload);
-      return (ok: false, rank: null, total: null);
+      return (ok: false, rank: null, total: null, error: null);
     }
   }
 

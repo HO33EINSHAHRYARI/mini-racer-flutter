@@ -353,7 +353,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       setState(() {
         finishRankMsg = res.ok && res.rank != null
             ? 'رتبه شما در جدول آنلاین: #${res.rank} از ${res.total} راننده'
-            : 'رکورد محلی ذخیره شد (با اتصال اینترنت خودکار ثبت می‌شود)';
+            : (res.error != null
+                ? 'خطا در ثبت آنلاین (${res.error}) - ذخیره محلی انجام شد'
+                : 'رکورد محلی ذخیره شد (با اتصال اینترنت خودکار ثبت می‌شود)');
       });
     }
   }
