@@ -31,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   String? _avatarPhotoB64;
   String? _authToken;
   String? _authEmail;
+  bool _promptedAuthAfterRace = false;
   final Set<String> _myAliases = {};
   final Map<String, int> _bestTimes = {};
   final Map<String, int> _medals = {};
@@ -78,6 +79,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _avatarPhotoB64 = prefs.getString('mr_avatar_photo');
         _authToken = prefs.getString('mr_token');
         _authEmail = prefs.getString('mr_email');
+        _promptedAuthAfterRace = prefs.getBool('mr_prompted_auth') ?? false;
         _myAliases.addAll(prefs.getStringList('mr_aliases') ?? const []);
         _myAliases.add(_playerName);
         _bestRank = prefs.getInt('mr_best_rank');
@@ -204,9 +206,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  void _openAuthSheet() {
+  void _openAuthSheet({int initialMode = 0}) {
     // mode: 0 = login, 1 = register, 2 = forgot, 3 = reset_code
-    int mode = 0;
+    int mode = initialMode;
     bool loading = false;
     String? feedback;
     bool feedbackOk = false;
@@ -817,8 +819,104 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     });
   }
 
+  void _showRegisterPromptSheet({required String title, required String subtitle}) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF211A38), Color(0xFF120E1E)],
+            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: Color(0x88A78BFA), width: 1.4)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(color: const Color(0xFF4C1D95), borderRadius: BorderRadius.circular(99)),
+              ),
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF6D28D9)]),
+                  boxShadow: const [BoxShadow(color: Color(0x667C3AED), blurRadius: 16)],
+                ),
+                child: const Icon(Icons.verified_user_rounded, color: Colors.white, size: 28),
+              ),
+              const SizedBox(height: 12),
+              Text(title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
+              Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, height: 1.5)),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: GestureDetector(
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        _openAuthSheet(initialMode: 1);
+                      },
+                      child: Container(
+                        height: 46,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                          borderRadius: BorderRadius.circular(14),
+                          border: const Border(bottom: BorderSide(color: Color(0xFF4C1D95), width: 3.5)),
+                          boxShadow: const [BoxShadow(color: Color(0x667C3AED), blurRadius: 14)],
+                        ),
+                        child: const Text('ساخت حساب / ورود', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => Navigator.pop(ctx),
+                      child: Container(
+                        height: 46,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1A152C),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0x44A78BFA)),
+                        ),
+                        child: const Text('بعداً', style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w800, fontSize: 13)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _startTrack(TrackConfig cfg) {
     _uiSound.playClick();
+    if (cfg.id.startsWith('weekly') && (_authToken == null || _authToken!.isEmpty)) {
+      _showRegisterPromptSheet(
+        title: 'حساب کاربری برای چالش هفته',
+        subtitle: 'برای شرکت در چالش هفته و ثبت رسمی رکورد در جدول قهرمانی، یک حساب رایگان با ایمیل بسازید یا وارد شوید.',
+      );
+      return;
+    }
+    bool finishedThisRun = false;
     final car = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     final trail = kTrailSkins.firstWhere((t) => t.id == _selectedTrailId, orElse: () => kTrailSkins.first);
     Navigator.push(
@@ -835,6 +933,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           carSkin: car,
           trailSkin: trail,
           onFinish: (timeMs, medals) {
+            finishedThisRun = true;
             setState(() {
               final prev = _bestTimes[cfg.id];
               if (prev == null || timeMs < prev) _bestTimes[cfg.id] = timeMs;
@@ -864,7 +963,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           );
         },
       ),
-    ).then((_) => _loadDailyTop());
+    ).then((_) async {
+      _loadDailyTop();
+      if (finishedThisRun && (_authToken == null || _authToken!.isEmpty) && !_promptedAuthAfterRace && mounted) {
+        _promptedAuthAfterRace = true;
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool('mr_prompted_auth', true);
+        } catch (_) {}
+        if (!mounted) return;
+        _showRegisterPromptSheet(
+          title: 'رکوردت ثبت شد!',
+          subtitle: 'برای اینکه اسمت، آواتار و تمام رکوردهایت برای همیشه ذخیره شوند و پاک نشوند، اکانتت رو بساز!',
+        );
+      }
+    });
   }
 
   @override
@@ -968,36 +1081,55 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           ),
                                         ),
                                         const SizedBox(height: 1.5),
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              'Lv.${(_totalMedals ~/ 3) + 1}',
-                                              style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.w900),
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Container(
-                                              width: 44,
-                                              height: 4.5,
+                                        if (_authToken == null || _authToken!.isEmpty)
+                                          GestureDetector(
+                                            onTap: () {
+                                              _uiSound.playClick();
+                                              _openAuthSheet(initialMode: 1);
+                                            },
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                               decoration: BoxDecoration(
-                                                color: const Color(0x44000000),
+                                                gradient: const LinearGradient(colors: [Color(0xFFF59E0B), Color(0xFFD97706)]),
                                                 borderRadius: BorderRadius.circular(99),
-                                                border: Border.all(color: const Color(0x22FFFFFF), width: 0.5),
                                               ),
-                                              child: FractionallySizedBox(
-                                                alignment: Alignment.centerRight,
-                                                widthFactor: ((_totalMedals % 3) + 0.35) / 3.0,
-                                                child: Container(
-                                                  decoration: BoxDecoration(
-                                                    gradient: const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF7C3AED)]),
-                                                    borderRadius: BorderRadius.circular(99),
-                                                    boxShadow: const [BoxShadow(color: Color(0x88A855F7), blurRadius: 4)],
+                                              child: const Text(
+                                                'ثبت‌نام • ذخیره',
+                                                style: TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w900),
+                                              ),
+                                            ),
+                                          )
+                                        else
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                'Lv.${(_totalMedals ~/ 3) + 1}',
+                                                style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.w900),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                width: 44,
+                                                height: 4.5,
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0x44000000),
+                                                  borderRadius: BorderRadius.circular(99),
+                                                  border: Border.all(color: const Color(0x22FFFFFF), width: 0.5),
+                                                ),
+                                                child: FractionallySizedBox(
+                                                  alignment: Alignment.centerRight,
+                                                  widthFactor: ((_totalMedals % 3) + 0.35) / 3.0,
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      gradient: const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF7C3AED)]),
+                                                      borderRadius: BorderRadius.circular(99),
+                                                      boxShadow: const [BoxShadow(color: Color(0x88A855F7), blurRadius: 4)],
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
                                       ],
                                     ),
                                   ],
@@ -2478,6 +2610,43 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
         const SizedBox(height: 14),
+        if (_authToken == null || _authToken!.isEmpty)
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF281B45), Color(0xFF171128)]),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0x77A78BFA)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.verified_user_rounded, color: Color(0xFFFBBF24), size: 22),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'برای ثبت رسمی رکوردها و حضور در لیگ، حساب بسازید',
+                    style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () {
+                    _uiSound.playClick();
+                    _openAuthSheet(initialMode: 1);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Text('ثبت‌نام', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (_lbLoading)
           const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFF7C3AED))))
         else if (_lbEntries.isEmpty)
