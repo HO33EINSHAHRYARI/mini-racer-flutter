@@ -85,6 +85,8 @@ class TrackConfig {
 }
 
 const List<CarSkin> kCarSkins = [
+  CarSkin(id: 'cyber_phantom', name: 'هایپر نئون بنفش', color: Color(0xFF9333EA), stripe: Color(0xFF38BDF8), style: 'gt', spriteSlug: 'cyber-phantom', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار سایبری با نورپردازی نئون بنفش و آبی.'),
+  CarSkin(id: 'azure_viper', name: 'هایپر وایپر آبی', color: Color(0xFF0284C7), stripe: Color(0xFFEF4444), style: 'gt', spriteSlug: 'azure-viper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار آیرودینامیک با باله مسابقه‌ای و چراغ‌های لیزری.'),
   CarSkin(id: 'crimson', name: 'اسپرت آتشین', color: Color(0xFFEF4444), stripe: Colors.white, style: 'gt', spriteSlug: 'sports-car', topScale: 1.05, isoScale: 1.55, reqMedals: 0, desc: 'سوپراسپرت سریع با تعادل عالی.'),
   CarSkin(id: 'cobalt', name: 'کوپه کبالت', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', spriteSlug: 'coupe', topScale: 1.08, isoScale: 1.60, reqMedals: 0, desc: 'شاسی آبی کبالت با کنترل دقیق در پیچ‌ها.'),
   CarSkin(id: 'emerald', name: 'هاچ‌بک توربو', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', spriteSlug: 'compact-car', topScale: 1.22, isoScale: 1.72, reqMedals: 0, desc: 'شتاب نرم و پاسخ سریع فرمان.'),
