@@ -755,7 +755,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _loadDailyTop() async {
-    final res = await ApiService.getLeaderboard(getDailyConfig(0).id);
+    final todayId = getDailyConfig(0).id;
+    final res = await ApiService.getLeaderboard(todayId);
     if (!mounted) return;
     if (!res.ok) return;
     setState(() {
@@ -764,9 +765,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _dailyTopEntry = top;
         final shownName = _isMe(top.player) ? _playerName : top.player;
         _dailyTopRecordText = 'بهترین رکورد: $shownName (${formatTime(top.timeMs)})';
+        final myIdx = res.entries.indexWhere((e) => _isMe(e.player));
+        if (myIdx >= 0) {
+          _trackBestRanks[todayId] = myIdx + 1;
+        }
       } else {
         _dailyTopEntry = null;
         _dailyTopRecordText = 'بهترین رکورد: هنوز ثبت نشده';
+        _trackBestRanks.remove(todayId);
       }
     });
   }
@@ -1133,14 +1139,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final todayCfg = getDailyConfig(0);
     final modes = [getWeeklyConfig(), ...kAlwaysOnModes];
     final topTimeStr = _dailyTopEntry != null ? formatTime(_dailyTopEntry!.timeMs) : '--:--.--';
-    final rankStr = _bestRank != null ? '#$_bestRank' : '#--';
+    final dailyRank = _trackBestRanks[todayCfg.id];
+    final rankStr = dailyRank != null ? '#$dailyRank' : '#--';
 
     return ListView(
       padding: EdgeInsets.zero,
       children: [
         // Hero Neon Supercar Showcase
         SizedBox(
-          height: 224,
+          height: 186,
           child: Stack(
             children: [
               Positioned.fill(
@@ -1193,13 +1200,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               // Floating Record & Rank Pills (Left in RTL)
               Positioned(
                 left: 14,
-                bottom: 24,
+                bottom: 20,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     _heroRecordHolderPill(topTimeStr, _dailyTopEntry),
-                    const SizedBox(height: 8),
-                    _heroStatPill('رتبه شما', rankStr, Icons.bar_chart_rounded, const Color(0xFFC084FC)),
+                    const SizedBox(height: 6),
+                    _heroStatPill('رتبه چالش روزانه', rankStr, Icons.bar_chart_rounded, const Color(0xFFC084FC)),
                   ],
                 ),
               ),
@@ -1232,7 +1239,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Container(
-                        height: 52,
+                        height: 46,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
@@ -1347,9 +1354,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
 
-        // Suggested Tracks Horizontal Carousel Header
+        // Suggested Tracks Header
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
@@ -1368,22 +1375,34 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   setState(() => _tabIndex = 1);
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFF9333EA), Color(0xFF6D28D9)]),
                     borderRadius: BorderRadius.circular(99),
-                    border: Border.all(color: const Color(0xCCE9D5FF), width: 1.2),
+                    color: const Color(0xFF3B0764),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x667C3AED), blurRadius: 12, offset: Offset(0, 3)),
+                      BoxShadow(color: Color(0x777C3AED), blurRadius: 12, offset: Offset(0, 4)),
+                      BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 4)),
                     ],
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('مشاهده همه', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
-                      SizedBox(width: 3),
-                      Icon(Icons.chevron_left_rounded, size: 15, color: Colors.white),
-                    ],
+                  padding: const EdgeInsets.only(bottom: 3.5),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFA855F7), Color(0xFF6D28D9)],
+                      ),
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: const Color(0xEEF3E8FF), width: 1.3),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('مشاهده همه', style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)),
+                        SizedBox(width: 2),
+                        Icon(Icons.chevron_left_rounded, size: 14, color: Colors.white),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1391,7 +1410,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
         // 2x2 Suggested Tracks Grid (all 4 tracks visible without horizontal scroll)
         Padding(
@@ -1399,7 +1418,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: Column(
             children: [
               for (int r = 0; r < modes.length; r += 2) ...[
-                if (r > 0) const SizedBox(height: 10),
+                if (r > 0) const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -1433,74 +1452,91 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _heroRecordHolderPill(String timeStr, LeaderboardEntry? entry) {
     final holderName = entry?.player ?? 'رکورددار امروز';
     final holderAv = entry != null ? _avatarFor(entry.player) : kDriverAvatars.first;
+    const accent = Color(0xFFFBBF24);
     return Container(
-      padding: const EdgeInsets.fromLTRB(11, 7, 8, 7),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xE6221C35), Color(0xE6141022)],
-        ),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x77FBBF24), width: 1.2),
+        borderRadius: BorderRadius.circular(15),
+        color: Color.lerp(accent, const Color(0xFF0A0812), 0.72),
         boxShadow: const [
-          BoxShadow(color: Color(0x33FBBF24), blurRadius: 12),
-          BoxShadow(color: Colors.black54, blurRadius: 10),
+          BoxShadow(color: Color(0x44FBBF24), blurRadius: 12, offset: Offset(0, 3)),
+          BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _avatarCircle(holderAv, 24, borderColor: const Color(0xFFFBBF24)),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.emoji_events_rounded, color: Color(0xFFFBBF24), size: 11),
-                  const SizedBox(width: 3),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 88),
-                    child: Text(
-                      holderName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9.5, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                timeStr,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w900,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 6, 7, 6),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xEE2B213C), Color(0xEE171226)],
           ),
-        ],
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xBBFBBF24), width: 1.3),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _avatarCircle(holderAv, 24, borderColor: accent),
+            const SizedBox(width: 7),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.emoji_events_rounded, color: accent, size: 11),
+                    const SizedBox(width: 3),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 88),
+                      child: Text(
+                        holderName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9.5, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  timeStr,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _heroStatPill(String label, String value, IconData icon, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xE6221C35), Color(0xE6141022)],
-        ),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.45), width: 1.2),
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 12), const BoxShadow(color: Colors.black54, blurRadius: 10)],
+        borderRadius: BorderRadius.circular(15),
+        color: Color.lerp(color, const Color(0xFF0A0812), 0.72),
+        boxShadow: [
+          BoxShadow(color: color.withValues(alpha: 0.34), blurRadius: 12, offset: const Offset(0, 3)),
+          const BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
+        ],
       ),
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xEE2B213C), Color(0xEE171226)],
+          ),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: color.withValues(alpha: 0.78), width: 1.3),
+        ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1522,6 +1558,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ],
           ),
         ],
+      ),
       ),
     );
   }
@@ -1580,15 +1617,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
                   child: Column(
                     children: [
                       Stack(
                         clipBehavior: Clip.none,
                         children: [
                           Container(
-                            width: 40,
-                            height: 40,
+                            width: 34,
+                            height: 34,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: RadialGradient(
@@ -1597,7 +1634,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               border: Border.all(color: iconColor.withValues(alpha: 0.68), width: 1.3),
                               boxShadow: [BoxShadow(color: iconColor.withValues(alpha: 0.35), blurRadius: 10)],
                             ),
-                            child: Icon(icon, color: iconColor, size: 22),
+                            child: Icon(icon, color: iconColor, size: 19),
                           ),
                           if (badge != null)
                             Positioned(
@@ -1645,7 +1682,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return GestureDetector(
       onTap: () => _startTrack(cfg),
       child: Container(
-        height: 142,
+        height: 112,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: lipCol,
