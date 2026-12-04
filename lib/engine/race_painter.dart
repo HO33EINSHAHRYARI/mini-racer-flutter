@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,52 @@ import '../services/api_service.dart';
 import 'track_builder.dart';
 
 final Map<String, ui.Image> carSpriteCache = {};
+final Map<String, ui.ImageShader> _asphaltShaderCache = {};
+final Set<String> _asphaltShaderLoading = {};
+final Float64List _identityMatrix4 = Float64List.fromList([
+  1, 0, 0, 0,
+  0, 1, 0, 0,
+  0, 0, 1, 0,
+  0, 0, 0, 1,
+]);
+
+void _ensureAsphaltShader(String env) {
+  if (_asphaltShaderCache.containsKey(env) || _asphaltShaderLoading.contains(env)) return;
+  _asphaltShaderLoading.add(env);
+
+  const size = 128;
+  final pixels = Uint8List(size * size * 4);
+  final rng = Random(env == 'dirt' ? 771 : (env == 'track' ? 313 : 509));
+
+  final baseR = env == 'dirt' ? 92 : (env == 'track' ? 27 : 32);
+  final baseG = env == 'dirt' ? 60 : (env == 'track' ? 33 : 38);
+  final baseB = env == 'dirt' ? 34 : (env == 'track' ? 47 : 54);
+
+  for (int i = 0; i < size * size; i++) {
+    int delta = rng.nextInt(15) - 7; // subtle tarmac grain
+    final roll = rng.nextInt(100);
+    if (roll < 3) {
+      delta += env == 'dirt' ? 18 : 14; // bright mineral aggregate fleck
+    } else if (roll < 7) {
+      delta -= env == 'dirt' ? 14 : 11; // dark micro-pore
+    }
+    final o = i * 4;
+    pixels[o] = (baseR + delta).clamp(0, 255);
+    pixels[o + 1] = (baseG + delta).clamp(0, 255);
+    pixels[o + 2] = (baseB + delta + (env == 'dirt' ? 0 : 1)).clamp(0, 255);
+    pixels[o + 3] = 255;
+  }
+
+  ui.decodeImageFromPixels(pixels, size, size, ui.PixelFormat.rgba8888, (img) {
+    _asphaltShaderCache[env] = ui.ImageShader(
+      img,
+      TileMode.repeated,
+      TileMode.repeated,
+      _identityMatrix4,
+    );
+    _asphaltShaderLoading.remove(env);
+  });
+}
 
 Future<void> preloadCarSprites() async {
   for (final sk in kCarSkins) {
@@ -475,27 +522,20 @@ class RacePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // Subtle curb-to-asphalt bevel shadow
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth + 3
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    // Asphalt / Dirt Road Surface on top of curbs
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = roadCol
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+    // Asphalt / Dirt Road Surface with procedural aggregate grain shader
+    _ensureAsphaltShader(env);
+    final roadShader = _asphaltShaderCache[env];
+    final roadPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = track.config.roadWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (roadShader != null) {
+      roadPaint.shader = roadShader;
+    } else {
+      roadPaint.color = roadCol;
+    }
+    canvas.drawPath(path, roadPaint);
 
     // Crisp Track Edge Boundary Lines (left & right stripes)
     canvas.drawPath(
@@ -507,35 +547,17 @@ class RacePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = roadCol
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth - 7.5
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    // Rubbered Racing Groove & Center Asphalt Sheen
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = Colors.black.withValues(alpha: env == 'dirt' ? 0.16 : 0.20)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth * 0.60
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = Colors.white.withValues(alpha: env == 'dirt' ? 0.02 : 0.03)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth * 0.24
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+    final innerRoadPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = track.config.roadWidth - 7.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (roadShader != null) {
+      innerRoadPaint.shader = roadShader;
+    } else {
+      innerRoadPaint.color = roadCol;
+    }
+    canvas.drawPath(path, innerRoadPaint);
 
     // Dashed Center Line
     final dashPaint = Paint()
