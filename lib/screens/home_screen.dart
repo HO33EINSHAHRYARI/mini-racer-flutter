@@ -24,6 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedTrailId = 'smoke';
   String _selectedAvatarId = 'helmet';
   String? _avatarImagePath;
+  final Set<String> _myAliases = {};
   final Map<String, int> _bestTimes = {};
   final Map<String, int> _medals = {};
   final Map<String, int> _trackBestRanks = {};
@@ -58,6 +59,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
         _selectedAvatarId = prefs.getString('mr_avatar') ?? 'helmet';
         _avatarImagePath = prefs.getString('mr_avatar_path');
+        _myAliases.addAll(prefs.getStringList('mr_aliases') ?? const []);
+        _myAliases.add(_playerName);
         _bestRank = prefs.getInt('mr_best_rank');
         _nameCtrl.text = _playerName;
         for (final st in kCampaignStages) {
@@ -91,6 +94,8 @@ class _HomeScreenState extends State<HomeScreen> {
       } else {
         await prefs.remove('mr_avatar_path');
       }
+      _myAliases.add(_playerName);
+      await prefs.setStringList('mr_aliases', _myAliases.toList());
       if (_bestRank != null) {
         await prefs.setInt('mr_best_rank', _bestRank!);
       }
@@ -108,8 +113,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int get _totalMedals => _medals.values.fold(0, (a, b) => a + b);
 
+  bool _isMe(String player) => player == _playerName || _myAliases.contains(player);
+
   DriverAvatar _avatarFor(String player) {
-    if (player == _playerName) {
+    if (_isMe(player)) {
       return kDriverAvatars.firstWhere((a) => a.id == _selectedAvatarId, orElse: () => kDriverAvatars.first);
     }
     return kDriverAvatars[hashString(player) % kDriverAvatars.length];
@@ -1322,7 +1329,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ..._lbEntries.skip(3).toList().asMap().entries.map((entry) {
                       final i = entry.key + 3;
                       final r = entry.value;
-                      final isMe = r.player == _playerName;
+                      final isMe = _isMe(r.player);
                       return _StaticGlassCard(
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -1373,7 +1380,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
   Widget _podiumCard(LeaderboardEntry e, int rank, Color color, String badge, double height) {
-    final isMe = e.player == _playerName;
+    final isMe = _isMe(e.player);
     final av = _avatarFor(e.player);
     return _StaticGlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
