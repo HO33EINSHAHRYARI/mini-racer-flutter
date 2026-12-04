@@ -872,7 +872,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Profile Pill with Lv & XP bar (3D extruded)
+                  // Profile Pill with Lv & XP bar (Pro 3D Arcade Bevel)
                   GestureDetector(
                     onTap: () {
                       _uiSound.playClick();
@@ -881,80 +881,106 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(99),
-                        color: const Color(0xFF1A1230),
+                        color: const Color(0xFF3B0764),
                         boxShadow: const [
-                          BoxShadow(color: Color(0x337C3AED), blurRadius: 12, offset: Offset(0, 3)),
-                          BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
+                          BoxShadow(color: Color(0x557C3AED), blurRadius: 14, offset: Offset(0, 4)),
+                          BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                         ],
                       ),
-                      padding: const EdgeInsets.only(bottom: 3),
+                      padding: const EdgeInsets.only(bottom: 5),
                       child: Container(
-                        padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0xEE221B3A), Color(0xEE130F21)],
+                            colors: [Color(0xFF34285A), Color(0xFF21183C), Color(0xFF150F28)],
                           ),
                           borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: const Color(0x55A78BFA), width: 1.2),
+                          border: Border.all(color: const Color(0x99C4B5FD), width: 1.4),
                         ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _avatarCircle(_avatarFor(_playerName), 34, borderColor: const Color(0xAAA78BFA), allowCustomPhoto: true),
-                          const SizedBox(width: 9),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: Stack(
                             children: [
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 96),
-                                child: Text(
-                                  _playerName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.1),
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                height: 16,
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [Color(0x28FFFFFF), Colors.transparent],
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 3),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Lv.${(_totalMedals ~/ 3) + 1}',
-                                    style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 9.5, fontWeight: FontWeight.w800),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    width: 44,
-                                    height: 4.5,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0x33FFFFFF),
-                                      borderRadius: BorderRadius.circular(99),
-                                    ),
-                                    child: FractionallySizedBox(
-                                      alignment: Alignment.centerRight,
-                                      widthFactor: ((_totalMedals % 3) + 0.35) / 3.0,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF7C3AED)]),
-                                          borderRadius: BorderRadius.circular(99),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _avatarCircle(_avatarFor(_playerName), 34, borderColor: const Color(0xCCC4B5FD), allowCustomPhoto: true),
+                                    const SizedBox(width: 9),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        ConstrainedBox(
+                                          constraints: const BoxConstraints(maxWidth: 96),
+                                          child: Text(
+                                            _playerName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w900, height: 1.1, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                                          ),
                                         ),
-                                      ),
+                                        const SizedBox(height: 3),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              'Lv.${(_totalMedals ~/ 3) + 1}',
+                                              style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.w900),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              width: 44,
+                                              height: 4.5,
+                                              decoration: BoxDecoration(
+                                                color: const Color(0x44000000),
+                                                borderRadius: BorderRadius.circular(99),
+                                                border: Border.all(color: const Color(0x22FFFFFF), width: 0.5),
+                                              ),
+                                              child: FractionallySizedBox(
+                                                alignment: Alignment.centerRight,
+                                                widthFactor: ((_totalMedals % 3) + 0.35) / 3.0,
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                    gradient: const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF7C3AED)]),
+                                                    borderRadius: BorderRadius.circular(99),
+                                                    boxShadow: const [BoxShadow(color: Color(0x88A855F7), blurRadius: 4)],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
                     ),
                   ),
 
-                  // Medals Pill + Settings Gear (3D extruded)
+                  // Medals Pill + Settings Gear (Pro 3D Arcade Bevel)
                   Row(
                     children: [
                       GestureDetector(
@@ -965,49 +991,84 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(99),
-                            color: const Color(0xFF2B1810),
+                            color: const Color(0xFF78350F),
                             boxShadow: const [
-                              BoxShadow(color: Color(0x2AFBBF24), blurRadius: 12, offset: Offset(0, 3)),
-                              BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
+                              BoxShadow(color: Color(0x44FBBF24), blurRadius: 14, offset: Offset(0, 4)),
+                              BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                             ],
                           ),
-                          padding: const EdgeInsets.only(bottom: 3),
+                          padding: const EdgeInsets.only(bottom: 5),
                           child: Container(
-                            height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            height: 38,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
-                                colors: [Color(0xEE221B3A), Color(0xEE130F21)],
+                                colors: [Color(0xFF3A2942), Color(0xFF23182E), Color(0xFF160E1F)],
                               ),
                               borderRadius: BorderRadius.circular(99),
-                              border: Border.all(color: const Color(0x66FBBF24), width: 1.2),
+                              border: Border.all(color: const Color(0xAAFCD34D), width: 1.4),
                             ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.stars_rounded, color: Color(0xFFFBBF24), size: 18),
-                              const SizedBox(width: 5),
-                              Text(
-                                '$_totalMedals',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 13,
-                                  fontFeatures: [FontFeature.tabularFigures()],
-                                ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(99),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Positioned(
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    height: 15,
+                                    child: Container(
+                                      decoration: const BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [Color(0x28FFFFFF), Colors.transparent],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.stars_rounded, color: Color(0xFFFBBF24), size: 19, shadows: [Shadow(color: Color(0x88FBBF24), blurRadius: 8)]),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          '$_totalMedals',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 13.5,
+                                            fontFeatures: [FontFeature.tabularFigures()],
+                                            shadows: [Shadow(color: Colors.black54, blurRadius: 3)],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 7),
+                                        Container(
+                                          width: 20,
+                                          height: 20,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: const LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [Color(0xFFA855F7), Color(0xFF6D28D9)],
+                                            ),
+                                            border: Border.all(color: const Color(0xCCE9D5FF), width: 1),
+                                            boxShadow: const [BoxShadow(color: Color(0x887C3AED), blurRadius: 6)],
+                                          ),
+                                          child: const Icon(Icons.add_rounded, size: 14, color: Colors.white),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
-                              Container(
-                                width: 18,
-                                height: 18,
-                                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF7C3AED)),
-                                child: const Icon(Icons.add_rounded, size: 13, color: Colors.white),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1019,26 +1080,48 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         child: Container(
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFF1A1230),
+                            color: Color(0xFF3B0764),
                             boxShadow: [
-                              BoxShadow(color: Color(0x337C3AED), blurRadius: 10, offset: Offset(0, 3)),
-                              BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
+                              BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 4)),
+                              BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                             ],
                           ),
-                          padding: const EdgeInsets.only(bottom: 3),
+                          padding: const EdgeInsets.only(bottom: 5),
                           child: Container(
-                            width: 36,
-                            height: 36,
+                            width: 38,
+                            height: 38,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
-                                colors: [Color(0xEE221B3A), Color(0xEE130F21)],
+                                colors: [Color(0xFF34285A), Color(0xFF21183C), Color(0xFF150F28)],
                               ),
-                              border: Border.all(color: const Color(0x55A78BFA), width: 1.2),
+                              border: Border.all(color: const Color(0x99C4B5FD), width: 1.4),
                             ),
-                            child: const Icon(Icons.settings_rounded, color: Color(0xFFE2E8F0), size: 19),
+                            child: ClipOval(
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Positioned(
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    height: 15,
+                                    child: Container(
+                                      decoration: const BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [Color(0x2EFFFFFF), Colors.transparent],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const Icon(Icons.settings_rounded, color: Colors.white, size: 20, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
