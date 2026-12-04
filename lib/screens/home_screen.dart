@@ -1218,19 +1218,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ],
                 ),
               ),
-              // Floating Record & Rank Pills (Left in RTL)
-              Positioned(
-                left: 14,
-                bottom: 20,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    _heroRecordHolderPill(topTimeStr, _dailyTopEntry),
-                    const SizedBox(height: 6),
-                    _heroStatPill('رتبه چالش روزانه', rankStr, Icons.bar_chart_rounded, const Color(0xFFC084FC)),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
@@ -1329,6 +1316,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
+        // Best Record + Daily Challenge Rank Row right below Start Button
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 12,
+                child: _heroRecordHolderPill(topTimeStr, _dailyTopEntry),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 9,
+                child: _heroStatPill('رتبه چالش روزانه', rankStr, Icons.bar_chart_rounded, const Color(0xFFC084FC)),
+              ),
+            ],
+          ),
+        ),
+
         // 3 Quick-Action Glass Cards Row
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1375,65 +1380,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
-        // Suggested Tracks Header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Row(
-                children: [
-                  Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 18),
-                  SizedBox(width: 5),
-                  Text('پیست‌های پیشنهادی', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
-                ],
-              ),
-              GestureDetector(
-                onTap: () {
-                  _uiSound.playClick();
-                  setState(() => _tabIndex = 1);
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(99),
-                    color: const Color(0xFF28124B),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x447C3AED), blurRadius: 10, offset: Offset(0, 3)),
-                      BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 4)),
-                    ],
-                  ),
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-                      ),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: const Color(0x99E9D5FF), width: 1.1),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('مشاهده همه', style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)),
-                        SizedBox(width: 2),
-                        Icon(Icons.chevron_left_rounded, size: 14, color: Colors.white),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 10),
-
-        // 2x2 Suggested Tracks Grid (all 4 tracks visible without horizontal scroll)
+        // 2x2 Track Cards Grid (clean, no header/See All)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Column(
@@ -1485,7 +1434,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
       padding: const EdgeInsets.only(bottom: 3.5),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 6, 7, 6),
+        height: 46,
+        padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
@@ -1496,39 +1446,39 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           border: Border.all(color: const Color(0x77FBBF24), width: 1.1),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            _avatarCircle(holderAv, 24, borderColor: accent),
-            const SizedBox(width: 7),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.emoji_events_rounded, color: accent, size: 11),
-                    const SizedBox(width: 3),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 88),
-                      child: Text(
-                        holderName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9.5, fontWeight: FontWeight.w800),
+            _avatarCircle(holderAv, 26, borderColor: accent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.emoji_events_rounded, color: accent, size: 11),
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Text(
+                          holderName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9.5, fontWeight: FontWeight.w800),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                Text(
-                  timeStr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    ],
                   ),
-                ),
-              ],
+                  Text(
+                    timeStr,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -1546,9 +1496,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           const BoxShadow(color: Colors.black87, blurRadius: 7, offset: Offset(0, 4)),
         ],
       ),
-      padding: const EdgeInsets.only(bottom: 3),
+      padding: const EdgeInsets.only(bottom: 3.5),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
@@ -1559,24 +1510,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           border: Border.all(color: color.withValues(alpha: 0.48), width: 1.1),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 15),
-            const SizedBox(width: 6),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 8.5, fontWeight: FontWeight.w700)),
-                Text(
-                  value,
-                  style: TextStyle(
-                    color: color == const Color(0xFFFBBF24) ? Colors.white : color,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w900,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            Icon(icon, color: color, size: 17),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.w700)),
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: color == const Color(0xFFFBBF24) ? Colors.white : color,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w900,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
