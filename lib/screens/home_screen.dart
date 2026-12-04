@@ -883,7 +883,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         borderRadius: BorderRadius.circular(99),
                         color: const Color(0xFF3B0764),
                         boxShadow: const [
-                          BoxShadow(color: Color(0x557C3AED), blurRadius: 14, offset: Offset(0, 4)),
+                          BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 4)),
                           BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                         ],
                       ),
@@ -995,7 +995,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             borderRadius: BorderRadius.circular(99),
                             color: const Color(0xFF78350F),
                             boxShadow: const [
-                              BoxShadow(color: Color(0x44FBBF24), blurRadius: 14, offset: Offset(0, 4)),
+                              BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 4)),
                               BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                             ],
                           ),
@@ -1158,41 +1158,36 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
 
-            // Glassmorphic Bottom Navigation Dock (bottom & side edges clipped off-screen, only top corners rounded)
-            SizedBox(
-              height: MediaQuery.of(context).padding.bottom + 72,
-              width: double.infinity,
-              child: Stack(
-                clipBehavior: Clip.hardEdge,
-                children: [
-                  Positioned(
-                    top: 0,
-                    left: -2,
-                    right: -2,
-                    bottom: -26,
-                    child: _StaticGlassCard(
-                      
-                      
-                      padding: EdgeInsets.only(
-                        top: 10,
-                        left: 12,
-                        right: 12,
-                        bottom: MediaQuery.of(context).padding.bottom + 36,
-                      ),
-                      radius: 24,
-                      child: Row(
-                children: [
-                  _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
-                  const SizedBox(width: 6),
-                  _navTab(1, Icons.flag_rounded, 'کمپین'),
-                  const SizedBox(width: 6),
-                  _navTab(2, Icons.directions_car_rounded, 'گاراژ'),
-                  const SizedBox(width: 6),
-                  _navTab(3, Icons.emoji_events_rounded, 'رکوردها'),
+            // Matching Midnight-Plum 3D Bottom Navigation Dock
+            Container(
+              padding: EdgeInsets.only(
+                top: 9,
+                left: 12,
+                right: 12,
+                bottom: MediaQuery.of(context).padding.bottom + 8,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xF519132B), Color(0xFF0B0814)],
+                ),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border(top: BorderSide(color: Color(0x66A78BFA), width: 1.3)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x337C3AED), blurRadius: 18, offset: Offset(0, -4)),
+                  BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, -2)),
                 ],
               ),
-            ),
-                  ),
+              child: Row(
+                children: [
+                  _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
+                  const SizedBox(width: 7),
+                  _navTab(1, Icons.flag_rounded, 'کمپین'),
+                  const SizedBox(width: 7),
+                  _navTab(2, Icons.directions_car_rounded, 'گاراژ'),
+                  const SizedBox(width: 7),
+                  _navTab(3, Icons.emoji_events_rounded, 'رکوردها'),
                 ],
               ),
             ),
@@ -1217,24 +1212,80 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          height: 52,
           decoration: BoxDecoration(
-            gradient: active
-                ? const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)])
-                : const LinearGradient(colors: [Color(0xFF1A1A1A), Color(0xFF141414)]),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: active ? const Color(0xFFA78BFA) : const Color(0xFF2C2C2E), width: 1.4),
+            borderRadius: BorderRadius.circular(15),
+            color: active ? const Color(0xFF3B0764) : const Color(0xFF0E0A18),
             boxShadow: active
-                ? [const BoxShadow(color: Color(0x777C3AED), blurRadius: 12, offset: Offset(0, 4))]
-                : [const BoxShadow(color: Colors.black38, blurRadius: 6, offset: Offset(0, 3))],
+                ? const [
+                    BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 3)),
+                    BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 4)),
+                  ]
+                : const [
+                    BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                  ],
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18, color: active ? Colors.white : const Color(0xFF8E8E93)),
-              const SizedBox(height: 2),
-              Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? Colors.white : const Color(0xFF8E8E93))),
-            ],
+          padding: EdgeInsets.only(bottom: active ? 4 : 3),
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: active
+                  ? const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFA855F7), Color(0xFF7C3AED), Color(0xFF5B21B6)],
+                    )
+                  : const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF231B38), Color(0xFF151024)],
+                    ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: active ? const Color(0x99E9D5FF) : const Color(0x44A78BFA),
+                width: active ? 1.3 : 1.1,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(13),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 14,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            active ? const Color(0x30FFFFFF) : const Color(0x14FFFFFF),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 18, color: active ? Colors.white : const Color(0xFFC4B5FD)),
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w900,
+                          color: active ? Colors.white : const Color(0xFFCBD5E1),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
