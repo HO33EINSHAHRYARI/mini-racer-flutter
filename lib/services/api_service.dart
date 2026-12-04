@@ -89,8 +89,8 @@ class AuthUser {
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> j) {
-    final rawMedals = (j['medals'] as Map?) ?? {};
-    final rawTimes = (j['best_times'] as Map?) ?? {};
+    final rawMedals = j['medals'] is Map ? (j['medals'] as Map) : const {};
+    final rawTimes = j['best_times'] is Map ? (j['best_times'] as Map) : const {};
     return AuthUser(
       token: (j['token'] ?? '').toString(),
       email: (j['email'] ?? '').toString(),
@@ -192,10 +192,10 @@ class ApiService {
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode(payload),
           )
-          .timeout(const Duration(seconds: 10));
+          .timeout(const Duration(seconds: 15));
       final dynamic decoded = jsonDecode(res.body);
       if (decoded is! Map<String, dynamic>) {
-        return AuthResult(ok: false, message: 'پاسخ نامعتبر از سرور');
+        return AuthResult(ok: false, message: 'پاسخ نامعتبر از سرور (${res.statusCode})');
       }
       final ok = decoded['ok'] == true;
       final msg = (decoded['message'] ?? (ok ? 'انجام شد' : 'خطا در ارتباط با سرور')).toString();
@@ -203,6 +203,8 @@ class ApiService {
           ? AuthUser.fromJson(decoded['user'] as Map<String, dynamic>)
           : null;
       return AuthResult(ok: ok, message: msg, user: user);
+    } on FormatException {
+      return AuthResult(ok: false, message: 'پاسخ سرور قابل خواندن نیست.');
     } catch (_) {
       return AuthResult(ok: false, message: 'اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.');
     }

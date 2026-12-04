@@ -61,14 +61,16 @@ function mr_with_locked_json(string $file, callable $fn) {
 }
 
 function mr_user_payload(array $u): array {
+    $medals = is_array($u['medals'] ?? null) ? $u['medals'] : [];
+    $bestTimes = is_array($u['best_times'] ?? null) ? $u['best_times'] : [];
     return [
         'email' => $u['email'] ?? '',
         'username' => $u['username'] ?? 'راننده',
         'avatar_id' => $u['avatar_id'] ?? 'helmet',
         'selected_car' => $u['selected_car'] ?? 'crimson',
         'selected_trail' => $u['selected_trail'] ?? 'smoke',
-        'medals' => is_array($u['medals'] ?? null) ? $u['medals'] : [],
-        'best_times' => is_array($u['best_times'] ?? null) ? $u['best_times'] : [],
+        'medals' => empty($medals) ? new stdClass() : $medals,
+        'best_times' => empty($bestTimes) ? new stdClass() : $bestTimes,
         'token' => $u['token'] ?? '',
     ];
 }
