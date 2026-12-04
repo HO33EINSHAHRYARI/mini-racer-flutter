@@ -34,7 +34,6 @@ class SoundService {
       _finishSrc ??= await _soloud.loadAsset('assets/audio/finish.wav');
       _clickSrc ??= await _soloud.loadAsset('assets/audio/click.wav');
       _musicSrc ??= await _soloud.loadAsset('assets/audio/music.wav');
-      _screechSrc ??= await _soloud.loadAsset('assets/audio/screech.wav');
       _ready = true;
       if (_engineShouldPlay && sfxEnabled) {
         startEngine();

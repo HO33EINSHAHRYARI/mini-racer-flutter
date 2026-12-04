@@ -2614,17 +2614,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             borderRadius: BorderRadius.circular(21),
             child: Stack(
               children: [
-                // Ambient purple spotlight
+                // Pulsing ambient purple spotlight
                 Positioned(
                   left: -20,
                   top: -20,
-                  child: Container(
-                    width: 220,
-                    height: 200,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(colors: [Color(0x55A855F7), Colors.transparent]),
-                    ),
+                  child: AnimatedBuilder(
+                    animation: _bgCtrl,
+                    builder: (_, __) {
+                      final pulse = 0.5 + 0.5 * sin(_bgCtrl.value * 2 * pi);
+                      return Transform.scale(
+                        scale: 0.94 + pulse * 0.14,
+                        child: Container(
+                          width: 220,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                Color.lerp(const Color(0x44A855F7), const Color(0x77C084FC), pulse)!,
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
                 // Active car on the showcase floor (no podium rings)
@@ -2818,82 +2832,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-        const Row(
-          children: [
-            Icon(Icons.auto_awesome_rounded, color: Color(0xFFFBBF24), size: 17),
-            SizedBox(width: 6),
-            Text('افکت دود و رد دریفت', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        GridView.builder(
-          padding: EdgeInsets.zero,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: kTrailSkins.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1.40),
-          itemBuilder: (_, i) {
-            final tr = kTrailSkins[i];
-            final selected = _selectedTrailId == tr.id;
-            return GestureDetector(
-              onTap: () {
-                _uiSound.playClick();
-                setState(() => _selectedTrailId = tr.id);
-                _savePrefs();
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: const Color(0xFF0A0812),
-                  boxShadow: [
-                    if (selected) BoxShadow(color: tr.color.withValues(alpha: 0.35), blurRadius: 12),
-                  ],
-                ),
-                padding: const EdgeInsets.only(bottom: 3),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: selected
-                          ? [tr.color.withValues(alpha: 0.25), const Color(0xFF171326)]
-                          : const [Color(0xFF1E1930), Color(0xFF13101F)],
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: selected ? const Color(0xFFC084FC) : const Color(0x33A78BFA),
-                      width: selected ? 1.5 : 1.0,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: tr.color,
-                          border: Border.all(color: selected ? Colors.white : Colors.white38, width: selected ? 2.2 : 1),
-                          boxShadow: [BoxShadow(color: tr.color.withValues(alpha: 0.55), blurRadius: 10)],
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        tr.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: selected ? Colors.white : const Color(0xFFA1A1AA), fontSize: 10.5, fontWeight: FontWeight.w800),
-                      ),
-                    ],
                   ),
                 ),
               ),

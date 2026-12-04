@@ -717,23 +717,6 @@ class RacePainter extends CustomPainter {
     );
 
     canvas.restore();
-
-    // Animated diagonal rain streaks on Rainy Neon Purple tracks
-    if (env == 'dirt') {
-      final rainPaint = Paint()
-        ..color = const Color(0x3BE9D5FF)
-        ..strokeWidth = 1.25
-        ..strokeCap = StrokeCap.round;
-      final t = raceElapsedSec;
-      for (int i = 0; i < 42; i++) {
-        final seedX = ((i * 73 + 19) % 100) / 100.0;
-        final seedY = ((i * 137 + 41) % 100) / 100.0;
-        final speed = 1.15 + (i % 4) * 0.22;
-        final rx = ((seedX - t * 0.16 * speed) % 1.0) * size.width;
-        final ry = ((seedY + t * 0.85 * speed) % 1.0) * size.height;
-        canvas.drawLine(Offset(rx, ry), Offset(rx - 7, ry + 22), rainPaint);
-      }
-    }
   }
 
   ({double x, double y, double a})? _sampleGhost(GhostData g, double timeSec) {

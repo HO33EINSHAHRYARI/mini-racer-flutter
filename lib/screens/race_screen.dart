@@ -67,6 +67,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   String? finishRankMsg;
   bool isNewRecord = false;
   int? _sessionBestMs;
+  int? _finishDeltaMs;
   final List<_ConfettiPiece> _confetti = [];
 
   @override
@@ -123,6 +124,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     wasTouchingWall = false;
     finishRankMsg = null;
     isNewRecord = false;
+    _finishDeltaMs = null;
     _confetti.clear();
     _loadGhost();
   }
@@ -225,6 +227,22 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         camShake = min(6.0, camShake + 3.5);
         HapticFeedback.heavyImpact();
         _sound.playBump();
+        final sparkRng = Random();
+        const sparkCols = [Color(0xFFFEF08A), Color(0xFFFBBF24), Color(0xFFFB923C)];
+        for (int s = 0; s < 14; s++) {
+          final spAng = atan2(ny, nx) + (sparkRng.nextDouble() - 0.5) * 2.2;
+          final spSpd = 90 + sparkRng.nextDouble() * 190;
+          particles.add(RaceParticle(
+            x: carX - nx * 8,
+            y: carY - ny * 8,
+            vx: cos(spAng) * spSpd + carVx * 0.25,
+            vy: sin(spAng) * spSpd + carVy * 0.25,
+            life: 0.26 + sparkRng.nextDouble() * 0.16,
+            maxLife: 0.42,
+            size: 2.0 + sparkRng.nextDouble() * 2.4,
+            color: sparkCols[s % sparkCols.length],
+          ));
+        }
       }
     }
     wasTouchingWall = touchingWall;
@@ -315,6 +333,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _sound.playFinish();
 
     final finalMs = raceElapsedMs.round();
+    final refMs = _sessionBestMs ?? activeGhost?.timeMs;
+    _finishDeltaMs = refMs != null ? (finalMs - refMs) : null;
     final beatPersonal = _sessionBestMs == null || finalMs < _sessionBestMs!;
     if (beatPersonal) {
       _sessionBestMs = finalMs;
@@ -857,6 +877,28 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                             formatTime(raceElapsedMs.round()),
                             style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()]),
                           ),
+                          if (_finishDeltaMs != null && _finishDeltaMs != 0) ...[
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: _finishDeltaMs! < 0 ? const Color(0x2834D399) : const Color(0x28FB7185),
+                                borderRadius: BorderRadius.circular(99),
+                                border: Border.all(
+                                  color: _finishDeltaMs! < 0 ? const Color(0x6634D399) : const Color(0x66FB7185),
+                                ),
+                              ),
+                              child: Text(
+                                '${_finishDeltaMs! < 0 ? '-' : '+'}${(_finishDeltaMs!.abs() / 1000).toStringAsFixed(2)}s نسبت به رکورد',
+                                style: TextStyle(
+                                  color: _finishDeltaMs! < 0 ? const Color(0xFF34D399) : const Color(0xFFFB7185),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w900,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 6),
                           Text(finishRankMsg ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13)),
                           const SizedBox(height: 18),
