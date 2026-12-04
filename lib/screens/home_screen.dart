@@ -181,13 +181,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 14),
                     const Text('آواتار پروفایل (یا انتخاب از گالری)', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
-                    SizedBox(
-                      height: 44,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: kDriverAvatars.length + 1,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (_, idx) {
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: List.generate(kDriverAvatars.length + 1, (idx) {
                           if (idx == 0) {
                             final hasPhoto = _avatarImagePath != null && File(_avatarImagePath!).existsSync();
                             return GestureDetector(
@@ -248,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: _avatarCircle(av, 36),
                             ),
                           );
-                        },
+                        }),
                       ),
                     ),
                 const SizedBox(height: 16),
