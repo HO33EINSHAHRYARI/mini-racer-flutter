@@ -725,7 +725,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 10),
         const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 12)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 5),
         Stack(
           children: [
             Positioned(
