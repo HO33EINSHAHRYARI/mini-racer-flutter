@@ -79,13 +79,25 @@ void drawOpenWheelCar(
 
   final sprite = carSpriteCache[skin.id];
   if (sprite != null) {
-    // 3D-rendered top-down sprite (oriented North/-Y in asset, rotate +90deg to align with +X angle)
-    if (flameIntensity > 0.05) {
-      final fLen = 8.0 + flameIntensity * 14.0;
-      final fPaint = Paint()
-        ..color = Color.fromRGBO(255, 165, 0, (0.85 * flameIntensity * alpha).clamp(0.0, 1.0))
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
-      canvas.drawOval(Rect.fromCenter(center: Offset(-22.0 - fLen * 0.4, 0), width: fLen, height: 7.0), fPaint);
+    // Sleek dual afterburner exhaust plumes when at high speed
+    if (flameIntensity > 0.12) {
+      final fLen = 10.0 + flameIntensity * 16.0;
+      final outerCol = const Color(0xFF38BDF8).withValues(alpha: (0.65 * flameIntensity * alpha).clamp(0.0, 1.0));
+      final coreCol = Colors.white.withValues(alpha: (0.90 * flameIntensity * alpha).clamp(0.0, 1.0));
+      for (final ey in [-5.0, 5.0]) {
+        final outer = Path()
+          ..moveTo(-25, ey - 2.6)
+          ..lineTo(-25 - fLen, ey)
+          ..lineTo(-25, ey + 2.6)
+          ..close();
+        canvas.drawPath(outer, Paint()..color = outerCol..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0));
+        final inner = Path()
+          ..moveTo(-25, ey - 1.3)
+          ..lineTo(-25 - fLen * 0.65, ey)
+          ..lineTo(-25, ey + 1.3)
+          ..close();
+        canvas.drawPath(inner, Paint()..color = coreCol);
+      }
     }
     canvas.rotate(pi / 2);
     final sz = 86.0 * skin.topScale;
