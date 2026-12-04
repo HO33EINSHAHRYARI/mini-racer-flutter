@@ -919,13 +919,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(11, 3, 5, 3),
+                                padding: const EdgeInsets.fromLTRB(11, 2, 5, 2),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     _avatarCircle(_avatarFor(_playerName), 30, borderColor: const Color(0xCCC4B5FD), allowCustomPhoto: true),
-                                    const SizedBox(width: 9),
+                                    const SizedBox(width: 8),
                                     Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
@@ -935,10 +936,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                             _playerName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w900, height: 1.1, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, height: 1.05, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
                                           ),
                                         ),
-                                        const SizedBox(height: 3),
+                                        const SizedBox(height: 1.5),
                                         Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
