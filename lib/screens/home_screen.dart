@@ -1353,7 +1353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(width: 8),
                                 _avatarCircle(_avatarFor(r.player), 32, allowCustomPhoto: isMe),
                                 const SizedBox(width: 8),
-                                Text(r.player, style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                                Text(isMe ? _playerName : r.player, style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                               ],
                             ),
                             Container(
@@ -1400,7 +1400,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             _avatarCircle(av, rank == 1 ? 42 : 34, borderColor: color.withValues(alpha: 0.7), allowCustomPhoto: isMe),
             Text(
-              e.player,
+              isMe ? _playerName : e.player,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 11.5),
