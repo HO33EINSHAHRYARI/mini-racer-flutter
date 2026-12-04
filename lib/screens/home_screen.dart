@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
@@ -21,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedCarId = 'crimson';
   String _selectedTrailId = 'smoke';
   String _selectedAvatarId = 'helmet';
+  String? _avatarImagePath;
   final Map<String, int> _bestTimes = {};
   final Map<String, int> _medals = {};
   final Map<String, int> _trackBestRanks = {};
@@ -54,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _selectedCarId = prefs.getString('mr_car') ?? 'crimson';
         _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
         _selectedAvatarId = prefs.getString('mr_avatar') ?? 'helmet';
+        _avatarImagePath = prefs.getString('mr_avatar_path');
         _bestRank = prefs.getInt('mr_best_rank');
         _nameCtrl.text = _playerName;
         for (final st in kCampaignStages) {
@@ -82,6 +86,11 @@ class _HomeScreenState extends State<HomeScreen> {
       await prefs.setString('mr_car', _selectedCarId);
       await prefs.setString('mr_trail', _selectedTrailId);
       await prefs.setString('mr_avatar', _selectedAvatarId);
+      if (_avatarImagePath != null) {
+        await prefs.setString('mr_avatar_path', _avatarImagePath!);
+      } else {
+        await prefs.remove('mr_avatar_path');
+      }
       if (_bestRank != null) {
         await prefs.setInt('mr_best_rank', _bestRank!);
       }
@@ -106,17 +115,20 @@ class _HomeScreenState extends State<HomeScreen> {
     return kDriverAvatars[hashString(player) % kDriverAvatars.length];
   }
 
-  Widget _avatarCircle(DriverAvatar av, double size, {Color? borderColor}) {
+  Widget _avatarCircle(DriverAvatar av, double size, {Color? borderColor, bool allowCustomPhoto = false}) {
+    final hasPhoto = allowCustomPhoto && _avatarImagePath != null && File(_avatarImagePath!).existsSync();
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [av.c1, av.c2]),
+        gradient: hasPhoto ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [av.c1, av.c2]),
         border: Border.all(color: borderColor ?? const Color(0x66FFFFFF), width: 1.2),
         boxShadow: [BoxShadow(color: av.c1.withValues(alpha: 0.4), blurRadius: 8)],
       ),
-      child: Icon(av.icon, size: size * 0.56, color: Colors.white),
+      child: hasPhoto
+          ? ClipOval(child: Image.file(File(_avatarImagePath!), fit: BoxFit.cover, width: size, height: size))
+          : Icon(av.icon, size: size * 0.56, color: Colors.white),
     );
   }
 
@@ -155,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Row(
                       children: [
-                        _avatarCircle(curAv, 46, borderColor: const Color(0xAAA78BFA)),
+                        _avatarCircle(curAv, 46, borderColor: const Color(0xAAA78BFA), allowCustomPhoto: true),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,20 +179,62 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    const Text('آواتار پروفایل', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    const Text('آواتار پروفایل (یا انتخاب از گالری)', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     SizedBox(
                       height: 44,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        itemCount: kDriverAvatars.length,
+                        itemCount: kDriverAvatars.length + 1,
                         separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (_, i) {
-                          final av = kDriverAvatars[i];
-                          final sel = av.id == _selectedAvatarId;
+                        itemBuilder: (_, idx) {
+                          if (idx == 0) {
+                            final hasPhoto = _avatarImagePath != null && File(_avatarImagePath!).existsSync();
+                            return GestureDetector(
+                              onTap: () async {
+                                try {
+                                  final picked = await ImagePicker().pickImage(
+                                    source: ImageSource.gallery,
+                                    maxWidth: 256,
+                                    maxHeight: 256,
+                                    imageQuality: 85,
+                                  );
+                                  if (picked != null && mounted) {
+                                    setState(() => _avatarImagePath = picked.path);
+                                    setSheetState(() {});
+                                    _savePrefs();
+                                  }
+                                } catch (_) {}
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 160),
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: hasPhoto ? const Color(0xFFA78BFA) : Colors.transparent, width: 2),
+                                ),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xFF23232E),
+                                    border: Border.all(color: const Color(0x66A78BFA), width: 1.2),
+                                  ),
+                                  child: const Icon(Icons.add_photo_alternate_rounded, size: 18, color: Color(0xFFA78BFA)),
+                                ),
+                              ),
+                            );
+                          }
+                          final av = kDriverAvatars[idx - 1];
+                          final hasPhoto = _avatarImagePath != null && File(_avatarImagePath!).existsSync();
+                          final sel = !hasPhoto && av.id == _selectedAvatarId;
                           return GestureDetector(
                             onTap: () {
-                              setState(() => _selectedAvatarId = av.id);
+                              setState(() {
+                                _selectedAvatarId = av.id;
+                                _avatarImagePath = null;
+                              });
                               setSheetState(() {});
                               _savePrefs();
                             },
@@ -536,7 +590,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              _avatarCircle(_avatarFor(_playerName), 22),
+                              _avatarCircle(_avatarFor(_playerName), 22, allowCustomPhoto: true),
                               const SizedBox(width: 6),
                               ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 78),
@@ -1292,7 +1346,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   child: Text('#${i + 1}', style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93), fontWeight: FontWeight.w900, fontSize: 12)),
                                 ),
                                 const SizedBox(width: 8),
-                                _avatarCircle(_avatarFor(r.player), 24),
+                                _avatarCircle(_avatarFor(r.player), 24, allowCustomPhoto: isMe),
                                 const SizedBox(width: 8),
                                 Text(r.player, style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                               ],
@@ -1339,7 +1393,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text('#$rank', style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: rank == 1 ? 14 : 12)),
               ],
             ),
-            _avatarCircle(av, rank == 1 ? 32 : 26, borderColor: color.withValues(alpha: 0.7)),
+            _avatarCircle(av, rank == 1 ? 32 : 26, borderColor: color.withValues(alpha: 0.7), allowCustomPhoto: isMe),
             Text(
               e.player,
               maxLines: 1,
