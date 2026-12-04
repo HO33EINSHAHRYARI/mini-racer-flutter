@@ -620,30 +620,47 @@ class RacePainter extends CustomPainter {
       canvas.drawLine(Offset(p0.x, p0.y), Offset(p1.x, p1.y), dashPaint);
     }
 
-    // Crisp Flush Checkered Start/Finish Line
-    final sp = pts[0];
-    canvas.save();
-    canvas.translate(sp.x, sp.y);
-    canvas.rotate(atan2(sp.ty, sp.tx));
-    final usableW = track.config.roadWidth - 7.5;
-    const rows = 16;
-    final sqH = usableW / rows;
-    const sqW = 7.5;
-    final startY = -usableW / 2;
-    final whiteSq = Paint()..color = const Color(0xE6F8FAFC);
-    final darkSq = Paint()..color = const Color(0xC8090B12);
+    // Curve-aligned Checkered Start/Finish Line at pts[0]
+    final p0 = pts[0];
+    final pPrev = pts[pts.length - 1];
+    final pNext = pts[1];
+    // Normalized 7px step backward & forward along the curve
+    final bDx = pPrev.x - p0.x;
+    final bDy = pPrev.y - p0.y;
+    final bLen = sqrt(bDx * bDx + bDy * bDy).clamp(1.0, 999.0);
+    final bx = p0.x + (bDx / bLen) * 7.0;
+    final by = p0.y + (bDy / bLen) * 7.0;
+    final fDx = pNext.x - p0.x;
+    final fDy = pNext.y - p0.y;
+    final fLen = sqrt(fDx * fDx + fDy * fDy).clamp(1.0, 999.0);
+    final fx = p0.x + (fDx / fLen) * 7.0;
+    final fy = p0.y + (fDy / fLen) * 7.0;
+
+    final halfW = (track.config.roadWidth - 10.0) / 2.0;
+    const rows = 14;
+    final whiteSq = Paint()..color = const Color(0xE8F8FAFC);
+    final darkSq = Paint()..color = const Color(0xCC090B12);
+
     for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < 2; c++) {
-        canvas.drawRect(
-          Rect.fromLTWH((c - 1) * sqW, startY + r * sqH, sqW, sqH),
-          (r + c) % 2 == 0 ? whiteSq : darkSq,
-        );
-      }
+      final t0 = -halfW + (2 * halfW * r) / rows;
+      final t1 = -halfW + (2 * halfW * (r + 1)) / rows;
+      // Column 0 (bx..p0)
+      final q0 = Path()
+        ..moveTo(bx + pPrev.nx * t0, by + pPrev.ny * t0)
+        ..lineTo(p0.x + p0.nx * t0, p0.y + p0.ny * t0)
+        ..lineTo(p0.x + p0.nx * t1, p0.y + p0.ny * t1)
+        ..lineTo(bx + pPrev.nx * t1, by + pPrev.ny * t1)
+        ..close();
+      canvas.drawPath(q0, r % 2 == 0 ? whiteSq : darkSq);
+      // Column 1 (p0..fx)
+      final q1 = Path()
+        ..moveTo(p0.x + p0.nx * t0, p0.y + p0.ny * t0)
+        ..lineTo(fx + pNext.nx * t0, fy + pNext.ny * t0)
+        ..lineTo(fx + pNext.nx * t1, fy + pNext.ny * t1)
+        ..lineTo(p0.x + p0.nx * t1, p0.y + p0.ny * t1)
+        ..close();
+      canvas.drawPath(q1, r % 2 == 1 ? whiteSq : darkSq);
     }
-    final trimPaint = Paint()..color = const Color(0xCCF8FAFC);
-    canvas.drawRect(Rect.fromLTWH(-sqW - 2.0, startY, 1.5, usableW), trimPaint);
-    canvas.drawRect(Rect.fromLTWH(sqW + 0.5, startY, 1.5, usableW), trimPaint);
-    canvas.restore();
 
     // Ribbon Skid / Neon Drift Trails
     final skidPaint = Paint()
