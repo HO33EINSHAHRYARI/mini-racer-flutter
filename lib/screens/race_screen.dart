@@ -928,18 +928,24 @@ class _SpeedometerGaugePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // Active speed arc
+    // Active speed arc (neon purple -> magenta -> redline)
     if (ratio > 0.01) {
-      final activeColor = ratio > 0.80 ? const Color(0xFFEF4444) : const Color(0xFF7C3AED);
+      final grad = const SweepGradient(
+        startAngle: 0.0,
+        endAngle: sweepTotal,
+        colors: [Color(0xFF7C3AED), Color(0xFFA855F7), Color(0xFFEF4444)],
+        stops: [0.0, 0.72, 1.0],
+        transform: GradientRotation(startAngle),
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         startAngle,
         sweepTotal * ratio,
         false,
         Paint()
-          ..color = activeColor
+          ..shader = grad
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 4.5
+          ..strokeWidth = 4.8
           ..strokeCap = StrokeCap.round,
       );
     }

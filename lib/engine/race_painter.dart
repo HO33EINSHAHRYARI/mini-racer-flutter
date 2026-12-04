@@ -316,7 +316,7 @@ class RacePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final env = track.config.env;
-    final bgCol = env == 'dirt' ? const Color(0xFF3B2B1D) : (env == 'track' ? const Color(0xFF0F2017) : const Color(0xFF111622));
+    final bgCol = env == 'dirt' ? const Color(0xFF2B2018) : (env == 'track' ? const Color(0xFF1A1624) : const Color(0xFF251D1A));
     canvas.drawRect(Offset.zero & size, Paint()..color = bgCol);
 
     final rng = Random();
@@ -371,15 +371,15 @@ class RacePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // Alternating Red & White Racing Curbs along both road edges
+    // Alternating Red & White Racing Curbs along both road edges (seamless)
     final halfW = track.config.roadWidth / 2 + 4;
     final curbRed = Paint()
-      ..color = env == 'dirt' ? const Color(0xFFD97706) : const Color(0xFFEF4444)
-      ..strokeWidth = 8.0
-      ..strokeCap = StrokeCap.butt;
+      ..color = env == 'dirt' ? const Color(0xFFD97706) : const Color(0xFFDC2626)
+      ..strokeWidth = 8.5
+      ..strokeCap = StrokeCap.round;
     final curbWhite = Paint()
       ..color = env == 'dirt' ? const Color(0xFFFEF3C7) : const Color(0xFFF8FAFC)
-      ..strokeWidth = 8.0
+      ..strokeWidth = 8.5
       ..strokeCap = StrokeCap.butt;
     for (int i = 0; i < pts.length; i++) {
       final p0 = pts[i];
@@ -434,23 +434,49 @@ class RacePainter extends CustomPainter {
       canvas.drawLine(Offset(sm.x1, sm.y1), Offset(sm.x2, sm.y2), skidPaint);
     }
 
-    // Trackside Lamp Glows & Tire Stacks
+    // Trackside Lamp Glows, Purple Mini Racer Billboards & Tire Stacks
     final tireOffset = track.config.roadWidth / 2 + 34;
     for (int i = 0; i < pts.length; i += 24) {
       final p = pts[i];
       final side = (i ~/ 24) % 2 == 0 ? 1.0 : -1.0;
-      final lx = p.x + p.nx * (tireOffset + 12) * side;
-      final ly = p.y + p.ny * (tireOffset + 12) * side;
+      final lx = p.x + p.nx * (tireOffset + 14) * side;
+      final ly = p.y + p.ny * (tireOffset + 14) * side;
       // Warm amber lamp glow pool
       canvas.drawCircle(
         Offset(lx, ly),
-        52,
+        62,
         Paint()
           ..shader = const RadialGradient(
-            colors: [Color(0x33FBBF24), Color(0x00FBBF24)],
-          ).createShader(Rect.fromCircle(center: Offset(lx, ly), radius: 52)),
+            colors: [Color(0x44FBBF24), Color(0x00FBBF24)],
+          ).createShader(Rect.fromCircle(center: Offset(lx, ly), radius: 62)),
       );
-      canvas.drawCircle(Offset(lx, ly), 4.0, Paint()..color = const Color(0xFFFDE047));
+      canvas.drawCircle(Offset(lx, ly), 4.5, Paint()..color = const Color(0xFFFDE047));
+
+      // Purple "Mini Racer" trackside billboard beside every other lamp
+      if (i % 48 == 0) {
+        canvas.save();
+        canvas.translate(lx + p.nx * 14 * side, ly + p.ny * 14 * side);
+        canvas.rotate(atan2(p.ty, p.tx));
+        final bRect = RRect.fromRectAndRadius(const Rect.fromLTWH(-26, -7, 52, 14), const Radius.circular(3));
+        canvas.drawRRect(bRect.shift(const Offset(2, 3)), Paint()..color = Colors.black.withValues(alpha: 0.45));
+        canvas.drawRRect(bRect, Paint()..color = const Color(0xFF4C1D95));
+        canvas.drawRRect(
+          bRect,
+          Paint()
+            ..color = const Color(0xFFA78BFA)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.0,
+        );
+        final btp = TextPainter(
+          text: const TextSpan(
+            text: 'Mini Racer',
+            style: TextStyle(color: Colors.white, fontSize: 7.5, fontWeight: FontWeight.w900),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        btp.paint(canvas, Offset(-btp.width / 2, -btp.height / 2));
+        canvas.restore();
+      }
 
       // 3-tire stack near curve
       for (int t = -1; t <= 1; t++) {
