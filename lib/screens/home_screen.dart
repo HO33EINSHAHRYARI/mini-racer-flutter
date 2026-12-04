@@ -1434,7 +1434,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
       padding: const EdgeInsets.only(bottom: 3.5),
       child: Container(
-        height: 46,
+        height: 50,
         padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
@@ -1498,7 +1498,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
       padding: const EdgeInsets.only(bottom: 3.5),
       child: Container(
-        height: 46,
+        height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
