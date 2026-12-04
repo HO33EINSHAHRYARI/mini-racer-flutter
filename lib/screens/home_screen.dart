@@ -2202,7 +2202,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           borderRadius: BorderRadius.circular(20),
           color: lipCol,
           boxShadow: [
-            BoxShadow(color: cardAccent.withValues(alpha: isFirst ? 0.30 : 0.18), blurRadius: 14, offset: const Offset(0, 4)),
+            BoxShadow(color: cardAccent.withValues(alpha: isFirst ? 0.34 : 0.24), blurRadius: 16, offset: const Offset(0, 4)),
             const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
           ],
         ),
@@ -2210,7 +2210,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: cardAccent.withValues(alpha: isFirst ? 0.85 : 0.46), width: isFirst ? 1.6 : 1.2),
+            border: Border.all(color: cardAccent.withValues(alpha: isFirst ? 0.88 : 0.56), width: isFirst ? 1.6 : 1.35),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16.5),
@@ -2262,9 +2262,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     height: 34,
                     padding: const EdgeInsets.all(2.5),
                     decoration: BoxDecoration(
-                      color: const Color(0xDD0B0814),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: envCol.withValues(alpha: 0.72), width: 1.1),
+                      color: const Color(0xE00B0814),
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: envCol.withValues(alpha: 0.78), width: 1.2),
+                      boxShadow: [BoxShadow(color: envCol.withValues(alpha: 0.32), blurRadius: 8)],
                     ),
                     child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
                   ),
@@ -2297,11 +2298,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xDD161324),
+                          color: const Color(0xE0161324),
                           borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: envCol.withValues(alpha: 0.75)),
+                          border: Border.all(color: envCol.withValues(alpha: 0.78)),
                         ),
-                        child: Text(diffLabel, style: TextStyle(color: envCol, fontSize: 9, fontWeight: FontWeight.w900)),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 5,
+                              height: 5,
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: envCol),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(diffLabel, style: TextStyle(color: envCol, fontSize: 9, fontWeight: FontWeight.w900)),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -2310,49 +2322,68 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(9, 10, 9, 7),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xDE0C0816),
+                      border: Border(top: BorderSide(color: cardAccent.withValues(alpha: 0.35), width: 0.9)),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           cfg.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12, shadows: [Shadow(color: Colors.black87, blurRadius: 4)]),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
                         ),
                         const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Global Best Record
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.emoji_events_rounded, size: 11, color: Color(0xFFFBBF24)),
-                                const SizedBox(width: 3),
-                                Text(
-                                  topEntry != null ? formatTime(topEntry.timeMs) : '--:--.--',
-                                  style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9.5, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()]),
-                                ),
-                              ],
-                            ),
-                            // User Best Record
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.person_rounded, size: 11, color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF94A3B8)),
-                                const SizedBox(width: 2),
-                                Text(
-                                  bestMs != null ? formatTime(bestMs) : '--:--.--',
-                                  style: TextStyle(
-                                    color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFFCBD5E1),
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w900,
-                                    fontFeatures: const [FontFeature.tabularFigures()],
+                            // Global Best Record Pill
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0x1FFBBF24),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.emoji_events_rounded, size: 10, color: Color(0xFFFBBF24)),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    topEntry != null ? formatTime(topEntry.timeMs) : '--:--.--',
+                                    style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()]),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
+                            ),
+                            // User Best Record Pill
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: bestMs != null ? const Color(0x2234D399) : const Color(0x14FFFFFF),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.person_rounded, size: 10, color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF94A3B8)),
+                                  const SizedBox(width: 2.5),
+                                  Text(
+                                    bestMs != null ? formatTime(bestMs) : '--:--.--',
+                                    style: TextStyle(
+                                      color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFFCBD5E1),
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w900,
+                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
