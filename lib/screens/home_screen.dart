@@ -161,7 +161,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: -2,
                     bottom: 0,
                     child: GlassContainer.card(
-                      useOwnLayer: true,
+              useOwnLayer: true,
+              quality: GlassQuality.standard,
                       settings: const LiquidGlassSettings(
                         thickness: 14,
                         glassColor: Color(0x32262634),
@@ -269,7 +270,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: -2,
                     bottom: -26,
                     child: GlassContainer.card(
-                      useOwnLayer: true,
+              useOwnLayer: true,
+              quality: GlassQuality.standard,
                       settings: const LiquidGlassSettings(
                         thickness: 14,
                         glassColor: Color(0x32262634),
@@ -379,6 +381,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             GlassContainer.card(
               useOwnLayer: true,
+              quality: GlassQuality.standard,
               settings: const LiquidGlassSettings(
                 thickness: 14,
                 glassColor: Color(0x32262634),
@@ -481,6 +484,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             AdaptiveLiquidGlassLayer(
+              quality: GlassQuality.standard,
               settings: const LiquidGlassSettings(
                 thickness: 14,
                 glassColor: Color(0x32262634),
@@ -535,7 +539,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 14),
         AdaptiveLiquidGlassLayer(
-          settings: const LiquidGlassSettings(
+              quality: GlassQuality.standard,
+              settings: const LiquidGlassSettings(
             thickness: 14,
             glassColor: Color(0x32262634),
             lightIntensity: 1.85,
@@ -683,6 +688,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             GlassContainer.card(
               useOwnLayer: true,
+              quality: GlassQuality.standard,
               settings: const LiquidGlassSettings(
                 thickness: 14,
                 glassColor: Color(0x32262634),
@@ -750,6 +756,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             AdaptiveLiquidGlassLayer(
+              quality: GlassQuality.standard,
               settings: const LiquidGlassSettings(
                 thickness: 14,
                 glassColor: Color(0x32262634),
@@ -811,7 +818,8 @@ class _HomeScreenState extends State<HomeScreen> {
         const Text('افکت دود و رد دریفت', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
         const SizedBox(height: 8),
         AdaptiveLiquidGlassLayer(
-          settings: const LiquidGlassSettings(
+              quality: GlassQuality.standard,
+              settings: const LiquidGlassSettings(
             thickness: 14,
             glassColor: Color(0x32262634),
             lightIntensity: 1.85,
@@ -877,7 +885,8 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Expanded(
               child: GlassContainer.card(
-                useOwnLayer: true,
+              useOwnLayer: true,
+              quality: GlassQuality.standard,
                 settings: const LiquidGlassSettings(
                   thickness: 14,
                   glassColor: Color(0x32262634),
@@ -904,6 +913,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 8),
             GlassContainer.card(
               useOwnLayer: true,
+              quality: GlassQuality.standard,
               settings: const LiquidGlassSettings(
                 thickness: 14,
                 glassColor: Color(0x32262634),
@@ -925,7 +935,8 @@ class _HomeScreenState extends State<HomeScreen> {
           const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFF7C3AED))))
         else if (_lbEntries.isEmpty)
           GlassContainer.card(
-            useOwnLayer: true,
+              useOwnLayer: true,
+              quality: GlassQuality.standard,
             settings: const LiquidGlassSettings(
               thickness: 14,
               glassColor: Color(0x32262634),
@@ -965,7 +976,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               AdaptiveLiquidGlassLayer(
-                settings: const LiquidGlassSettings(
+              quality: GlassQuality.standard,
+              settings: const LiquidGlassSettings(
                   thickness: 14,
                   glassColor: Color(0x32262634),
                   lightIntensity: 1.85,
