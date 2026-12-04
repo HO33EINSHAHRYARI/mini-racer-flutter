@@ -486,13 +486,40 @@ class MinimapPainter extends CustomPainter {
     }
     path.close();
 
+    // Outer dark road shadow + crisp inner track ribbon
     canvas.drawPath(
       path,
       Paint()
-        ..color = Colors.white.withOpacity(0.36)
+        ..color = const Color(0xAA000000)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.5,
+        ..strokeWidth = 7.0
+        ..strokeJoin = StrokeJoin.round,
     );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.2
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Start/finish line marker on minimap
+    if (track.pts.length >= 2) {
+      final p0 = track.pts[0];
+      final p1 = track.pts[1];
+      final ang = atan2(p1.y - p0.y, p1.x - p0.x) + pi / 2;
+      final sx = p0.x * scale + ox;
+      final sy = p0.y * scale + oy;
+      canvas.drawLine(
+        Offset(sx + cos(ang) * 4.5, sy + sin(ang) * 4.5),
+        Offset(sx - cos(ang) * 4.5, sy - sin(ang) * 4.5),
+        Paint()
+          ..color = const Color(0xFFFBBF24)
+          ..strokeWidth = 2.0
+          ..strokeCap = StrokeCap.round,
+      );
+    }
 
     // Opponent (ghost) dot on minimap
     if (activeGhost != null && activeGhost!.frames.length >= 2) {
@@ -515,27 +542,37 @@ class MinimapPainter extends CustomPainter {
         }
       }
       final gp = Offset(gx * scale + ox, gy * scale + oy);
-      canvas.drawCircle(gp, 4.0, Paint()..color = const Color(0xFF06B6D4));
+      canvas.drawCircle(gp, 6.5, Paint()..color = const Color(0x4406B6D4));
+      canvas.drawCircle(gp, 3.8, Paint()..color = const Color(0xFF06B6D4));
       canvas.drawCircle(
         gp,
-        4.0,
+        3.8,
         Paint()
           ..color = Colors.white
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.0,
+          ..strokeWidth = 1.1,
       );
     }
 
     canvas.save();
     canvas.translate(carX * scale + ox, carY * scale + oy);
     canvas.rotate(carAngle);
+    canvas.drawCircle(Offset.zero, 7.5, Paint()..color = const Color(0x447C3AED));
     final arrow = Path()
-      ..moveTo(5.2, 0)
-      ..lineTo(-3.8, -3.5)
-      ..lineTo(-2, 0)
-      ..lineTo(-3.8, 3.5)
+      ..moveTo(6.0, 0)
+      ..lineTo(-4.2, -4.0)
+      ..lineTo(-2.2, 0)
+      ..lineTo(-4.2, 4.0)
       ..close();
     canvas.drawPath(arrow, Paint()..color = const Color(0xFF7C3AED));
+    canvas.drawPath(
+      arrow,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..strokeJoin = StrokeJoin.round,
+    );
     canvas.restore();
   }
 
