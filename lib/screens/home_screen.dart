@@ -180,51 +180,93 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 38,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
-                          borderRadius: BorderRadius.circular(11),
-                          boxShadow: const [BoxShadow(color: Color(0x777C3AED), blurRadius: 12)],
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF7C3AED), Color(0xFF4C1D95)],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0x88A78BFA), width: 1.2),
+                          boxShadow: const [BoxShadow(color: Color(0x667C3AED), blurRadius: 12)],
                         ),
-                        child: const Text('MR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                        child: const Icon(Icons.sports_motorsports_rounded, color: Colors.white, size: 20),
                       ),
                       const SizedBox(width: 10),
-                      const Text('Mini Racer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Text('Mini Racer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16, height: 1.05)),
+                          SizedBox(height: 2),
+                          Text('TURBO CLUB', style: TextStyle(color: Color(0xFFA78BFA), fontWeight: FontWeight.w800, fontSize: 9, letterSpacing: 1.2)),
+                        ],
+                      ),
                     ],
                   ),
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0x28FBBF24),
-                          borderRadius: BorderRadius.circular(10),
+                          color: const Color(0x22FBBF24),
+                          borderRadius: BorderRadius.circular(11),
                           border: Border.all(color: const Color(0x66FBBF24)),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 16),
+                            const Icon(Icons.emoji_events_rounded, color: Color(0xFFFBBF24), size: 15),
                             const SizedBox(width: 4),
-                            Text('$_totalMedals', style: const TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 13)),
+                            Text(
+                              '$_totalMedals',
+                              style: const TextStyle(
+                                color: Color(0xFFFBBF24),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 13,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        width: 104,
+                        width: 110,
                         height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF131313),
-                          borderRadius: BorderRadius.circular(10),
+                          color: const Color(0xAA111116),
+                          borderRadius: BorderRadius.circular(11),
                           border: Border.all(color: const Color(0xFF2C2C2E)),
                         ),
-                        child: TextField(
-                          controller: _nameCtrl,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                          decoration: const InputDecoration(border: InputBorder.none, isDense: true, hintText: 'نام راننده', hintStyle: TextStyle(color: Colors.white38)),
-                          onChanged: (v) {
-                            _playerName = v.trim().isEmpty ? 'راننده' : v.trim();
-                            _savePrefs();
-                          },
+                        child: Row(
+                          children: [
+                            const Icon(Icons.person_rounded, size: 14, color: Color(0xFFA78BFA)),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: TextField(
+                                controller: _nameCtrl,
+                                maxLength: 16,
+                                textAlignVertical: TextAlignVertical.center,
+                                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                decoration: const InputDecoration(
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  counterText: '',
+                                  contentPadding: EdgeInsets.zero,
+                                  hintText: 'نام راننده',
+                                  hintStyle: TextStyle(color: Colors.white38, fontSize: 11),
+                                ),
+                                onChanged: (v) {
+                                  _playerName = v.trim().isEmpty ? 'راننده' : v.trim();
+                                  _savePrefs();
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
