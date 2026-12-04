@@ -400,31 +400,53 @@ class RacePainter extends CustomPainter {
     // 3D Extruded Scenery Props
     for (final pr in track.props) {
       if (pr.kind == 'tree') {
-        canvas.drawCircle(Offset(pr.x + 4, pr.y + 5), pr.w * 0.42, Paint()..color = Colors.black.withOpacity(0.34));
-        canvas.drawCircle(
-          Offset(pr.x, pr.y),
-          pr.w * 0.42,
-          Paint()..color = env == 'dirt' ? const Color(0xFF78716C) : const Color(0xFF166534),
-        );
+        final r = pr.w * 0.44;
+        canvas.drawCircle(Offset(pr.x + 5, pr.y + 6), r, Paint()..color = Colors.black.withValues(alpha: 0.36));
+        if (env == 'dirt') {
+          // Layered desert rock/boulder
+          canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF57534E));
+          canvas.drawCircle(Offset(pr.x - r * 0.12, pr.y - r * 0.12), r * 0.72, Paint()..color = const Color(0xFF78716C));
+          canvas.drawCircle(Offset(pr.x - r * 0.22, pr.y - r * 0.22), r * 0.36, Paint()..color = const Color(0xFFA8A29E));
+        } else {
+          // Multi-layered lush 3D tree canopy
+          canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF14532D));
+          canvas.drawCircle(Offset(pr.x - r * 0.12, pr.y - r * 0.14), r * 0.76, Paint()..color = const Color(0xFF166534));
+          canvas.drawCircle(Offset(pr.x - r * 0.22, pr.y - r * 0.22), r * 0.44, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.65));
+        }
       } else {
-        final dxCam = (pr.x - camX) * 0.04;
-        final dyCam = (pr.y - camY) * 0.04;
-        canvas.drawRect(
-          Rect.fromLTWH(pr.x - pr.w / 2 + 5, pr.y - pr.h / 2 + 6, pr.w, pr.h),
-          Paint()..color = Colors.black.withOpacity(0.40),
+        final dxCam = (pr.x - camX) * 0.045;
+        final dyCam = (pr.y - camY) * 0.045;
+        final baseRect = RRect.fromRectAndRadius(Rect.fromLTWH(pr.x - pr.w / 2, pr.y - pr.h / 2, pr.w, pr.h), const Radius.circular(4));
+        final roofRect = RRect.fromRectAndRadius(Rect.fromLTWH(pr.x + dxCam - pr.w / 2, pr.y + dyCam - pr.h / 2, pr.w, pr.h), const Radius.circular(4));
+        canvas.drawRRect(baseRect.shift(const Offset(6, 7)), Paint()..color = Colors.black.withValues(alpha: 0.42));
+        canvas.drawRRect(
+          baseRect,
+          Paint()..color = env == 'street' ? const Color(0xFF0B1120) : (env == 'dirt' ? const Color(0xFF44403C) : const Color(0xFF1E293B)),
         );
-        canvas.drawRect(
-          Rect.fromLTWH(pr.x - pr.w / 2, pr.y - pr.h / 2, pr.w, pr.h),
-          Paint()..color = env == 'street' ? const Color(0xFF0F172A) : (env == 'dirt' ? const Color(0xFF44403C) : const Color(0xFF1E293B)),
+        canvas.drawRRect(
+          roofRect,
+          Paint()..color = env == 'street' ? (pr.shade == 0 ? const Color(0xFF1E293B) : const Color(0xFF283548)) : (env == 'dirt' ? const Color(0xFF57534E) : const Color(0xFF334155)),
         );
-        canvas.drawRect(
-          Rect.fromLTWH(pr.x + dxCam - pr.w / 2, pr.y + dyCam - pr.h / 2, pr.w, pr.h),
-          Paint()..color = env == 'street' ? (pr.shade == 0 ? const Color(0xFF1E293B) : const Color(0xFF263248)) : (env == 'dirt' ? const Color(0xFF57534E) : const Color(0xFF334155)),
+        // Rooftop parapet trim
+        canvas.drawRRect(
+          roofRect,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.08)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2,
+        );
+        // Rooftop AC unit / detail
+        final rx = pr.x + dxCam;
+        final ry = pr.y + dyCam;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(rx + pr.w * 0.14, ry + pr.h * 0.12), width: pr.w * 0.28, height: pr.h * 0.24), const Radius.circular(2)),
+          Paint()..color = const Color(0xFF0F172A).withValues(alpha: 0.7),
         );
         if (env == 'street' && pr.litSeed % 2 == 0) {
-          canvas.drawRect(
-            Rect.fromLTWH(pr.x + dxCam - pr.w / 2 + 6, pr.y + dyCam - pr.h / 2 + 6, 6, 4),
-            Paint()..color = pr.litSeed % 4 == 0 ? const Color(0x8C38BDF8) : const Color(0x8CFBBF24),
+          final neonCol = pr.litSeed % 4 == 0 ? const Color(0xAA38BDF8) : const Color(0xAAFBBF24);
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(Rect.fromLTWH(rx - pr.w / 2 + 5, ry - pr.h / 2 + 5, pr.w * 0.36, 3.5), const Radius.circular(1.5)),
+            Paint()..color = neonCol,
           );
         }
       }

@@ -566,13 +566,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF7C3AED), Color(0xFF4C1D95)],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
                           ),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0x88A78BFA), width: 1.2),
-                          boxShadow: const [BoxShadow(color: Color(0x667C3AED), blurRadius: 12)],
+                          border: Border.all(color: const Color(0xAAA78BFA), width: 1.2),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x667C3AED), blurRadius: 12, offset: Offset(0, 4)),
+                            BoxShadow(color: Color(0xFF4C1D95), blurRadius: 0, offset: Offset(0, 3)),
+                          ],
                         ),
                         child: const Icon(Icons.sports_motorsports_rounded, color: Colors.white, size: 20),
                       ),
@@ -854,23 +857,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   AnimatedBuilder(
                     animation: _bgCtrl,
                     builder: (_, __) {
-                      final dy = sin(_bgCtrl.value * pi * 2 * 2) * 1.8;
+                      final dy = sin(_bgCtrl.value * pi * 2 * 2) * 2.0;
                       return Transform.translate(
                         offset: Offset(0, dy),
                         child: Container(
-                          width: 58,
-                          height: 40,
+                          width: 46,
+                          height: 58,
                           decoration: BoxDecoration(
-                            color: const Color(0x880D0D0D),
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(color: curCar.color.withValues(alpha: 0.45)),
-                            boxShadow: [BoxShadow(color: curCar.color.withValues(alpha: 0.25), blurRadius: 10)],
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [curCar.color.withValues(alpha: 0.28), curCar.color.withValues(alpha: 0.0)],
+                            ),
                           ),
-                          child: CustomPaint(painter: _SingleCarPainter(curCar)),
+                          child: CustomPaint(painter: _SingleCarPainter(curCar, vertical: true)),
                         ),
                       );
                     },
@@ -1332,42 +1335,58 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildLeaderboardTab() {
     final options = [
-      (id: getDailyConfig(0).id, label: 'مسابقه امروز (${jalaliDateLabel(0)})'),
-      ...kCampaignStages.map((s) => (id: s.id, label: s.title)),
+      getDailyConfig(0),
+      ...kCampaignStages,
     ];
+    final currentTrack = options.firstWhere((t) => t.id == _lbTrackId, orElse: () => options.first);
+    final envCol = currentTrack.env == 'dirt'
+        ? const Color(0xFFFBBF24)
+        : (currentTrack.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
         Row(
           children: [
             Expanded(
-              child: _StaticGlassCard(
-                
-                
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                radius: 16,
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _lbTrackId,
-                    isExpanded: true,
-                    dropdownColor: const Color(0xFF1A1A1A),
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
-                    items: options.map((o) => DropdownMenuItem(value: o.id, child: Text(o.label))).toList(),
-                    onChanged: (v) {
-                      if (v != null) _loadLeaderboard(v);
-                    },
+              child: GestureDetector(
+                onTap: () {
+                  _uiSound.playClick();
+                  _openTrackPickerSheet(options);
+                },
+                child: _StaticGlassCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  radius: 16,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: envCol),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          currentTrack.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFFA78BFA), size: 22),
+                    ],
                   ),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             _StaticGlassCard(
-              
-              
               padding: EdgeInsets.zero,
               radius: 16,
               child: IconButton(
-                onPressed: () => _loadLeaderboard(_lbTrackId),
+                onPressed: () {
+                  _uiSound.playClick();
+                  _loadLeaderboard(_lbTrackId);
+                },
                 icon: const Icon(Icons.refresh_rounded, color: Color(0xFFA78BFA)),
               ),
             ),
@@ -1492,6 +1511,102 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ],
     );
   }
+  void _openTrackPickerSheet(List<TrackConfig> tracks) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Theme(
+        data: Theme.of(context).copyWith(
+          textTheme: Theme.of(context).textTheme.apply(fontFamily: 'Peyda'),
+        ),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Container(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.68),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            decoration: const BoxDecoration(
+              color: Color(0xFF141418),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+              border: Border(top: BorderSide(color: Color(0x44FFFFFF), width: 1)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(color: const Color(0xFF3F3F46), borderRadius: BorderRadius.circular(99)),
+                ),
+                const Text('انتخاب پیست جدول رکوردها', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                const SizedBox(height: 12),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: tracks.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, i) {
+                      final cfg = tracks[i];
+                      final built = buildTrack(cfg);
+                      final sel = cfg.id == _lbTrackId;
+                      final envCol = cfg.env == 'dirt'
+                          ? const Color(0xFFFBBF24)
+                          : (cfg.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
+                      final envLabel = cfg.env == 'dirt' ? 'خاکی' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
+                      return GestureDetector(
+                        onTap: () {
+                          _uiSound.playClick();
+                          Navigator.pop(ctx);
+                          _loadLeaderboard(cfg.id);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: sel ? const Color(0x287C3AED) : const Color(0xFF1A1A20),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: sel ? const Color(0xFFA78BFA) : const Color(0xFF2C2C2E), width: sel ? 1.4 : 1),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF0D0D12),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: envCol.withValues(alpha: 0.35)),
+                                ),
+                                child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(cfg.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                                    const SizedBox(height: 2),
+                                    Text(envLabel, style: TextStyle(color: envCol, fontWeight: FontWeight.w700, fontSize: 10.5)),
+                                  ],
+                                ),
+                              ),
+                              if (sel) const Icon(Icons.check_circle_rounded, color: Color(0xFFA78BFA), size: 20),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _podiumCard(LeaderboardEntry e, int rank, Color color, String badge, double height) {
     final isMe = _isMe(e.player);
     final av = _avatarFor(e.player);
@@ -1539,15 +1654,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
 class _SingleCarPainter extends CustomPainter {
   final CarSkin skin;
-  _SingleCarPainter(this.skin);
+  final bool vertical;
+  _SingleCarPainter(this.skin, {this.vertical = false});
 
   @override
   void paint(Canvas canvas, Size size) {
-    drawOpenWheelCar(canvas, size.width / 2, size.height / 2, 0, skin, 0.12);
+    drawOpenWheelCar(canvas, size.width / 2, size.height / 2, vertical ? -pi / 2 : 0, skin, 0.12);
   }
 
   @override
-  bool shouldRepaint(covariant _SingleCarPainter oldDelegate) => oldDelegate.skin.id != skin.id;
+  bool shouldRepaint(covariant _SingleCarPainter oldDelegate) =>
+      oldDelegate.skin.id != skin.id || oldDelegate.vertical != vertical;
 }
 
 class _RacingBgPainter extends CustomPainter {
