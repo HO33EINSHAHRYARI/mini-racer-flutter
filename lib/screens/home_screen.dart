@@ -2015,15 +2015,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     String? badge,
     required VoidCallback onTap,
   }) {
-    final lipColor = Color.lerp(iconColor, const Color(0xFF0A0812), 0.78)!;
+    final lipColor = Color.lerp(iconColor, const Color(0xFF0A0812), 0.72)!;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(19),
           color: lipColor,
           boxShadow: [
-            BoxShadow(color: iconColor.withValues(alpha: 0.16), blurRadius: 14, offset: const Offset(0, 4)),
+            BoxShadow(color: iconColor.withValues(alpha: 0.24), blurRadius: 16, offset: const Offset(0, 4)),
             const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
           ],
         ),
@@ -2034,75 +2034,145 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(const Color(0xFF211B38), iconColor, 0.08)!,
-                const Color(0xFF130F21),
+                Color.lerp(const Color(0xFF231C3D), iconColor, 0.14)!,
+                const Color(0xFF151026),
+                const Color(0xFF0E0B1A),
               ],
             ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: iconColor.withValues(alpha: 0.42), width: 1.2),
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: iconColor.withValues(alpha: 0.58), width: 1.3),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(16),
             child: Stack(
               children: [
+                // Top glossy 3D highlight rim
                 Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
-                  height: 20,
+                  height: 22,
                   child: Container(
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x2EFFFFFF), Colors.transparent],
+                        colors: [Color(0x36FFFFFF), Colors.transparent],
                       ),
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14.5),
-                  child: Column(
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: [iconColor.withValues(alpha: 0.32), iconColor.withValues(alpha: 0.10)],
-                              ),
-                              border: Border.all(color: iconColor.withValues(alpha: 0.68), width: 1.3),
-                              boxShadow: [BoxShadow(color: iconColor.withValues(alpha: 0.35), blurRadius: 10)],
-                            ),
-                            child: Icon(icon, color: iconColor, size: 19),
-                          ),
-                          if (badge != null)
-                            Positioned(
-                              top: -3,
-                              right: -4,
-                              child: Container(
-                                width: 17,
-                                height: 17,
-                                alignment: Alignment.center,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Color(0xFFEF4444),
-                                  boxShadow: [BoxShadow(color: Color(0x88EF4444), blurRadius: 6)],
-                                ),
-                                child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
-                              ),
-                            ),
-                        ],
+                // Soft ambient glow behind the icon
+                Positioned(
+                  top: -12,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                      width: 66,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [iconColor.withValues(alpha: 0.28), Colors.transparent],
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 2),
-                      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9.5, fontWeight: FontWeight.w700)),
-                    ],
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            // 3D Embossed Glowing Icon Orb
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color.lerp(iconColor, Colors.white, 0.22)!,
+                                    iconColor,
+                                    Color.lerp(iconColor, Colors.black, 0.42)!,
+                                  ],
+                                ),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 1.4),
+                                boxShadow: [
+                                  BoxShadow(color: iconColor.withValues(alpha: 0.55), blurRadius: 14, offset: const Offset(0, 3)),
+                                  const BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                                ],
+                              ),
+                              child: Icon(
+                                icon,
+                                color: Colors.white,
+                                size: 21,
+                                shadows: const [Shadow(color: Colors.black54, blurRadius: 4, offset: Offset(0, 1.5))],
+                              ),
+                            ),
+                            if (badge != null)
+                              Positioned(
+                                top: -3,
+                                right: -4,
+                                child: Container(
+                                  width: 18,
+                                  height: 18,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xFFEF4444),
+                                    border: Border.all(color: Colors.white, width: 1.2),
+                                    boxShadow: const [BoxShadow(color: Color(0x99EF4444), blurRadius: 6)],
+                                  ),
+                                  child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9.5, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                // Bottom glowing accent bar
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                      width: 32,
+                      height: 2.5,
+                      decoration: BoxDecoration(
+                        color: iconColor.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(99),
+                        boxShadow: [BoxShadow(color: iconColor.withValues(alpha: 0.7), blurRadius: 6)],
+                      ),
+                    ),
                   ),
                 ),
               ],
