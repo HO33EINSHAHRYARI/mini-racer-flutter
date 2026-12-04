@@ -504,6 +504,24 @@ class MinimapPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
+    // Checkered Start/Finish Line on minimap using exact track tangent
+    if (track.pts.isNotEmpty) {
+      final sp = track.pts[0];
+      canvas.save();
+      canvas.translate(sp.x * scale + ox, sp.y * scale + oy);
+      canvas.rotate(atan2(sp.ty, sp.tx));
+      const sq = 1.6;
+      for (int r = 0; r < 4; r++) {
+        for (int c = 0; c < 2; c++) {
+          canvas.drawRect(
+            Rect.fromLTWH(c * sq - sq, -3.2 + r * sq, sq, sq),
+            Paint()..color = (r + c) % 2 == 0 ? Colors.white : const Color(0xFF0F172A),
+          );
+        }
+      }
+      canvas.restore();
+    }
+
     // Opponent (ghost) dot on minimap
     if (activeGhost != null && activeGhost!.frames.length >= 2) {
       final frames = activeGhost!.frames;
