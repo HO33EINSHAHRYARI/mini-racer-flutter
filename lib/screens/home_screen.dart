@@ -36,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final Map<String, int> _bestTimes = {};
   final Map<String, int> _medals = {};
   final Map<String, int> _trackBestRanks = {};
+  final Map<String, LeaderboardEntry?> _trackTopEntries = {};
   int? _bestRank;
 
   LeaderboardEntry? _dailyTopEntry;
@@ -792,20 +793,40 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Future<void> _loadDailyTop() async {
     final todayId = getDailyConfig(0).id;
-    final res = await ApiService.getLeaderboard(todayId);
+    final allTrackIds = <String>{
+      todayId,
+      getWeeklyConfig().id,
+      ...kAlwaysOnModes.map((m) => m.id),
+      ...kCampaignStages.map((s) => s.id),
+    }.toList();
+
+    final results = await Future.wait(
+      allTrackIds.map((id) => ApiService.getLeaderboard(id)),
+    );
     if (!mounted) return;
-    if (!res.ok) return;
     setState(() {
-      if (res.entries.isNotEmpty) {
-        final top = res.entries.first;
-        _dailyTopEntry = top;
-        final myIdx = res.entries.indexWhere((e) => _isMe(e.player));
-        if (myIdx >= 0) {
-          _trackBestRanks[todayId] = myIdx + 1;
+      for (int i = 0; i < allTrackIds.length; i++) {
+        final id = allTrackIds[i];
+        final res = results[i];
+        if (!res.ok) continue;
+        if (res.entries.isNotEmpty) {
+          final top = res.entries.first;
+          _trackTopEntries[id] = top;
+          if (id == todayId) _dailyTopEntry = top;
+          final myIdx = res.entries.indexWhere((e) => _isMe(e.player));
+          if (myIdx >= 0) {
+            _trackBestRanks[id] = myIdx + 1;
+            final myMs = res.entries[myIdx].timeMs;
+            final prev = _bestTimes[id];
+            if (prev == null || myMs < prev) _bestTimes[id] = myMs;
+          } else {
+            _trackBestRanks.remove(id);
+          }
+        } else {
+          _trackTopEntries.remove(id);
+          if (id == todayId) _dailyTopEntry = null;
+          _trackBestRanks.remove(id);
         }
-      } else {
-        _dailyTopEntry = null;
-        _trackBestRanks.remove(todayId);
       }
     });
   }
@@ -1976,9 +1997,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _suggestedTrackCard(TrackConfig cfg, BuiltTrack built, int? bestMs) {
     final envCol = cfg.env == 'dirt' ? const Color(0xFFFBBF24) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
-    final lipCol = Color.lerp(envCol, const Color(0xFF090710), 0.76)!;
+    final topEntry = _trackTopEntries[cfg.id];
+    final isFirst = _trackBestRanks[cfg.id] == 1;
+    final cardAccent = isFirst ? const Color(0xFFFBBF24) : envCol;
+    final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
     final diffLabel = cfg.complexity >= 0.42 ? 'سخت' : (cfg.complexity >= 0.34 ? 'متوسط' : 'آسان');
-    final stars = cfg.complexity >= 0.42 ? 4 : (cfg.complexity >= 0.34 ? 3 : 2);
     final imgAsset = cfg.id.startsWith('weekly')
         ? 'assets/images/track_weekly.jpg'
         : (cfg.id == 'drift_arena'
@@ -1991,7 +2014,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           borderRadius: BorderRadius.circular(20),
           color: lipCol,
           boxShadow: [
-            BoxShadow(color: envCol.withValues(alpha: 0.18), blurRadius: 14, offset: const Offset(0, 4)),
+            BoxShadow(color: cardAccent.withValues(alpha: isFirst ? 0.30 : 0.18), blurRadius: 14, offset: const Offset(0, 4)),
             const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
           ],
         ),
@@ -1999,7 +2022,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: envCol.withValues(alpha: 0.46), width: 1.2),
+            border: Border.all(color: cardAccent.withValues(alpha: isFirst ? 0.85 : 0.46), width: isFirst ? 1.6 : 1.2),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16.5),
@@ -2021,8 +2044,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x550B0814), Color(0x220B0814), Color(0xF00B0814)],
-                        stops: [0.0, 0.42, 1.0],
+                        colors: [Color(0x550B0814), Color(0x220B0814), Color(0xF50B0814)],
+                        stops: [0.0, 0.38, 1.0],
                       ),
                     ),
                   ),
@@ -2061,14 +2084,38 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Positioned(
                   top: 8,
                   left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xDD161324),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: envCol.withValues(alpha: 0.75)),
-                    ),
-                    child: Text(diffLabel, style: TextStyle(color: envCol, fontSize: 9, fontWeight: FontWeight.w900)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isFirst) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
+                            borderRadius: BorderRadius.circular(99),
+                            boxShadow: const [BoxShadow(color: Color(0x88FBBF24), blurRadius: 8)],
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.emoji_events_rounded, color: Color(0xFF1E1304), size: 11),
+                              SizedBox(width: 2),
+                              Text('اول', style: TextStyle(color: Color(0xFF1E1304), fontSize: 8.5, fontWeight: FontWeight.w900)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xDD161324),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: envCol.withValues(alpha: 0.75)),
+                        ),
+                        child: Text(diffLabel, style: TextStyle(color: envCol, fontSize: 9, fontWeight: FontWeight.w900)),
+                      ),
+                    ],
                   ),
                 ),
                 Positioned(
@@ -2076,7 +2123,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   right: 0,
                   bottom: 0,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
+                    padding: const EdgeInsets.fromLTRB(9, 10, 9, 7),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2084,25 +2131,38 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           cfg.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12.5, shadows: [Shadow(color: Colors.black87, blurRadius: 4)]),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12, shadows: [Shadow(color: Colors.black87, blurRadius: 4)]),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+                            // Global Best Record
                             Row(
-                              children: List.generate(
-                                5,
-                                (i) => Icon(Icons.star_rounded, size: 11, color: i < stars ? const Color(0xFFFBBF24) : const Color(0x44FFFFFF)),
-                              ),
-                            ),
-                            Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.timer_outlined, size: 11, color: Color(0xFFCBD5E1)),
+                                const Icon(Icons.emoji_events_rounded, size: 11, color: Color(0xFFFBBF24)),
                                 const SizedBox(width: 3),
                                 Text(
+                                  topEntry != null ? formatTime(topEntry.timeMs) : '--:--.--',
+                                  style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9.5, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()]),
+                                ),
+                              ],
+                            ),
+                            // User Best Record
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.person_rounded, size: 11, color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF94A3B8)),
+                                const SizedBox(width: 2),
+                                Text(
                                   bestMs != null ? formatTime(bestMs) : '--:--.--',
-                                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()]),
+                                  style: TextStyle(
+                                    color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFFCBD5E1),
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w900,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
                                 ),
                               ],
                             ),
@@ -2201,8 +2261,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _stageCard(TrackConfig cfg, BuiltTrack built, int? bestMs, bool unlocked) {
     final envCol = cfg.env == 'dirt' ? const Color(0xFFFBBF24) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
+    final topEntry = _trackTopEntries[cfg.id];
+    final isFirst = _trackBestRanks[cfg.id] == 1;
+    final cardAccent = isFirst ? const Color(0xFFFBBF24) : envCol;
     final envLabel = cfg.env == 'dirt' ? 'خاکی' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
-    final lipCol = Color.lerp(envCol, const Color(0xFF090710), 0.76)!;
+    final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
     const streetImgs = ['assets/images/camp_street_rain.jpg', 'assets/images/track_neon.jpg', 'assets/images/track_gp.jpg'];
     const dirtImgs = ['assets/images/track_drift.jpg', 'assets/images/hero_car.jpg'];
     const trackImgs = ['assets/images/track_weekly.jpg', 'assets/images/track_gp.jpg', 'assets/images/track_neon.jpg'];
@@ -2217,7 +2280,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             borderRadius: BorderRadius.circular(19),
             color: unlocked ? lipCol : const Color(0xFF141418),
             boxShadow: [
-              if (unlocked) BoxShadow(color: envCol.withValues(alpha: 0.18), blurRadius: 14, offset: const Offset(0, 4)),
+              if (unlocked) BoxShadow(color: cardAccent.withValues(alpha: isFirst ? 0.30 : 0.18), blurRadius: 14, offset: const Offset(0, 4)),
               const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 5)),
             ],
           ),
@@ -2225,7 +2288,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: unlocked ? envCol.withValues(alpha: 0.50) : const Color(0xFF2C2C2E), width: 1.2),
+              border: Border.all(
+                color: unlocked ? cardAccent.withValues(alpha: isFirst ? 0.85 : 0.50) : const Color(0xFF2C2C2E),
+                width: isFirst ? 1.6 : 1.2,
+              ),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(17),
@@ -2291,28 +2357,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w900)),
                     ),
                   ),
-                  // Arcade PLAY / LOCK badge
+                  // Arcade PLAY / LOCK badge + #1 Cup
                   Positioned(
                     top: 7,
                     left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                      decoration: BoxDecoration(
-                        gradient: unlocked ? const LinearGradient(colors: [Color(0xFF9333EA), Color(0xFF6D28D9)]) : null,
-                        color: unlocked ? null : const Color(0x66000000),
-                        borderRadius: BorderRadius.circular(99),
-                        border: Border.all(color: unlocked ? const Color(0x99E9D5FF) : Colors.white24, width: 0.9),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 11, color: Colors.white),
-                          if (unlocked) ...[
-                            const SizedBox(width: 2),
-                            const Text('RACE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                          ],
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                          decoration: BoxDecoration(
+                            gradient: unlocked ? const LinearGradient(colors: [Color(0xFF9333EA), Color(0xFF6D28D9)]) : null,
+                            color: unlocked ? null : const Color(0x66000000),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: unlocked ? const Color(0x99E9D5FF) : Colors.white24, width: 0.9),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 11, color: Colors.white),
+                              if (unlocked) ...[
+                                const SizedBox(width: 2),
+                                const Text('RACE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (isFirst) ...[
+                          const SizedBox(width: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
+                              borderRadius: BorderRadius.circular(99),
+                              boxShadow: const [BoxShadow(color: Color(0x88FBBF24), blurRadius: 8)],
+                            ),
+                            child: const Icon(Icons.emoji_events_rounded, size: 11, color: Color(0xFF1E1304)),
+                          ),
                         ],
-                      ),
+                      ],
                     ),
                   ),
                   // Bottom telemetry footer
@@ -2321,38 +2404,58 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     right: 0,
                     bottom: 0,
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(9, 7, 9, 8),
+                      padding: const EdgeInsets.fromLTRB(9, 6, 9, 7),
                       decoration: const BoxDecoration(
-                        color: Color(0xCC0B0814),
+                        color: Color(0xD90B0814),
                         border: Border(top: BorderSide(color: Color(0x22A78BFA), width: 0.8)),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Expanded(
-                            child: Text(
-                              cfg.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
-                            ),
+                          Text(
+                            cfg.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11),
                           ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: bestMs != null ? const Color(0x2234D399) : const Color(0x14FFFFFF),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              bestMs != null ? formatTime(bestMs) : '--:--.--',
-                              style: TextStyle(
-                                color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFFCBD5E1),
-                                fontWeight: FontWeight.w900,
-                                fontSize: 9.5,
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                          const SizedBox(height: 3),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.emoji_events_rounded, size: 10, color: Color(0xFFFBBF24)),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    topEntry != null ? formatTime(topEntry.timeMs) : '--:--.--',
+                                    style: const TextStyle(
+                                      color: Color(0xFFFDE68A),
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 9,
+                                      fontFeatures: [FontFeature.tabularFigures()],
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.person_rounded, size: 10, color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF94A3B8)),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    bestMs != null ? formatTime(bestMs) : '--:--.--',
+                                    style: TextStyle(
+                                      color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFFCBD5E1),
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 9,
+                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ],
                       ),
