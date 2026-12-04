@@ -22,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedTrailId = 'smoke';
   final Map<String, int> _bestTimes = {};
   final Map<String, int> _medals = {};
+  final Map<String, int> _trackBestRanks = {};
   int? _bestRank;
 
   String? _dailyTopRecordText;
@@ -56,13 +57,17 @@ class _HomeScreenState extends State<HomeScreen> {
         for (final st in kCampaignStages) {
           final bt = prefs.getInt('mr_bt_${st.id}');
           final md = prefs.getInt('mr_md_${st.id}');
+          final rk = prefs.getInt('mr_rk_${st.id}');
           if (bt != null) _bestTimes[st.id] = bt;
           if (md != null) _medals[st.id] = md;
+          if (rk != null) _trackBestRanks[st.id] = rk;
         }
         for (int d = 0; d <= 6; d++) {
           final cfg = getDailyConfig(d);
           final bt = prefs.getInt('mr_bt_${cfg.id}');
+          final rk = prefs.getInt('mr_rk_${cfg.id}');
           if (bt != null) _bestTimes[cfg.id] = bt;
+          if (rk != null) _trackBestRanks[cfg.id] = rk;
         }
       });
     } catch (_) {}
@@ -82,6 +87,9 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       for (final e in _medals.entries) {
         await prefs.setInt('mr_md_${e.key}', e.value);
+      }
+      for (final e in _trackBestRanks.entries) {
+        await prefs.setInt('mr_rk_${e.key}', e.value);
       }
     } catch (_) {}
   }
@@ -214,6 +222,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _podiumStatBox('اول', _trackBestRanks.values.where((r) => r == 1).length, const Color(0xFFFBBF24), '🥇'),
+                    const SizedBox(width: 8),
+                    _podiumStatBox('دوم', _trackBestRanks.values.where((r) => r == 2).length, const Color(0xFFE2E8F0), '🥈'),
+                    const SizedBox(width: 8),
+                    _podiumStatBox('سوم', _trackBestRanks.values.where((r) => r == 3).length, const Color(0xFFFB923C), '🥉'),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -287,6 +305,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _podiumStatBox(String label, int count, Color color, String emoji) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 15)),
+            const SizedBox(width: 5),
+            Text(
+              '$label: $count',
+              style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _loadDailyTop() async {
     final res = await ApiService.getLeaderboard(getDailyConfig(0).id);
     if (!mounted) return;
@@ -338,10 +380,12 @@ class _HomeScreenState extends State<HomeScreen> {
             _loadDailyTop();
           },
           onRank: (rank) {
-            if (_bestRank == null || rank < _bestRank!) {
-              setState(() => _bestRank = rank);
-              _savePrefs();
-            }
+            setState(() {
+              final prevTr = _trackBestRanks[cfg.id];
+              if (prevTr == null || rank < prevTr) _trackBestRanks[cfg.id] = rank;
+              if (_bestRank == null || rank < _bestRank!) _bestRank = rank;
+            });
+            _savePrefs();
           },
         ),
         transitionsBuilder: (_, anim, __, child) {
