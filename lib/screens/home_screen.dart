@@ -1989,7 +1989,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: Image.asset(imgAsset, fit: BoxFit.cover),
+                  child: cfg.id == 'drift_arena'
+                      ? Image.asset(
+                          imgAsset,
+                          fit: BoxFit.cover,
+                          color: const Color(0x997C3AED),
+                          colorBlendMode: BlendMode.color,
+                        )
+                      : Image.asset(imgAsset, fit: BoxFit.cover),
                 ),
                 Positioned.fill(
                   child: Container(
@@ -2023,13 +2030,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   top: 8,
                   right: 8,
                   child: Container(
-                    width: 40,
-                    height: 30,
-                    padding: const EdgeInsets.all(3),
+                    width: 48,
+                    height: 34,
+                    padding: const EdgeInsets.all(2.5),
                     decoration: BoxDecoration(
-                      color: const Color(0xBB0D0B16),
+                      color: const Color(0xDD0B0814),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: envCol.withValues(alpha: 0.65)),
+                      border: Border.all(color: envCol.withValues(alpha: 0.72), width: 1.1),
                     ),
                     child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
                   ),
@@ -2242,13 +2249,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     top: 30,
                     right: 8,
                     child: Container(
-                      width: 38,
-                      height: 28,
-                      padding: const EdgeInsets.all(3),
+                      width: 46,
+                      height: 32,
+                      padding: const EdgeInsets.all(2.5),
                       decoration: BoxDecoration(
-                        color: const Color(0xAA0D0B16),
-                        borderRadius: BorderRadius.circular(7),
-                        border: Border.all(color: envCol.withValues(alpha: 0.45)),
+                        color: const Color(0xDD0B0814),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: envCol.withValues(alpha: 0.68), width: 1.1),
                       ),
                       child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
                     ),

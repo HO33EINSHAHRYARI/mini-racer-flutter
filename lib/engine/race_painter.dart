@@ -617,7 +617,7 @@ class TrackPreviewPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final b = track.bounds;
-    const pad = 8.0;
+    final pad = min(size.width, size.height) * 0.13;
     final scale = min((size.width - pad * 2) / (b.width == 0 ? 1 : b.width), (size.height - pad * 2) / (b.height == 0 ? 1 : b.height));
     final ox = (size.width - b.width * scale) / 2 - b.left * scale;
     final oy = (size.height - b.height * scale) / 2 - b.top * scale;
@@ -631,12 +631,21 @@ class TrackPreviewPainter extends CustomPainter {
     }
     path.close();
 
+    // Outer colored glow + crisp bright core so small minimaps are super readable
     canvas.drawPath(
       path,
       Paint()
-        ..color = strokeColor
+        ..color = strokeColor.withValues(alpha: 0.45)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.2
+        ..strokeWidth = 4.4
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Color.lerp(strokeColor, Colors.white, 0.55)!
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
         ..strokeJoin = StrokeJoin.round,
     );
   }
