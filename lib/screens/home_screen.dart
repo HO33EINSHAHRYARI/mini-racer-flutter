@@ -81,6 +81,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _authToken = prefs.getString('mr_token');
         _authEmail = prefs.getString('mr_email');
         _promptedAuthAfterRace = prefs.getBool('mr_prompted_auth') ?? false;
+        SoundService.sfxEnabled = prefs.getBool('mr_sfx') ?? true;
+        SoundService.musicEnabled = prefs.getBool('mr_music') ?? true;
         _myAliases.addAll(prefs.getStringList('mr_aliases') ?? const []);
         _myAliases.add(_playerName);
         _bestRank = prefs.getInt('mr_best_rank');
@@ -119,6 +121,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       await prefs.setString('mr_car', _selectedCarId);
       await prefs.setString('mr_trail', _selectedTrailId);
       await prefs.setString('mr_avatar', _selectedAvatarId);
+      await prefs.setBool('mr_sfx', SoundService.sfxEnabled);
+      await prefs.setBool('mr_music', SoundService.musicEnabled);
       if (_avatarImagePath != null) {
         await prefs.setString('mr_avatar_path', _avatarImagePath!);
       } else {
@@ -496,6 +500,82 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 11.5, fontWeight: FontWeight.w700),
                               ),
                             ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              _uiSound.toggleSfx();
+                              setState(() {});
+                              setSheetState(() {});
+                              _savePrefs(syncRemote: false);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: SoundService.sfxEnabled ? const Color(0x2834D399) : const Color(0xFF1A162B),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: SoundService.sfxEnabled ? const Color(0x7734D399) : const Color(0x33FFFFFF),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    SoundService.sfxEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                                    size: 16,
+                                    color: SoundService.sfxEnabled ? const Color(0xFF34D399) : Colors.white54,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    SoundService.sfxEnabled ? 'افکت صوتی: روشن' : 'افکت صوتی: خاموش',
+                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              _uiSound.toggleMusic();
+                              setState(() {});
+                              setSheetState(() {});
+                              _savePrefs(syncRemote: false);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: SoundService.musicEnabled ? const Color(0x28A855F7) : const Color(0xFF1A162B),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: SoundService.musicEnabled ? const Color(0x77A855F7) : const Color(0x33FFFFFF),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    SoundService.musicEnabled ? Icons.music_note_rounded : Icons.music_off_rounded,
+                                    size: 16,
+                                    color: SoundService.musicEnabled ? const Color(0xFFC084FC) : Colors.white54,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    SoundService.musicEnabled ? 'موزیک: روشن' : 'موزیک: خاموش',
+                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ],

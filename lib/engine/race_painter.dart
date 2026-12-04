@@ -70,7 +70,8 @@ Future<void> preloadCarSprites() async {
 
 class SkidSegment {
   final double x1, y1, x2, y2, alpha;
-  SkidSegment(this.x1, this.y1, this.x2, this.y2, this.alpha);
+  final Color color;
+  SkidSegment(this.x1, this.y1, this.x2, this.y2, this.alpha, {this.color = const Color(0xFF0A0C12)});
 }
 
 class RaceParticle {
@@ -107,11 +108,54 @@ void drawOpenWheelCar(
   double alpha = 1.0,
   String? label,
   double flameIntensity = 0.0,
+  bool headlights = false,
+  bool braking = false,
 }) {
   canvas.save();
   canvas.translate(x, y);
   canvas.rotate(angle);
   canvas.scale(1.18, 1.18);
+
+  if (headlights) {
+    // Dual forward headlight cones onto dark asphalt
+    for (final hy in [-8.5, 8.5]) {
+      final beam = Path()
+        ..moveTo(20, hy - 2.5)
+        ..lineTo(138, hy - 26)
+        ..lineTo(138, hy + 26)
+        ..lineTo(20, hy + 2.5)
+        ..close();
+      canvas.drawPath(
+        beam,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0x40E0F2FE), Color(0x16BAE6FD), Color(0x00BAE6FD)],
+            stops: [0.0, 0.45, 1.0],
+          ).createShader(Rect.fromLTWH(20, hy - 26, 118, 52)),
+      );
+      canvas.drawCircle(Offset(21, hy), 2.3, Paint()..color = const Color(0xFFE0F2FE));
+    }
+  }
+
+  if (braking) {
+    // Dual red tail/brake lights + soft red glow
+    for (final by in [-7.5, 7.5]) {
+      canvas.drawCircle(
+        Offset(-24.5, by),
+        9.0,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [Color(0x70EF4444), Color(0x00EF4444)],
+          ).createShader(Rect.fromCircle(center: Offset(-24.5, by), radius: 9.0)),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(-23.5, by), width: 3.0, height: 4.5), const Radius.circular(1.2)),
+        Paint()..color = const Color(0xFFFF3B30),
+      );
+    }
+  }
 
   final sprite = carSpriteCache[skin.id];
   if (sprite != null) {
@@ -417,6 +461,8 @@ class RacePainter extends CustomPainter {
   final GhostData? activeGhost;
   final double raceElapsedSec;
   final bool isRacing;
+  final double entryZoom;
+  final bool isBraking;
 
   RacePainter({
     required this.track,
@@ -434,6 +480,8 @@ class RacePainter extends CustomPainter {
     required this.activeGhost,
     required this.raceElapsedSec,
     required this.isRacing,
+    this.entryZoom = 1.0,
+    this.isBraking = false,
   });
 
   @override
@@ -448,7 +496,7 @@ class RacePainter extends CustomPainter {
 
     final baseScale = (min(size.width, size.height) / 600).clamp(0.70, 1.0);
     final speedZoom = 1 - ((carSpeed / 620) * 0.07).clamp(0.0, 0.07);
-    final camScale = baseScale * speedZoom;
+    final camScale = baseScale * speedZoom * entryZoom;
 
     canvas.save();
     canvas.translate(size.width / 2 + sx, size.height / 2 + sy);
@@ -597,12 +645,12 @@ class RacePainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(sqW + 0.5, startY, 1.5, usableW), trimPaint);
     canvas.restore();
 
-    // Ribbon Skid Marks
+    // Ribbon Skid / Neon Drift Trails
     final skidPaint = Paint()
-      ..strokeWidth = 3.0
+      ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round;
     for (final sm in skidSegments) {
-      skidPaint.color = const Color(0xFF0A0C12).withOpacity(sm.alpha);
+      skidPaint.color = sm.color.withValues(alpha: sm.alpha);
       canvas.drawLine(Offset(sm.x1, sm.y1), Offset(sm.x2, sm.y2), skidPaint);
     }
 
@@ -656,9 +704,36 @@ class RacePainter extends CustomPainter {
     final flame = (isRacing && carSpeed > 440)
         ? ((carSpeed - 440) / 160).clamp(0.0, 1.0) * (0.72 + 0.28 * sin(raceElapsedSec * 36))
         : 0.0;
-    drawOpenWheelCar(canvas, carX, carY, carAngle, skin, wheelAngle, flameIntensity: flame);
+    drawOpenWheelCar(
+      canvas,
+      carX,
+      carY,
+      carAngle,
+      skin,
+      wheelAngle,
+      flameIntensity: flame,
+      headlights: true,
+      braking: isBraking,
+    );
 
     canvas.restore();
+
+    // Animated diagonal rain streaks on Rainy Neon Purple tracks
+    if (env == 'dirt') {
+      final rainPaint = Paint()
+        ..color = const Color(0x3BE9D5FF)
+        ..strokeWidth = 1.25
+        ..strokeCap = StrokeCap.round;
+      final t = raceElapsedSec;
+      for (int i = 0; i < 42; i++) {
+        final seedX = ((i * 73 + 19) % 100) / 100.0;
+        final seedY = ((i * 137 + 41) % 100) / 100.0;
+        final speed = 1.15 + (i % 4) * 0.22;
+        final rx = ((seedX - t * 0.16 * speed) % 1.0) * size.width;
+        final ry = ((seedY + t * 0.85 * speed) % 1.0) * size.height;
+        canvas.drawLine(Offset(rx, ry), Offset(rx - 7, ry + 22), rainPaint);
+      }
+    }
   }
 
   ({double x, double y, double a})? _sampleGhost(GhostData g, double timeSec) {

@@ -74,7 +74,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _sessionBestMs = widget.personalBestMs;
-    _sound.init();
+    _sound.init().then((_) => _sound.startMusic());
     preloadCarSprites();
     track = buildTrack(widget.config);
     _resetRace();
@@ -242,9 +242,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     if ((drifting && onRoad) || isDirt) {
       if (prevRearL != null && prevRearR != null) {
-        final a = isDirt ? 0.18 : 0.36;
-        skidSegments.add(SkidSegment(prevRearL!.dx, prevRearL!.dy, rL.dx, rL.dy, a));
-        skidSegments.add(SkidSegment(prevRearR!.dx, prevRearR!.dy, rR.dx, rR.dy, a));
+        final isSmoke = widget.trailSkin.id == 'smoke';
+        final segCol = isSmoke ? const Color(0xFF0A0C12) : widget.trailSkin.color;
+        final a = isSmoke ? (isDirt ? 0.22 : 0.36) : (drifting ? 0.62 : 0.25);
+        skidSegments.add(SkidSegment(prevRearL!.dx, prevRearL!.dy, rL.dx, rL.dy, a, color: segCol));
+        skidSegments.add(SkidSegment(prevRearR!.dx, prevRearR!.dy, rR.dx, rR.dy, a, color: segCol));
         if (skidSegments.length > 420) skidSegments.removeRange(0, 2);
       }
       prevRearL = rL;
@@ -254,20 +256,24 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       prevRearR = null;
     }
 
+    _sound.updateDrift(drifting && onRoad ? (steerAbs * 0.7 + 0.3) : 0.0);
+
     final rng = Random();
     if (drifting) {
-      if (rng.nextDouble() < 0.72) {
-        final pCol = !onRoad ? const Color(0xFF86EFAC) : (isDirt ? const Color(0xFFC29262) : widget.trailSkin.color);
-        particles.add(RaceParticle(
-          x: rearX + (rng.nextDouble() - 0.5) * 12,
-          y: rearY + (rng.nextDouble() - 0.5) * 12,
-          vx: -carVx * 0.12 + (rng.nextDouble() - 0.5) * 35,
-          vy: -carVy * 0.12 + (rng.nextDouble() - 0.5) * 35,
-          life: 0.42,
-          maxLife: 0.42,
-          size: 4 + rng.nextDouble() * 4.5,
-          color: pCol,
-        ));
+      if (rng.nextDouble() < 0.85) {
+        final pCol = !onRoad ? const Color(0xFF86EFAC) : widget.trailSkin.color;
+        for (final pos in [rL, rR]) {
+          particles.add(RaceParticle(
+            x: pos.dx + (rng.nextDouble() - 0.5) * 5,
+            y: pos.dy + (rng.nextDouble() - 0.5) * 5,
+            vx: -carVx * 0.14 + (rng.nextDouble() - 0.5) * 42,
+            vy: -carVy * 0.14 + (rng.nextDouble() - 0.5) * 42,
+            life: 0.46,
+            maxLife: 0.46,
+            size: 3.8 + rng.nextDouble() * 4.2,
+            color: pCol,
+          ));
+        }
       }
     }
 
@@ -406,6 +412,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       deltaCol = diff <= 0 ? const Color(0xFF34D399) : const Color(0xFFFB7185);
     }
 
+    final entryZoom = racePhase == 'countdown'
+        ? 1.0 + 0.34 * Curves.easeOutCubic.transform((countdownTimer / 2.4).clamp(0.0, 1.0))
+        : 1.0;
+    final braking = racePhase == 'countdown' || drifting || wallHitCooldown > 0.25;
     return Scaffold(
       backgroundColor: const Color(0xFF080B12),
       body: Stack(
@@ -428,6 +438,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                 activeGhost: activeGhost,
                 raceElapsedSec: raceElapsedMs / 1000.0,
                 isRacing: racePhase == 'racing',
+                entryZoom: entryZoom,
+                isBraking: braking,
               ),
             ),
           ),
@@ -502,8 +514,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                             setState(_resetRace);
                           }),
                           const SizedBox(width: 6),
-                          _hudIconBtn(_sound.enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, () {
-                            setState(() => _sound.toggle());
+                          _hudIconBtn(SoundService.sfxEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, () {
+                            setState(() => _sound.toggleSfx());
+                          }),
+                          const SizedBox(width: 6),
+                          _hudIconBtn(SoundService.musicEnabled ? Icons.music_note_rounded : Icons.music_off_rounded, () {
+                            setState(() => _sound.toggleMusic());
                           }),
                         ],
                       ),
@@ -762,16 +778,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: List.generate(3, (i) {
-                        final on = lastBeepSec <= (3 - i);
+                      children: List.generate(5, (i) {
+                        final litCount = ((2.4 - countdownTimer) / 0.45).floor() + 1;
+                        final on = i < litCount;
                         return Container(
-                          width: 22,
-                          height: 22,
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          width: 20,
+                          height: 20,
+                          margin: const EdgeInsets.symmetric(horizontal: 5),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: on ? const Color(0xFFEF4444) : const Color(0xFF1E293B),
-                            boxShadow: on ? [const BoxShadow(color: Color(0xFFEF4444), blurRadius: 16)] : null,
+                            border: Border.all(color: const Color(0x44FFFFFF)),
+                            boxShadow: on ? [const BoxShadow(color: Color(0xCCEF4444), blurRadius: 16)] : null,
                           ),
                         );
                       }),
