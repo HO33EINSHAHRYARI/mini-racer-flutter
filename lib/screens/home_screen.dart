@@ -1375,7 +1375,25 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        const SizedBox(height: 12),
+        // Faded Neon Divider between Quick Actions & Tracks
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+          child: Container(
+            height: 1.5,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  Color(0x55A78BFA),
+                  Color(0xAAC084FC),
+                  Color(0x55A78BFA),
+                  Colors.transparent,
+                ],
+                stops: [0.0, 0.22, 0.5, 0.78, 1.0],
+              ),
+            ),
+          ),
+        ),
 
         // 2x2 Track Cards Grid (clean, no header/See All)
         Padding(
