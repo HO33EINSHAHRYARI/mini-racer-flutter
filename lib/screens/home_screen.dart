@@ -52,7 +52,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _uiSound.init();
     _lbTrackId = getDailyConfig(0).id;
     _loadPrefs();
-    _loadDailyTop();
   }
 
   @override
@@ -110,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         }
       });
       final synced = await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
-      if (synced && mounted) _loadDailyTop(forceRefresh: true);
+      if (mounted) _loadDailyTop(forceRefresh: synced);
     } catch (_) {}
   }
 
@@ -2186,7 +2185,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _suggestedTrackCard(TrackConfig cfg, BuiltTrack built, int? bestMs) {
     final envCol = cfg.env == 'dirt' ? const Color(0xFFC084FC) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
     final topEntry = _trackTopEntries[cfg.id];
-    final isFirst = _trackBestRanks[cfg.id] == 1;
+    final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
     final cardAccent = isFirst ? const Color(0xFFFBBF24) : envCol;
     final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
     final diffLabel = cfg.complexity >= 0.42 ? 'سخت' : (cfg.complexity >= 0.34 ? 'متوسط' : 'آسان');
@@ -2481,7 +2480,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _stageCard(TrackConfig cfg, BuiltTrack built, int? bestMs, bool unlocked) {
     final envCol = cfg.env == 'dirt' ? const Color(0xFFC084FC) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
     final topEntry = _trackTopEntries[cfg.id];
-    final isFirst = _trackBestRanks[cfg.id] == 1;
+    final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
     final cardAccent = isFirst ? const Color(0xFFFBBF24) : envCol;
     final envLabel = cfg.env == 'dirt' ? 'نئون بنفش' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
     final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
