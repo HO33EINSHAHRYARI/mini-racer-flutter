@@ -759,6 +759,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _StaticGlassLayer(
               
               child: GridView.builder(
+                padding: EdgeInsets.zero,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: 6,
@@ -807,6 +808,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _StaticGlassLayer(
           
           child: GridView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: kCampaignStages.length,
@@ -1010,6 +1012,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _StaticGlassLayer(
               
               child: GridView.builder(
+                padding: EdgeInsets.zero,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: kCarSkins.length,
@@ -1065,6 +1068,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _StaticGlassLayer(
           
           child: GridView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: kTrailSkins.length,
