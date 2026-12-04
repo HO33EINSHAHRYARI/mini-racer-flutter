@@ -107,6 +107,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           if (rk != null) _trackBestRanks[cfg.id] = rk;
         }
       });
+      final synced = await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
+      if (synced && mounted) _loadDailyTop(forceRefresh: true);
     } catch (_) {}
   }
 

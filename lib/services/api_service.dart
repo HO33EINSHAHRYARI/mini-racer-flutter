@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LeaderboardEntry {
   final String player;
@@ -336,26 +337,31 @@ class ApiService {
     String? avatarId,
     String? token,
     List<String>? aliases,
+    bool queueOnFailure = true,
   }) async {
+    final payload = <String, dynamic>{
+      'track': trackId,
+      'player': player,
+      'time_ms': timeMs,
+      'car': car,
+      if (avatarId != null) 'avatar_id': avatarId,
+      if (token != null && token.isNotEmpty) 'token': token,
+      if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
+      'ghost': ghost,
+    };
     try {
       final uri = Uri.parse('$_base?action=submit_score');
       final res = await http
           .post(
             uri,
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'track': trackId,
-              'player': player,
-              'time_ms': timeMs,
-              'car': car,
-              if (avatarId != null) 'avatar_id': avatarId,
-              if (token != null && token.isNotEmpty) 'token': token,
-              if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
-              'ghost': ghost,
-            }),
+            body: jsonEncode(payload),
           )
           .timeout(const Duration(seconds: 10));
-      if (res.statusCode != 200) return (ok: false, rank: null, total: null);
+      if (res.statusCode != 200) {
+        if (queueOnFailure) await _queueOfflineScore(payload);
+        return (ok: false, rank: null, total: null);
+      }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) {
         _lbCache.remove(trackId);
@@ -368,7 +374,70 @@ class ApiService {
       }
       return (ok: false, rank: null, total: null);
     } catch (_) {
+      if (queueOnFailure) await _queueOfflineScore(payload);
       return (ok: false, rank: null, total: null);
+    }
+  }
+
+  static Future<void> _queueOfflineScore(Map<String, dynamic> payload) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('mr_pending_scores');
+      final Map<String, dynamic> pending =
+          raw != null && raw.isNotEmpty ? (jsonDecode(raw) as Map<String, dynamic>) : {};
+      final trackId = (payload['track'] ?? '').toString();
+      if (trackId.isEmpty) return;
+      final existing = pending[trackId];
+      final newMs = (payload['time_ms'] as num?)?.toInt() ?? 0;
+      if (existing is Map && ((existing['time_ms'] as num?)?.toInt() ?? 99999999) <= newMs) {
+        return; // Keep the faster offline record for this track
+      }
+      pending[trackId] = payload;
+      await prefs.setString('mr_pending_scores', jsonEncode(pending));
+    } catch (_) {}
+  }
+
+  static Future<bool> syncPendingScores({String? token, String? playerName}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('mr_pending_scores');
+      if (raw == null || raw.isEmpty) return false;
+      final Map<String, dynamic> pending = jsonDecode(raw) as Map<String, dynamic>;
+      if (pending.isEmpty) return false;
+
+      bool anySynced = false;
+      final keys = pending.keys.toList();
+      for (final trackId in keys) {
+        final item = pending[trackId];
+        if (item is! Map<String, dynamic>) {
+          pending.remove(trackId);
+          continue;
+        }
+        final ghostRaw = (item['ghost'] as List?) ?? const [];
+        final ghost = ghostRaw
+            .whereType<List>()
+            .map((f) => f.map((e) => (e as num).toDouble()).toList())
+            .toList();
+        final res = await submitScore(
+          trackId: trackId,
+          player: (playerName != null && playerName.isNotEmpty) ? playerName : (item['player'] ?? 'راننده').toString(),
+          timeMs: (item['time_ms'] as num).toInt(),
+          car: (item['car'] ?? 'crimson').toString(),
+          ghost: ghost,
+          avatarId: item['avatar_id']?.toString(),
+          token: (token != null && token.isNotEmpty) ? token : item['token']?.toString(),
+          aliases: (item['aliases'] as List?)?.map((e) => e.toString()).toList(),
+          queueOnFailure: false,
+        );
+        if (res.ok) {
+          pending.remove(trackId);
+          anySynced = true;
+        }
+      }
+      await prefs.setString('mr_pending_scores', jsonEncode(pending));
+      return anySynced;
+    } catch (_) {
+      return false;
     }
   }
 }
