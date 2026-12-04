@@ -1197,55 +1197,133 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               _StaticGlassLayer(
-                
                 child: Column(
-                  children: _lbEntries.asMap().entries.map((entry) {
-                    final i = entry.key;
-                    final r = entry.value;
-                    final rankColor = i == 0
-                        ? const Color(0xFFFBBF24)
-                        : (i == 1 ? const Color(0xFFE2E8F0) : (i == 2 ? const Color(0xFFFB923C) : const Color(0xFF8E8E93)));
-                    return _StaticGlassCard(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      radius: 16,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 28,
-                                height: 28,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: rankColor.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: rankColor.withOpacity(0.45)),
-                                ),
-                                child: Text('#${i + 1}', style: TextStyle(color: rankColor, fontWeight: FontWeight.w900, fontSize: 12)),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(r.player, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
-                            ],
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0x2234D399),
-                              borderRadius: BorderRadius.circular(8),
+                  children: [
+                    // Top-3 Podium Showcase
+                    if (_lbEntries.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: _lbEntries.length >= 2
+                                  ? _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 102)
+                                  : const SizedBox(),
                             ),
-                            child: Text(formatTime(r.timeMs), style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w800, fontSize: 12)),
-                          ),
-                        ],
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 120),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _lbEntries.length >= 3
+                                  ? _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 96)
+                                  : const SizedBox(),
+                            ),
+                          ],
+                        ),
                       ),
-                    );
-                  }).toList(),
+                    ..._lbEntries.skip(3).toList().asMap().entries.map((entry) {
+                      final i = entry.key + 3;
+                      final r = entry.value;
+                      final isMe = r.player == _playerName;
+                      return _StaticGlassCard(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                        radius: 16,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  width: 28,
+                                  height: 28,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: isMe ? const Color(0x337C3AED) : const Color(0x18FFFFFF),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: isMe ? const Color(0xFFA78BFA) : const Color(0x28FFFFFF)),
+                                  ),
+                                  child: Text('#${i + 1}', style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93), fontWeight: FontWeight.w900, fontSize: 12)),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(r.player, style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                              ],
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0x2234D399),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                formatTime(r.timeMs),
+                                style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w800, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ),
             ],
           ),
       ],
+    );
+  }
+  Widget _podiumCard(LeaderboardEntry e, int rank, Color color, String badge, double height) {
+    final isMe = e.player == _playerName;
+    final car = kCarSkins.firstWhere((c) => c.id == e.car, orElse: () => kCarSkins.first);
+    return _StaticGlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      radius: 18,
+      child: SizedBox(
+        height: height,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(badge, style: TextStyle(fontSize: rank == 1 ? 18 : 15)),
+                const SizedBox(width: 4),
+                Text('#$rank', style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: rank == 1 ? 14 : 12)),
+              ],
+            ),
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: car.color,
+                border: Border.all(color: Colors.white70, width: 1),
+              ),
+            ),
+            Text(
+              e.player,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 11.5),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: color.withValues(alpha: 0.4)),
+              ),
+              child: Text(
+                formatTime(e.timeMs),
+                style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 10, fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

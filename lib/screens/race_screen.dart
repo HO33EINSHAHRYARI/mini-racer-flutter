@@ -57,6 +57,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   double wallHitCooldown = 0;
   bool wasTouchingWall = false;
   String? finishRankMsg;
+  bool isNewRecord = false;
+  final List<_ConfettiPiece> _confetti = [];
 
   @override
   void initState() {
@@ -108,6 +110,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     wallHitCooldown = 0;
     wasTouchingWall = false;
     finishRankMsg = null;
+    isNewRecord = false;
+    _confetti.clear();
   }
 
   void _onTick(Duration elapsed) {
@@ -134,6 +138,20 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       return;
     }
 
+    if (racePhase == 'finished') {
+      if (_confetti.isNotEmpty) {
+        for (final c in _confetti) {
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.vy += 0.35 * dt;
+          c.rot += c.vRot * dt;
+          c.life -= dt;
+        }
+        _confetti.removeWhere((c) => c.life <= 0);
+        setState(() {});
+      }
+      return;
+    }
     if (racePhase != 'racing') return;
 
     raceElapsedMs += dt * 1000;
@@ -284,6 +302,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _sound.playFinish();
 
     final finalMs = raceElapsedMs.round();
+    if (activeGhost?.timeMs == null || finalMs < activeGhost!.timeMs!) {
+      isNewRecord = true;
+      _spawnConfetti();
+    }
     int medals = 0;
     if (finalMs <= track.bronzeMs) medals = 1;
     if (finalMs <= track.silverMs) medals = 2;
@@ -301,12 +323,42 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (mounted) {
       if (res.ok && res.rank != null) {
         widget.onRank?.call(res.rank!);
+        if (res.rank == 1 && !isNewRecord) {
+          isNewRecord = true;
+          _spawnConfetti();
+          HapticFeedback.heavyImpact();
+        }
       }
       setState(() {
         finishRankMsg = res.ok && res.rank != null
             ? 'رتبه شما در جدول آنلاین: #${res.rank} از ${res.total} راننده'
             : 'رکورد به‌صورت محلی ذخیره شد';
       });
+    }
+  }
+
+  void _spawnConfetti() {
+    final rng = Random();
+    const cols = [
+      Color(0xFFFBBF24),
+      Color(0xFF7C3AED),
+      Color(0xFF06B6D4),
+      Color(0xFF34D399),
+      Color(0xFFFB7185),
+    ];
+    _confetti.clear();
+    for (int i = 0; i < 48; i++) {
+      _confetti.add(_ConfettiPiece(
+        x: rng.nextDouble(),
+        y: -0.05 - rng.nextDouble() * 0.2,
+        vx: (rng.nextDouble() - 0.5) * 0.45,
+        vy: 0.25 + rng.nextDouble() * 0.45,
+        rot: rng.nextDouble() * pi * 2,
+        vRot: (rng.nextDouble() - 0.5) * 8,
+        size: 5 + rng.nextDouble() * 5,
+        color: cols[i % cols.length],
+        life: 3.2 + rng.nextDouble() * 1.4,
+      ));
     }
   }
 
@@ -711,63 +763,103 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               ),
             ),
 
-          // Finish Modal
+          // Finish Modal with celebration confetti & pop-in animation
           if (racePhase == 'finished')
-            Container(
-              color: Colors.black54,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.all(20),
-              child: Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(maxWidth: 420),
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: const Color(0xEE141418),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0x557C3AED), width: 1.5),
-                  boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 30, offset: Offset(0, 14))],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(widget.config.title, style: const TextStyle(color: Color(0xFF38BDF8), fontWeight: FontWeight.w800, fontSize: 13)),
-                    const SizedBox(height: 6),
-                    Text(formatTime(raceElapsedMs.round()), style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: Colors.white)),
-                    const SizedBox(height: 6),
-                    Text(finishRankMsg ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13)),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFF4500),
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size(0, 48),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            ),
-                            onPressed: () => setState(_resetRace),
-                            child: const Text('تکرار مسابقه', style: TextStyle(fontWeight: FontWeight.w800)),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              side: const BorderSide(color: Colors.white24),
-                              minimumSize: const Size(0, 48),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('منوی اصلی', style: TextStyle(fontWeight: FontWeight.w700)),
-                          ),
-                        ),
-                      ],
+            Stack(
+              children: [
+                if (_confetti.isNotEmpty)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(painter: _ConfettiPainter(_confetti)),
                     ),
-                  ],
+                  ),
+                Container(
+                  color: Colors.black54,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(20),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.86, end: 1.0),
+                    duration: const Duration(milliseconds: 340),
+                    curve: Curves.easeOutBack,
+                    builder: (context, scale, child) => Transform.scale(
+                      scale: scale,
+                      child: Opacity(opacity: scale.clamp(0.0, 1.0), child: child),
+                    ),
+                    child: Container(
+                      width: double.infinity,
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        color: const Color(0xEE141418),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: isNewRecord ? const Color(0xAAFBBF24) : const Color(0x557C3AED),
+                          width: 1.6,
+                        ),
+                        boxShadow: [
+                          if (isNewRecord) const BoxShadow(color: Color(0x33FBBF24), blurRadius: 28),
+                          const BoxShadow(color: Colors.black87, blurRadius: 30, offset: Offset(0, 14)),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isNewRecord) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              margin: const EdgeInsets.only(bottom: 8),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(colors: [Color(0x33FBBF24), Color(0x22F59E0B)]),
+                                borderRadius: BorderRadius.circular(99),
+                                border: Border.all(color: const Color(0x88FBBF24)),
+                              ),
+                              child: const Text('🏆 رکورد جدید!', style: TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w900, fontSize: 12)),
+                            ),
+                          ],
+                          Text(widget.config.title, style: const TextStyle(color: Color(0xFFA78BFA), fontWeight: FontWeight.w800, fontSize: 13)),
+                          const SizedBox(height: 6),
+                          Text(
+                            formatTime(raceElapsedMs.round()),
+                            style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()]),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(finishRankMsg ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13)),
+                          const SizedBox(height: 18),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF7C3AED),
+                                    foregroundColor: Colors.white,
+                                    minimumSize: const Size(0, 48),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                  ),
+                                  onPressed: () => setState(_resetRace),
+                                  child: const Text('تکرار مسابقه', style: TextStyle(fontWeight: FontWeight.w800)),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    side: const BorderSide(color: Colors.white24),
+                                    minimumSize: const Size(0, 48),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                  ),
+                                  onPressed: () => Navigator.pop(context),
+                                  child: const Text('منوی اصلی', style: TextStyle(fontWeight: FontWeight.w700)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
         ],
       ),
@@ -907,4 +999,42 @@ class _SpeedometerGaugePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SpeedometerGaugePainter oldDelegate) =>
       oldDelegate.kmh != kmh || oldDelegate.gear != gear || (oldDelegate.speed - speed).abs() > 1.0;
+}
+
+class _ConfettiPiece {
+  double x, y, vx, vy, rot, vRot, size, life;
+  final Color color;
+  _ConfettiPiece({
+    required this.x,
+    required this.y,
+    required this.vx,
+    required this.vy,
+    required this.rot,
+    required this.vRot,
+    required this.size,
+    required this.color,
+    required this.life,
+  });
+}
+
+class _ConfettiPainter extends CustomPainter {
+  final List<_ConfettiPiece> pieces;
+  _ConfettiPainter(this.pieces);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final c in pieces) {
+      canvas.save();
+      canvas.translate(c.x * size.width, c.y * size.height);
+      canvas.rotate(c.rot);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: c.size, height: c.size * 0.55), const Radius.circular(1.5)),
+        Paint()..color = c.color.withValues(alpha: (c.life / 1.5).clamp(0.0, 1.0)),
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) => true;
 }
