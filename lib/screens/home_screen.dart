@@ -872,27 +872,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Profile Pill with Lv & XP bar (3D elevated)
+                  // Profile Pill with Lv & XP bar (3D extruded)
                   GestureDetector(
                     onTap: () {
                       _uiSound.playClick();
                       _openProfileSheet();
                     },
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0xEE231D38), Color(0xEE141022)],
-                        ),
                         borderRadius: BorderRadius.circular(99),
-                        border: Border.all(color: const Color(0x77A78BFA), width: 1.3),
+                        color: const Color(0xFF2E1065),
                         boxShadow: const [
                           BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 3)),
-                          BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                          BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
                         ],
                       ),
+                      padding: const EdgeInsets.only(bottom: 3.5),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xEE2B2248), Color(0xEE171226)],
+                          ),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: const Color(0xAAA78BFA), width: 1.4),
+                        ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -945,9 +951,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ],
                       ),
                     ),
+                    ),
                   ),
 
-                  // Medals Pill + Settings Gear
+                  // Medals Pill + Settings Gear (3D extruded)
                   Row(
                     children: [
                       GestureDetector(
@@ -956,21 +963,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           setState(() => _tabIndex = 1);
                         },
                         child: Container(
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 11),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0xEE251E38), Color(0xEE141022)],
-                            ),
                             borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: const Color(0x88FBBF24), width: 1.3),
+                            color: const Color(0xFF451A03),
                             boxShadow: const [
                               BoxShadow(color: Color(0x44FBBF24), blurRadius: 12, offset: Offset(0, 3)),
-                              BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                              BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
                             ],
                           ),
+                          padding: const EdgeInsets.only(bottom: 3.5),
+                          child: Container(
+                            height: 36,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xEE2B213C), Color(0xEE171226)],
+                              ),
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(color: const Color(0xBBFBBF24), width: 1.4),
+                            ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -995,6 +1008,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ],
                           ),
                         ),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       GestureDetector(
@@ -1003,22 +1017,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           _openProfileSheet();
                         },
                         child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0xEE26213B), Color(0xEE141022)],
-                            ),
-                            border: Border.all(color: const Color(0x66A78BFA), width: 1.3),
-                            boxShadow: const [
-                              BoxShadow(color: Color(0x447C3AED), blurRadius: 10, offset: Offset(0, 3)),
-                              BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                            color: Color(0xFF2E1065),
+                            boxShadow: [
+                              BoxShadow(color: Color(0x557C3AED), blurRadius: 10, offset: Offset(0, 3)),
+                              BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
                             ],
                           ),
-                          child: const Icon(Icons.settings_rounded, color: Colors.white, size: 20),
+                          padding: const EdgeInsets.only(bottom: 3.5),
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xEE2B2248), Color(0xEE171226)],
+                              ),
+                              border: Border.all(color: const Color(0xAAA78BFA), width: 1.4),
+                            ),
+                            child: const Icon(Icons.settings_rounded, color: Colors.white, size: 19),
+                          ),
                         ),
                       ),
                     ],
@@ -1147,7 +1168,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       children: [
         // Hero Neon Supercar Showcase
         SizedBox(
-          height: 186,
+          height: 206,
           child: Stack(
             children: [
               Positioned.fill(
@@ -1239,7 +1260,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Container(
-                        height: 46,
+                        height: 50,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
@@ -1354,7 +1375,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
 
         // Suggested Tracks Header
         Padding(
@@ -1410,7 +1431,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
 
         // 2x2 Suggested Tracks Grid (all 4 tracks visible without horizontal scroll)
         Padding(
@@ -1418,7 +1439,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: Column(
             children: [
               for (int r = 0; r < modes.length; r += 2) ...[
-                if (r > 0) const SizedBox(height: 8),
+                if (r > 0) const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
@@ -1518,47 +1539,47 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _heroStatPill(String label, String value, IconData icon, Color color) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(13),
         color: Color.lerp(color, const Color(0xFF0A0812), 0.72),
         boxShadow: [
-          BoxShadow(color: color.withValues(alpha: 0.34), blurRadius: 12, offset: const Offset(0, 3)),
-          const BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
+          BoxShadow(color: color.withValues(alpha: 0.30), blurRadius: 10, offset: const Offset(0, 3)),
+          const BoxShadow(color: Colors.black87, blurRadius: 7, offset: Offset(0, 4)),
         ],
       ),
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 3),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0xEE2B213C), Color(0xEE171226)],
           ),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.78), width: 1.3),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.75), width: 1.2),
         ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.w700)),
-              Text(
-                value,
-                style: TextStyle(
-                  color: color == const Color(0xFFFBBF24) ? Colors.white : color,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 15),
+            const SizedBox(width: 6),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 8.5, fontWeight: FontWeight.w700)),
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: color == const Color(0xFFFBBF24) ? Colors.white : color,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w900,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1617,7 +1638,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
                   child: Column(
                     children: [
                       Stack(
@@ -1682,7 +1703,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return GestureDetector(
       onTap: () => _startTrack(cfg),
       child: Container(
-        height: 112,
+        height: 126,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: lipCol,
