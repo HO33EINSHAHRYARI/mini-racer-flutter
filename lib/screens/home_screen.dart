@@ -994,6 +994,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           aliases: _myAliases.toList(),
           carSkin: car,
           trailSkin: trail,
+          personalBestMs: _bestTimes[cfg.id],
           onFinish: (timeMs, medals) {
             finishedThisRun = true;
             setState(() {

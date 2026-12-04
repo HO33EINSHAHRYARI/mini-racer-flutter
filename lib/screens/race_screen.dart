@@ -16,6 +16,7 @@ class RaceScreen extends StatefulWidget {
   final List<String>? aliases;
   final CarSkin carSkin;
   final TrailSkin trailSkin;
+  final int? personalBestMs;
   final void Function(int timeMs, int medals) onFinish;
   final void Function(int rank)? onRank;
 
@@ -28,6 +29,7 @@ class RaceScreen extends StatefulWidget {
     this.aliases,
     required this.carSkin,
     required this.trailSkin,
+    this.personalBestMs,
     required this.onFinish,
     this.onRank,
   });
@@ -64,12 +66,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   bool wasTouchingWall = false;
   String? finishRankMsg;
   bool isNewRecord = false;
+  int? _sessionBestMs;
   final List<_ConfettiPiece> _confetti = [];
 
   @override
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    _sessionBestMs = widget.personalBestMs;
     _sound.init();
     preloadCarSprites();
     track = buildTrack(widget.config);
@@ -311,7 +315,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _sound.playFinish();
 
     final finalMs = raceElapsedMs.round();
-    if (activeGhost?.timeMs == null || finalMs < activeGhost!.timeMs!) {
+    final beatPersonal = _sessionBestMs == null || finalMs < _sessionBestMs!;
+    if (beatPersonal) {
+      _sessionBestMs = finalMs;
+    }
+    final beatWorld = activeGhost != null && finalMs < activeGhost!.timeMs;
+    if (beatPersonal || beatWorld) {
       isNewRecord = true;
       _spawnConfetti();
     }
@@ -335,7 +344,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (mounted) {
       if (res.ok && res.rank != null) {
         widget.onRank?.call(res.rank!);
-        if (res.rank == 1 && !isNewRecord) {
+        if (res.rank == 1 && beatPersonal && !isNewRecord) {
           isNewRecord = true;
           _spawnConfetti();
           HapticFeedback.heavyImpact();
