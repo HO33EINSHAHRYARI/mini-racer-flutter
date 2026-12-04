@@ -2176,146 +2176,162 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _stageCard(TrackConfig cfg, BuiltTrack built, int? bestMs, bool unlocked) {
-    final envCol = cfg.env == 'dirt' ? const Color(0xFFFBBF24) : (cfg.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
+    final envCol = cfg.env == 'dirt' ? const Color(0xFFFBBF24) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
     final envLabel = cfg.env == 'dirt' ? 'خاکی' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
+    final lipCol = Color.lerp(envCol, const Color(0xFF090710), 0.76)!;
+    const streetImgs = ['assets/images/track_neon.jpg', 'assets/images/hero_night.jpg', 'assets/images/track_gp.jpg'];
+    const dirtImgs = ['assets/images/track_drift.jpg', 'assets/images/hero_car.jpg'];
+    const trackImgs = ['assets/images/track_weekly.jpg', 'assets/images/track_gp.jpg', 'assets/images/track_neon.jpg'];
+    final pool = cfg.env == 'dirt' ? dirtImgs : (cfg.env == 'track' ? trackImgs : streetImgs);
+    final imgAsset = pool[cfg.seed % pool.length];
     return GestureDetector(
       onTap: unlocked ? () => _startTrack(cfg) : null,
       child: Opacity(
         opacity: unlocked ? 1.0 : 0.45,
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: unlocked ? envCol.withValues(alpha: 0.42) : const Color(0xFF2C2C2E), width: 1.3),
+            borderRadius: BorderRadius.circular(19),
+            color: unlocked ? lipCol : const Color(0xFF141418),
             boxShadow: [
-              if (unlocked) BoxShadow(color: envCol.withValues(alpha: 0.14), blurRadius: 14, offset: const Offset(0, 4)),
-              const BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 4)),
+              if (unlocked) BoxShadow(color: envCol.withValues(alpha: 0.18), blurRadius: 14, offset: const Offset(0, 4)),
+              const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 5)),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(17),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFF1B1B24),
-                    const Color(0xFF101016),
-                  ],
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+          padding: const EdgeInsets.only(bottom: 4.5),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: unlocked ? envCol.withValues(alpha: 0.50) : const Color(0xFF2C2C2E), width: 1.2),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(17),
+              child: Stack(
                 children: [
-                  // Top neon racing accent bar
-                  Container(
-                    height: 3,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [envCol.withValues(alpha: 0.2), envCol, envCol.withValues(alpha: 0.2)],
+                  Positioned.fill(
+                    child: Image.asset(imgAsset, fit: BoxFit.cover),
+                  ),
+                  Positioned.fill(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x660B0814), Color(0x330B0814), Color(0xF20B0814)],
+                          stops: [0.0, 0.42, 1.0],
+                        ),
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        // Subtle radial spotlight behind track map
-                        Positioned.fill(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: RadialGradient(
-                                colors: [envCol.withValues(alpha: 0.18), Colors.transparent],
-                                radius: 0.85,
-                              ),
-                            ),
-                          ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 20,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x28FFFFFF), Colors.transparent],
                         ),
-                        // Track preview
-                        Positioned.fill(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
-                            child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
-                          ),
-                        ),
-                        // Environment badge
-                        Positioned(
-                          top: 6,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: envCol.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: envCol.withValues(alpha: 0.55), width: 0.9),
-                            ),
-                            child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w900)),
-                          ),
-                        ),
-                        // Arcade PLAY / LOCK badge
-                        Positioned(
-                          top: 6,
-                          left: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              gradient: unlocked
-                                  ? const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)])
-                                  : null,
-                              color: unlocked ? null : const Color(0x33FFFFFF),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: unlocked ? const Color(0x88A78BFA) : Colors.white24, width: 0.8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 11, color: Colors.white),
-                                if (unlocked) ...[
-                                  const SizedBox(width: 2),
-                                  const Text('RACE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
+                    ),
+                  ),
+                  // Subtle track minimap badge
+                  Positioned(
+                    top: 30,
+                    right: 8,
+                    child: Container(
+                      width: 38,
+                      height: 28,
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xAA0D0B16),
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(color: envCol.withValues(alpha: 0.45)),
+                      ),
+                      child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+                    ),
+                  ),
+                  // Environment badge
+                  Positioned(
+                    top: 7,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC161324),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: envCol.withValues(alpha: 0.65), width: 0.9),
+                      ),
+                      child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                  // Arcade PLAY / LOCK badge
+                  Positioned(
+                    top: 7,
+                    left: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        gradient: unlocked ? const LinearGradient(colors: [Color(0xFF9333EA), Color(0xFF6D28D9)]) : null,
+                        color: unlocked ? null : const Color(0x66000000),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: unlocked ? const Color(0x99E9D5FF) : Colors.white24, width: 0.9),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 11, color: Colors.white),
+                          if (unlocked) ...[
+                            const SizedBox(width: 2),
+                            const Text('RACE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                   // Bottom telemetry footer
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
-                    decoration: const BoxDecoration(
-                      color: Color(0xDD0B0B10),
-                      border: Border(top: BorderSide(color: Color(0x22FFFFFF), width: 0.8)),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            cfg.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: bestMs != null ? const Color(0x2234D399) : const Color(0x12FFFFFF),
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            bestMs != null ? formatTime(bestMs) : '--:--.--',
-                            style: TextStyle(
-                              color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF8E8E93),
-                              fontWeight: FontWeight.w900,
-                              fontSize: 9.5,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(9, 7, 9, 8),
+                      decoration: const BoxDecoration(
+                        color: Color(0xCC0B0814),
+                        border: Border(top: BorderSide(color: Color(0x22A78BFA), width: 0.8)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              cfg.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: bestMs != null ? const Color(0x2234D399) : const Color(0x14FFFFFF),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              bestMs != null ? formatTime(bestMs) : '--:--.--',
+                              style: TextStyle(
+                                color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFFCBD5E1),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 9.5,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
