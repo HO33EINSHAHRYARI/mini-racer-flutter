@@ -1665,7 +1665,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return GestureDetector(
       onTap: () => _startTrack(cfg),
       child: Container(
-        height: 147,
+        height: 152,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: lipCol,
