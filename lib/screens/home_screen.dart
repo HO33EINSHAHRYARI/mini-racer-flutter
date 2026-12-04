@@ -1600,7 +1600,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
                   child: Column(
                     children: [
                       Stack(
