@@ -141,7 +141,8 @@ class _HomeScreenState extends State<HomeScreen> {
       data: Theme.of(context).copyWith(
         textTheme: Theme.of(context).textTheme.apply(fontFamily: 'Peyda'),
       ),
-      child: Directionality(
+      child: GlassInteractionSilence(
+        child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
         backgroundColor: const Color(0xFF0D0D0D),
@@ -163,9 +164,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       useOwnLayer: true,
                       settings: const LiquidGlassSettings(
                         thickness: 14,
-                        glassColor: Color(0x2A23232E),
-                        lightIntensity: 1.5,
-                        ambientStrength: 0.45,
+                        glassColor: Color(0x32262634),
+                        lightIntensity: 1.85,
+                        ambientStrength: 0.72,
                         saturation: 1.25,
                       ),
                       padding: EdgeInsets.only(
@@ -187,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
                           borderRadius: BorderRadius.circular(11),
-                          boxShadow: const [BoxShadow(color: Color(0x557C3AED), blurRadius: 12)],
+                          boxShadow: const [BoxShadow(color: Color(0x777C3AED), blurRadius: 12)],
                         ),
                         child: const Text('MR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
                       ),
@@ -271,9 +272,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       useOwnLayer: true,
                       settings: const LiquidGlassSettings(
                         thickness: 14,
-                        glassColor: Color(0x2A23232E),
-                        lightIntensity: 1.5,
-                        ambientStrength: 0.45,
+                        glassColor: Color(0x32262634),
+                        lightIntensity: 1.85,
+                        ambientStrength: 0.72,
                         saturation: 1.25,
                       ),
                       padding: EdgeInsets.only(
@@ -303,6 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     ),
+    ),
     );
   }
 
@@ -323,7 +325,7 @@ class _HomeScreenState extends State<HomeScreen> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: active ? const Color(0xFFA78BFA) : const Color(0xFF2C2C2E), width: 1.4),
             boxShadow: active
-                ? [const BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 4))]
+                ? [const BoxShadow(color: Color(0x777C3AED), blurRadius: 12, offset: Offset(0, 4))]
                 : [const BoxShadow(color: Colors.black38, blurRadius: 6, offset: Offset(0, 3))],
           ),
           child: Column(
@@ -356,7 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [Color(0x557C3AED), Color(0x007C3AED)],
+                    colors: [Color(0x777C3AED), Color(0x007C3AED)],
                   ),
                 ),
               ),
@@ -370,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [Color(0x4406B6D4), Color(0x0006B6D4)],
+                    colors: [Color(0x6606B6D4), Color(0x0006B6D4)],
                   ),
                 ),
               ),
@@ -379,9 +381,9 @@ class _HomeScreenState extends State<HomeScreen> {
               useOwnLayer: true,
               settings: const LiquidGlassSettings(
                 thickness: 14,
-                glassColor: Color(0x2A23232E),
-                lightIntensity: 1.5,
-                ambientStrength: 0.45,
+                glassColor: Color(0x32262634),
+                lightIntensity: 1.85,
+                ambientStrength: 0.72,
                 saturation: 1.25,
               ),
               padding: const EdgeInsets.all(16),
@@ -459,7 +461,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [Color(0x557C3AED), Color(0x007C3AED)],
+                    colors: [Color(0x777C3AED), Color(0x007C3AED)],
                   ),
                 ),
               ),
@@ -473,7 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [Color(0x4406B6D4), Color(0x0006B6D4)],
+                    colors: [Color(0x6606B6D4), Color(0x0006B6D4)],
                   ),
                 ),
               ),
@@ -481,9 +483,9 @@ class _HomeScreenState extends State<HomeScreen> {
             AdaptiveLiquidGlassLayer(
               settings: const LiquidGlassSettings(
                 thickness: 14,
-                glassColor: Color(0x2A23232E),
-                lightIntensity: 1.5,
-                ambientStrength: 0.45,
+                glassColor: Color(0x32262634),
+                lightIntensity: 1.85,
+                ambientStrength: 0.72,
                 saturation: 1.25,
               ),
               child: GridView.builder(
@@ -535,9 +537,9 @@ class _HomeScreenState extends State<HomeScreen> {
         AdaptiveLiquidGlassLayer(
           settings: const LiquidGlassSettings(
             thickness: 14,
-            glassColor: Color(0x2A23232E),
-            lightIntensity: 1.5,
-            ambientStrength: 0.45,
+            glassColor: Color(0x32262634),
+            lightIntensity: 1.85,
+            ambientStrength: 0.72,
             saturation: 1.25,
           ),
           child: GridView.builder(
@@ -683,9 +685,9 @@ class _HomeScreenState extends State<HomeScreen> {
               useOwnLayer: true,
               settings: const LiquidGlassSettings(
                 thickness: 14,
-                glassColor: Color(0x2A23232E),
-                lightIntensity: 1.5,
-                ambientStrength: 0.45,
+                glassColor: Color(0x32262634),
+                lightIntensity: 1.85,
+                ambientStrength: 0.72,
                 saturation: 1.25,
               ),
               padding: const EdgeInsets.all(14),
@@ -731,7 +733,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 160,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [Color(0x447C3AED), Color(0x007C3AED)]),
+                  gradient: RadialGradient(colors: [Color(0x667C3AED), Color(0x007C3AED)]),
                 ),
               ),
             ),
@@ -743,16 +745,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 160,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [Color(0x3806B6D4), Color(0x0006B6D4)]),
+                  gradient: RadialGradient(colors: [Color(0x5506B6D4), Color(0x0006B6D4)]),
                 ),
               ),
             ),
             AdaptiveLiquidGlassLayer(
               settings: const LiquidGlassSettings(
                 thickness: 14,
-                glassColor: Color(0x2A23232E),
-                lightIntensity: 1.5,
-                ambientStrength: 0.45,
+                glassColor: Color(0x32262634),
+                lightIntensity: 1.85,
+                ambientStrength: 0.72,
                 saturation: 1.25,
               ),
               child: GridView.builder(
@@ -811,9 +813,9 @@ class _HomeScreenState extends State<HomeScreen> {
         AdaptiveLiquidGlassLayer(
           settings: const LiquidGlassSettings(
             thickness: 14,
-            glassColor: Color(0x2A23232E),
-            lightIntensity: 1.5,
-            ambientStrength: 0.45,
+            glassColor: Color(0x32262634),
+            lightIntensity: 1.85,
+            ambientStrength: 0.72,
             saturation: 1.25,
           ),
           child: GridView.builder(
@@ -878,9 +880,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 useOwnLayer: true,
                 settings: const LiquidGlassSettings(
                   thickness: 14,
-                  glassColor: Color(0x2A23232E),
-                  lightIntensity: 1.5,
-                  ambientStrength: 0.45,
+                  glassColor: Color(0x32262634),
+                  lightIntensity: 1.85,
+                  ambientStrength: 0.72,
                   saturation: 1.25,
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
@@ -904,9 +906,9 @@ class _HomeScreenState extends State<HomeScreen> {
               useOwnLayer: true,
               settings: const LiquidGlassSettings(
                 thickness: 14,
-                glassColor: Color(0x2A23232E),
-                lightIntensity: 1.5,
-                ambientStrength: 0.45,
+                glassColor: Color(0x32262634),
+                lightIntensity: 1.85,
+                ambientStrength: 0.72,
                 saturation: 1.25,
               ),
               padding: EdgeInsets.zero,
@@ -926,9 +928,9 @@ class _HomeScreenState extends State<HomeScreen> {
             useOwnLayer: true,
             settings: const LiquidGlassSettings(
               thickness: 14,
-              glassColor: Color(0x2A23232E),
-              lightIntensity: 1.5,
-              ambientStrength: 0.45,
+              glassColor: Color(0x32262634),
+              lightIntensity: 1.85,
+              ambientStrength: 0.72,
               saturation: 1.25,
             ),
             padding: const EdgeInsets.all(24),
@@ -958,16 +960,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 150,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [Color(0x447C3AED), Color(0x007C3AED)]),
+                    gradient: RadialGradient(colors: [Color(0x667C3AED), Color(0x007C3AED)]),
                   ),
                 ),
               ),
               AdaptiveLiquidGlassLayer(
                 settings: const LiquidGlassSettings(
                   thickness: 14,
-                  glassColor: Color(0x2A23232E),
-                  lightIntensity: 1.5,
-                  ambientStrength: 0.45,
+                  glassColor: Color(0x32262634),
+                  lightIntensity: 1.85,
+                  ambientStrength: 0.72,
                   saturation: 1.25,
                 ),
                 child: Column(
