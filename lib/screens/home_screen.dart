@@ -494,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.38,
+                  childAspectRatio: 1.12,
                 ),
                 itemBuilder: (_, i) {
                   final cfg = getDailyConfig(i + 1);
@@ -548,7 +548,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 1.38,
+              childAspectRatio: 1.12,
             ),
             itemBuilder: (_, i) {
               final st = kCampaignStages[i];
@@ -576,31 +576,37 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: envCol.withOpacity(0.18),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: envCol.withOpacity(0.45), width: 1),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: double.infinity,
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: const Color(0x770D0D0D),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: envCol.withValues(alpha: 0.30)),
+                      ),
+                      child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
                     ),
-                    child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 10, fontWeight: FontWeight.w800)),
-                  ),
-                  Container(
-                    width: 38,
-                    height: 38,
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: const Color(0x660D0D0D),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: envCol.withOpacity(0.30)),
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: envCol.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(color: envCol.withValues(alpha: 0.50), width: 1),
+                        ),
+                        child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                      ),
                     ),
-                    child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(height: 8),
               Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
