@@ -572,27 +572,29 @@ class RacePainter extends CustomPainter {
       canvas.drawLine(Offset(p0.x, p0.y), Offset(p1.x, p1.y), dashPaint);
     }
 
-    // Pro Checkered Start/Finish Line
+    // Crisp Flush Checkered Start/Finish Line
     final sp = pts[0];
     canvas.save();
     canvas.translate(sp.x, sp.y);
     canvas.rotate(atan2(sp.ty, sp.tx));
-    const sq = 8.5;
-    final usableW = track.config.roadWidth - 8;
-    final rows = (usableW / sq).floor();
-    final startY = -rows * sq / 2;
-    canvas.drawRect(
-      Rect.fromLTWH(-sq * 1.65, startY - 1, sq * 3.3, rows * sq + 2),
-      Paint()..color = Colors.black.withValues(alpha: 0.45),
-    );
+    final usableW = track.config.roadWidth - 7.5;
+    const rows = 16;
+    final sqH = usableW / rows;
+    const sqW = 7.5;
+    final startY = -usableW / 2;
+    final whiteSq = Paint()..color = const Color(0xE6F8FAFC);
+    final darkSq = Paint()..color = const Color(0xC8090B12);
     for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < 3; c++) {
+      for (int c = 0; c < 2; c++) {
         canvas.drawRect(
-          Rect.fromLTWH((c - 1.5) * sq, startY + r * sq, sq, sq),
-          Paint()..color = (r + c) % 2 == 0 ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A),
+          Rect.fromLTWH((c - 1) * sqW, startY + r * sqH, sqW, sqH),
+          (r + c) % 2 == 0 ? whiteSq : darkSq,
         );
       }
     }
+    final trimPaint = Paint()..color = const Color(0xCCF8FAFC);
+    canvas.drawRect(Rect.fromLTWH(-sqW - 2.0, startY, 1.5, usableW), trimPaint);
+    canvas.drawRect(Rect.fromLTWH(sqW + 0.5, startY, 1.5, usableW), trimPaint);
     canvas.restore();
 
     // Ribbon Skid Marks
