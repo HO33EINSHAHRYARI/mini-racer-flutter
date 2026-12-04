@@ -494,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisCount: 2,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 1.34,
+                  childAspectRatio: 1.22,
                 ),
                 itemBuilder: (_, i) {
                   final cfg = getDailyConfig(i + 1);
