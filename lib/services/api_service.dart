@@ -54,34 +54,40 @@ class GhostData {
 }
 
 class LeaderboardResponse {
+  final bool ok;
   final List<LeaderboardEntry> entries;
   final GhostData? topGhost;
 
-  LeaderboardResponse({required this.entries, this.topGhost});
+  LeaderboardResponse({this.ok = false, required this.entries, this.topGhost});
 }
 
 class ApiService {
   static const String _base = 'https://arefazad.ir/mini-racer/api.php';
 
   static Future<LeaderboardResponse> getLeaderboard(String trackId) async {
-    try {
-      final ts = DateTime.now().millisecondsSinceEpoch;
-      final uri = Uri.parse('$_base?action=get_leaderboard&track=${Uri.encodeComponent(trackId)}&_=$ts');
-      final res = await http.get(uri).timeout(const Duration(seconds: 8));
-      if (res.statusCode != 200) return LeaderboardResponse(entries: []);
-      final json = jsonDecode(res.body) as Map<String, dynamic>;
-      if (json['ok'] != true) return LeaderboardResponse(entries: []);
-      final list = ((json['entries'] as List?) ?? [])
-          .whereType<Map<String, dynamic>>()
-          .map(LeaderboardEntry.fromJson)
-          .toList();
-      final tg = json['top_ghost'] is Map<String, dynamic>
-          ? GhostData.fromJson(json['top_ghost'] as Map<String, dynamic>)
-          : null;
-      return LeaderboardResponse(entries: list, topGhost: tg);
-    } catch (_) {
-      return LeaderboardResponse(entries: []);
+    for (int attempt = 0; attempt < 2; attempt++) {
+      try {
+        final ts = DateTime.now().millisecondsSinceEpoch;
+        final uri = Uri.parse('$_base?action=get_leaderboard&track=${Uri.encodeComponent(trackId)}&_=$ts');
+        final res = await http.get(uri).timeout(const Duration(seconds: 9));
+        if (res.statusCode != 200) continue;
+        final json = jsonDecode(res.body) as Map<String, dynamic>;
+        if (json['ok'] != true) continue;
+        final list = ((json['entries'] as List?) ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(LeaderboardEntry.fromJson)
+            .toList();
+        final tg = json['top_ghost'] is Map<String, dynamic>
+            ? GhostData.fromJson(json['top_ghost'] as Map<String, dynamic>)
+            : null;
+        return LeaderboardResponse(ok: true, entries: list, topGhost: tg);
+      } catch (_) {
+        if (attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 500));
+        }
+      }
     }
+    return LeaderboardResponse(ok: false, entries: []);
   }
 
   static Future<({bool ok, int? rank, int? total})> submitScore({

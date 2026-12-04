@@ -86,6 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadDailyTop() async {
     final res = await ApiService.getLeaderboard(getDailyConfig(0).id);
     if (!mounted) return;
+    if (!res.ok) return;
     setState(() {
       if (res.entries.isNotEmpty) {
         final top = res.entries.first;
@@ -132,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
       ),
-    );
+    ).then((_) => _loadDailyTop());
   }
 
   @override
