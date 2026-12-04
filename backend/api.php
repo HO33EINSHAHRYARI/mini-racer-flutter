@@ -76,7 +76,7 @@ function mr_user_payload(array $u): array {
     ];
 }
 
-function mr_merge_aliases_in_rows(array &$rows, array $aliases, string $targetPlayer, ?string $avatarId): void {
+function mr_merge_aliases_in_rows(array &$rows, array $aliases, string $targetPlayer, ?string $avatarId, ?string $userEmail = null): void {
     $aliasLower = [];
     foreach ($aliases as $a) {
         $s = mb_strtolower(trim((string)$a));
@@ -84,12 +84,16 @@ function mr_merge_aliases_in_rows(array &$rows, array $aliases, string $targetPl
     }
     $targetLower = mb_strtolower(trim($targetPlayer));
     $aliasLower[$targetLower] = true;
+    $emailLower = $userEmail ? mb_strtolower(trim($userEmail)) : null;
 
     $bestRow = null;
     $kept = [];
     foreach ($rows as $r) {
         $pLower = mb_strtolower(trim((string)($r['player'] ?? '')));
-        if (isset($aliasLower[$pLower])) {
+        $rEmail = isset($r['user_email']) ? mb_strtolower(trim((string)$r['user_email'])) : null;
+        $matchesEmail = $emailLower !== null && $rEmail !== null && $rEmail === $emailLower;
+        $matchesName = isset($aliasLower[$pLower]) && ($rEmail === null || $emailLower === null || $rEmail === $emailLower);
+        if ($matchesEmail || $matchesName) {
             if ($bestRow === null || ((int)($r['time_ms'] ?? PHP_INT_MAX)) < ((int)($bestRow['time_ms'] ?? PHP_INT_MAX))) {
                 $bestRow = $r;
             }
@@ -101,6 +105,7 @@ function mr_merge_aliases_in_rows(array &$rows, array $aliases, string $targetPl
     if ($bestRow !== null) {
         $bestRow['player'] = $targetPlayer;
         if ($avatarId) $bestRow['avatar_id'] = $avatarId;
+        if ($emailLower) $bestRow['user_email'] = $emailLower;
         $kept[] = $bestRow;
         usort($kept, function ($a, $b) {
             return ((int)($a['time_ms'] ?? 0)) <=> ((int)($b['time_ms'] ?? 0));
@@ -109,16 +114,19 @@ function mr_merge_aliases_in_rows(array &$rows, array $aliases, string $targetPl
     }
 }
 
-function mr_merge_aliases_across_leaderboards(string $dataDir, array $aliases, string $targetPlayer, ?string $avatarId): array {
+function mr_merge_aliases_across_leaderboards(string $dataDir, array $aliases, string $targetPlayer, ?string $avatarId, ?string $userEmail = null): array {
     $bestTimes = [];
     $files = glob($dataDir . '/lb_*.json') ?: [];
     $targetLower = mb_strtolower(trim($targetPlayer));
+    $emailLower = $userEmail ? mb_strtolower(trim($userEmail)) : null;
     foreach ($files as $file) {
         $trackId = preg_replace('/^lb_(.+)\.json$/', '$1', basename($file));
-        $t = mr_with_locked_json($file, function (&$rows) use ($aliases, $targetPlayer, $avatarId, $targetLower) {
-            mr_merge_aliases_in_rows($rows, $aliases, $targetPlayer, $avatarId);
+        $t = mr_with_locked_json($file, function (&$rows) use ($aliases, $targetPlayer, $avatarId, $targetLower, $emailLower) {
+            mr_merge_aliases_in_rows($rows, $aliases, $targetPlayer, $avatarId, $emailLower);
             foreach ($rows as $r) {
-                if (mb_strtolower(trim((string)($r['player'] ?? ''))) === $targetLower) {
+                $rEmail = isset($r['user_email']) ? mb_strtolower(trim((string)$r['user_email'])) : null;
+                $pLower = mb_strtolower(trim((string)($r['player'] ?? '')));
+                if (($emailLower !== null && $rEmail === $emailLower) || $pLower === $targetLower) {
                     return (int)($r['time_ms'] ?? 0);
                 }
             }
@@ -154,22 +162,27 @@ if ($action === 'register') {
         $username = explode('@', $email)[0];
     }
     $username = mb_substr($username, 0, 24);
-
     $aliases = is_array($body['aliases'] ?? null) ? $body['aliases'] : [];
-    $mergedTimes = !empty($aliases)
-        ? mr_merge_aliases_across_leaderboards($dataDir, $aliases, $username, $avatarId)
-        : [];
 
-    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password, $username, $avatarId, $car, $trail, $mergedTimes) {
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password, $username, $avatarId, $car, $trail, $dataDir, $aliases) {
         if (isset($users[$email])) {
             return ['ok' => false, 'code' => 409, 'message' => 'این ایمیل قبلاً ثبت‌نام شده است.'];
         }
+        $unameLower = mb_strtolower($username);
+        foreach ($users as $existing) {
+            if (mb_strtolower(trim((string)($existing['username'] ?? ''))) === $unameLower) {
+                return ['ok' => false, 'code' => 409, 'message' => 'این نام کاربری قبلاً انتخاب شده است. نام دیگری وارد کنید.'];
+            }
+        }
+
+        $mergedTimes = mr_merge_aliases_across_leaderboards($dataDir, $aliases, $username, $avatarId, $email);
         $token = bin2hex(random_bytes(24));
         $users[$email] = [
             'email' => $email,
             'password_hash' => password_hash($password, PASSWORD_DEFAULT),
             'username' => $username,
             'avatar_id' => $avatarId,
+            'avatar_photo' => null,
             'selected_car' => $car,
             'selected_trail' => $trail,
             'medals' => [],
@@ -191,12 +204,22 @@ if ($action === 'register') {
 if ($action === 'login') {
     $email = strtolower(trim((string)($body['email'] ?? '')));
     $password = (string)($body['password'] ?? '');
+    $aliases = is_array($body['aliases'] ?? null) ? $body['aliases'] : [];
 
-    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password) {
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password, $dataDir, $aliases) {
         if (!isset($users[$email]) || !password_verify($password, (string)($users[$email]['password_hash'] ?? ''))) {
             return ['ok' => false, 'code' => 401, 'message' => 'ایمیل یا رمز عبور اشتباه است.'];
         }
         $users[$email]['token'] = bin2hex(random_bytes(24));
+        $uname = (string)($users[$email]['username'] ?? 'راننده');
+        $avId = (string)($users[$email]['avatar_id'] ?? 'helmet');
+        $merged = mr_merge_aliases_across_leaderboards($dataDir, $aliases, $uname, $avId, $email);
+        if (!is_array($users[$email]['best_times'] ?? null)) $users[$email]['best_times'] = [];
+        foreach ($merged as $tid => $ms) {
+            if (!isset($users[$email]['best_times'][$tid]) || $ms < (int)$users[$email]['best_times'][$tid]) {
+                $users[$email]['best_times'][$tid] = $ms;
+            }
+        }
         return ['ok' => true, 'user' => mr_user_payload($users[$email])];
     });
 
@@ -267,11 +290,18 @@ if ($action === 'update_profile') {
 
     $aliases = is_array($body['aliases'] ?? null) ? $body['aliases'] : [];
     $res = mr_with_locked_json($usersFile, function (&$users) use ($token, $body, $dataDir, $aliases) {
-        foreach ($users as &$u) {
+        foreach ($users as $uEmail => &$u) {
             if (($u['token'] ?? '') === $token) {
                 $oldName = (string)($u['username'] ?? '');
                 if (!empty($body['username'])) {
-                    $u['username'] = mb_substr(trim((string)$body['username']), 0, 24);
+                    $newName = mb_substr(trim((string)$body['username']), 0, 24);
+                    $newLower = mb_strtolower($newName);
+                    foreach ($users as $otherEmail => $other) {
+                        if ($otherEmail !== $uEmail && mb_strtolower(trim((string)($other['username'] ?? ''))) === $newLower) {
+                            return ['ok' => false, 'code' => 409, 'message' => 'این نام کاربری قبلاً انتخاب شده است.'];
+                        }
+                    }
+                    $u['username'] = $newName;
                 }
                 if (!empty($body['avatar_id'])) {
                     $u['avatar_id'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['avatar_id']) ?: 'helmet';
@@ -290,23 +320,21 @@ if ($action === 'update_profile') {
                     $u['medals'] = $body['medals'];
                 }
                 $allAliases = array_values(array_unique(array_filter(array_merge($aliases, [$oldName]))));
-                if (!empty($allAliases)) {
-                    $merged = mr_merge_aliases_across_leaderboards($dataDir, $allAliases, (string)$u['username'], (string)$u['avatar_id']);
-                    if (!is_array($u['best_times'] ?? null)) $u['best_times'] = [];
-                    foreach ($merged as $tid => $ms) {
-                        if (!isset($u['best_times'][$tid]) || $ms < (int)$u['best_times'][$tid]) {
-                            $u['best_times'][$tid] = $ms;
-                        }
+                $merged = mr_merge_aliases_across_leaderboards($dataDir, $allAliases, (string)$u['username'], (string)$u['avatar_id'], (string)$uEmail);
+                if (!is_array($u['best_times'] ?? null)) $u['best_times'] = [];
+                foreach ($merged as $tid => $ms) {
+                    if (!isset($u['best_times'][$tid]) || $ms < (int)$u['best_times'][$tid]) {
+                        $u['best_times'][$tid] = $ms;
                     }
                 }
                 return ['ok' => true, 'user' => mr_user_payload($u)];
             }
         }
-        return ['ok' => false, 'message' => 'نشست کاربری معتبر نیست.'];
+        return ['ok' => false, 'code' => 401, 'message' => 'نشست کاربری معتبر نیست.'];
     });
 
     if (!$res['ok']) {
-        mr_json_out(['ok' => false, 'message' => $res['message']], 401);
+        mr_json_out(['ok' => false, 'message' => $res['message']], $res['code'] ?? 401);
     }
     mr_json_out(['ok' => true, 'user' => $res['user']]);
 }
@@ -317,20 +345,23 @@ if ($action === 'get_leaderboard') {
     $rows = mr_load_json($file);
     $users = mr_load_json($usersFile);
     $userByName = [];
-    foreach ($users as $u) {
+    $userByEmail = [];
+    foreach ($users as $uEmail => $u) {
         $uname = mb_strtolower(trim((string)($u['username'] ?? '')));
         if ($uname !== '') $userByName[$uname] = $u;
+        $userByEmail[mb_strtolower((string)$uEmail)] = $u;
     }
 
     $publicRows = [];
     foreach (array_slice($rows, 0, 50) as $r) {
+        $rEmail = isset($r['user_email']) ? mb_strtolower(trim((string)$r['user_email'])) : null;
         $pKey = mb_strtolower(trim((string)($r['player'] ?? '')));
-        $uMatch = $userByName[$pKey] ?? null;
+        $uMatch = ($rEmail && isset($userByEmail[$rEmail])) ? $userByEmail[$rEmail] : ($userByName[$pKey] ?? null);
         $publicRows[] = [
-            'player' => $r['player'] ?? 'راننده',
+            'player' => $uMatch['username'] ?? ($r['player'] ?? 'راننده'),
             'time_ms' => (int)($r['time_ms'] ?? 0),
             'car' => $r['car'] ?? 'crimson',
-            'avatar_id' => $r['avatar_id'] ?? ($uMatch['avatar_id'] ?? null),
+            'avatar_id' => $uMatch['avatar_id'] ?? ($r['avatar_id'] ?? null),
             'avatar_photo' => $uMatch['avatar_photo'] ?? null,
             'updated_at' => (int)($r['updated_at'] ?? 0),
         ];
@@ -338,13 +369,14 @@ if ($action === 'get_leaderboard') {
 
     $topGhost = null;
     if (!empty($rows[0]['ghost']) && is_array($rows[0]['ghost'])) {
+        $topEmail = isset($rows[0]['user_email']) ? mb_strtolower(trim((string)$rows[0]['user_email'])) : null;
         $topKey = mb_strtolower(trim((string)($rows[0]['player'] ?? '')));
-        $topUser = $userByName[$topKey] ?? null;
+        $topUser = ($topEmail && isset($userByEmail[$topEmail])) ? $userByEmail[$topEmail] : ($userByName[$topKey] ?? null);
         $topGhost = [
-            'player' => $rows[0]['player'] ?? 'قهرمان',
+            'player' => $topUser['username'] ?? ($rows[0]['player'] ?? 'قهرمان'),
             'time_ms' => (int)($rows[0]['time_ms'] ?? 0),
             'car' => $rows[0]['car'] ?? 'crimson',
-            'avatar_id' => $rows[0]['avatar_id'] ?? ($topUser['avatar_id'] ?? null),
+            'avatar_id' => $topUser['avatar_id'] ?? ($rows[0]['avatar_id'] ?? null),
             'frames' => $rows[0]['ghost'],
         ];
     }
@@ -377,6 +409,19 @@ if ($action === 'submit_score') {
         mr_json_out(['ok' => false, 'error' => 'Invalid race time'], 400);
     }
 
+    $userEmail = null;
+    if ($token !== '') {
+        $users = mr_load_json($usersFile);
+        foreach ($users as $em => $u) {
+            if (($u['token'] ?? '') === $token) {
+                $userEmail = mb_strtolower((string)$em);
+                $player = (string)($u['username'] ?? $player);
+                $avatarId = (string)($u['avatar_id'] ?? $avatarId);
+                break;
+            }
+        }
+    }
+
     $cleanGhost = [];
     if (is_array($ghost)) {
         foreach (array_slice($ghost, 0, 900) as $f) {
@@ -392,14 +437,17 @@ if ($action === 'submit_score') {
     }
 
     $file = $dataDir . '/lb_' . $track . '.json';
-    $rankResult = mr_with_locked_json($file, function (&$rows) use ($player, $timeMs, $car, $avatarId, $cleanGhost, $aliases) {
-        if (!empty($aliases)) {
-            mr_merge_aliases_in_rows($rows, $aliases, $player, $avatarId);
-        }
+    $rankResult = mr_with_locked_json($file, function (&$rows) use ($player, $timeMs, $car, $avatarId, $cleanGhost, $aliases, $userEmail) {
+        mr_merge_aliases_in_rows($rows, $aliases, $player, $avatarId, $userEmail);
         $found = false;
+        $pLower = mb_strtolower($player);
         foreach ($rows as &$r) {
-            if (mb_strtolower((string)($r['player'] ?? '')) === mb_strtolower($player)) {
+            $rEmail = isset($r['user_email']) ? mb_strtolower(trim((string)$r['user_email'])) : null;
+            $rLower = mb_strtolower((string)($r['player'] ?? ''));
+            if (($userEmail !== null && $rEmail === $userEmail) || $rLower === $pLower) {
                 $found = true;
+                $r['player'] = $player;
+                if ($userEmail) $r['user_email'] = $userEmail;
                 if ($avatarId) $r['avatar_id'] = $avatarId;
                 if ($timeMs < (int)($r['time_ms'] ?? PHP_INT_MAX)) {
                     $r['time_ms'] = $timeMs;
@@ -415,6 +463,7 @@ if ($action === 'submit_score') {
         if (!$found) {
             $rows[] = [
                 'player' => $player,
+                'user_email' => $userEmail,
                 'time_ms' => $timeMs,
                 'car' => $car,
                 'avatar_id' => $avatarId,
@@ -430,7 +479,9 @@ if ($action === 'submit_score') {
 
         $rank = 1;
         foreach ($rows as $idx => $r) {
-            if (mb_strtolower((string)($r['player'] ?? '')) === mb_strtolower($player)) {
+            $rEmail = isset($r['user_email']) ? mb_strtolower(trim((string)$r['user_email'])) : null;
+            $rLower = mb_strtolower((string)($r['player'] ?? ''));
+            if (($userEmail !== null && $rEmail === $userEmail) || $rLower === $pLower) {
                 $rank = $idx + 1;
                 break;
             }
@@ -438,16 +489,13 @@ if ($action === 'submit_score') {
         return ['rank' => $rank, 'total' => count($rows)];
     });
 
-    if ($token !== '') {
-        mr_with_locked_json($usersFile, function (&$users) use ($token, $track, $timeMs) {
-            foreach ($users as &$u) {
-                if (($u['token'] ?? '') === $token) {
-                    if (!is_array($u['best_times'] ?? null)) $u['best_times'] = [];
-                    $prev = $u['best_times'][$track] ?? null;
-                    if ($prev === null || $timeMs < (int)$prev) {
-                        $u['best_times'][$track] = $timeMs;
-                    }
-                    break;
+    if ($userEmail !== null) {
+        mr_with_locked_json($usersFile, function (&$users) use ($userEmail, $track, $timeMs) {
+            if (isset($users[$userEmail])) {
+                if (!is_array($users[$userEmail]['best_times'] ?? null)) $users[$userEmail]['best_times'] = [];
+                $prev = $users[$userEmail]['best_times'][$track] ?? null;
+                if ($prev === null || $timeMs < (int)$prev) {
+                    $users[$userEmail]['best_times'][$track] = $timeMs;
                 }
             }
             return true;

@@ -150,10 +150,12 @@ class ApiService {
   static Future<AuthResult> login({
     required String email,
     required String password,
+    List<String>? aliases,
   }) async {
     return _postAuth('login', {
       'email': email.trim(),
       'password': password,
+      if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
     });
   }
 

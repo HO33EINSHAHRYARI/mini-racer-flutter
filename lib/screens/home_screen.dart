@@ -230,7 +230,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             });
             AuthResult res;
             if (mode == 0) {
-              res = await ApiService.login(email: emailCtrl.text, password: passCtrl.text);
+              res = await ApiService.login(
+                email: emailCtrl.text,
+                password: passCtrl.text,
+                aliases: _myAliases.toList(),
+              );
             } else if (mode == 1) {
               res = await ApiService.register(
                 email: emailCtrl.text,
@@ -1002,13 +1006,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             Column(
           children: [
-            // Mockup-Style Top App Header (Profile + Lv bar | Medals + Settings)
-            Padding(
+            // Matching Midnight-Plum 3D Top App Header Dock (rounded bottom corners)
+            Container(
               padding: EdgeInsets.only(
                 top: MediaQuery.of(context).padding.top + 8,
                 left: 14,
                 right: 14,
-                bottom: 6,
+                bottom: 10,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF0B0814), Color(0xF519132B)],
+                ),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                border: Border(bottom: BorderSide(color: Color(0x66A78BFA), width: 1.3)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x337C3AED), blurRadius: 18, offset: Offset(0, 4)),
+                  BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 2)),
+                ],
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
