@@ -2516,8 +2516,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       ),
                                     )
                                   : SizedBox(
-                                      width: 114,
-                                      height: 58,
+                                      width: 134,
+                                      height: 68,
                                       child: CustomPaint(painter: _SingleCarPainter(sk)),
                                     ),
                             ),
