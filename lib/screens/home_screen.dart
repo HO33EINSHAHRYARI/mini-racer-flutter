@@ -1063,77 +1063,86 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: Opacity(
         opacity: unlocked ? 1.0 : 0.45,
         child: _StaticGlassCard(
-          padding: const EdgeInsets.all(9),
-          radius: 16,
-          borderColor: unlocked ? envCol.withValues(alpha: 0.45) : null,
-          shadows: unlocked ? [BoxShadow(color: envCol.withValues(alpha: 0.16), blurRadius: 12, offset: const Offset(0, 4))] : null,
+          padding: EdgeInsets.zero,
+          radius: 18,
+          borderColor: const Color(0x2EFFFFFF),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: Stack(
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      height: double.infinity,
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          colors: [
-                            envCol.withValues(alpha: 0.16),
-                            const Color(0x990D0D0D),
-                          ],
-                          radius: 0.95,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: envCol.withValues(alpha: 0.35), width: 1.1),
-                      ),
-                      child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        envCol.withValues(alpha: 0.14),
+                        const Color(0xFF0E0E14),
+                      ],
                     ),
-                    Positioned(
-                      top: 5,
-                      right: 5,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xCC0D0D0D),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: envCol.withValues(alpha: 0.55), width: 0.9),
-                        ),
-                        child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w800)),
-                      ),
-                    ),
-                    if (bestMs != null)
-                      const Positioned(
-                        top: 5,
-                        left: 5,
-                        child: Icon(Icons.verified_rounded, size: 13, color: Color(0xFF34D399)),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12.5)),
-              const SizedBox(height: 3),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
+                  ),
+                  child: Stack(
                     children: [
-                      Icon(unlocked ? Icons.play_circle_fill_rounded : Icons.lock_rounded, size: 13, color: unlocked ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93)),
-                      const SizedBox(width: 3),
-                      Text(unlocked ? 'آماده' : 'قفل', style: TextStyle(color: unlocked ? const Color(0xFFD4D4D8) : const Color(0xFF8E8E93), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      Positioned.fill(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 18, 12, 6),
+                          child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+                        ),
+                      ),
+                      Positioned(
+                        top: 7,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xBB0D0D12),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: envCol.withValues(alpha: 0.45), width: 0.8),
+                          ),
+                          child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                      Positioned(
+                        top: 7,
+                        left: 8,
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: unlocked ? const Color(0x337C3AED) : const Color(0x22FFFFFF),
+                            border: Border.all(color: unlocked ? const Color(0x88A78BFA) : const Color(0x33FFFFFF), width: 0.9),
+                          ),
+                          child: Icon(
+                            unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded,
+                            size: 13,
+                            color: unlocked ? Colors.white : const Color(0xFF8E8E93),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: bestMs != null ? const Color(0x2234D399) : const Color(0x14FFFFFF),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: bestMs != null ? const Color(0x4434D399) : Colors.transparent, width: 0.8),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+                decoration: const BoxDecoration(
+                  color: Color(0xCC121218),
+                  border: Border(top: BorderSide(color: Color(0x1EFFFFFF), width: 0.8)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        cfg.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
+                      ),
                     ),
-                    child: Text(
+                    const SizedBox(width: 6),
+                    Text(
                       bestMs != null ? formatTime(bestMs) : '--:--.--',
                       style: TextStyle(
                         color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFF8E8E93),
@@ -1142,8 +1151,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
