@@ -256,8 +256,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       prevRearR = null;
     }
 
-    _sound.updateDrift(drifting && onRoad ? (steerAbs * 0.7 + 0.3) : 0.0);
-
     final rng = Random();
     if (drifting) {
       if (rng.nextDouble() < 0.85) {

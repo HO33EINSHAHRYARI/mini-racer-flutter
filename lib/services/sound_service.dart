@@ -81,20 +81,7 @@ class SoundService {
   }
 
   void updateDrift(double intensity) {
-    if (!sfxEnabled || !_ready || _screechSrc == null) return;
-    final cl = intensity.clamp(0.0, 1.0);
-    if (cl <= 0.08) {
-      if (_screechHandle != null) {
-        _soloud.setPause(_screechHandle!, true);
-      }
-      return;
-    }
-    if (_screechHandle == null) {
-      _screechHandle = _soloud.play(_screechSrc!, volume: 0.14 + cl * 0.22, looping: true);
-    } else {
-      _soloud.setPause(_screechHandle!, false);
-      _soloud.setVolume(_screechHandle!, 0.14 + cl * 0.22);
-    }
+    // Drift tire screech disabled per user request
   }
 
   Future<void> stopDrift() async {
