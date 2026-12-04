@@ -3554,17 +3554,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       children: [
                         Expanded(
                           child: _lbEntries.length >= 2
-                              ? _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 124)
+                              ? _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 142)
                               : const SizedBox(),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 146),
+                          child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 162),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: _lbEntries.length >= 3
-                              ? _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 116)
+                              ? _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 132)
                               : const SizedBox(),
                         ),
                       ],
@@ -4013,64 +4013,71 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: color.withValues(alpha: 0.45), width: 0.9),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(badge, style: TextStyle(fontSize: isFirst ? 14 : 12)),
-                            const SizedBox(width: 4),
-                            Text(
-                              '#$rank',
-                              style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: isFirst ? 12.5 : 11),
-                            ),
-                          ],
-                        ),
-                      ),
-                      _avatarCircle(
-                        av,
-                        isFirst ? 44 : 36,
-                        borderColor: color.withValues(alpha: isFirst ? 0.92 : 0.72),
-                        allowCustomPhoto: isMe,
-                        photoBase64: e.avatarPhoto,
-                      ),
-                      Text(
-                        isMe ? _playerName : e.player,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: isMe ? const Color(0xFFE9D5FF) : Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: isFirst ? 12 : 11,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0x660B0914),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: color.withValues(alpha: 0.48), width: 0.9),
-                        ),
-                        child: Text(
-                          formatTime(e.timeMs),
-                          style: TextStyle(
-                            color: color,
-                            fontWeight: FontWeight.w900,
-                            fontSize: isFirst ? 10.5 : 9.8,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: color.withValues(alpha: 0.45), width: 0.9),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(badge, style: TextStyle(fontSize: isFirst ? 14 : 12)),
+                              const SizedBox(width: 4),
+                              Text(
+                                '#$rank',
+                                style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: isFirst ? 12.5 : 11),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
+                        _avatarCircle(
+                          av,
+                          isFirst ? 44 : 36,
+                          borderColor: color.withValues(alpha: isFirst ? 0.92 : 0.72),
+                          allowCustomPhoto: isMe,
+                          photoBase64: e.avatarPhoto,
+                        ),
+                        Text(
+                          isMe ? _playerName : e.player,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: isMe ? const Color(0xFFE9D5FF) : Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: isFirst ? 12 : 11,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0x660B0914),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: color.withValues(alpha: 0.48), width: 0.9),
+                          ),
+                          child: Text(
+                            formatTime(e.timeMs),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: color,
+                              fontWeight: FontWeight.w900,
+                              fontSize: isFirst ? 10.5 : 9.8,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
