@@ -207,24 +207,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    _profileStatBox(
-                      'بهترین رتبه جهانی',
-                      _bestRank != null ? '#$_bestRank' : '--',
-                      const Color(0xFF06B6D4),
-                      Icons.leaderboard_rounded,
-                    ),
-                    const SizedBox(width: 8),
-                    _profileStatBox(
-                      'مجموع زمان رکوردها',
-                      _bestTimes.isEmpty ? '--:--.--' : formatTime(_bestTimes.values.fold(0, (a, b) => a + b)),
-                      const Color(0xFFA78BFA),
-                      Icons.timer_rounded,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
                     _podiumStatBox('اول', _trackBestRanks.values.where((r) => r == 1).length, const Color(0xFFFBBF24), '🥇'),
                     const SizedBox(width: 8),
                     _podiumStatBox('دوم', _trackBestRanks.values.where((r) => r == 2).length, const Color(0xFFE2E8F0), '🥈'),
