@@ -25,22 +25,22 @@ void _ensureAsphaltShader(String env) {
   final pixels = Uint8List(size * size * 4);
   final rng = Random(env == 'dirt' ? 771 : (env == 'track' ? 313 : 509));
 
-  final baseR = env == 'dirt' ? 92 : (env == 'track' ? 27 : 32);
-  final baseG = env == 'dirt' ? 60 : (env == 'track' ? 33 : 38);
-  final baseB = env == 'dirt' ? 34 : (env == 'track' ? 47 : 54);
+  final baseR = env == 'dirt' ? 24 : (env == 'track' ? 27 : 32);
+  final baseG = env == 'dirt' ? 21 : (env == 'track' ? 33 : 38);
+  final baseB = env == 'dirt' ? 42 : (env == 'track' ? 47 : 54);
 
   for (int i = 0; i < size * size; i++) {
     int delta = rng.nextInt(15) - 7; // subtle tarmac grain
     final roll = rng.nextInt(100);
     if (roll < 3) {
-      delta += env == 'dirt' ? 18 : 14; // bright mineral aggregate fleck
+      delta += env == 'dirt' ? 20 : 14; // wet specular / mineral aggregate fleck
     } else if (roll < 7) {
-      delta -= env == 'dirt' ? 14 : 11; // dark micro-pore
+      delta -= env == 'dirt' ? 12 : 11; // dark micro-pore
     }
     final o = i * 4;
     pixels[o] = (baseR + delta).clamp(0, 255);
     pixels[o + 1] = (baseG + delta).clamp(0, 255);
-    pixels[o + 2] = (baseB + delta + (env == 'dirt' ? 0 : 1)).clamp(0, 255);
+    pixels[o + 2] = (baseB + delta + (env == 'dirt' ? 6 : 1)).clamp(0, 255);
     pixels[o + 3] = 255;
   }
 
@@ -439,7 +439,7 @@ class RacePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final env = track.config.env;
-    final bgCol = env == 'dirt' ? const Color(0xFF17110E) : (env == 'track' ? const Color(0xFF0B0914) : const Color(0xFF100E18));
+    final bgCol = env == 'dirt' ? const Color(0xFF0A0614) : (env == 'track' ? const Color(0xFF0B0914) : const Color(0xFF100E18));
     canvas.drawRect(Offset.zero & size, Paint()..color = bgCol);
 
     final rng = Random();
@@ -462,13 +462,13 @@ class RacePainter extends CustomPainter {
     }
     path.close();
 
-    final shoulderCol = env == 'dirt' ? const Color(0xFF422B19) : const Color(0xFF141824);
-    final barrierRimCol = env == 'dirt' ? const Color(0xFF5D3D23) : const Color(0xFF283044);
+    final shoulderCol = env == 'dirt' ? const Color(0xFF160E2B) : const Color(0xFF141824);
+    final barrierRimCol = env == 'dirt' ? const Color(0xFF321E5A) : const Color(0xFF283044);
     final roadCol = env == 'dirt'
-        ? const Color(0xFF5C3C22)
+        ? const Color(0xFF18152A)
         : (env == 'track' ? const Color(0xFF1A202E) : const Color(0xFF1F2535));
     final edgeLineCol = env == 'dirt'
-        ? const Color(0x2AFDE68A)
+        ? const Color(0x5CC084FC)
         : (env == 'track' ? const Color(0x52F8FAFC) : const Color(0x44E2E8F0));
 
     // Outer ambient drop shadow + barrier rail + runoff apron
@@ -500,12 +500,12 @@ class RacePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // Smooth Red & White Racing Curbs (stroked from centerline so sharp bends stay rounded)
+    // Smooth Racing Curbs (Purple & White for rainy neon drift, Red & White otherwise)
     final curbW = track.config.roadWidth + 15;
     canvas.drawPath(
       path,
       Paint()
-        ..color = env == 'dirt' ? const Color(0xFFFEF3C7) : const Color(0xFFF8FAFC)
+        ..color = const Color(0xFFF8FAFC)
         ..style = PaintingStyle.stroke
         ..strokeWidth = curbW
         ..strokeCap = StrokeCap.round
@@ -515,7 +515,7 @@ class RacePainter extends CustomPainter {
     canvas.drawPath(
       redCurbPath,
       Paint()
-        ..color = env == 'dirt' ? const Color(0xFFD97706) : const Color(0xFFDC2626)
+        ..color = env == 'dirt' ? const Color(0xFF9333EA) : const Color(0xFFDC2626)
         ..style = PaintingStyle.stroke
         ..strokeWidth = curbW
         ..strokeCap = StrokeCap.butt
@@ -561,7 +561,9 @@ class RacePainter extends CustomPainter {
 
     // Dashed Center Line
     final dashPaint = Paint()
-      ..color = Colors.white.withValues(alpha: env == 'dirt' ? 0.08 : (env == 'track' ? 0.13 : 0.20))
+      ..color = env == 'dirt'
+          ? const Color(0x44C084FC)
+          : Colors.white.withValues(alpha: env == 'track' ? 0.13 : 0.20)
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
     for (int i = 0; i < pts.length; i += 4) {
@@ -609,16 +611,19 @@ class RacePainter extends CustomPainter {
       final side = (i ~/ 24) % 2 == 0 ? 1.0 : -1.0;
       final lx = p.x + p.nx * (tireOffset + 14) * side;
       final ly = p.y + p.ny * (tireOffset + 14) * side;
-      // Warm amber lamp glow pool
+      // Neon purple glow for rainy drift, warm amber otherwise
+      final lampGlow = env == 'dirt' ? const Color(0x48A855F7) : const Color(0x44FBBF24);
+      final lampGlowEnd = env == 'dirt' ? const Color(0x00A855F7) : const Color(0x00FBBF24);
+      final lampBulb = env == 'dirt' ? const Color(0xFFE9D5FF) : const Color(0xFFFDE047);
       canvas.drawCircle(
         Offset(lx, ly),
         62,
         Paint()
-          ..shader = const RadialGradient(
-            colors: [Color(0x44FBBF24), Color(0x00FBBF24)],
+          ..shader = RadialGradient(
+            colors: [lampGlow, lampGlowEnd],
           ).createShader(Rect.fromCircle(center: Offset(lx, ly), radius: 62)),
       );
-      canvas.drawCircle(Offset(lx, ly), 4.5, Paint()..color = const Color(0xFFFDE047));
+      canvas.drawCircle(Offset(lx, ly), 4.5, Paint()..color = lampBulb);
 
       // 3-tire stack near curve
       for (int t = -1; t <= 1; t++) {
