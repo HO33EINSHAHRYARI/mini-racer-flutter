@@ -2850,7 +2850,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           curCar.desc,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11, height: 1.35, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, height: 1.3, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 8),
+                        // 3 Mini Telemetry Spec Bars
+                        Row(
+                          children: [
+                            _miniSpecBar('سرعت', curCar.id.startsWith('cyber') || curCar.id.startsWith('azure') ? 0.96 : (curCar.style == 'rally' ? 0.78 : 0.88), const Color(0xFF38BDF8)),
+                            const SizedBox(width: 6),
+                            _miniSpecBar('شتاب', curCar.id.startsWith('f1_') || curCar.id.startsWith('cyber') ? 0.94 : 0.84, const Color(0xFFC084FC)),
+                            const SizedBox(width: 6),
+                            _miniSpecBar('دریفت', curCar.style == 'rally' ? 0.95 : 0.86, const Color(0xFF34D399)),
+                          ],
                         ),
                       ],
                     ),
@@ -3040,7 +3051,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ],
                             ),
                           ),
-                          // Centered car preview above nameplate
+                          // Animated sweeping laser sheen on the active car card
+                          if (selected)
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: AnimatedBuilder(
+                                  animation: _bgCtrl,
+                                  builder: (_, __) {
+                                    final pos = (_bgCtrl.value * 2.4) % 2.4 - 0.7;
+                                    return FractionallySizedBox(
+                                      widthFactor: 0.45,
+                                      alignment: Alignment(pos, 0),
+                                      child: Transform.rotate(
+                                        angle: 0.35,
+                                        child: Container(
+                                          decoration: const BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: [Colors.transparent, Color(0x28FFFFFF), Colors.transparent],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          // Centered car preview above nameplate (pops forward when selected)
                           Positioned(
                             top: 26,
                             left: 6,
@@ -3048,19 +3085,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             bottom: 34,
                             child: ClipRect(
                               child: Center(
-                                child: sk.isoAsset != null
-                                    ? Transform.translate(
-                                        offset: const Offset(0, -10),
-                                        child: Transform.scale(
-                                          scale: sk.isoScale * 1.18,
-                                          child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                                child: AnimatedScale(
+                                  scale: selected ? 1.07 : 1.0,
+                                  duration: const Duration(milliseconds: 240),
+                                  curve: Curves.easeOutBack,
+                                  child: sk.isoAsset != null
+                                      ? Transform.translate(
+                                          offset: const Offset(0, -10),
+                                          child: Transform.scale(
+                                            scale: sk.isoScale * 1.18,
+                                            child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                                          ),
+                                        )
+                                      : SizedBox(
+                                          width: 150,
+                                          height: 78,
+                                          child: CustomPaint(painter: _SingleCarPainter(sk)),
                                         ),
-                                      )
-                                    : SizedBox(
-                                        width: 150,
-                                        height: 78,
-                                        child: CustomPaint(painter: _SingleCarPainter(sk)),
-                                      ),
+                                ),
                               ),
                             ),
                           ),
@@ -3072,11 +3114,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(9, 6, 9, 7),
                               decoration: BoxDecoration(
-                                color: const Color(0xCC0A0714),
+                                color: const Color(0xD40A0714),
                                 border: Border(
                                   top: BorderSide(
-                                    color: selected ? sk.color.withValues(alpha: 0.72) : const Color(0x28A78BFA),
-                                    width: selected ? 1.1 : 0.8,
+                                    color: selected ? sk.color.withValues(alpha: 0.78) : const Color(0x28A78BFA),
+                                    width: selected ? 1.2 : 0.8,
                                   ),
                                 ),
                               ),
@@ -3091,13 +3133,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
                                     ),
                                   ),
+                                  const SizedBox(width: 4),
                                   Container(
-                                    width: 8,
-                                    height: 8,
+                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                     decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: sk.color,
-                                      boxShadow: [BoxShadow(color: sk.color.withValues(alpha: 0.75), blurRadius: 6)],
+                                      color: sk.color.withValues(alpha: 0.22),
+                                      borderRadius: BorderRadius.circular(5),
+                                      border: Border.all(color: sk.color.withValues(alpha: 0.65), width: 0.8),
+                                    ),
+                                    child: Text(
+                                      (sk.id == 'cyber_phantom' || sk.id == 'azure_viper' || sk.id.startsWith('f1_')) ? 'S+' : 'A+',
+                                      style: TextStyle(color: Color.lerp(sk.color, Colors.white, 0.45), fontSize: 8, fontWeight: FontWeight.w900),
                                     ),
                                   ),
                                 ],
@@ -3131,6 +3177,36 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           },
         ),
       ],
+    );
+  }
+
+  Widget _miniSpecBar(String label, double val, Color color) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 8.5, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 2.5),
+          Container(
+            height: 4,
+            decoration: BoxDecoration(
+              color: const Color(0x44000000),
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerRight,
+              widthFactor: val.clamp(0.0, 1.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(99),
+                  boxShadow: [BoxShadow(color: color.withValues(alpha: 0.75), blurRadius: 5)],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
