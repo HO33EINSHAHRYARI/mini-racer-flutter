@@ -91,6 +91,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           if (bt != null) _bestTimes[cfg.id] = bt;
           if (rk != null) _trackBestRanks[cfg.id] = rk;
         }
+        for (final cfg in [getWeeklyConfig(), ...kAlwaysOnModes]) {
+          final bt = prefs.getInt('mr_bt_${cfg.id}');
+          final rk = prefs.getInt('mr_rk_${cfg.id}');
+          if (bt != null) _bestTimes[cfg.id] = bt;
+          if (rk != null) _trackBestRanks[cfg.id] = rk;
+        }
       });
     } catch (_) {}
   }
@@ -948,62 +954,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
           ],
         ),
-        const SizedBox(height: 10),
-        const Text('پیست‌های ۶ روز اخیر', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 12)),
-        const SizedBox(height: 5),
-        Stack(
-          children: [
-            Positioned(
-              top: 24,
-              right: 20,
-              child: Container(
-                width: 150,
-                height: 150,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [Color(0x777C3AED), Color(0x007C3AED)],
-                  ),
-                ),
-              ),
+        const SizedBox(height: 12),
+        const Text('چالش هفته و پیست‌های دائمی', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700, fontSize: 12)),
+        const SizedBox(height: 8),
+        Builder(builder: (_) {
+          final modes = [getWeeklyConfig(), ...kAlwaysOnModes];
+          return GridView.builder(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: modes.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.35,
             ),
-            Positioned(
-              bottom: 16,
-              left: 20,
-              child: Container(
-                width: 160,
-                height: 160,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [Color(0x6606B6D4), Color(0x0006B6D4)],
-                  ),
-                ),
-              ),
-            ),
-            _StaticGlassLayer(
-              
-              child: GridView.builder(
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: 6,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 1.28,
-                ),
-                itemBuilder: (_, i) {
-                  final cfg = getDailyConfig(i + 1);
-                  final built = buildTrack(cfg);
-                  final bt = _bestTimes[cfg.id];
-                  return _stageCard(cfg, built, bt, true);
-                },
-              ),
-            ),
-          ],
-        ),
+            itemBuilder: (_, i) {
+              final cfg = modes[i];
+              final built = buildTrack(cfg);
+              final bt = _bestTimes[cfg.id];
+              return _stageCard(cfg, built, bt, true);
+            },
+          );
+        }),
       ],
     );
   }
@@ -1400,6 +1374,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _buildLeaderboardTab() {
     final options = [
       getDailyConfig(0),
+      getWeeklyConfig(),
+      ...kAlwaysOnModes,
       ...kCampaignStages,
     ];
     final currentTrack = options.firstWhere((t) => t.id == _lbTrackId, orElse: () => options.first);

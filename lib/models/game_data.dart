@@ -183,6 +183,26 @@ TrackConfig getDailyConfig(int daysAgo) {
   );
 }
 
+TrackConfig getWeeklyConfig() {
+  final weekIdx = DateTime.now().difference(DateTime(2026, 1, 1)).inDays ~/ 7;
+  final seed = hashString('mr_weekly_$weekIdx');
+  const envs = ['track', 'street', 'dirt'];
+  return TrackConfig(
+    id: 'weekly_$weekIdx',
+    title: 'چالش هفته',
+    env: envs[seed % 3],
+    seed: seed,
+    complexity: 0.34 + (seed % 12) * 0.01,
+    roadWidth: 146,
+  );
+}
+
+const List<TrackConfig> kAlwaysOnModes = [
+  TrackConfig(id: 'drift_arena', title: 'دریفت مارپیچ', env: 'dirt', seed: 7741, complexity: 0.48, roadWidth: 148),
+  TrackConfig(id: 'always_gp', title: 'گرندپری کلاب', env: 'track', seed: 8821, complexity: 0.28, roadWidth: 162),
+  TrackConfig(id: 'always_neon', title: 'شب‌های نئون', env: 'street', seed: 9913, complexity: 0.39, roadWidth: 144),
+];
+
 String formatTime(int ms) {
   final mins = ms ~/ 60000;
   final secs = (ms % 60000) ~/ 1000;
