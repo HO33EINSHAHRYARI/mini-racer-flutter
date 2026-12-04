@@ -22,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedTrailId = 'smoke';
   final Map<String, int> _bestTimes = {};
   final Map<String, int> _medals = {};
+  int? _bestRank;
 
   String? _dailyTopRecordText;
   String _lbTrackId = '';
@@ -50,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _playerName = prefs.getString('mr_name') ?? _playerName;
         _selectedCarId = prefs.getString('mr_car') ?? 'crimson';
         _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
+        _bestRank = prefs.getInt('mr_best_rank');
         _nameCtrl.text = _playerName;
         for (final st in kCampaignStages) {
           final bt = prefs.getInt('mr_bt_${st.id}');
@@ -72,6 +74,9 @@ class _HomeScreenState extends State<HomeScreen> {
       await prefs.setString('mr_name', _playerName);
       await prefs.setString('mr_car', _selectedCarId);
       await prefs.setString('mr_trail', _selectedTrailId);
+      if (_bestRank != null) {
+        await prefs.setInt('mr_best_rank', _bestRank!);
+      }
       for (final e in _bestTimes.entries) {
         await prefs.setInt('mr_bt_${e.key}', e.value);
       }
@@ -188,7 +193,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     _profileStatBox('مدال‌ها', '$_totalMedals / 27', const Color(0xFFFBBF24), Icons.star_rounded),
                     const SizedBox(width: 8),
-                    _profileStatBox('رکوردهای شما', '${_bestTimes.length} پیست', const Color(0xFF34D399), Icons.flag_rounded),
+                    _profileStatBox('پیست‌های ثبت‌شده', '${_bestTimes.length} پیست', const Color(0xFF34D399), Icons.flag_rounded),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _profileStatBox(
+                      'بهترین رتبه جهانی',
+                      _bestRank != null ? '#$_bestRank' : '--',
+                      const Color(0xFF06B6D4),
+                      Icons.leaderboard_rounded,
+                    ),
+                    const SizedBox(width: 8),
+                    _profileStatBox(
+                      'مجموع زمان رکوردها',
+                      _bestTimes.isEmpty ? '--:--.--' : formatTime(_bestTimes.values.fold(0, (a, b) => a + b)),
+                      const Color(0xFFA78BFA),
+                      Icons.timer_rounded,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -296,8 +319,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final trail = kTrailSkins.firstWhere((t) => t.id == _selectedTrailId, orElse: () => kTrailSkins.first);
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => RaceScreen(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 320),
+        reverseTransitionDuration: const Duration(milliseconds: 240),
+        pageBuilder: (_, __, ___) => RaceScreen(
           config: cfg,
           playerName: _playerName,
           carSkin: car,
@@ -312,7 +337,23 @@ class _HomeScreenState extends State<HomeScreen> {
             _savePrefs();
             _loadDailyTop();
           },
+          onRank: (rank) {
+            if (_bestRank == null || rank < _bestRank!) {
+              setState(() => _bestRank = rank);
+              _savePrefs();
+            }
+          },
         ),
+        transitionsBuilder: (_, anim, __, child) {
+          final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
+              child: child,
+            ),
+          );
+        },
       ),
     ).then((_) => _loadDailyTop());
   }

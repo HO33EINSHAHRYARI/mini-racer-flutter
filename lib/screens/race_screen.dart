@@ -14,6 +14,7 @@ class RaceScreen extends StatefulWidget {
   final CarSkin carSkin;
   final TrailSkin trailSkin;
   final void Function(int timeMs, int medals) onFinish;
+  final void Function(int rank)? onRank;
 
   const RaceScreen({
     super.key,
@@ -22,6 +23,7 @@ class RaceScreen extends StatefulWidget {
     required this.carSkin,
     required this.trailSkin,
     required this.onFinish,
+    this.onRank,
   });
 
   @override
@@ -297,6 +299,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       ghost: recordedGhost,
     );
     if (mounted) {
+      if (res.ok && res.rank != null) {
+        widget.onRank?.call(res.rank!);
+      }
       setState(() {
         finishRankMsg = res.ok && res.rank != null
             ? 'رتبه شما در جدول آنلاین: #${res.rank} از ${res.total} راننده'
