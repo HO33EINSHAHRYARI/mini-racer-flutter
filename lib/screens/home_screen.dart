@@ -796,10 +796,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
             _StaticGlassCard(
-              
-              
               padding: const EdgeInsets.all(16),
               radius: 22,
+              borderColor: const Color(0x88A78BFA),
+              shadows: const [BoxShadow(color: Color(0x307C3AED), blurRadius: 18, offset: Offset(0, 6))],
               child: Column(
             children: [
               Row(
@@ -819,7 +819,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('چالش روزانه', style: TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 12)),
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.local_fire_department_rounded, color: Color(0xFFFBBF24), size: 14),
+                            SizedBox(width: 4),
+                            Text('چالش روزانه', style: TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 12)),
+                          ],
+                        ),
                         const SizedBox(height: 2),
                         Text(todayCfg.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
                         const SizedBox(height: 6),
@@ -1715,17 +1722,24 @@ class _StaticGlassCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry? margin;
   final double radius;
+  final Color? borderColor;
+  final List<BoxShadow>? shadows;
   const _StaticGlassCard({
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin,
     this.radius = 20,
+    this.borderColor,
+    this.shadows,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: margin,
+      decoration: shadows != null
+          ? BoxDecoration(borderRadius: BorderRadius.circular(radius), boxShadow: shadows)
+          : null,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: BackdropFilter(
@@ -1735,7 +1749,7 @@ class _StaticGlassCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0x99181822),
               borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: const Color(0x38FFFFFF), width: 1.1),
+              border: Border.all(color: borderColor ?? const Color(0x38FFFFFF), width: borderColor != null ? 1.4 : 1.1),
             ),
             child: child,
           ),
