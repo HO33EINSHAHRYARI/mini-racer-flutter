@@ -607,16 +607,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Container(
-                            width: 106,
-                            height: 106,
+                            width: 94,
+                            height: 94,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: const RadialGradient(
-                                colors: [Color(0xEE1E1E28), Color(0xEE0C0C10)],
-                              ),
-                              border: Border.all(color: const Color(0x55FFFFFF), width: 1.6),
+                              color: const Color(0xCC141418),
+                              border: Border.all(color: const Color(0x44FFFFFF), width: 1.5),
                               boxShadow: const [
-                                BoxShadow(color: Color(0x447C3AED), blurRadius: 16),
+                                BoxShadow(color: Color(0x337C3AED), blurRadius: 14),
                                 BoxShadow(color: Colors.black54, blurRadius: 12),
                               ],
                             ),
@@ -803,30 +801,20 @@ class _SpeedometerGaugePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 8;
-    const startAngle = 135 * pi / 180;
-    const sweepTotal = 270 * pi / 180;
+    const startAngle = 140 * pi / 180;
+    const sweepTotal = 260 * pi / 180;
     final ratio = (speed / 600.0).clamp(0.0, 1.0);
 
-    // Subtle inner metallic ring
-    canvas.drawCircle(
-      center,
-      radius + 3,
-      Paint()
-        ..color = const Color(0x22FFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0,
-    );
-
-    // Background track arc
+    // Background arc
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       startAngle,
       sweepTotal,
       false,
       Paint()
-        ..color = const Color(0x28FFFFFF)
+        ..color = const Color(0x33FFFFFF)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 5.0
+        ..strokeWidth = 4.5
         ..strokeCap = StrokeCap.round,
     );
 
@@ -837,112 +825,78 @@ class _SpeedometerGaugePainter extends CustomPainter {
       sweepTotal * 0.20,
       false,
       Paint()
-        ..color = const Color(0x55EF4444)
+        ..color = const Color(0x66EF4444)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 5.0
+        ..strokeWidth = 4.5
         ..strokeCap = StrokeCap.round,
     );
 
-    // Active speed arc with SweepGradient
+    // Active speed arc
     if (ratio > 0.01) {
-      final grad = const SweepGradient(
-        startAngle: 0.0,
-        endAngle: sweepTotal,
-        colors: [Color(0xFF06B6D4), Color(0xFF7C3AED), Color(0xFFEF4444)],
-        stops: [0.0, 0.72, 1.0],
-        transform: GradientRotation(startAngle),
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-
+      final activeColor = ratio > 0.80 ? const Color(0xFFEF4444) : const Color(0xFF7C3AED);
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         startAngle,
         sweepTotal * ratio,
         false,
         Paint()
-          ..shader = grad
+          ..color = activeColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 5.0
+          ..strokeWidth = 4.5
           ..strokeCap = StrokeCap.round,
       );
     }
 
-    // 20 Tick marks + major speed numbers (0, 50, 100, 150, 200)
-    for (int i = 0; i <= 20; i++) {
-      final a = startAngle + (sweepTotal * (i / 20));
-      final isMajor = i % 5 == 0;
-      final isMid = i % 2 == 0;
-      final rIn = radius - (isMajor ? 10.5 : (isMid ? 7.0 : 5.0));
-      final rOut = radius - 3.0;
+    // Tick marks
+    for (int i = 0; i <= 10; i++) {
+      final a = startAngle + (sweepTotal * (i / 10));
+      final isMajor = i % 2 == 0;
+      final rIn = radius - (isMajor ? 9 : 6);
+      final rOut = radius - 3;
       canvas.drawLine(
         Offset(center.dx + cos(a) * rIn, center.dy + sin(a) * rIn),
         Offset(center.dx + cos(a) * rOut, center.dy + sin(a) * rOut),
         Paint()
-          ..color = i >= 16 ? const Color(0xFFEF4444) : (isMajor ? Colors.white70 : const Color(0x55FFFFFF))
-          ..strokeWidth = isMajor ? 1.6 : 0.9,
+          ..color = i >= 8 ? const Color(0xFFEF4444) : const Color(0x88FFFFFF)
+          ..strokeWidth = isMajor ? 1.6 : 1.0,
       );
-      if (isMajor) {
-        final labelVal = (i ~/ 5) * 50;
-        final lr = radius - 17.5;
-        final ltp = TextPainter(
-          text: TextSpan(
-            text: '$labelVal',
-            style: TextStyle(
-              color: i >= 16 ? const Color(0xFFFCA5A5) : const Color(0xAAFFFFFF),
-              fontSize: 7.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        ltp.paint(
-          canvas,
-          Offset(center.dx + cos(a) * lr - ltp.width / 2, center.dy + sin(a) * lr - ltp.height / 2),
-        );
-      }
     }
 
-    // Tapered glowing needle (عقربه)
+    // Needle (عقربه)
     final needleAngle = startAngle + sweepTotal * ratio;
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(needleAngle);
-    final needlePath = Path()
-      ..moveTo(-5.0, -2.0)
-      ..lineTo(radius - 7.5, -0.5)
-      ..lineTo(radius - 7.5, 0.5)
-      ..lineTo(-5.0, 2.0)
-      ..close();
-    canvas.drawPath(needlePath, Paint()..color = const Color(0x66EF4444)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
-    canvas.drawPath(needlePath, Paint()..color = const Color(0xFFEF4444));
-    canvas.restore();
-
-    // Metallic hub cap
-    canvas.drawCircle(center, 5.5, Paint()..color = const Color(0xFF27272A));
-    canvas.drawCircle(center, 5.5, Paint()..color = const Color(0x88FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 1.0);
+    final needleTip = Offset(
+      center.dx + cos(needleAngle) * (radius - 7),
+      center.dy + sin(needleAngle) * (radius - 7),
+    );
+    canvas.drawLine(
+      center,
+      needleTip,
+      Paint()
+        ..color = const Color(0xFFEF4444)
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(center, 4.5, Paint()..color = Colors.white);
     canvas.drawCircle(center, 2.5, Paint()..color = const Color(0xFF7C3AED));
 
-    // Digital km/h + gear at bottom
+    // Digital km/h & gear at bottom
     final tp = TextPainter(
       text: TextSpan(
         children: [
           TextSpan(
-            text: '$kmh',
-            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w900, height: 1.0),
-          ),
-          const TextSpan(
-            text: ' km/h\n',
-            style: TextStyle(color: Color(0x99FFFFFF), fontSize: 7.0, fontWeight: FontWeight.w700),
+            text: '$kmh\n',
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, height: 1.0),
           ),
           TextSpan(
             text: 'G$gear',
-            style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 9.5, fontWeight: FontWeight.w900),
+            style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 9, fontWeight: FontWeight.w800),
           ),
         ],
       ),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy + 13));
+    tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy + 11));
   }
 
   @override
