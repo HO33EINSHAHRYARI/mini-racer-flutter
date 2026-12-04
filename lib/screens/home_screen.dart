@@ -325,14 +325,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             textDirection: TextDirection.rtl,
             child: Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF141122),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                  border: Border(top: BorderSide(color: Color(0x66A78BFA), width: 1.2)),
-                ),
-                child: Column(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
+                child: Container(
+                  padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 24),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF141122),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                    border: Border(top: BorderSide(color: Color(0x66A78BFA), width: 1.2)),
+                  ),
+                  child: SingleChildScrollView(
+                    child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -429,6 +432,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ],
                 ),
+                  ),
+                ),
               ),
             ),
           );
@@ -451,14 +456,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             textDirection: TextDirection.rtl,
             child: Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF141418),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                  border: Border(top: BorderSide(color: Color(0x44FFFFFF), width: 1)),
-                ),
-                child: Column(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
+                child: Container(
+                  padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 24),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF141418),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                    border: Border(top: BorderSide(color: Color(0x44FFFFFF), width: 1)),
+                  ),
+                  child: SingleChildScrollView(
+                    child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -733,8 +741,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ],
             ),
-          ),
-        ),
+                  ),
+                ),
+              ),
+            ),
           );
         },
       ),
@@ -847,11 +857,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void _showRegisterPromptSheet({required String title, required String subtitle}) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, 14, 20, MediaQuery.of(ctx).padding.bottom + 24),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
@@ -1331,39 +1342,61 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
 
-            // Body Content + Floating iOS Liquid Glass Bottom Navigation
+            // Body Content with smooth tab transition
             Expanded(
-              child: Stack(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: KeyedSubtree(
+                  key: ValueKey(_tabIndex),
+                  child: switch (_tabIndex) {
+                    0 => _buildDailyTab(),
+                    1 => _buildCampaignTab(),
+                    2 => _buildGarageTab(),
+                    _ => _buildLeaderboardTab(),
+                  },
+                ),
+              ),
+            ),
+
+            // Matching Midnight-Plum 3D Bottom Navigation Dock
+            Container(
+              padding: EdgeInsets.only(
+                top: 9,
+                left: 12,
+                right: 12,
+                bottom: MediaQuery.of(context).padding.bottom + 8,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xF519132B), Color(0xFF0B0814)],
+                ),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border(top: BorderSide(color: Color(0x66A78BFA), width: 1.3)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x337C3AED), blurRadius: 18, offset: Offset(0, -4)),
+                  BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, -2)),
+                ],
+              ),
+              child: Row(
                 children: [
-                  Positioned.fill(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 240),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder: (child, anim) => FadeTransition(
-                        opacity: anim,
-                        child: SlideTransition(
-                          position: Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero).animate(anim),
-                          child: child,
-                        ),
-                      ),
-                      child: KeyedSubtree(
-                        key: ValueKey(_tabIndex),
-                        child: switch (_tabIndex) {
-                          0 => _buildDailyTab(),
-                          1 => _buildCampaignTab(),
-                          2 => _buildGarageTab(),
-                          _ => _buildLeaderboardTab(),
-                        },
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 14,
-                    right: 14,
-                    bottom: MediaQuery.of(context).padding.bottom + 10,
-                    child: _buildLiquidGlassNavBar(),
-                  ),
+                  _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
+                  const SizedBox(width: 7),
+                  _navTab(1, Icons.flag_rounded, 'کمپین'),
+                  const SizedBox(width: 7),
+                  _navTab(2, Icons.directions_car_rounded, 'گاراژ'),
+                  const SizedBox(width: 7),
+                  _navTab(3, Icons.emoji_events_rounded, 'رکوردها'),
                 ],
               ),
             ),
@@ -1376,193 +1409,93 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _buildLiquidGlassNavBar() {
-    const items = [
-      (idx: 0, icon: Icons.calendar_today_rounded, label: 'روزانه'),
-      (idx: 1, icon: Icons.flag_rounded, label: 'کمپین'),
-      (idx: 2, icon: Icons.directions_car_rounded, label: 'گاراژ'),
-      (idx: 3, icon: Icons.emoji_events_rounded, label: 'رکوردها'),
-    ];
-    return Container(
-      height: 64,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.55), blurRadius: 24, offset: const Offset(0, 10)),
-          const BoxShadow(color: Color(0x36A855F7), blurRadius: 22, offset: Offset(0, 4)),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: Stack(
-            children: [
-              // Translucent tinted optical glass body
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(32),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0x66271C45),
-                        Color(0x42120D22),
-                        Color(0x551C1434),
-                      ],
+  Widget _navTab(int idx, IconData icon, String label) {
+    final active = _tabIndex == idx;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          _uiSound.playClick();
+          setState(() => _tabIndex = idx);
+          if (idx == 3) _loadLeaderboard(_lbTrackId);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            color: active ? const Color(0xFF3B0764) : const Color(0xFF0E0A18),
+            boxShadow: active
+                ? const [
+                    BoxShadow(color: Color(0x557C3AED), blurRadius: 12, offset: Offset(0, 3)),
+                    BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 4)),
+                  ]
+                : const [
+                    BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                  ],
+          ),
+          padding: EdgeInsets.only(bottom: active ? 4 : 3),
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: active
+                  ? const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFA855F7), Color(0xFF7C3AED), Color(0xFF5B21B6)],
+                    )
+                  : const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF231B38), Color(0xFF151024)],
                     ),
-                  ),
-                ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: active ? const Color(0x99E9D5FF) : const Color(0x44A78BFA),
+                width: active ? 1.3 : 1.1,
               ),
-              // Top curved specular sheen
-              Positioned(
-                top: 0,
-                left: 16,
-                right: 16,
-                height: 18,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(99),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x36FFFFFF), Colors.transparent],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(13),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 14,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            active ? const Color(0x30FFFFFF) : const Color(0x14FFFFFF),
+                            Colors.transparent,
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              // Sliding Liquid Glass Lens + 4 Interactive Tabs
-              Padding(
-                padding: const EdgeInsets.all(5),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final itemW = constraints.maxWidth / items.length;
-                    return Stack(
-                      children: [
-                        AnimatedPositionedDirectional(
-                          duration: const Duration(milliseconds: 340),
-                          curve: Curves.easeOutBack,
-                          start: _tabIndex * itemW,
-                          top: 0,
-                          bottom: 0,
-                          width: itemW,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(27),
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0x52C084FC),
-                                  Color(0x3D7C3AED),
-                                  Color(0x2E4C1D95),
-                                ],
-                              ),
-                              boxShadow: const [
-                                BoxShadow(color: Color(0x4CA855F7), blurRadius: 14, offset: Offset(0, 2)),
-                              ],
-                            ),
-                            child: CustomPaint(
-                              painter: _LiquidGlassRimPainter(
-                                radius: 27,
-                                strokeWidth: 1.2,
-                                colors: const [
-                                  Color(0xAAFFFFFF),
-                                  Color(0x44E9D5FF),
-                                  Color(0x18FFFFFF),
-                                  Color(0x77C084FC),
-                                ],
-                              ),
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: Container(
-                                  height: 14,
-                                  margin: const EdgeInsets.symmetric(horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(99),
-                                    gradient: const LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [Color(0x55FFFFFF), Colors.transparent],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 18, color: active ? Colors.white : const Color(0xFFC4B5FD)),
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w900,
+                          color: active ? Colors.white : const Color(0xFFCBD5E1),
                         ),
-                        Row(
-                          children: [
-                            for (final item in items)
-                              Expanded(
-                                child: _liquidNavTab(item.idx, item.icon, item.label),
-                              ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-              // Outer diagonal specular refraction rim
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _LiquidGlassRimPainter(
-                      radius: 32,
-                      strokeWidth: 1.35,
-                      colors: const [
-                        Color(0x99FFFFFF),
-                        Color(0x35C084FC),
-                        Color(0x14FFFFFF),
-                        Color(0x6CE9D5FF),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _liquidNavTab(int idx, IconData icon, String label) {
-    final active = _tabIndex == idx;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        _uiSound.playClick();
-        setState(() => _tabIndex = idx);
-        if (idx == 3) _loadLeaderboard(_lbTrackId);
-      },
-      child: AnimatedScale(
-        scale: active ? 1.06 : 0.96,
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOutBack,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 20,
-              color: active ? Colors.white : const Color(0xB8E2E8F0),
-              shadows: active ? const [Shadow(color: Color(0xAAFFFFFF), blurRadius: 8)] : null,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                color: active ? Colors.white : const Color(0xB8CBD5E1),
-                fontSize: 10.5,
-                fontWeight: active ? FontWeight.w900 : FontWeight.w700,
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -1810,10 +1743,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        // 2x2 Track Cards Grid (fills remaining height cleanly above floating glass bar)
+        // 2x2 Track Cards Grid (fills remaining height cleanly with zero scroll)
         Expanded(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(14, 0, 14, MediaQuery.of(context).padding.bottom + 84),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
             child: Column(
               children: [
                 for (int r = 0; r < modes.length; r += 2) ...[
@@ -2260,7 +2193,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildCampaignTab() {
     return ListView(
-      padding: EdgeInsets.fromLTRB(14, 8, 14, MediaQuery.of(context).padding.bottom + 92),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
         // Neon Hero Campaign Progress Card
         Container(
@@ -2552,7 +2485,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final meds = _totalMedals;
     final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     return ListView(
-      padding: EdgeInsets.fromLTRB(14, 8, 14, MediaQuery.of(context).padding.bottom + 92),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
         // Neon Hero Showroom Stage (matching mockup, no details button)
         Container(
@@ -2876,7 +2809,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ? const Color(0xFFFBBF24)
         : (currentTrack.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
     return ListView(
-      padding: EdgeInsets.fromLTRB(14, 8, 14, MediaQuery.of(context).padding.bottom + 92),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       children: [
         Row(
           children: [
@@ -3093,8 +3026,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: Container(
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.68),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.72),
+            padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.of(ctx).padding.bottom + 20),
             decoration: const BoxDecoration(
               color: Color(0xFF141418),
               borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -3325,36 +3258,4 @@ class _StaticGlassCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _LiquidGlassRimPainter extends CustomPainter {
-  final double radius;
-  final double strokeWidth;
-  final List<Color> colors;
-
-  const _LiquidGlassRimPainter({
-    required this.radius,
-    required this.strokeWidth,
-    required this.colors,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect.deflate(strokeWidth / 2), Radius.circular(radius));
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: colors,
-        stops: const [0.0, 0.35, 0.65, 1.0],
-      ).createShader(rect);
-    canvas.drawRRect(rrect, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _LiquidGlassRimPainter oldDelegate) =>
-      oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth;
 }
