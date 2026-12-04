@@ -192,84 +192,71 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: const Icon(Icons.sports_motorsports_rounded, color: Colors.white, size: 20),
                       ),
                       const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Text('Mini Racer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16, height: 1.05)),
-                          SizedBox(height: 2),
-                          Text('TURBO CLUB', style: TextStyle(color: Color(0xFFA78BFA), fontWeight: FontWeight.w800, fontSize: 9, letterSpacing: 1.2)),
-                        ],
-                      ),
+                      const Text('Mini Racer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
                     ],
                   ),
-                  Row(
-                    children: [
-                      Container(
-                        height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: const Color(0x22FBBF24),
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: const Color(0x66FBBF24)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.emoji_events_rounded, color: Color(0xFFFBBF24), size: 15),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$_totalMedals',
-                              style: const TextStyle(
-                                color: Color(0xFFFBBF24),
-                                fontWeight: FontWeight.w900,
-                                fontSize: 13,
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 110,
-                        height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: const Color(0xAA111116),
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: const Color(0xFF2C2C2E)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.person_rounded, size: 14, color: Color(0xFFA78BFA)),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: TextField(
-                                controller: _nameCtrl,
-                                maxLength: 16,
-                                textAlignVertical: TextAlignVertical.center,
-                                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
-                                decoration: const InputDecoration(
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                  counterText: '',
-                                  contentPadding: EdgeInsets.zero,
-                                  hintText: 'نام راننده',
-                                  hintStyle: TextStyle(color: Colors.white38, fontSize: 11),
+                  Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xBB111116),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFF2C2C2E), width: 1.1),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          height: 26,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0x33FBBF24), Color(0x18F59E0B)]),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0x55FBBF24)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 15),
+                              const SizedBox(width: 3),
+                              Text(
+                                '$_totalMedals',
+                                style: const TextStyle(
+                                  color: Color(0xFFFBBF24),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 12,
+                                  fontFeatures: [FontFeature.tabularFigures()],
                                 ),
-                                onChanged: (v) {
-                                  _playerName = v.trim().isEmpty ? 'راننده' : v.trim();
-                                  _savePrefs();
-                                },
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        SizedBox(
+                          width: 96,
+                          child: TextField(
+                            controller: _nameCtrl,
+                            maxLength: 16,
+                            textAlignVertical: TextAlignVertical.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                            decoration: const InputDecoration(
+                              border: InputBorder.none,
+                              isDense: true,
+                              counterText: '',
+                              contentPadding: EdgeInsets.zero,
+                              hintText: 'نام راننده',
+                              hintStyle: TextStyle(color: Colors.white38, fontSize: 11),
+                            ),
+                            onChanged: (v) {
+                              _playerName = v.trim().isEmpty ? 'راننده' : v.trim();
+                              _savePrefs();
+                            },
+                          ),
+                        ),
+                        const Icon(Icons.edit_rounded, size: 13, color: Color(0xFF8E8E93)),
+                        const SizedBox(width: 2),
+                      ],
+                    ),
                   ),
                 ],
               ),
