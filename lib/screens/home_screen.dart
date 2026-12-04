@@ -1310,7 +1310,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             borderRadius: BorderRadius.circular(99),
                             color: const Color(0xFF92400E),
                             boxShadow: const [
-                              BoxShadow(color: Color(0x66F59E0B), blurRadius: 16, offset: Offset(0, 4)),
                               BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                             ],
                           ),
@@ -3189,6 +3188,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
+                ),
+              ),
                 ),
               ),
             );
