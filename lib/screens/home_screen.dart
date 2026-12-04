@@ -1351,7 +1351,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.stars_rounded, color: Color(0xFFFBBF24), size: 19, shadows: [Shadow(color: Color(0x88FBBF24), blurRadius: 8)]),
+                                        const Icon(Icons.stars_rounded, color: Color(0xFFFBBF24), size: 19),
                                         const SizedBox(width: 5),
                                         Text(
                                           '$_totalMedals',
@@ -3069,32 +3069,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ],
                             ),
                           ),
-                          // Animated sweeping laser sheen on the active car card
-                          if (selected)
-                            Positioned.fill(
-                              child: IgnorePointer(
-                                child: AnimatedBuilder(
-                                  animation: _bgCtrl,
-                                  builder: (_, __) {
-                                    final pos = (_bgCtrl.value * 2.4) % 2.4 - 0.7;
-                                    return FractionallySizedBox(
-                                      widthFactor: 0.45,
-                                      alignment: Alignment(pos, 0),
-                                      child: Transform.rotate(
-                                        angle: 0.35,
-                                        child: Container(
-                                          decoration: const BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [Colors.transparent, Color(0x28FFFFFF), Colors.transparent],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
                           // Centered car preview above nameplate (pops forward when selected)
                           Positioned(
                             top: 26,
