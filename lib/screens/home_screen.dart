@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'dart:ui';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
@@ -141,8 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
       data: Theme.of(context).copyWith(
         textTheme: Theme.of(context).textTheme.apply(fontFamily: 'Peyda'),
       ),
-      child: GlassInteractionSilence(
-        child: Directionality(
+      child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
         backgroundColor: const Color(0xFF0D0D0D),
@@ -160,12 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     left: -2,
                     right: -2,
                     bottom: 0,
-                    child: GlassContainer.card(
-              useOwnLayer: true,
-              quality: GlassQuality.standard,
-                      settings: const LiquidGlassSettings(
-                        thickness: 14,
-                        glassColor: Color(0x32262634),
+                    child: _StaticGlassCard(
                         lightIntensity: 1.85,
                         ambientStrength: 0.72,
                         saturation: 1.25,
@@ -176,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         right: 16,
                         bottom: 12,
                       ),
-                      shape: const LiquidRoundedSuperellipse(borderRadius: 24),
+                      radius: 24,
                       child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -269,12 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     left: -2,
                     right: -2,
                     bottom: -26,
-                    child: GlassContainer.card(
-              useOwnLayer: true,
-              quality: GlassQuality.standard,
-                      settings: const LiquidGlassSettings(
-                        thickness: 14,
-                        glassColor: Color(0x32262634),
+                    child: _StaticGlassCard(
                         lightIntensity: 1.85,
                         ambientStrength: 0.72,
                         saturation: 1.25,
@@ -285,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         right: 12,
                         bottom: MediaQuery.of(context).padding.bottom + 36,
                       ),
-                      shape: const LiquidRoundedSuperellipse(borderRadius: 24),
+                      radius: 24,
                       child: Row(
                 children: [
                   _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
@@ -304,8 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-      ),
-    ),
+            ),
     ),
     );
   }
@@ -337,9 +325,8 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 2),
               Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? Colors.white : const Color(0xFF8E8E93))),
             ],
-          ),
-        ),
-      ),
+                ),
+    ),
     );
   }
 
@@ -379,18 +366,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            GlassContainer.card(
-              useOwnLayer: true,
-              quality: GlassQuality.standard,
-              settings: const LiquidGlassSettings(
-                thickness: 14,
-                glassColor: Color(0x32262634),
+            _StaticGlassCard(
                 lightIntensity: 1.85,
                 ambientStrength: 0.72,
                 saturation: 1.25,
               ),
               padding: const EdgeInsets.all(16),
-              shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+              radius: 22,
               child: Column(
             children: [
               Row(
@@ -483,11 +465,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            AdaptiveLiquidGlassLayer(
-              quality: GlassQuality.standard,
-              settings: const LiquidGlassSettings(
-                thickness: 14,
-                glassColor: Color(0x32262634),
+            _StaticGlassLayer(
                 lightIntensity: 1.85,
                 ambientStrength: 0.72,
                 saturation: 1.25,
@@ -538,11 +516,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        AdaptiveLiquidGlassLayer(
-              quality: GlassQuality.standard,
-              settings: const LiquidGlassSettings(
-            thickness: 14,
-            glassColor: Color(0x32262634),
+        _StaticGlassLayer(
             lightIntensity: 1.85,
             ambientStrength: 0.72,
             saturation: 1.25,
@@ -576,9 +550,9 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: unlocked ? () => _startTrack(cfg) : null,
       child: Opacity(
         opacity: unlocked ? 1.0 : 0.45,
-        child: GlassContainer.card(
+        child: _StaticGlassCard(
           padding: const EdgeInsets.all(9),
-          shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+          radius: 16,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -658,9 +632,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ],
-          ),
-        ),
-      ),
+                ),
+    ),
     );
   }
 
@@ -686,18 +659,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            GlassContainer.card(
-              useOwnLayer: true,
-              quality: GlassQuality.standard,
-              settings: const LiquidGlassSettings(
-                thickness: 14,
-                glassColor: Color(0x32262634),
+            _StaticGlassCard(
                 lightIntensity: 1.85,
                 ambientStrength: 0.72,
                 saturation: 1.25,
               ),
               padding: const EdgeInsets.all(14),
-              shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+              radius: 20,
               child: Row(
                 children: [
                   Container(
@@ -755,11 +723,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            AdaptiveLiquidGlassLayer(
-              quality: GlassQuality.standard,
-              settings: const LiquidGlassSettings(
-                thickness: 14,
-                glassColor: Color(0x32262634),
+            _StaticGlassLayer(
                 lightIntensity: 1.85,
                 ambientStrength: 0.72,
                 saturation: 1.25,
@@ -782,9 +746,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         : null,
                     child: Opacity(
                       opacity: unlocked ? 1.0 : 0.45,
-                      child: GlassContainer.card(
+                      child: _StaticGlassCard(
                         padding: const EdgeInsets.all(10),
-                        shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+                        radius: 18,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -805,11 +769,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                              ),
+    ),
+    );
+  },
               ),
             ),
           ],
@@ -817,11 +780,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 16),
         const Text('افکت دود و رد دریفت', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
         const SizedBox(height: 8),
-        AdaptiveLiquidGlassLayer(
-              quality: GlassQuality.standard,
-              settings: const LiquidGlassSettings(
-            thickness: 14,
-            glassColor: Color(0x32262634),
+        _StaticGlassLayer(
             lightIntensity: 1.85,
             ambientStrength: 0.72,
             saturation: 1.25,
@@ -839,9 +798,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   setState(() => _selectedTrailId = tr.id);
                   _savePrefs();
                 },
-                child: GlassContainer.card(
+                child: _StaticGlassCard(
                   padding: const EdgeInsets.all(8),
-                  shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+                  radius: 16,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -884,18 +843,13 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           children: [
             Expanded(
-              child: GlassContainer.card(
-              useOwnLayer: true,
-              quality: GlassQuality.standard,
-                settings: const LiquidGlassSettings(
-                  thickness: 14,
-                  glassColor: Color(0x32262634),
+              child: _StaticGlassCard(
                   lightIntensity: 1.85,
                   ambientStrength: 0.72,
                   saturation: 1.25,
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+                radius: 16,
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _lbTrackId,
@@ -911,18 +865,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            GlassContainer.card(
-              useOwnLayer: true,
-              quality: GlassQuality.standard,
-              settings: const LiquidGlassSettings(
-                thickness: 14,
-                glassColor: Color(0x32262634),
+            _StaticGlassCard(
                 lightIntensity: 1.85,
                 ambientStrength: 0.72,
                 saturation: 1.25,
               ),
               padding: EdgeInsets.zero,
-              shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+              radius: 16,
               child: IconButton(
                 onPressed: () => _loadLeaderboard(_lbTrackId),
                 icon: const Icon(Icons.refresh_rounded, color: Color(0xFFA78BFA)),
@@ -934,18 +883,13 @@ class _HomeScreenState extends State<HomeScreen> {
         if (_lbLoading)
           const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFF7C3AED))))
         else if (_lbEntries.isEmpty)
-          GlassContainer.card(
-              useOwnLayer: true,
-              quality: GlassQuality.standard,
-            settings: const LiquidGlassSettings(
-              thickness: 14,
-              glassColor: Color(0x32262634),
+          _StaticGlassCard(
               lightIntensity: 1.85,
               ambientStrength: 0.72,
               saturation: 1.25,
             ),
             padding: const EdgeInsets.all(24),
-            shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+            radius: 20,
             child: const Center(child: Text('هنوز رکوردی ثبت نشده — اولین نفر باشید!', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700))),
           )
         else
@@ -975,11 +919,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              AdaptiveLiquidGlassLayer(
-              quality: GlassQuality.standard,
-              settings: const LiquidGlassSettings(
-                  thickness: 14,
-                  glassColor: Color(0x32262634),
+              _StaticGlassLayer(
                   lightIntensity: 1.85,
                   ambientStrength: 0.72,
                   saturation: 1.25,
@@ -991,10 +931,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     final rankColor = i == 0
                         ? const Color(0xFFFBBF24)
                         : (i == 1 ? const Color(0xFFE2E8F0) : (i == 2 ? const Color(0xFFFB923C) : const Color(0xFF8E8E93)));
-                    return GlassContainer.card(
+                    return _StaticGlassCard(
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+                      radius: 16,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -1047,4 +987,46 @@ class _SingleCarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SingleCarPainter oldDelegate) => oldDelegate.skin.id != skin.id;
+}
+
+class _StaticGlassLayer extends StatelessWidget {
+  final Widget child;
+  const _StaticGlassLayer({required this.child});
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+class _StaticGlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
+  final double radius;
+  const _StaticGlassCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.margin,
+    this.radius = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: margin,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              color: const Color(0x99181822),
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(color: const Color(0x38FFFFFF), width: 1.1),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
 }
