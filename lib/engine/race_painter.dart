@@ -285,6 +285,26 @@ void drawOpenWheelCar(
 }
 
 class RacePainter extends CustomPainter {
+  static final Expando<Path> _redCurbCache = Expando<Path>('redCurbPath');
+
+  static Path _getRedCurbPath(BuiltTrack track, Path centerline) {
+    final cached = _redCurbCache[track];
+    if (cached != null) return cached;
+    final out = Path();
+    const dashLen = 22.0;
+    const gapLen = 22.0;
+    for (final metric in centerline.computeMetrics()) {
+      double d = 0.0;
+      while (d < metric.length) {
+        final end = (d + dashLen).clamp(0.0, metric.length);
+        out.addPath(metric.extractPath(d, end), Offset.zero);
+        d += dashLen + gapLen;
+      }
+    }
+    _redCurbCache[track] = out;
+    return out;
+  }
+
   final BuiltTrack track;
   final double carX, carY, carAngle, carSpeed, wheelAngle;
   final double camX, camY, camShake;
@@ -339,16 +359,16 @@ class RacePainter extends CustomPainter {
     }
     path.close();
 
-    final shoulderCol = env == 'dirt' ? const Color(0xFF8C5E35) : (env == 'track' ? const Color(0xFFE11D48) : const Color(0xFF334155));
+    final shoulderCol = env == 'dirt' ? const Color(0xFF4A321F) : const Color(0xFF151824);
     final roadCol = env == 'dirt' ? const Color(0xFF634227) : (env == 'track' ? const Color(0xFF1E2432) : const Color(0xFF252B3B));
 
-    // Barrier shadow + curbs
+    // Barrier shadow + dark rim
     canvas.drawPath(
       path,
       Paint()
         ..color = Colors.black.withValues(alpha: 0.50)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth + 72
+        ..strokeWidth = track.config.roadWidth + 38
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
@@ -357,10 +377,34 @@ class RacePainter extends CustomPainter {
       Paint()
         ..color = shoulderCol
         ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth + 52
+        ..strokeWidth = track.config.roadWidth + 24
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
+
+    // Smooth Red & White Racing Curbs (stroked from centerline so sharp bends stay rounded)
+    final curbW = track.config.roadWidth + 15;
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = env == 'dirt' ? const Color(0xFFFEF3C7) : const Color(0xFFF8FAFC)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = curbW
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    final redCurbPath = _getRedCurbPath(track, path);
+    canvas.drawPath(
+      redCurbPath,
+      Paint()
+        ..color = env == 'dirt' ? const Color(0xFFD97706) : const Color(0xFFDC2626)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = curbW
+        ..strokeCap = StrokeCap.butt
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Asphalt / Dirt Road Surface on top of curbs
     canvas.drawPath(
       path,
       Paint()
@@ -370,32 +414,6 @@ class RacePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-
-    // Alternating Red & White Racing Curbs along both road edges (seamless)
-    final halfW = track.config.roadWidth / 2 + 4;
-    final curbRed = Paint()
-      ..color = env == 'dirt' ? const Color(0xFFD97706) : const Color(0xFFDC2626)
-      ..strokeWidth = 8.5
-      ..strokeCap = StrokeCap.round;
-    final curbWhite = Paint()
-      ..color = env == 'dirt' ? const Color(0xFFFEF3C7) : const Color(0xFFF8FAFC)
-      ..strokeWidth = 8.5
-      ..strokeCap = StrokeCap.butt;
-    for (int i = 0; i < pts.length; i++) {
-      final p0 = pts[i];
-      final p1 = pts[(i + 1) % pts.length];
-      final cp = (i ~/ 2) % 2 == 0 ? curbRed : curbWhite;
-      canvas.drawLine(
-        Offset(p0.x + p0.nx * halfW, p0.y + p0.ny * halfW),
-        Offset(p1.x + p1.nx * halfW, p1.y + p1.ny * halfW),
-        cp,
-      );
-      canvas.drawLine(
-        Offset(p0.x - p0.nx * halfW, p0.y - p0.ny * halfW),
-        Offset(p1.x - p1.nx * halfW, p1.y - p1.ny * halfW),
-        cp,
-      );
-    }
 
     // Subtle Dashed Center Line
     final dashPaint = Paint()
@@ -434,8 +452,8 @@ class RacePainter extends CustomPainter {
       canvas.drawLine(Offset(sm.x1, sm.y1), Offset(sm.x2, sm.y2), skidPaint);
     }
 
-    // Trackside Lamp Glows, Purple Mini Racer Billboards & Tire Stacks
-    final tireOffset = track.config.roadWidth / 2 + 34;
+    // Trackside Lamp Glows & Tire Stacks
+    final tireOffset = track.config.roadWidth / 2 + 24;
     for (int i = 0; i < pts.length; i += 24) {
       final p = pts[i];
       final side = (i ~/ 24) % 2 == 0 ? 1.0 : -1.0;
@@ -451,32 +469,6 @@ class RacePainter extends CustomPainter {
           ).createShader(Rect.fromCircle(center: Offset(lx, ly), radius: 62)),
       );
       canvas.drawCircle(Offset(lx, ly), 4.5, Paint()..color = const Color(0xFFFDE047));
-
-      // Purple "Mini Racer" trackside billboard beside every other lamp
-      if (i % 48 == 0) {
-        canvas.save();
-        canvas.translate(lx + p.nx * 14 * side, ly + p.ny * 14 * side);
-        canvas.rotate(atan2(p.ty, p.tx));
-        final bRect = RRect.fromRectAndRadius(const Rect.fromLTWH(-26, -7, 52, 14), const Radius.circular(3));
-        canvas.drawRRect(bRect.shift(const Offset(2, 3)), Paint()..color = Colors.black.withValues(alpha: 0.45));
-        canvas.drawRRect(bRect, Paint()..color = const Color(0xFF4C1D95));
-        canvas.drawRRect(
-          bRect,
-          Paint()
-            ..color = const Color(0xFFA78BFA)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.0,
-        );
-        final btp = TextPainter(
-          text: const TextSpan(
-            text: 'Mini Racer',
-            style: TextStyle(color: Colors.white, fontSize: 7.5, fontWeight: FontWeight.w900),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        btp.paint(canvas, Offset(-btp.width / 2, -btp.height / 2));
-        canvas.restore();
-      }
 
       // 3-tire stack near curve
       for (int t = -1; t <= 1; t++) {
