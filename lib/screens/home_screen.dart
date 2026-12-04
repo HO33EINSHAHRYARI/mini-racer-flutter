@@ -795,11 +795,25 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ),
             ),
-            _StaticGlassCard(
-              
-              
-              padding: const EdgeInsets.all(16),
-              radius: 22,
+            AnimatedBuilder(
+              animation: _bgCtrl,
+              builder: (_, child) => ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: CustomPaint(
+                    foregroundPainter: _GamingFramePainter(_bgCtrl.value),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xAA161620),
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
               child: Column(
             children: [
               Row(
@@ -819,8 +833,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('چالش روزانه', style: TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w800, fontSize: 12)),
-                        const SizedBox(height: 2),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0x33FBBF24), Color(0x1AF59E0B)]),
+                            borderRadius: BorderRadius.circular(7),
+                            border: Border.all(color: const Color(0x77FBBF24), width: 1),
+                          ),
+                          child: const Text('🏁 چالش روزانه', style: TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w900, fontSize: 10.5)),
+                        ),
+                        const SizedBox(height: 4),
                         Text(todayCfg.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
                         const SizedBox(height: 6),
                         Container(
@@ -1701,6 +1723,70 @@ class _RacingBgPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RacingBgPainter oldDelegate) => oldDelegate.phase != phase;
+}
+
+class _GamingFramePainter extends CustomPainter {
+  final double phase;
+  _GamingFramePainter(this.phase);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect.deflate(1.0), const Radius.circular(22));
+
+    // Subtle checkered flag watermark in top-left corner
+    const sq = 7.0;
+    for (int r = 0; r < 3; r++) {
+      for (int c = 0; c < 4; c++) {
+        if ((r + c) % 2 == 0) {
+          canvas.drawRect(
+            Rect.fromLTWH(10 + c * sq, 8 + r * sq, sq, sq),
+            Paint()..color = Colors.white.withValues(alpha: 0.045 * (1 - c * 0.2)),
+          );
+        }
+      }
+    }
+
+    // Animated neon gradient border
+    final grad = SweepGradient(
+      colors: const [
+        Color(0xFF7C3AED),
+        Color(0xFF06B6D4),
+        Color(0xFFFBBF24),
+        Color(0xFF7C3AED),
+      ],
+      transform: GradientRotation(phase * pi * 2),
+    ).createShader(rect);
+
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..shader = grad
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0,
+    );
+
+    // 4 Crisp HUD Corner Brackets
+    final bracketPaint = Paint()
+      ..color = const Color(0xFF22D3EE)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+
+    const len = 14.0;
+    const m = 4.5;
+    // Top-left
+    canvas.drawPath(Path()..moveTo(m, m + len)..lineTo(m, m)..lineTo(m + len, m), bracketPaint);
+    // Top-right
+    canvas.drawPath(Path()..moveTo(size.width - m - len, m)..lineTo(size.width - m, m)..lineTo(size.width - m, m + len), bracketPaint);
+    // Bottom-left
+    canvas.drawPath(Path()..moveTo(m, size.height - m - len)..lineTo(m, size.height - m)..lineTo(m + len, size.height - m), bracketPaint);
+    // Bottom-right
+    canvas.drawPath(Path()..moveTo(size.width - m - len, size.height - m)..lineTo(size.width - m, size.height - m)..lineTo(size.width - m, size.height - m - len), bracketPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GamingFramePainter oldDelegate) => oldDelegate.phase != phase;
 }
 
 class _StaticGlassLayer extends StatelessWidget {
