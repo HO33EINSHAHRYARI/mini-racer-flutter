@@ -2409,7 +2409,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: kCarSkins.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.15),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.08),
           itemBuilder: (_, i) {
             final sk = kCarSkins[i];
             final unlocked = meds >= sk.reqMedals;
@@ -2452,16 +2452,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(
-                          width: 126,
-                          height: 74,
-                          child: ClipRect(
-                            child: sk.isoAsset != null
-                                ? Transform.scale(
-                                    scale: sk.isoScale * 1.45,
-                                    child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
-                                  )
-                                : CustomPaint(painter: _SingleCarPainter(sk)),
+                        Expanded(
+                          child: Center(
+                            child: SizedBox(
+                              width: 120,
+                              child: ClipRect(
+                                child: sk.isoAsset != null
+                                    ? Transform.scale(
+                                        scale: sk.isoScale * 1.45,
+                                        child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                                      )
+                                    : CustomPaint(painter: _SingleCarPainter(sk)),
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 5),

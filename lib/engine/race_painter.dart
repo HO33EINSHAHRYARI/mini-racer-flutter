@@ -534,51 +534,28 @@ class RacePainter extends CustomPainter {
       }
     }
 
-    // 3D Extruded Scenery Props
+    // 3D Cozy Nature Scenery Props (replaces old rectangles & flat circles)
     for (final pr in track.props) {
-      if (pr.kind == 'tree') {
-        const dirtPool = ['boulder', 'autumn', 'dead', 'rock', 'stump'];
-        const greenPool = ['oak', 'pine', 'bush', 'rock', 'oak'];
-        final pool = env == 'dirt' ? dirtPool : greenPool;
-        final key = pool[(pr.x.round() * 31 + pr.y.round() * 17).abs() % pool.length];
-        final nImg = natureSpriteCache[key];
-        if (nImg != null) {
-          final sz = pr.w * 2.15;
-          final src = Rect.fromLTWH(0, 0, nImg.width.toDouble(), nImg.height.toDouble());
-          final dst = Rect.fromCenter(center: Offset(pr.x, pr.y - sz * 0.08), width: sz, height: sz);
-          canvas.drawImageRect(nImg, src, dst, Paint()..filterQuality = FilterQuality.medium);
-        } else {
-          final r = pr.w * 0.44;
-          canvas.drawCircle(Offset(pr.x + 5, pr.y + 6), r, Paint()..color = Colors.black.withValues(alpha: 0.36));
-          if (env == 'dirt') {
-            canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF57534E));
-            canvas.drawCircle(Offset(pr.x - r * 0.14, pr.y - r * 0.14), r * 0.70, Paint()..color = const Color(0xFF78716C));
-          } else {
-            canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF14532D));
-            canvas.drawCircle(Offset(pr.x - r * 0.12, pr.y - r * 0.14), r * 0.74, Paint()..color = const Color(0xFF166534));
-            canvas.drawCircle(Offset(pr.x - r * 0.20, pr.y - r * 0.20), r * 0.42, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.55));
-          }
-        }
+      const dirtPool = ['boulder', 'autumn', 'dead', 'rock', 'stump'];
+      const greenPool = ['oak', 'pine', 'bush', 'rock', 'oak'];
+      final pool = env == 'dirt' ? dirtPool : greenPool;
+      final key = pool[(pr.x.round() * 31 + pr.y.round() * 17).abs() % pool.length];
+      final nImg = natureSpriteCache[key];
+      if (nImg != null) {
+        final sz = (pr.w * 2.15).clamp(96.0, 176.0);
+        final src = Rect.fromLTWH(0, 0, nImg.width.toDouble(), nImg.height.toDouble());
+        final dst = Rect.fromCenter(center: Offset(pr.x, pr.y - sz * 0.08), width: sz, height: sz);
+        canvas.drawImageRect(nImg, src, dst, Paint()..filterQuality = FilterQuality.medium);
       } else {
-        final dxCam = (pr.x - camX) * 0.04;
-        final dyCam = (pr.y - camY) * 0.04;
-        canvas.drawRect(
-          Rect.fromLTWH(pr.x - pr.w / 2 + 5, pr.y - pr.h / 2 + 6, pr.w, pr.h),
-          Paint()..color = Colors.black.withOpacity(0.40),
-        );
-        canvas.drawRect(
-          Rect.fromLTWH(pr.x - pr.w / 2, pr.y - pr.h / 2, pr.w, pr.h),
-          Paint()..color = env == 'street' ? const Color(0xFF0F172A) : (env == 'dirt' ? const Color(0xFF44403C) : const Color(0xFF1E293B)),
-        );
-        canvas.drawRect(
-          Rect.fromLTWH(pr.x + dxCam - pr.w / 2, pr.y + dyCam - pr.h / 2, pr.w, pr.h),
-          Paint()..color = env == 'street' ? (pr.shade == 0 ? const Color(0xFF1E293B) : const Color(0xFF263248)) : (env == 'dirt' ? const Color(0xFF57534E) : const Color(0xFF334155)),
-        );
-        if (env == 'street' && pr.litSeed % 2 == 0) {
-          canvas.drawRect(
-            Rect.fromLTWH(pr.x + dxCam - pr.w / 2 + 6, pr.y + dyCam - pr.h / 2 + 6, 6, 4),
-            Paint()..color = pr.litSeed % 4 == 0 ? const Color(0x8C38BDF8) : const Color(0x8CFBBF24),
-          );
+        final r = pr.w * 0.44;
+        canvas.drawCircle(Offset(pr.x + 5, pr.y + 6), r, Paint()..color = Colors.black.withValues(alpha: 0.36));
+        if (env == 'dirt') {
+          canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF57534E));
+          canvas.drawCircle(Offset(pr.x - r * 0.14, pr.y - r * 0.14), r * 0.70, Paint()..color = const Color(0xFF78716C));
+        } else {
+          canvas.drawCircle(Offset(pr.x, pr.y), r, Paint()..color = const Color(0xFF14532D));
+          canvas.drawCircle(Offset(pr.x - r * 0.12, pr.y - r * 0.14), r * 0.74, Paint()..color = const Color(0xFF166534));
+          canvas.drawCircle(Offset(pr.x - r * 0.20, pr.y - r * 0.20), r * 0.42, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.55));
         }
       }
     }
