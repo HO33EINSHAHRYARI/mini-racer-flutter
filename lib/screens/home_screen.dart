@@ -20,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _playerName = 'راننده_${100 + Random().nextInt(899)}';
   String _selectedCarId = 'crimson';
   String _selectedTrailId = 'smoke';
+  String _selectedAvatarId = 'helmet';
   final Map<String, int> _bestTimes = {};
   final Map<String, int> _medals = {};
   final Map<String, int> _trackBestRanks = {};
@@ -52,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _playerName = prefs.getString('mr_name') ?? _playerName;
         _selectedCarId = prefs.getString('mr_car') ?? 'crimson';
         _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
+        _selectedAvatarId = prefs.getString('mr_avatar') ?? 'helmet';
         _bestRank = prefs.getInt('mr_best_rank');
         _nameCtrl.text = _playerName;
         for (final st in kCampaignStages) {
@@ -79,6 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await prefs.setString('mr_name', _playerName);
       await prefs.setString('mr_car', _selectedCarId);
       await prefs.setString('mr_trail', _selectedTrailId);
+      await prefs.setString('mr_avatar', _selectedAvatarId);
       if (_bestRank != null) {
         await prefs.setInt('mr_best_rank', _bestRank!);
       }
@@ -96,6 +99,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int get _totalMedals => _medals.values.fold(0, (a, b) => a + b);
 
+  DriverAvatar _avatarFor(String player) {
+    if (player == _playerName) {
+      return kDriverAvatars.firstWhere((a) => a.id == _selectedAvatarId, orElse: () => kDriverAvatars.first);
+    }
+    return kDriverAvatars[hashString(player) % kDriverAvatars.length];
+  }
+
+  Widget _avatarCircle(DriverAvatar av, double size, {Color? borderColor}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [av.c1, av.c2]),
+        border: Border.all(color: borderColor ?? const Color(0x66FFFFFF), width: 1.2),
+        boxShadow: [BoxShadow(color: av.c1.withValues(alpha: 0.4), blurRadius: 8)],
+      ),
+      child: Icon(av.icon, size: size * 0.56, color: Colors.white),
+    );
+  }
+
   void _openProfileSheet() {
     _nameCtrl.text = _playerName;
     final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
@@ -103,51 +127,76 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
-            decoration: const BoxDecoration(
-              color: Color(0xFF141418),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-              border: Border(top: BorderSide(color: Color(0x44FFFFFF), width: 1)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(color: const Color(0xFF3F3F46), borderRadius: BorderRadius.circular(99)),
-                  ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final curAv = _avatarFor(_playerName);
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF141418),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                  border: Border(top: BorderSide(color: Color(0x44FFFFFF), width: 1)),
                 ),
-                Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
-                        border: Border.all(color: const Color(0x88A78BFA), width: 1.5),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 14),
+                        decoration: BoxDecoration(color: const Color(0xFF3F3F46), borderRadius: BorderRadius.circular(99)),
                       ),
-                      child: const Icon(Icons.person_rounded, color: Colors.white, size: 24),
                     ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
                       children: [
-                        const Text('پروفایل راننده', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-                        Text('ماشین فعلی: ${curCar.name}', style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                        _avatarCircle(curAv, 46, borderColor: const Color(0xAAA78BFA)),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('پروفایل راننده', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
+                            Text('ماشین فعلی: ${curCar.name}', style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
+                    const SizedBox(height: 14),
+                    const Text('آواتار پروفایل', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 44,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: kDriverAvatars.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (_, i) {
+                          final av = kDriverAvatars[i];
+                          final sel = av.id == _selectedAvatarId;
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() => _selectedAvatarId = av.id);
+                              setSheetState(() {});
+                              _savePrefs();
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: sel ? Colors.white : Colors.transparent, width: 2),
+                              ),
+                              child: _avatarCircle(av, 36),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                 const SizedBox(height: 16),
                 const Text('نام راننده در جدول رکوردها', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
@@ -257,6 +306,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
+          );
+        },
       ),
     );
   }
@@ -485,15 +536,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
-                                width: 22,
-                                height: 22,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)]),
-                                ),
-                                child: const Icon(Icons.person_rounded, size: 14, color: Colors.white),
-                              ),
+                              _avatarCircle(_avatarFor(_playerName), 22),
                               const SizedBox(width: 6),
                               ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 78),
@@ -1248,7 +1291,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   child: Text('#${i + 1}', style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93), fontWeight: FontWeight.w900, fontSize: 12)),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 8),
+                                _avatarCircle(_avatarFor(r.player), 24),
+                                const SizedBox(width: 8),
                                 Text(r.player, style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                               ],
                             ),
@@ -1277,7 +1322,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
   Widget _podiumCard(LeaderboardEntry e, int rank, Color color, String badge, double height) {
     final isMe = e.player == _playerName;
-    final car = kCarSkins.firstWhere((c) => c.id == e.car, orElse: () => kCarSkins.first);
+    final av = _avatarFor(e.player);
     return _StaticGlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       radius: 18,
@@ -1294,15 +1339,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text('#$rank', style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: rank == 1 ? 14 : 12)),
               ],
             ),
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: car.color,
-                border: Border.all(color: Colors.white70, width: 1),
-              ),
-            ),
+            _avatarCircle(av, rank == 1 ? 32 : 26, borderColor: color.withValues(alpha: 0.7)),
             Text(
               e.player,
               maxLines: 1,

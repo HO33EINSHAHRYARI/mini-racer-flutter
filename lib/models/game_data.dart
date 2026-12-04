@@ -1,5 +1,30 @@
 import 'package:flutter/material.dart';
 
+class DriverAvatar {
+  final String id;
+  final IconData icon;
+  final Color c1;
+  final Color c2;
+
+  const DriverAvatar({
+    required this.id,
+    required this.icon,
+    required this.c1,
+    required this.c2,
+  });
+}
+
+const List<DriverAvatar> kDriverAvatars = [
+  DriverAvatar(id: 'helmet', icon: Icons.sports_motorsports_rounded, c1: Color(0xFF7C3AED), c2: Color(0xFF4C1D95)),
+  DriverAvatar(id: 'bolt', icon: Icons.bolt_rounded, c1: Color(0xFF06B6D4), c2: Color(0xFF0E7490)),
+  DriverAvatar(id: 'fire', icon: Icons.local_fire_department_rounded, c1: Color(0xFFEF4444), c2: Color(0xFF991B1B)),
+  DriverAvatar(id: 'crown', icon: Icons.workspace_premium_rounded, c1: Color(0xFFF59E0B), c2: Color(0xFFB45309)),
+  DriverAvatar(id: 'rocket', icon: Icons.rocket_launch_rounded, c1: Color(0xFFEC4899), c2: Color(0xFF9D174D)),
+  DriverAvatar(id: 'shield', icon: Icons.shield_rounded, c1: Color(0xFF10B981), c2: Color(0xFF065F46)),
+  DriverAvatar(id: 'star', icon: Icons.auto_awesome_rounded, c1: Color(0xFF3B82F6), c2: Color(0xFF1E40AF)),
+  DriverAvatar(id: 'flash', icon: Icons.speed_rounded, c1: Color(0xFF8B5CF6), c2: Color(0xFF3730A3)),
+];
+
 class CarSkin {
   final String id;
   final String name;
