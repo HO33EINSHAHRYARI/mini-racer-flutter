@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   String _selectedTrailId = 'smoke';
   String _selectedAvatarId = 'helmet';
   String? _avatarImagePath;
+  String? _avatarPhotoB64;
   String? _authToken;
   String? _authEmail;
   final Set<String> _myAliases = {};
@@ -73,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
         _selectedAvatarId = prefs.getString('mr_avatar') ?? 'helmet';
         _avatarImagePath = prefs.getString('mr_avatar_path');
+        _avatarPhotoB64 = prefs.getString('mr_avatar_photo');
         _authToken = prefs.getString('mr_token');
         _authEmail = prefs.getString('mr_email');
         _myAliases.addAll(prefs.getStringList('mr_aliases') ?? const []);
@@ -116,6 +119,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       } else {
         await prefs.remove('mr_avatar_path');
       }
+      if (_avatarPhotoB64 != null && _avatarPhotoB64!.isNotEmpty) {
+        await prefs.setString('mr_avatar_photo', _avatarPhotoB64!);
+      } else {
+        await prefs.remove('mr_avatar_photo');
+      }
       if (_authToken != null && _authToken!.isNotEmpty) {
         await prefs.setString('mr_token', _authToken!);
       } else {
@@ -145,6 +153,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           token: _authToken!,
           username: _playerName,
           avatarId: _selectedAvatarId,
+          avatarPhoto: _avatarPhotoB64,
           selectedCar: _selectedCarId,
           selectedTrail: _selectedTrailId,
           medals: _medals,
@@ -158,27 +167,40 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   bool _isMe(String player) => player == _playerName || _myAliases.contains(player);
 
-  DriverAvatar _avatarFor(String player) {
+  DriverAvatar _avatarFor(String player, [String? avatarId]) {
     if (_isMe(player)) {
       return kDriverAvatars.firstWhere((a) => a.id == _selectedAvatarId, orElse: () => kDriverAvatars.first);
+    }
+    if (avatarId != null && avatarId.isNotEmpty) {
+      return kDriverAvatars.firstWhere((a) => a.id == avatarId, orElse: () => kDriverAvatars[hashString(player) % kDriverAvatars.length]);
     }
     return kDriverAvatars[hashString(player) % kDriverAvatars.length];
   }
 
-  Widget _avatarCircle(DriverAvatar av, double size, {Color? borderColor, bool allowCustomPhoto = false}) {
-    final hasPhoto = allowCustomPhoto && _avatarImagePath != null && File(_avatarImagePath!).existsSync();
+  Widget _avatarCircle(DriverAvatar av, double size, {Color? borderColor, bool allowCustomPhoto = false, String? photoBase64}) {
+    final b64 = (photoBase64 != null && photoBase64.isNotEmpty)
+        ? photoBase64
+        : (allowCustomPhoto ? _avatarPhotoB64 : null);
+    final hasFilePhoto = allowCustomPhoto && _avatarImagePath != null && File(_avatarImagePath!).existsSync();
+    final hasPhoto = (b64 != null && b64.isNotEmpty) || hasFilePhoto;
+    Widget? imgChild;
+    if (b64 != null && b64.isNotEmpty) {
+      try {
+        imgChild = ClipOval(child: Image.memory(base64Decode(b64), fit: BoxFit.cover, width: size, height: size, gaplessPlayback: true));
+      } catch (_) {}
+    } else if (hasFilePhoto) {
+      imgChild = ClipOval(child: Image.file(File(_avatarImagePath!), fit: BoxFit.cover, width: size, height: size));
+    }
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: hasPhoto ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [av.c1, av.c2]),
+        gradient: (hasPhoto && imgChild != null) ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [av.c1, av.c2]),
         border: Border.all(color: borderColor ?? const Color(0x66FFFFFF), width: 1.2),
         boxShadow: [BoxShadow(color: av.c1.withValues(alpha: 0.4), blurRadius: 8)],
       ),
-      child: hasPhoto
-          ? ClipOval(child: Image.file(File(_avatarImagePath!), fit: BoxFit.cover, width: size, height: size))
-          : Icon(av.icon, size: size * 0.56, color: Colors.white),
+      child: imgChild ?? Icon(av.icon, size: size * 0.56, color: Colors.white),
     );
   }
 
@@ -245,6 +267,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 _authEmail = u.email;
                 _playerName = u.username;
                 _selectedAvatarId = u.avatarId;
+                _avatarPhotoB64 = u.avatarPhoto;
                 _selectedCarId = u.selectedCar;
                 _selectedTrailId = u.selectedTrail;
                 _medals.addAll(u.medals);
@@ -535,12 +558,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 try {
                                   final picked = await ImagePicker().pickImage(
                                     source: ImageSource.gallery,
-                                    maxWidth: 256,
-                                    maxHeight: 256,
-                                    imageQuality: 85,
+                                    maxWidth: 160,
+                                    maxHeight: 160,
+                                    imageQuality: 72,
                                   );
                                   if (picked != null && mounted) {
-                                    setState(() => _avatarImagePath = picked.path);
+                                    final bytes = await File(picked.path).readAsBytes();
+                                    setState(() {
+                                      _avatarImagePath = picked.path;
+                                      _avatarPhotoB64 = base64Encode(bytes);
+                                    });
                                     setSheetState(() {});
                                     _savePrefs();
                                   }
@@ -574,6 +601,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               setState(() {
                                 _selectedAvatarId = av.id;
                                 _avatarImagePath = null;
+                                _avatarPhotoB64 = null;
                               });
                               setSheetState(() {});
                               _savePrefs();
@@ -1579,7 +1607,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _heroRecordHolderPill(String timeStr, LeaderboardEntry? entry) {
     final holderName = entry?.player ?? 'رکورددار امروز';
-    final holderAv = entry != null ? _avatarFor(entry.player) : kDriverAvatars.first;
+    final holderAv = entry != null ? _avatarFor(entry.player, entry.avatarId) : kDriverAvatars.first;
     const accent = Color(0xFFFBBF24);
     return Container(
       decoration: BoxDecoration(
@@ -1605,7 +1633,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _avatarCircle(holderAv, 24, borderColor: accent),
+            _avatarCircle(holderAv, 24, borderColor: accent, allowCustomPhoto: entry != null && _isMe(entry.player), photoBase64: entry?.avatarPhoto),
             const SizedBox(width: 7),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2540,7 +2568,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   child: Text('#${i + 1}', style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93), fontWeight: FontWeight.w900, fontSize: 12)),
                                 ),
                                 const SizedBox(width: 8),
-                                _avatarCircle(_avatarFor(r.player), 32, allowCustomPhoto: isMe),
+                                _avatarCircle(_avatarFor(r.player, r.avatarId), 32, allowCustomPhoto: isMe, photoBase64: r.avatarPhoto),
                                 const SizedBox(width: 8),
                                 Text(isMe ? _playerName : r.player, style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                               ],
@@ -2666,7 +2694,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _podiumCard(LeaderboardEntry e, int rank, Color color, String badge, double height) {
     final isMe = _isMe(e.player);
-    final av = _avatarFor(e.player);
+    final av = _avatarFor(e.player, e.avatarId);
     return _StaticGlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       radius: 18,
@@ -2683,7 +2711,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Text('#$rank', style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: rank == 1 ? 14 : 12)),
               ],
             ),
-            _avatarCircle(av, rank == 1 ? 42 : 34, borderColor: color.withValues(alpha: 0.7), allowCustomPhoto: isMe),
+            _avatarCircle(av, rank == 1 ? 42 : 34, borderColor: color.withValues(alpha: 0.7), allowCustomPhoto: isMe, photoBase64: e.avatarPhoto),
             Text(
               isMe ? _playerName : e.player,
               maxLines: 1,

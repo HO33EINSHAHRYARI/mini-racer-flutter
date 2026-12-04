@@ -6,12 +6,14 @@ class LeaderboardEntry {
   final int timeMs;
   final String car;
   final String? avatarId;
+  final String? avatarPhoto;
 
   LeaderboardEntry({
     required this.player,
     required this.timeMs,
     required this.car,
     this.avatarId,
+    this.avatarPhoto,
   });
 
   factory LeaderboardEntry.fromJson(Map<String, dynamic> j) => LeaderboardEntry(
@@ -19,6 +21,7 @@ class LeaderboardEntry {
         timeMs: (j['time_ms'] as num?)?.toInt() ?? 0,
         car: (j['car'] ?? 'crimson').toString(),
         avatarId: j['avatar_id']?.toString(),
+        avatarPhoto: j['avatar_photo']?.toString(),
       );
 }
 
@@ -72,6 +75,7 @@ class AuthUser {
   final String email;
   final String username;
   final String avatarId;
+  final String? avatarPhoto;
   final String selectedCar;
   final String selectedTrail;
   final Map<String, int> medals;
@@ -82,6 +86,7 @@ class AuthUser {
     required this.email,
     required this.username,
     required this.avatarId,
+    this.avatarPhoto,
     required this.selectedCar,
     required this.selectedTrail,
     required this.medals,
@@ -96,6 +101,7 @@ class AuthUser {
       email: (j['email'] ?? '').toString(),
       username: (j['username'] ?? 'راننده').toString(),
       avatarId: (j['avatar_id'] ?? 'helmet').toString(),
+      avatarPhoto: j['avatar_photo']?.toString(),
       selectedCar: (j['selected_car'] ?? 'crimson').toString(),
       selectedTrail: (j['selected_trail'] ?? 'smoke').toString(),
       medals: {
@@ -171,6 +177,7 @@ class ApiService {
     required String token,
     required String username,
     required String avatarId,
+    String? avatarPhoto,
     required String selectedCar,
     required String selectedTrail,
     required Map<String, int> medals,
@@ -180,6 +187,7 @@ class ApiService {
       'token': token,
       'username': username,
       'avatar_id': avatarId,
+      'avatar_photo': avatarPhoto,
       'selected_car': selectedCar,
       'selected_trail': selectedTrail,
       'medals': medals,

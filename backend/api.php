@@ -67,6 +67,7 @@ function mr_user_payload(array $u): array {
         'email' => $u['email'] ?? '',
         'username' => $u['username'] ?? 'راننده',
         'avatar_id' => $u['avatar_id'] ?? 'helmet',
+        'avatar_photo' => $u['avatar_photo'] ?? null,
         'selected_car' => $u['selected_car'] ?? 'crimson',
         'selected_trail' => $u['selected_trail'] ?? 'smoke',
         'medals' => empty($medals) ? new stdClass() : $medals,
@@ -275,6 +276,10 @@ if ($action === 'update_profile') {
                 if (!empty($body['avatar_id'])) {
                     $u['avatar_id'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['avatar_id']) ?: 'helmet';
                 }
+                if (array_key_exists('avatar_photo', $body)) {
+                    $photo = $body['avatar_photo'];
+                    $u['avatar_photo'] = is_string($photo) && strlen($photo) <= 120000 ? $photo : null;
+                }
                 if (!empty($body['selected_car'])) {
                     $u['selected_car'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['selected_car']) ?: 'crimson';
                 }
@@ -310,14 +315,23 @@ if ($action === 'get_leaderboard') {
     $track = mr_clean_track((string)($_GET['track'] ?? ''));
     $file = $dataDir . '/lb_' . $track . '.json';
     $rows = mr_load_json($file);
+    $users = mr_load_json($usersFile);
+    $userByName = [];
+    foreach ($users as $u) {
+        $uname = mb_strtolower(trim((string)($u['username'] ?? '')));
+        if ($uname !== '') $userByName[$uname] = $u;
+    }
 
     $publicRows = [];
     foreach (array_slice($rows, 0, 50) as $r) {
+        $pKey = mb_strtolower(trim((string)($r['player'] ?? '')));
+        $uMatch = $userByName[$pKey] ?? null;
         $publicRows[] = [
             'player' => $r['player'] ?? 'راننده',
             'time_ms' => (int)($r['time_ms'] ?? 0),
             'car' => $r['car'] ?? 'crimson',
-            'avatar_id' => $r['avatar_id'] ?? null,
+            'avatar_id' => $r['avatar_id'] ?? ($uMatch['avatar_id'] ?? null),
+            'avatar_photo' => $uMatch['avatar_photo'] ?? null,
             'updated_at' => (int)($r['updated_at'] ?? 0),
         ];
     }
