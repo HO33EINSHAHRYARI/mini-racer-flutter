@@ -1524,28 +1524,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           setState(() => _tabIndex = idx);
           if (idx == 3) _loadLeaderboard(_lbTrackId);
         },
-        child: AnimatedScale(
-          scale: active ? 1.03 : 0.98,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutBack,
-          child: AnimatedContainer(
+        child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(15),
               color: active ? const Color(0xFF4C1D95) : const Color(0xFF0E0A18),
               boxShadow: active
                   ? const [
-                      BoxShadow(color: Color(0x88A855F7), blurRadius: 18, offset: Offset(0, 3)),
-                      BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
+                      BoxShadow(color: Color(0x77A855F7), blurRadius: 16, offset: Offset(0, 3)),
+                      BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 4)),
                     ]
                   : const [
                       BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
                     ],
             ),
-            padding: EdgeInsets.only(bottom: active ? 5.5 : 3),
+            padding: EdgeInsets.only(bottom: active ? 4.5 : 3),
             child: Container(
-              height: 50,
+              height: 49,
               decoration: BoxDecoration(
                 gradient: active
                     ? const LinearGradient(
@@ -1558,14 +1554,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         end: Alignment.bottomCenter,
                         colors: [Color(0xFF261E3D), Color(0xFF151024)],
                       ),
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: active ? const Color(0xCCE9D5FF) : const Color(0x55A78BFA),
-                  width: active ? 1.5 : 1.1,
+                  color: active ? const Color(0xCCE9D5FF) : const Color(0x4DA78BFA),
+                  width: active ? 1.4 : 1.1,
                 ),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(13),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -1573,14 +1569,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       top: 0,
                       left: 0,
                       right: 0,
-                      height: 17,
+                      height: 16,
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              active ? const Color(0x48FFFFFF) : const Color(0x18FFFFFF),
+                              active ? const Color(0x44FFFFFF) : const Color(0x16FFFFFF),
                               Colors.transparent,
                             ],
                           ),
@@ -1590,11 +1586,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          icon,
-                          size: active ? 20 : 18.5,
-                          color: active ? Colors.white : const Color(0xFFC4B5FD),
-                          shadows: active ? const [Shadow(color: Color(0xAAFFFFFF), blurRadius: 8)] : null,
+                        AnimatedScale(
+                          scale: active ? 1.08 : 1.0,
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOutBack,
+                          child: Icon(
+                            icon,
+                            size: 19,
+                            color: active ? Colors.white : const Color(0xFFC4B5FD),
+                            shadows: active ? const [Shadow(color: Color(0xAAFFFFFF), blurRadius: 8)] : null,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -1626,7 +1627,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
-        ),
       ),
     );
   }
