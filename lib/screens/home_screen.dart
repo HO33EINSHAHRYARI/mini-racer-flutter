@@ -160,10 +160,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: -2,
                     bottom: 0,
                     child: _StaticGlassCard(
-                        lightIntensity: 1.85,
-                        ambientStrength: 0.72,
-                        saturation: 1.25,
-                      ),
                       padding: EdgeInsets.only(
                         top: MediaQuery.of(context).padding.top + 36,
                         left: 16,
@@ -264,10 +260,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: -2,
                     bottom: -26,
                     child: _StaticGlassCard(
-                        lightIntensity: 1.85,
-                        ambientStrength: 0.72,
-                        saturation: 1.25,
-                      ),
                       padding: EdgeInsets.only(
                         top: 10,
                         left: 12,
@@ -367,10 +359,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             _StaticGlassCard(
-                lightIntensity: 1.85,
-                ambientStrength: 0.72,
-                saturation: 1.25,
-              ),
               padding: const EdgeInsets.all(16),
               radius: 22,
               child: Column(
@@ -466,10 +454,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             _StaticGlassLayer(
-                lightIntensity: 1.85,
-                ambientStrength: 0.72,
-                saturation: 1.25,
-              ),
               child: GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -517,10 +501,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 14),
         _StaticGlassLayer(
-            lightIntensity: 1.85,
-            ambientStrength: 0.72,
-            saturation: 1.25,
-          ),
           child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -660,10 +640,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             _StaticGlassCard(
-                lightIntensity: 1.85,
-                ambientStrength: 0.72,
-                saturation: 1.25,
-              ),
               padding: const EdgeInsets.all(14),
               radius: 20,
               child: Row(
@@ -724,10 +700,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             _StaticGlassLayer(
-                lightIntensity: 1.85,
-                ambientStrength: 0.72,
-                saturation: 1.25,
-              ),
               child: GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -781,10 +753,6 @@ class _HomeScreenState extends State<HomeScreen> {
         const Text('افکت دود و رد دریفت', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
         const SizedBox(height: 8),
         _StaticGlassLayer(
-            lightIntensity: 1.85,
-            ambientStrength: 0.72,
-            saturation: 1.25,
-          ),
           child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -844,10 +812,6 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Expanded(
               child: _StaticGlassCard(
-                  lightIntensity: 1.85,
-                  ambientStrength: 0.72,
-                  saturation: 1.25,
-                ),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                 radius: 16,
                 child: DropdownButtonHideUnderline(
@@ -866,10 +830,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(width: 8),
             _StaticGlassCard(
-                lightIntensity: 1.85,
-                ambientStrength: 0.72,
-                saturation: 1.25,
-              ),
               padding: EdgeInsets.zero,
               radius: 16,
               child: IconButton(
@@ -884,10 +844,6 @@ class _HomeScreenState extends State<HomeScreen> {
           const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFF7C3AED))))
         else if (_lbEntries.isEmpty)
           _StaticGlassCard(
-              lightIntensity: 1.85,
-              ambientStrength: 0.72,
-              saturation: 1.25,
-            ),
             padding: const EdgeInsets.all(24),
             radius: 20,
             child: const Center(child: Text('هنوز رکوردی ثبت نشده — اولین نفر باشید!', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700))),
@@ -920,10 +876,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               _StaticGlassLayer(
-                  lightIntensity: 1.85,
-                  ambientStrength: 0.72,
-                  saturation: 1.25,
-                ),
                 child: Column(
                   children: _lbEntries.asMap().entries.map((entry) {
                     final i = entry.key;
