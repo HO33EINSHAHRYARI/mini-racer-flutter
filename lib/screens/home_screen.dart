@@ -1600,7 +1600,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14.5),
                   child: Column(
                     children: [
                       Stack(
@@ -1665,7 +1665,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return GestureDetector(
       onTap: () => _startTrack(cfg),
       child: Container(
-        height: 152,
+        height: 155,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: lipCol,
