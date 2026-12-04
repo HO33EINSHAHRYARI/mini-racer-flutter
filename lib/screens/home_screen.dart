@@ -2450,36 +2450,47 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                sk.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: selected ? const Color(0x447C3AED) : const Color(0x18FFFFFF),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: selected ? const Color(0xFFC084FC) : Colors.transparent),
+                              ),
+                              child: Text(
+                                unlocked ? (selected ? 'انتخاب‌شده' : 'آماده') : '${sk.reqMedals} مدال',
+                                style: TextStyle(color: selected ? Colors.white : const Color(0xFFA1A1AA), fontSize: 9, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
                         Expanded(
-                          child: Center(
-                            child: SizedBox(
-                              width: 120,
-                              child: ClipRect(
+                          child: ClipRect(
+                            child: Center(
+                              child: SizedBox(
+                                width: 118,
                                 child: sk.isoAsset != null
                                     ? Transform.scale(
-                                        scale: sk.isoScale * 1.45,
+                                        scale: sk.isoScale * 1.32,
                                         child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
                                       )
                                     : CustomPaint(painter: _SingleCarPainter(sk)),
                               ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(sk.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
-                        const SizedBox(height: 3),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: selected ? const Color(0x447C3AED) : const Color(0x18FFFFFF),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: selected ? const Color(0xFFC084FC) : Colors.transparent),
-                          ),
-                          child: Text(
-                            unlocked ? (selected ? 'انتخاب‌شده' : 'آماده') : 'نیاز: ${sk.reqMedals} مدال',
-                            style: TextStyle(color: selected ? Colors.white : const Color(0xFFA1A1AA), fontSize: 10, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ],

@@ -536,8 +536,8 @@ class RacePainter extends CustomPainter {
 
     // 3D Cozy Nature Scenery Props (replaces old rectangles & flat circles)
     for (final pr in track.props) {
-      const dirtPool = ['boulder', 'autumn', 'dead', 'rock', 'stump'];
-      const greenPool = ['oak', 'pine', 'bush', 'rock', 'oak'];
+      const dirtPool = ['autumn', 'dead', 'autumn', 'dead'];
+      const greenPool = ['oak', 'pine', 'oak', 'pine'];
       final pool = env == 'dirt' ? dirtPool : greenPool;
       final key = pool[(pr.x.round() * 31 + pr.y.round() * 17).abs() % pool.length];
       final nImg = natureSpriteCache[key];
