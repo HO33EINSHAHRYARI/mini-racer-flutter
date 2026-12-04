@@ -2480,8 +2480,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         const SizedBox(height: 4),
                         Expanded(
                           child: ClipRect(
-                            child: Align(
-                              alignment: const Alignment(0, -0.35),
+                            child: Center(
                               child: sk.isoAsset != null
                                   ? Transform.scale(
                                       scale: sk.isoScale * 1.12,
