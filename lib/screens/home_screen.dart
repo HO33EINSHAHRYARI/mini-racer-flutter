@@ -31,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int? _bestRank;
 
   String? _dailyTopRecordText;
+  LeaderboardEntry? _dailyTopEntry;
   String _lbTrackId = '';
   List<LeaderboardEntry> _lbEntries = [];
   bool _lbLoading = false;
@@ -54,7 +55,12 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       setState(() {
-        _playerName = prefs.getString('mr_name') ?? _playerName;
+        final savedName = prefs.getString('mr_name');
+        if (savedName != null && savedName.isNotEmpty) {
+          _playerName = savedName;
+        } else {
+          prefs.setString('mr_name', _playerName);
+        }
         _selectedCarId = prefs.getString('mr_car') ?? 'crimson';
         _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
         _selectedAvatarId = prefs.getString('mr_avatar') ?? 'helmet';
@@ -428,8 +434,11 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       if (res.entries.isNotEmpty) {
         final top = res.entries.first;
-        _dailyTopRecordText = 'بهترین رکورد: ${top.player} (${formatTime(top.timeMs)})';
+        _dailyTopEntry = top;
+        final shownName = _isMe(top.player) ? _playerName : top.player;
+        _dailyTopRecordText = 'بهترین رکورد: $shownName (${formatTime(top.timeMs)})';
       } else {
+        _dailyTopEntry = null;
         _dailyTopRecordText = 'بهترین رکورد: هنوز ثبت نشده';
       }
     });
@@ -790,15 +799,34 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(todayCfg.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
                         const SizedBox(height: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: const Color(0xFF131313),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: const Color(0x5534D399)),
                           ),
-                          child: Text(
-                            _dailyTopRecordText ?? 'بهترین رکورد: در حال بررسی...',
-                            style: const TextStyle(color: Color(0xFF34D399), fontSize: 11, fontWeight: FontWeight.w700),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_dailyTopEntry != null) ...[
+                                _avatarCircle(
+                                  _avatarFor(_dailyTopEntry!.player),
+                                  20,
+                                  allowCustomPhoto: _isMe(_dailyTopEntry!.player),
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  _dailyTopEntry != null
+                                      ? 'بهترین رکورد: ${_isMe(_dailyTopEntry!.player) ? _playerName : _dailyTopEntry!.player} (${formatTime(_dailyTopEntry!.timeMs)})'
+                                      : (_dailyTopRecordText ?? 'بهترین رکورد: در حال بررسی...'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFF34D399), fontSize: 11, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
