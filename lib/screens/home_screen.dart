@@ -3236,12 +3236,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ...kCampaignStages,
     ];
     final currentTrack = options.firstWhere((t) => t.id == _lbTrackId, orElse: () => options.first);
+    final builtTrack = buildTrack(currentTrack);
     final envCol = currentTrack.env == 'dirt'
         ? const Color(0xFFFBBF24)
         : (currentTrack.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
+    final envLabel = currentTrack.env == 'dirt' ? 'نئون بنفش' : (currentTrack.env == 'track' ? 'پیست' : 'خیابانی');
+    final myIdx = _lbEntries.indexWhere((e) => _isMe(e.player));
+
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
       children: [
+        // Header: Glassmorphic Track Picker + Refresh Button
         Row(
           children: [
             Expanded(
@@ -3250,102 +3255,277 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   _uiSound.playClick();
                   _openTrackPickerSheet(options);
                 },
-                child: _StaticGlassCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                  radius: 16,
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: envCol),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          currentTrack.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color.lerp(const Color(0x662B1E4A), envCol.withValues(alpha: 0.25), 0.25)!,
+                            const Color(0x55120B22),
+                          ],
                         ),
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                      const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFFA78BFA), size: 22),
-                    ],
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _GradientBorderPainter(
+                                radius: 18,
+                                strokeWidth: 1.35,
+                                colors: [
+                                  const Color(0x99E9D5FF),
+                                  envCol.withValues(alpha: 0.65),
+                                  const Color(0x444C1D95),
+                                  const Color(0x88A78BFA),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xAA0B0914),
+                                    borderRadius: BorderRadius.circular(11),
+                                    border: Border.all(color: envCol.withValues(alpha: 0.45), width: 1.1),
+                                  ),
+                                  child: CustomPaint(painter: TrackPreviewPainter(builtTrack, strokeColor: envCol)),
+                                ),
+                                const SizedBox(width: 11),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        currentTrack.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w900),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 6,
+                                            height: 6,
+                                            decoration: BoxDecoration(shape: BoxShape.circle, color: envCol),
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            envLabel,
+                                            style: TextStyle(color: envCol, fontSize: 10.5, fontWeight: FontWeight.w800),
+                                          ),
+                                          if (_lbEntries.isNotEmpty) ...[
+                                            const Text(' • ', style: TextStyle(color: Color(0x66FFFFFF), fontSize: 10)),
+                                            Text(
+                                              '${_lbEntries.length} رکورد',
+                                              style: const TextStyle(color: Color(0xAAC4B5FD), fontSize: 10.5, fontWeight: FontWeight.w700),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0x22A78BFA),
+                                    borderRadius: BorderRadius.circular(9),
+                                  ),
+                                  child: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFFD8B4FE), size: 20),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            _StaticGlassCard(
-              padding: EdgeInsets.zero,
-              radius: 16,
-              child: IconButton(
-                onPressed: () {
-                  _uiSound.playClick();
-                  _loadLeaderboard(_lbTrackId);
-                },
-                icon: const Icon(Icons.refresh_rounded, color: Color(0xFFA78BFA)),
+            const SizedBox(width: 9),
+            GestureDetector(
+              onTap: () {
+                _uiSound.playClick();
+                _loadLeaderboard(_lbTrackId);
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Container(
+                    width: 54,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0x662B1E4A), Color(0x55120B22)],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _GradientBorderPainter(
+                              radius: 18,
+                              strokeWidth: 1.35,
+                              colors: const [
+                                Color(0x88E9D5FF),
+                                Color(0x55A78BFA),
+                                Color(0x334C1D95),
+                                Color(0x77C084FC),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.refresh_rounded, color: Color(0xFFD8B4FE), size: 22),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 14),
+
+        // Guest Auth Banner (Glassmorphic)
         if (_authToken == null || _authToken!.isEmpty)
-          Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF281B45), Color(0xFF171128)]),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0x77A78BFA)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.verified_user_rounded, color: Color(0xFFFBBF24), size: 22),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'برای ثبت رسمی رکوردها و حضور در لیگ، حساب بسازید',
-                    style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: () {
-                    _uiSound.playClick();
-                    _openAuthSheet(initialMode: 1);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF7C3AED)]),
-                      borderRadius: BorderRadius.circular(10),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0x663B2563), Color(0x44160F29)],
                     ),
-                    child: const Text('ثبت‌نام', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: CustomPaint(
+                          painter: _GradientBorderPainter(
+                            radius: 18,
+                            strokeWidth: 1.25,
+                            colors: [
+                              Color(0xAAFBBF24),
+                              Color(0x88A78BFA),
+                              Color(0x446D28D9),
+                              Color(0x88F59E0B),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: const Color(0x28FBBF24),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: const Color(0x66FBBF24)),
+                              ),
+                              child: const Icon(Icons.verified_user_rounded, color: Color(0xFFFBBF24), size: 19),
+                            ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                'برای ثبت رسمی رکوردها و حضور در لیگ، حساب بسازید',
+                                style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: () {
+                                _uiSound.playClick();
+                                _openAuthSheet(initialMode: 1);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: const Color(0x66E9D5FF)),
+                                ),
+                                child: const Text('ثبت‌نام', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
+
         if (_lbLoading)
-          const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: Color(0xFF7C3AED))))
+          const Center(child: Padding(padding: EdgeInsets.all(36), child: CircularProgressIndicator(color: Color(0xFFA855F7))))
         else if (_lbEntries.isEmpty)
-          _StaticGlassCard(
-            
-            
-            padding: const EdgeInsets.all(24),
-            radius: 20,
-            child: const Center(child: Text('هنوز رکوردی ثبت نشده — اولین نفر باشید!', style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w700))),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 34),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0x482B1E4A), Color(0x33120B22)],
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: const Color(0x44A78BFA), width: 1.2),
+                ),
+                child: Column(
+                  children: const [
+                    Icon(Icons.emoji_events_outlined, color: Color(0xFFA78BFA), size: 38),
+                    SizedBox(height: 10),
+                    Text(
+                      'هنوز رکوردی ثبت نشده — اولین نفر باشید!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFFD4D4D8), fontWeight: FontWeight.w800, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           )
         else
           Stack(
             children: [
               Positioned(
-                top: 10,
-                right: 20,
+                top: 8,
+                right: 16,
                 child: Container(
-                  width: 150,
-                  height: 150,
+                  width: 170,
+                  height: 170,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(colors: [Color(0x44FBBF24), Color(0x00FBBF24)]),
@@ -3353,92 +3533,281 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ),
               Positioned(
-                bottom: 10,
-                left: 20,
+                top: 60,
+                left: 14,
                 child: Container(
-                  width: 150,
-                  height: 150,
+                  width: 160,
+                  height: 160,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [Color(0x667C3AED), Color(0x007C3AED)]),
+                    gradient: RadialGradient(colors: [Color(0x557C3AED), Color(0x007C3AED)]),
                   ),
                 ),
               ),
-              _StaticGlassLayer(
-                child: Column(
-                  children: [
-                    // Top-3 Podium Showcase
-                    if (_lbEntries.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Expanded(
-                              child: _lbEntries.length >= 2
-                                  ? _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 112)
-                                  : const SizedBox(),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 130),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _lbEntries.length >= 3
-                                  ? _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 106)
-                                  : const SizedBox(),
-                            ),
-                          ],
+              Column(
+                children: [
+                  // Top-3 Podium Showcase
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: _lbEntries.length >= 2
+                              ? _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 124)
+                              : const SizedBox(),
                         ),
-                      ),
-                    ..._lbEntries.skip(3).toList().asMap().entries.map((entry) {
-                      final i = entry.key + 3;
-                      final r = entry.value;
-                      final isMe = _isMe(r.player);
-                      return _StaticGlassCard(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                        radius: 16,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 146),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _lbEntries.length >= 3
+                              ? _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 116)
+                              : const SizedBox(),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // My Current Rank Pill (if user is on this leaderboard)
+                  if (myIdx != -1)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(15),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0x557C3AED), Color(0x332E1065)],
+                              ),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Stack(
                               children: [
-                                Container(
-                                  width: 28,
-                                  height: 28,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: isMe ? const Color(0x337C3AED) : const Color(0x18FFFFFF),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: isMe ? const Color(0xFFA78BFA) : const Color(0x28FFFFFF)),
+                                const Positioned.fill(
+                                  child: CustomPaint(
+                                    painter: _GradientBorderPainter(
+                                      radius: 15,
+                                      strokeWidth: 1.2,
+                                      colors: [
+                                        Color(0xAAE9D5FF),
+                                        Color(0x88A855F7),
+                                        Color(0x446D28D9),
+                                        Color(0x88C084FC),
+                                      ],
+                                    ),
                                   ),
-                                  child: Text('#${i + 1}', style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : const Color(0xFF8E8E93), fontWeight: FontWeight.w900, fontSize: 12)),
                                 ),
-                                const SizedBox(width: 8),
-                                _avatarCircle(_avatarFor(r.player, r.avatarId), 32, allowCustomPhoto: isMe, photoBase64: r.avatarPhoto),
-                                const SizedBox(width: 8),
-                                Text(isMe ? _playerName : r.player, style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        myIdx == 0 ? Icons.workspace_premium_rounded : Icons.speed_rounded,
+                                        color: myIdx == 0 ? const Color(0xFFFBBF24) : const Color(0xFFD8B4FE),
+                                        size: 19,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          myIdx == 0
+                                              ? 'شما صدرنشین این پیست هستید!'
+                                              : 'رتبه فعلی شما در این پیست: #${myIdx + 1}',
+                                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800),
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0x2834D399),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(color: const Color(0x5534D399)),
+                                        ),
+                                        child: Text(
+                                          formatTime(_lbEntries[myIdx].timeMs),
+                                          style: const TextStyle(
+                                            color: Color(0xFF34D399),
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 11,
+                                            fontFeatures: [FontFeature.tabularFigures()],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0x2234D399),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                formatTime(r.timeMs),
-                                style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w800, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      );
-                    }),
-                  ],
-                ),
+                      ),
+                    ),
+
+                  // Rank 4+ Glassmorphic Rows
+                  ..._lbEntries.skip(3).toList().asMap().entries.map((entry) {
+                    final i = entry.key + 3;
+                    final r = entry.value;
+                    final isMe = _isMe(r.player);
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          if (isMe)
+                            const BoxShadow(color: Color(0x38A855F7), blurRadius: 14, offset: Offset(0, 3)),
+                          const BoxShadow(color: Color(0x44000000), blurRadius: 8, offset: Offset(0, 3)),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: isMe
+                                    ? const [Color(0x664C1D95), Color(0x441E1038)]
+                                    : const [Color(0x4424193E), Color(0x30120B22)],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: CustomPaint(
+                                    painter: _GradientBorderPainter(
+                                      radius: 16,
+                                      strokeWidth: isMe ? 1.45 : 1.0,
+                                      colors: isMe
+                                          ? const [
+                                              Color(0xCCF3E8FF),
+                                              Color(0xFFA855F7),
+                                              Color(0x666D28D9),
+                                              Color(0xAAC084FC),
+                                            ]
+                                          : const [
+                                              Color(0x55E9D5FF),
+                                              Color(0x28A78BFA),
+                                              Color(0x184C1D95),
+                                              Color(0x38A78BFA),
+                                            ],
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 30,
+                                        height: 30,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                            colors: isMe
+                                                ? const [Color(0x55A855F7), Color(0x336D28D9)]
+                                                : const [Color(0x22FFFFFF), Color(0x0DFFFFFF)],
+                                          ),
+                                          borderRadius: BorderRadius.circular(9),
+                                          border: Border.all(color: isMe ? const Color(0x99C084FC) : const Color(0x28FFFFFF)),
+                                        ),
+                                        child: Text(
+                                          '#${i + 1}',
+                                          style: TextStyle(
+                                            color: isMe ? const Color(0xFFE9D5FF) : const Color(0xFFA1A1AA),
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 11.5,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 9),
+                                      _avatarCircle(
+                                        _avatarFor(r.player, r.avatarId),
+                                        34,
+                                        borderColor: isMe ? const Color(0xFFA855F7) : const Color(0x44FFFFFF),
+                                        allowCustomPhoto: isMe,
+                                        photoBase64: r.avatarPhoto,
+                                      ),
+                                      const SizedBox(width: 9),
+                                      Expanded(
+                                        child: Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                isMe ? _playerName : r.player,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: isMe ? const Color(0xFFE9D5FF) : Colors.white,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                            if (isMe) ...[
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0x33A855F7),
+                                                  borderRadius: BorderRadius.circular(6),
+                                                  border: Border.all(color: const Color(0x66C084FC)),
+                                                ),
+                                                child: const Text(
+                                                  'شما',
+                                                  style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.5, fontWeight: FontWeight.w900),
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0x2034D399),
+                                          borderRadius: BorderRadius.circular(9),
+                                          border: Border.all(color: const Color(0x4434D399)),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.timer_outlined, color: Color(0xFF34D399), size: 12),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              formatTime(r.timeMs),
+                                              style: const TextStyle(
+                                                color: Color(0xFF34D399),
+                                                fontWeight: FontWeight.w900,
+                                                fontSize: 12,
+                                                fontFeatures: [FontFeature.tabularFigures()],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
               ),
             ],
           ),
@@ -3456,84 +3825,119 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
         child: Directionality(
           textDirection: TextDirection.rtl,
-          child: Container(
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.72),
-            padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.of(ctx).padding.bottom + 20),
-            decoration: const BoxDecoration(
-              color: Color(0xFF141418),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-              border: Border(top: BorderSide(color: Color(0x44FFFFFF), width: 1)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(color: const Color(0xFF3F3F46), borderRadius: BorderRadius.circular(99)),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.72),
+                padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.of(ctx).padding.bottom + 20),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xEE1F1635), Color(0xF50F0B1A)],
+                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                  border: Border(top: BorderSide(color: Color(0x66C084FC), width: 1.2)),
                 ),
-                const Text('انتخاب پیست جدول رکوردها', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
-                const SizedBox(height: 12),
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: tracks.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) {
-                      final cfg = tracks[i];
-                      final built = buildTrack(cfg);
-                      final sel = cfg.id == _lbTrackId;
-                      final envCol = cfg.env == 'dirt'
-                          ? const Color(0xFFFBBF24)
-                          : (cfg.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
-                      final envLabel = cfg.env == 'dirt' ? 'نئون بنفش' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
-                      return GestureDetector(
-                        onTap: () {
-                          _uiSound.playClick();
-                          Navigator.pop(ctx);
-                          _loadLeaderboard(cfg.id);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: sel ? const Color(0x287C3AED) : const Color(0xFF1A1A20),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: sel ? const Color(0xFFA78BFA) : const Color(0xFF2C2C2E), width: sel ? 1.4 : 1),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 38,
-                                height: 38,
-                                padding: const EdgeInsets.all(4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(color: const Color(0x66A78BFA), borderRadius: BorderRadius.circular(99)),
+                    ),
+                    const Text('انتخاب پیست جدول رکوردها', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                    const SizedBox(height: 12),
+                    Flexible(
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: tracks.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (_, i) {
+                          final cfg = tracks[i];
+                          final built = buildTrack(cfg);
+                          final sel = cfg.id == _lbTrackId;
+                          final envCol = cfg.env == 'dirt'
+                              ? const Color(0xFFFBBF24)
+                              : (cfg.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
+                          final envLabel = cfg.env == 'dirt' ? 'نئون بنفش' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
+                          return GestureDetector(
+                            onTap: () {
+                              _uiSound.playClick();
+                              Navigator.pop(ctx);
+                              _loadLeaderboard(cfg.id);
+                            },
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(15),
+                              child: Container(
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0D0D12),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: envCol.withValues(alpha: 0.35)),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: sel
+                                        ? const [Color(0x557C3AED), Color(0x332E1065)]
+                                        : const [Color(0x4424193E), Color(0x28120B22)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(15),
                                 ),
-                                child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Stack(
                                   children: [
-                                    Text(cfg.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-                                    const SizedBox(height: 2),
-                                    Text(envLabel, style: TextStyle(color: envCol, fontWeight: FontWeight.w700, fontSize: 10.5)),
+                                    Positioned.fill(
+                                      child: CustomPaint(
+                                        painter: _GradientBorderPainter(
+                                          radius: 15,
+                                          strokeWidth: sel ? 1.4 : 1.0,
+                                          colors: sel
+                                              ? [const Color(0xCCE9D5FF), envCol, const Color(0x666D28D9), const Color(0xAAC084FC)]
+                                              : const [Color(0x44E9D5FF), Color(0x22A78BFA), Color(0x144C1D95), Color(0x30A78BFA)],
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 40,
+                                            height: 40,
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xAA0B0914),
+                                              borderRadius: BorderRadius.circular(11),
+                                              border: Border.all(color: envCol.withValues(alpha: 0.45)),
+                                            ),
+                                            child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(cfg.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                                                const SizedBox(height: 2),
+                                                Text(envLabel, style: TextStyle(color: envCol, fontWeight: FontWeight.w700, fontSize: 10.5)),
+                                              ],
+                                            ),
+                                          ),
+                                          if (sel) const Icon(Icons.check_circle_rounded, color: Color(0xFFC084FC), size: 20),
+                                        ],
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
-                              if (sel) const Icon(Icons.check_circle_rounded, color: Color(0xFFA78BFA), size: 20),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -3544,42 +3948,134 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _podiumCard(LeaderboardEntry e, int rank, Color color, String badge, double height) {
     final isMe = _isMe(e.player);
     final av = _avatarFor(e.player, e.avatarId);
-    return _StaticGlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-      radius: 18,
-      child: SizedBox(
-        height: height,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+    final isFirst = rank == 1;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: isFirst ? 0.34 : 0.18),
+            blurRadius: isFirst ? 20 : 12,
+            offset: const Offset(0, 4),
+          ),
+          const BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 6)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(const Color(0x662B1E4A), color.withValues(alpha: isFirst ? 0.42 : 0.28), isFirst ? 0.34 : 0.22)!,
+                  const Color(0x44120B22),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Stack(
               children: [
-                Text(badge, style: TextStyle(fontSize: rank == 1 ? 18 : 15)),
-                const SizedBox(width: 4),
-                Text('#$rank', style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: rank == 1 ? 14 : 12)),
+                if (isFirst)
+                  Positioned(
+                    top: -18,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: Container(
+                        width: 78,
+                        height: 78,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [color.withValues(alpha: 0.30), color.withValues(alpha: 0.0)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _GradientBorderPainter(
+                      radius: 20,
+                      strokeWidth: isFirst ? 1.65 : 1.25,
+                      colors: [
+                        Colors.white.withValues(alpha: isFirst ? 0.85 : 0.60),
+                        color.withValues(alpha: isFirst ? 0.95 : 0.72),
+                        const Color(0x554C1D95),
+                        color.withValues(alpha: isFirst ? 0.75 : 0.45),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: color.withValues(alpha: 0.45), width: 0.9),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(badge, style: TextStyle(fontSize: isFirst ? 14 : 12)),
+                            const SizedBox(width: 4),
+                            Text(
+                              '#$rank',
+                              style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: isFirst ? 12.5 : 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _avatarCircle(
+                        av,
+                        isFirst ? 44 : 36,
+                        borderColor: color.withValues(alpha: isFirst ? 0.92 : 0.72),
+                        allowCustomPhoto: isMe,
+                        photoBase64: e.avatarPhoto,
+                      ),
+                      Text(
+                        isMe ? _playerName : e.player,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isMe ? const Color(0xFFE9D5FF) : Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: isFirst ? 12 : 11,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0x660B0914),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: color.withValues(alpha: 0.48), width: 0.9),
+                        ),
+                        child: Text(
+                          formatTime(e.timeMs),
+                          style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.w900,
+                            fontSize: isFirst ? 10.5 : 9.8,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-            _avatarCircle(av, rank == 1 ? 42 : 34, borderColor: color.withValues(alpha: 0.7), allowCustomPhoto: isMe, photoBase64: e.avatarPhoto),
-            Text(
-              isMe ? _playerName : e.player,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: isMe ? const Color(0xFFA78BFA) : Colors.white, fontWeight: FontWeight.w800, fontSize: 11.5),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: color.withValues(alpha: 0.4)),
-              ),
-              child: Text(
-                formatTime(e.timeMs),
-                style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 10, fontFeatures: const [FontFeature.tabularFigures()]),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
