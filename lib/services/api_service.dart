@@ -345,7 +345,7 @@ class ApiService {
       'player': player,
       'time_ms': timeMs,
       'car': car,
-      if (avatarId != null) 'avatar_id': avatarId,
+      'avatar_id': ?avatarId,
       if (token != null && token.isNotEmpty) 'token': token,
       if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
       'ghost': ghost,

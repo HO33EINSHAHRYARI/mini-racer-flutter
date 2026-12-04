@@ -91,10 +91,10 @@ class RaceParticle {
 
 Color shadeColor(Color c, int amt) {
   return Color.fromARGB(
-    c.alpha,
-    (c.red + amt).clamp(0, 255),
-    (c.green + amt).clamp(0, 255),
-    (c.blue + amt).clamp(0, 255),
+    (c.a * 255.0).round().clamp(0, 255),
+    ((c.r * 255.0).round() + amt).clamp(0, 255),
+    ((c.g * 255.0).round() + amt).clamp(0, 255),
+    ((c.b * 255.0).round() + amt).clamp(0, 255),
   );
 }
 
@@ -195,14 +195,14 @@ void drawOpenWheelCar(
   } else {
   canvas.scale(1.16, 1.16);
 
-  final baseCol = skin.color.withOpacity(alpha);
-  final accentCol = skin.stripe.withOpacity(alpha);
-  final darkOutline = const Color(0xFF070A12).withOpacity(alpha);
+  final baseCol = skin.color.withValues(alpha: alpha);
+  final accentCol = skin.stripe.withValues(alpha: alpha);
+  final darkOutline = const Color(0xFF070A12).withValues(alpha: alpha);
 
   // 1. Soft ground shadow
   canvas.drawOval(
     Rect.fromCenter(center: const Offset(0, 1.5), width: 44, height: 29),
-    Paint()..color = Colors.black.withOpacity(0.48 * alpha),
+    Paint()..color = Colors.black.withValues(alpha: 0.48 * alpha),
   );
 
   // High-speed exhaust flame
@@ -224,7 +224,7 @@ void drawOpenWheelCar(
 
   // 2. Exposed A-Arm Suspension Wishbones
   final suspPaint = Paint()
-    ..color = const Color(0xFF64748B).withOpacity(alpha)
+    ..color = const Color(0xFF64748B).withValues(alpha: alpha)
     ..strokeWidth = 1.9
     ..strokeCap = StrokeCap.round;
   canvas.drawLine(const Offset(9, -4), const Offset(11.5, -12.5), suspPaint);
@@ -244,7 +244,7 @@ void drawOpenWheelCar(
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromLTWH(-15.7, wy - 2.2, 8.6, 4.4), const Radius.circular(1.2)),
-      Paint()..color = const Color(0xFF273043).withOpacity(alpha),
+      Paint()..color = const Color(0xFF273043).withValues(alpha: alpha),
     );
   }
   for (final wy in [-12.6, 12.6]) {
@@ -257,7 +257,7 @@ void drawOpenWheelCar(
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(-4.1, -1.9, 8.2, 3.8), const Radius.circular(1.1)),
-      Paint()..color = const Color(0xFF273043).withOpacity(alpha),
+      Paint()..color = const Color(0xFF273043).withValues(alpha: alpha),
     );
     canvas.restore();
   }
@@ -285,7 +285,7 @@ void drawOpenWheelCar(
   );
   canvas.drawRect(const Rect.fromLTWH(-19.8, -11.0, 3.8, 2.1), Paint()..color = accentCol);
   canvas.drawRect(const Rect.fromLTWH(-19.8, 8.9, 3.8, 2.1), Paint()..color = accentCol);
-  canvas.drawRect(const Rect.fromLTWH(-20.6, -1.4, 1.8, 2.8), Paint()..color = const Color(0xFFEF4444).withOpacity(alpha));
+  canvas.drawRect(const Rect.fromLTWH(-20.6, -1.4, 1.8, 2.8), Paint()..color = const Color(0xFFEF4444).withValues(alpha: alpha));
 
   // 6. Sculpted Sidepods
   final podPathOut = Path()
@@ -338,7 +338,7 @@ void drawOpenWheelCar(
   canvas.drawRect(const Rect.fromLTWH(6, -1.0, 13.5, 2.0), Paint()..color = accentCol);
 
   if (skin.style == 'rally') {
-    final lightPaint = Paint()..color = const Color(0xFFFEF08A).withOpacity(alpha);
+    final lightPaint = Paint()..color = const Color(0xFFFEF08A).withValues(alpha: alpha);
     for (final ly in [-2.4, 0.0, 2.4]) {
       canvas.drawCircle(Offset(19.2, ly), 1.0, lightPaint);
     }
@@ -346,10 +346,10 @@ void drawOpenWheelCar(
 
   // 8. Teardrop Glass Canopy
   canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 15.2, height: 8.8), Paint()..color = darkOutline);
-  canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 12.8, height: 6.8), Paint()..color = const Color(0xFF334155).withOpacity(alpha));
+  canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 12.8, height: 6.8), Paint()..color = const Color(0xFF334155).withValues(alpha: alpha));
   canvas.drawOval(
     Rect.fromCenter(center: const Offset(0.5, -1.0), width: 7.2, height: 2.6),
-    Paint()..color = Colors.white.withOpacity(0.34 * alpha),
+    Paint()..color = Colors.white.withValues(alpha: 0.34 * alpha),
   );
 
   canvas.restore();
@@ -688,7 +688,7 @@ class RacePainter extends CustomPainter {
     // Particles
     for (final p in particles) {
       final op = (p.life / p.maxLife).clamp(0.0, 1.0);
-      canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withOpacity(op * 0.65));
+      canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withValues(alpha: op * 0.65));
     }
 
     // Ghost Car (#1 Server Record) — visible on starting grid during countdown too
@@ -761,8 +761,11 @@ class TrackPreviewPainter extends CustomPainter {
     for (int i = 0; i < track.pts.length; i += 2) {
       final mx = track.pts[i].x * scale + ox;
       final my = track.pts[i].y * scale + oy;
-      if (i == 0) path.moveTo(mx, my);
-      else path.lineTo(mx, my);
+      if (i == 0) {
+        path.moveTo(mx, my);
+      } else {
+        path.lineTo(mx, my);
+      }
     }
     path.close();
 
@@ -815,8 +818,11 @@ class MinimapPainter extends CustomPainter {
     for (int i = 0; i < track.pts.length; i += 2) {
       final mx = track.pts[i].x * scale + ox;
       final my = track.pts[i].y * scale + oy;
-      if (i == 0) path.moveTo(mx, my);
-      else path.lineTo(mx, my);
+      if (i == 0) {
+        path.moveTo(mx, my);
+      } else {
+        path.lineTo(mx, my);
+      }
     }
     path.close();
 

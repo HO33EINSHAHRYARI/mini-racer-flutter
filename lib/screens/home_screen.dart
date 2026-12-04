@@ -1065,7 +1065,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 320),
         reverseTransitionDuration: const Duration(milliseconds: 240),
-        pageBuilder: (_, __, ___) => RaceScreen(
+        pageBuilder: (_, _, _) => RaceScreen(
           config: cfg,
           playerName: _playerName,
           avatarId: _selectedAvatarId,
@@ -1094,7 +1094,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             _savePrefs(syncRemote: false);
           },
         ),
-        transitionsBuilder: (_, anim, __, child) {
+        transitionsBuilder: (_, anim, _, child) {
           final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
           return FadeTransition(
             opacity: curved,
@@ -1138,7 +1138,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: IgnorePointer(
                 child: AnimatedBuilder(
                   animation: _bgCtrl,
-                  builder: (_, __) => CustomPaint(painter: _RacingBgPainter(_bgCtrl.value)),
+                  builder: (_, _) => CustomPaint(painter: _RacingBgPainter(_bgCtrl.value)),
                 ),
               ),
             ),
@@ -1724,7 +1724,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 transform: Matrix4.skewX(-0.22),
                 child: AnimatedBuilder(
                   animation: _bgCtrl,
-                  builder: (_, __) {
+                  builder: (_, _) {
                     final sheen = (_bgCtrl.value * 2.2) % 2.2 - 0.6;
                     return Container(
                       decoration: BoxDecoration(
@@ -2721,7 +2721,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     top: -20,
                     child: AnimatedBuilder(
                       animation: _bgCtrl,
-                      builder: (_, __) {
+                      builder: (_, _) {
                         final pulse = 0.5 + 0.5 * sin(_bgCtrl.value * 2 * pi);
                         return Transform.scale(
                           scale: 0.94 + pulse * 0.14,
@@ -3856,7 +3856,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: tracks.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (_, i) {
                           final cfg = tracks[i];
                           final built = buildTrack(cfg);
@@ -4091,17 +4091,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
 class _SingleCarPainter extends CustomPainter {
   final CarSkin skin;
-  final bool vertical;
-  _SingleCarPainter(this.skin, {this.vertical = false});
+  _SingleCarPainter(this.skin);
 
   @override
   void paint(Canvas canvas, Size size) {
-    drawOpenWheelCar(canvas, size.width / 2, size.height / 2, vertical ? -pi / 2 : 0, skin, 0.12);
+    drawOpenWheelCar(canvas, size.width / 2, size.height / 2, 0, skin, 0.12);
   }
 
   @override
   bool shouldRepaint(covariant _SingleCarPainter oldDelegate) =>
-      oldDelegate.skin.id != skin.id || oldDelegate.vertical != vertical;
+      oldDelegate.skin.id != skin.id;
 }
 
 class _RacingBgPainter extends CustomPainter {
@@ -4139,59 +4138,6 @@ class _RacingBgPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RacingBgPainter oldDelegate) => oldDelegate.phase != phase;
-}
-
-class _StaticGlassLayer extends StatelessWidget {
-  final Widget child;
-  const _StaticGlassLayer({required this.child});
-  @override
-  Widget build(BuildContext context) => child;
-}
-
-class _StaticGlassCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final EdgeInsetsGeometry? margin;
-  final double radius;
-  final Color? borderColor;
-  final List<BoxShadow>? shadows;
-  const _StaticGlassCard({
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-    this.margin,
-    this.radius = 20,
-    this.borderColor,
-    this.shadows,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: margin,
-      decoration: shadows != null
-          ? BoxDecoration(borderRadius: BorderRadius.circular(radius), boxShadow: shadows)
-          : null,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xD8211B38), Color(0xD8130F21)],
-              ),
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: borderColor ?? const Color(0x44A78BFA), width: borderColor != null ? 1.4 : 1.1),
-            ),
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _ShowroomBgPainter extends CustomPainter {
