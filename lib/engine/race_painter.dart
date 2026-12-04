@@ -415,16 +415,31 @@ class RacePainter extends CustomPainter {
     }
     path.close();
 
-    final shoulderCol = env == 'dirt' ? const Color(0xFF4A321F) : const Color(0xFF151824);
-    final roadCol = env == 'dirt' ? const Color(0xFF634227) : (env == 'track' ? const Color(0xFF1E2432) : const Color(0xFF252B3B));
+    final shoulderCol = env == 'dirt' ? const Color(0xFF422B19) : const Color(0xFF141824);
+    final barrierRimCol = env == 'dirt' ? const Color(0xFF5D3D23) : const Color(0xFF283044);
+    final roadCol = env == 'dirt'
+        ? const Color(0xFF5C3C22)
+        : (env == 'track' ? const Color(0xFF1A202E) : const Color(0xFF1F2535));
+    final edgeLineCol = env == 'dirt'
+        ? const Color(0x2AFDE68A)
+        : (env == 'track' ? const Color(0x52F8FAFC) : const Color(0x44E2E8F0));
 
-    // Barrier shadow + dark rim
+    // Outer ambient drop shadow + barrier rail + runoff apron
     canvas.drawPath(
       path,
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.50)
+        ..color = Colors.black.withValues(alpha: 0.62)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = track.config.roadWidth + 38
+        ..strokeWidth = track.config.roadWidth + 44
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = barrierRimCol
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = track.config.roadWidth + 30
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
@@ -460,6 +475,17 @@ class RacePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
+    // Subtle curb-to-asphalt bevel shadow
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = track.config.roadWidth + 3
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
     // Asphalt / Dirt Road Surface on top of curbs
     canvas.drawPath(
       path,
@@ -471,10 +497,50 @@ class RacePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // Subtle Dashed Center Line
+    // Crisp Track Edge Boundary Lines (left & right stripes)
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = edgeLineCol
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = track.config.roadWidth - 4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = roadCol
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = track.config.roadWidth - 7.5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Rubbered Racing Groove & Center Asphalt Sheen
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.black.withValues(alpha: env == 'dirt' ? 0.16 : 0.20)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = track.config.roadWidth * 0.60
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.white.withValues(alpha: env == 'dirt' ? 0.02 : 0.03)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = track.config.roadWidth * 0.24
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Dashed Center Line
     final dashPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.14)
-      ..strokeWidth = 2.4
+      ..color = Colors.white.withValues(alpha: env == 'dirt' ? 0.08 : (env == 'track' ? 0.13 : 0.20))
+      ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
     for (int i = 0; i < pts.length; i += 4) {
       final p0 = pts[i];
@@ -482,18 +548,24 @@ class RacePainter extends CustomPainter {
       canvas.drawLine(Offset(p0.x, p0.y), Offset(p1.x, p1.y), dashPaint);
     }
 
-    // Checkered Start/Finish Line
+    // Pro Checkered Start/Finish Line
     final sp = pts[0];
     canvas.save();
     canvas.translate(sp.x, sp.y);
     canvas.rotate(atan2(sp.ty, sp.tx));
-    const sq = 10.0;
-    final rows = (track.config.roadWidth / sq).floor();
+    const sq = 8.5;
+    final usableW = track.config.roadWidth - 8;
+    final rows = (usableW / sq).floor();
+    final startY = -rows * sq / 2;
+    canvas.drawRect(
+      Rect.fromLTWH(-sq * 1.65, startY - 1, sq * 3.3, rows * sq + 2),
+      Paint()..color = Colors.black.withValues(alpha: 0.45),
+    );
     for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < 2; c++) {
+      for (int c = 0; c < 3; c++) {
         canvas.drawRect(
-          Rect.fromLTWH(c * sq - sq, -track.config.roadWidth / 2 + r * sq, sq, sq),
-          Paint()..color = (r + c) % 2 == 0 ? Colors.white : const Color(0xFF0F172A),
+          Rect.fromLTWH((c - 1.5) * sq, startY + r * sq, sq, sq),
+          Paint()..color = (r + c) % 2 == 0 ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A),
         );
       }
     }

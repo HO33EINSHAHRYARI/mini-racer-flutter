@@ -2406,13 +2406,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                 ),
-                // Concentric neon podium rings under active car (left side in RTL)
-                Positioned(
-                  left: 16,
-                  bottom: 18,
-                  child: _neonPodiumRings(width: 150, height: 42, glowColor: const Color(0xFFC084FC)),
-                ),
-                // Active car on the podium
+                // Active car on the showcase floor (no podium rings)
                 Positioned(
                   left: 14,
                   top: 18,
@@ -2537,19 +2531,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     child: Stack(
                       children: [
-                        // Bottom purple spotlight + concentric neon podium rings
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 2,
-                          child: Center(
-                            child: _neonPodiumRings(
-                              width: 122,
-                              height: 36,
-                              glowColor: selected ? const Color(0xFFC084FC) : const Color(0xFF7C3AED),
-                            ),
-                          ),
-                        ),
                         Column(
                           children: [
                             Row(
@@ -2699,37 +2680,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           },
         ),
       ],
-    );
-  }
-
-  Widget _neonPodiumRings({required double width, required double height, required Color glowColor}) {
-    return SizedBox(
-      width: width,
-      height: height,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width: width,
-            height: height,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.all(Radius.elliptical(width, height)),
-              gradient: RadialGradient(
-                colors: [glowColor.withValues(alpha: 0.28), Colors.transparent],
-              ),
-              border: Border.all(color: glowColor.withValues(alpha: 0.45), width: 1.2),
-            ),
-          ),
-          Container(
-            width: width * 0.72,
-            height: height * 0.66,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.all(Radius.elliptical(width * 0.72, height * 0.66)),
-              border: Border.all(color: glowColor.withValues(alpha: 0.65), width: 1.1),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
