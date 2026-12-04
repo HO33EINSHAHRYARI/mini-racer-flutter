@@ -2424,61 +2424,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildCampaignTab() {
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       children: [
-        // Neon Hero Campaign Progress Card
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF231A3D), Color(0xFF141022)],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0x66A78BFA), width: 1.2),
-            boxShadow: const [BoxShadow(color: Color(0x337C3AED), blurRadius: 16, offset: Offset(0, 4))],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.flag_rounded, color: Color(0xFFC084FC), size: 19),
-                      SizedBox(width: 6),
-                      Text('تور قهرمانی و مراحل', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0x28FBBF24),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: const Color(0x66FBBF24)),
-                    ),
-                    child: Text('$_totalMedals / 27 مدال', style: const TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w900, fontSize: 11)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 5),
-              const Text('خیابانی • رالی خاکی • پیست حرفه‌ای', style: TextStyle(color: Color(0xFFA1A1AA), fontSize: 11, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: (_totalMedals / 27).clamp(0.0, 1.0),
-                  minHeight: 8,
-                  backgroundColor: const Color(0xFF0D0B14),
-                  valueColor: const AlwaysStoppedAnimation(Color(0xFFA855F7)),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
         GridView.builder(
           padding: EdgeInsets.zero,
           shrinkWrap: true,
