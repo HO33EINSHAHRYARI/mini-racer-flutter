@@ -712,7 +712,7 @@ class RacePainter extends CustomPainter {
       skin,
       wheelAngle,
       flameIntensity: flame,
-      headlights: true,
+      headlights: false,
       braking: isBraking,
     );
 
