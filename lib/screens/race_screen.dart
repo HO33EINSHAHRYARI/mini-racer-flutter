@@ -11,6 +11,8 @@ import '../engine/race_painter.dart';
 class RaceScreen extends StatefulWidget {
   final TrackConfig config;
   final String playerName;
+  final String? avatarId;
+  final String? authToken;
   final CarSkin carSkin;
   final TrailSkin trailSkin;
   final void Function(int timeMs, int medals) onFinish;
@@ -20,6 +22,8 @@ class RaceScreen extends StatefulWidget {
     super.key,
     required this.config,
     required this.playerName,
+    this.avatarId,
+    this.authToken,
     required this.carSkin,
     required this.trailSkin,
     required this.onFinish,
@@ -319,6 +323,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       timeMs: finalMs,
       car: widget.carSkin.id,
       ghost: recordedGhost,
+      avatarId: widget.avatarId,
+      token: widget.authToken,
     );
     if (mounted) {
       if (res.ok && res.rank != null) {

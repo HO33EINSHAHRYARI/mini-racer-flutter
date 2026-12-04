@@ -5,17 +5,20 @@ class LeaderboardEntry {
   final String player;
   final int timeMs;
   final String car;
+  final String? avatarId;
 
   LeaderboardEntry({
     required this.player,
     required this.timeMs,
     required this.car,
+    this.avatarId,
   });
 
   factory LeaderboardEntry.fromJson(Map<String, dynamic> j) => LeaderboardEntry(
         player: (j['player'] ?? 'راننده').toString(),
         timeMs: (j['time_ms'] as num?)?.toInt() ?? 0,
         car: (j['car'] ?? 'crimson').toString(),
+        avatarId: j['avatar_id']?.toString(),
       );
 }
 
@@ -23,12 +26,14 @@ class GhostData {
   final String player;
   final int? timeMs;
   final String car;
+  final String? avatarId;
   final List<List<double>> frames;
 
   GhostData({
     required this.player,
     this.timeMs,
     required this.car,
+    this.avatarId,
     required this.frames,
   });
 
@@ -48,6 +53,7 @@ class GhostData {
       player: (j['player'] ?? 'نفر اول').toString(),
       timeMs: (j['time_ms'] as num?)?.toInt(),
       car: (j['car'] ?? 'crimson').toString(),
+      avatarId: j['avatar_id']?.toString(),
       frames: parsed,
     );
   }
@@ -61,8 +67,146 @@ class LeaderboardResponse {
   LeaderboardResponse({this.ok = false, required this.entries, this.topGhost});
 }
 
+class AuthUser {
+  final String token;
+  final String email;
+  final String username;
+  final String avatarId;
+  final String selectedCar;
+  final String selectedTrail;
+  final Map<String, int> medals;
+  final Map<String, int> bestTimes;
+
+  AuthUser({
+    required this.token,
+    required this.email,
+    required this.username,
+    required this.avatarId,
+    required this.selectedCar,
+    required this.selectedTrail,
+    required this.medals,
+    required this.bestTimes,
+  });
+
+  factory AuthUser.fromJson(Map<String, dynamic> j) {
+    final rawMedals = (j['medals'] as Map?) ?? {};
+    final rawTimes = (j['best_times'] as Map?) ?? {};
+    return AuthUser(
+      token: (j['token'] ?? '').toString(),
+      email: (j['email'] ?? '').toString(),
+      username: (j['username'] ?? 'راننده').toString(),
+      avatarId: (j['avatar_id'] ?? 'helmet').toString(),
+      selectedCar: (j['selected_car'] ?? 'crimson').toString(),
+      selectedTrail: (j['selected_trail'] ?? 'smoke').toString(),
+      medals: {
+        for (final e in rawMedals.entries)
+          if (e.value is num) e.key.toString(): (e.value as num).toInt(),
+      },
+      bestTimes: {
+        for (final e in rawTimes.entries)
+          if (e.value is num) e.key.toString(): (e.value as num).toInt(),
+      },
+    );
+  }
+}
+
+class AuthResult {
+  final bool ok;
+  final String message;
+  final AuthUser? user;
+
+  AuthResult({required this.ok, required this.message, this.user});
+}
+
 class ApiService {
   static const String _base = 'https://arefazad.ir/mini-racer/api.php';
+
+  static Future<AuthResult> register({
+    required String email,
+    required String password,
+    required String username,
+    required String avatarId,
+    required String selectedCar,
+    required String selectedTrail,
+  }) async {
+    return _postAuth('register', {
+      'email': email.trim(),
+      'password': password,
+      'username': username.trim(),
+      'avatar_id': avatarId,
+      'selected_car': selectedCar,
+      'selected_trail': selectedTrail,
+    });
+  }
+
+  static Future<AuthResult> login({
+    required String email,
+    required String password,
+  }) async {
+    return _postAuth('login', {
+      'email': email.trim(),
+      'password': password,
+    });
+  }
+
+  static Future<AuthResult> forgotPassword({required String email}) async {
+    return _postAuth('forgot_password', {'email': email.trim()});
+  }
+
+  static Future<AuthResult> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    return _postAuth('reset_password', {
+      'email': email.trim(),
+      'code': code.trim(),
+      'new_password': newPassword,
+    });
+  }
+
+  static Future<AuthResult> syncProfile({
+    required String token,
+    required String username,
+    required String avatarId,
+    required String selectedCar,
+    required String selectedTrail,
+    required Map<String, int> medals,
+  }) async {
+    return _postAuth('update_profile', {
+      'token': token,
+      'username': username,
+      'avatar_id': avatarId,
+      'selected_car': selectedCar,
+      'selected_trail': selectedTrail,
+      'medals': medals,
+    });
+  }
+
+  static Future<AuthResult> _postAuth(String action, Map<String, dynamic> payload) async {
+    try {
+      final uri = Uri.parse('$_base?action=$action');
+      final res = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(payload),
+          )
+          .timeout(const Duration(seconds: 10));
+      final dynamic decoded = jsonDecode(res.body);
+      if (decoded is! Map<String, dynamic>) {
+        return AuthResult(ok: false, message: 'پاسخ نامعتبر از سرور');
+      }
+      final ok = decoded['ok'] == true;
+      final msg = (decoded['message'] ?? (ok ? 'انجام شد' : 'خطا در ارتباط با سرور')).toString();
+      final user = decoded['user'] is Map<String, dynamic>
+          ? AuthUser.fromJson(decoded['user'] as Map<String, dynamic>)
+          : null;
+      return AuthResult(ok: ok, message: msg, user: user);
+    } catch (_) {
+      return AuthResult(ok: false, message: 'اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.');
+    }
+  }
 
   static Future<LeaderboardResponse> getLeaderboard(String trackId) async {
     for (int attempt = 0; attempt < 2; attempt++) {
@@ -96,6 +240,8 @@ class ApiService {
     required int timeMs,
     required String car,
     required List<List<double>> ghost,
+    String? avatarId,
+    String? token,
   }) async {
     try {
       final uri = Uri.parse('$_base?action=submit_score');
@@ -108,6 +254,8 @@ class ApiService {
               'player': player,
               'time_ms': timeMs,
               'car': car,
+              if (avatarId != null) 'avatar_id': avatarId,
+              if (token != null && token.isNotEmpty) 'token': token,
               'ghost': ghost,
             }),
           )
