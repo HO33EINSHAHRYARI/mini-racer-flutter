@@ -2179,7 +2179,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final envCol = cfg.env == 'dirt' ? const Color(0xFFFBBF24) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
     final envLabel = cfg.env == 'dirt' ? 'خاکی' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
     final lipCol = Color.lerp(envCol, const Color(0xFF090710), 0.76)!;
-    const streetImgs = ['assets/images/track_neon.jpg', 'assets/images/hero_night.jpg', 'assets/images/track_gp.jpg'];
+    const streetImgs = ['assets/images/camp_street_rain.jpg', 'assets/images/track_neon.jpg', 'assets/images/track_gp.jpg'];
     const dirtImgs = ['assets/images/track_drift.jpg', 'assets/images/hero_car.jpg'];
     const trackImgs = ['assets/images/track_weekly.jpg', 'assets/images/track_gp.jpg', 'assets/images/track_neon.jpg'];
     final pool = cfg.env == 'dirt' ? dirtImgs : (cfg.env == 'track' ? trackImgs : streetImgs);
