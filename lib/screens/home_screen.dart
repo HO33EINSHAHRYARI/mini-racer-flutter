@@ -2866,6 +2866,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ],
                     ),
                   ),
+                  // Luminous multi-stop gradient border on Hero Showroom
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _GradientBorderPainter(
+                          radius: 21,
+                          strokeWidth: 1.8,
+                          colors: [
+                            const Color(0xFFE9D5FF),
+                            curCar.color.withValues(alpha: 0.95),
+                            const Color(0xFF5B21B6),
+                            const Color(0xFFC084FC),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -3167,6 +3184,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 ),
                               ),
                             ),
+                          // Multi-stop metallic-neon gradient border
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                painter: _GradientBorderPainter(
+                                  radius: 17,
+                                  strokeWidth: selected ? 2.0 : 1.25,
+                                  colors: selected
+                                      ? [
+                                          const Color(0xFFF3E8FF),
+                                          sk.color,
+                                          const Color(0xFF6D28D9),
+                                          const Color(0xFFC084FC),
+                                        ]
+                                      : [
+                                          const Color(0x77E9D5FF),
+                                          sk.color.withValues(alpha: 0.45),
+                                          const Color(0x334C1D95),
+                                          const Color(0x55A78BFA),
+                                        ],
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -3719,4 +3760,36 @@ class _ShowroomBgPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ShowroomBgPainter oldDelegate) => oldDelegate.accent != accent;
+}
+
+class _GradientBorderPainter extends CustomPainter {
+  final double radius;
+  final double strokeWidth;
+  final List<Color> colors;
+
+  const _GradientBorderPainter({
+    required this.radius,
+    required this.strokeWidth,
+    required this.colors,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect.deflate(strokeWidth / 2), Radius.circular(radius));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: colors,
+        stops: const [0.0, 0.36, 0.68, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GradientBorderPainter oldDelegate) =>
+      oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth || oldDelegate.colors != colors;
 }
