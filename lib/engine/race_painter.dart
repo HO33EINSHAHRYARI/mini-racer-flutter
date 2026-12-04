@@ -113,6 +113,7 @@ void drawOpenWheelCar(
     );
     canvas.restore();
   } else {
+  canvas.scale(1.16, 1.16);
 
   final baseCol = skin.color.withOpacity(alpha);
   final accentCol = skin.stripe.withOpacity(alpha);
