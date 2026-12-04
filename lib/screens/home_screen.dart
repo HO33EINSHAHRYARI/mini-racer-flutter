@@ -148,6 +148,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           selectedCar: _selectedCarId,
           selectedTrail: _selectedTrailId,
           medals: _medals,
+          aliases: _myAliases.toList(),
         );
       }
     } catch (_) {}
@@ -214,6 +215,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 avatarId: _selectedAvatarId,
                 selectedCar: _selectedCarId,
                 selectedTrail: _selectedTrailId,
+                aliases: _myAliases.toList(),
               );
             } else if (mode == 2) {
               res = await ApiService.forgotPassword(email: emailCtrl.text);
@@ -801,6 +803,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           playerName: _playerName,
           avatarId: _selectedAvatarId,
           authToken: _authToken,
+          aliases: _myAliases.toList(),
           carSkin: car,
           trailSkin: trail,
           onFinish: (timeMs, medals) {
@@ -1296,13 +1299,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final dailyRank = _trackBestRanks[todayCfg.id];
     final rankStr = dailyRank != null ? '#$dailyRank' : '#--';
 
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        // Hero Neon Supercar Showcase
-        SizedBox(
-          height: 214,
-          child: Stack(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final h = constraints.maxHeight;
+        final heroH = (h * 0.315).clamp(170.0, 214.0);
+        return Column(
+          children: [
+            // Hero Neon Supercar Showcase
+            SizedBox(
+              height: heroH,
+              child: Stack(
             children: [
               Positioned.fill(
                 child: Image.asset('assets/images/hero_night.jpg', fit: BoxFit.cover),
@@ -1528,40 +1534,46 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        // 2x2 Track Cards Grid (clean, no header/See All)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Column(
-            children: [
-              for (int r = 0; r < modes.length; r += 2) ...[
-                if (r > 0) const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _suggestedTrackCard(
-                        modes[r],
-                        buildTrack(modes[r]),
-                        _bestTimes[modes[r].id],
-                      ),
+        // 2x2 Track Cards Grid (fills remaining height cleanly with zero scroll)
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            child: Column(
+              children: [
+                for (int r = 0; r < modes.length; r += 2) ...[
+                  if (r > 0) const SizedBox(height: 10),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _suggestedTrackCard(
+                            modes[r],
+                            buildTrack(modes[r]),
+                            _bestTimes[modes[r].id],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: (r + 1 < modes.length)
+                              ? _suggestedTrackCard(
+                                  modes[r + 1],
+                                  buildTrack(modes[r + 1]),
+                                  _bestTimes[modes[r + 1].id],
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: (r + 1 < modes.length)
-                          ? _suggestedTrackCard(
-                              modes[r + 1],
-                              buildTrack(modes[r + 1]),
-                              _bestTimes[modes[r + 1].id],
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
-        const SizedBox(height: 12),
-      ],
+          ],
+        );
+      },
     );
   }
 
@@ -1798,7 +1810,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return GestureDetector(
       onTap: () => _startTrack(cfg),
       child: Container(
-        height: 155,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: lipCol,

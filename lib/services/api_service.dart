@@ -128,6 +128,7 @@ class ApiService {
     required String avatarId,
     required String selectedCar,
     required String selectedTrail,
+    List<String>? aliases,
   }) async {
     return _postAuth('register', {
       'email': email.trim(),
@@ -136,6 +137,7 @@ class ApiService {
       'avatar_id': avatarId,
       'selected_car': selectedCar,
       'selected_trail': selectedTrail,
+      if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
     });
   }
 
@@ -172,6 +174,7 @@ class ApiService {
     required String selectedCar,
     required String selectedTrail,
     required Map<String, int> medals,
+    List<String>? aliases,
   }) async {
     return _postAuth('update_profile', {
       'token': token,
@@ -180,6 +183,7 @@ class ApiService {
       'selected_car': selectedCar,
       'selected_trail': selectedTrail,
       'medals': medals,
+      if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
     });
   }
 
@@ -244,6 +248,7 @@ class ApiService {
     required List<List<double>> ghost,
     String? avatarId,
     String? token,
+    List<String>? aliases,
   }) async {
     try {
       final uri = Uri.parse('$_base?action=submit_score');
@@ -258,6 +263,7 @@ class ApiService {
               'car': car,
               if (avatarId != null) 'avatar_id': avatarId,
               if (token != null && token.isNotEmpty) 'token': token,
+              if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
               'ghost': ghost,
             }),
           )

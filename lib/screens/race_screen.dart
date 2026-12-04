@@ -13,6 +13,7 @@ class RaceScreen extends StatefulWidget {
   final String playerName;
   final String? avatarId;
   final String? authToken;
+  final List<String>? aliases;
   final CarSkin carSkin;
   final TrailSkin trailSkin;
   final void Function(int timeMs, int medals) onFinish;
@@ -24,6 +25,7 @@ class RaceScreen extends StatefulWidget {
     required this.playerName,
     this.avatarId,
     this.authToken,
+    this.aliases,
     required this.carSkin,
     required this.trailSkin,
     required this.onFinish,
@@ -325,6 +327,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       ghost: recordedGhost,
       avatarId: widget.avatarId,
       token: widget.authToken,
+      aliases: widget.aliases,
     );
     if (mounted) {
       if (res.ok && res.rank != null) {

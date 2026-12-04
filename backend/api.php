@@ -75,6 +75,61 @@ function mr_user_payload(array $u): array {
     ];
 }
 
+function mr_merge_aliases_in_rows(array &$rows, array $aliases, string $targetPlayer, ?string $avatarId): void {
+    $aliasLower = [];
+    foreach ($aliases as $a) {
+        $s = mb_strtolower(trim((string)$a));
+        if ($s !== '') $aliasLower[$s] = true;
+    }
+    $targetLower = mb_strtolower(trim($targetPlayer));
+    $aliasLower[$targetLower] = true;
+
+    $bestRow = null;
+    $kept = [];
+    foreach ($rows as $r) {
+        $pLower = mb_strtolower(trim((string)($r['player'] ?? '')));
+        if (isset($aliasLower[$pLower])) {
+            if ($bestRow === null || ((int)($r['time_ms'] ?? PHP_INT_MAX)) < ((int)($bestRow['time_ms'] ?? PHP_INT_MAX))) {
+                $bestRow = $r;
+            }
+        } else {
+            $kept[] = $r;
+        }
+    }
+
+    if ($bestRow !== null) {
+        $bestRow['player'] = $targetPlayer;
+        if ($avatarId) $bestRow['avatar_id'] = $avatarId;
+        $kept[] = $bestRow;
+        usort($kept, function ($a, $b) {
+            return ((int)($a['time_ms'] ?? 0)) <=> ((int)($b['time_ms'] ?? 0));
+        });
+        $rows = array_slice($kept, 0, 50);
+    }
+}
+
+function mr_merge_aliases_across_leaderboards(string $dataDir, array $aliases, string $targetPlayer, ?string $avatarId): array {
+    $bestTimes = [];
+    $files = glob($dataDir . '/lb_*.json') ?: [];
+    $targetLower = mb_strtolower(trim($targetPlayer));
+    foreach ($files as $file) {
+        $trackId = preg_replace('/^lb_(.+)\.json$/', '$1', basename($file));
+        $t = mr_with_locked_json($file, function (&$rows) use ($aliases, $targetPlayer, $avatarId, $targetLower) {
+            mr_merge_aliases_in_rows($rows, $aliases, $targetPlayer, $avatarId);
+            foreach ($rows as $r) {
+                if (mb_strtolower(trim((string)($r['player'] ?? ''))) === $targetLower) {
+                    return (int)($r['time_ms'] ?? 0);
+                }
+            }
+            return null;
+        });
+        if ($t !== null && $t > 0) {
+            $bestTimes[$trackId] = $t;
+        }
+    }
+    return $bestTimes;
+}
+
 $usersFile = $dataDir . '/users.json';
 $action = $_GET['action'] ?? ($_POST['action'] ?? 'get_leaderboard');
 $rawInput = file_get_contents('php://input');
@@ -99,7 +154,12 @@ if ($action === 'register') {
     }
     $username = mb_substr($username, 0, 24);
 
-    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password, $username, $avatarId, $car, $trail) {
+    $aliases = is_array($body['aliases'] ?? null) ? $body['aliases'] : [];
+    $mergedTimes = !empty($aliases)
+        ? mr_merge_aliases_across_leaderboards($dataDir, $aliases, $username, $avatarId)
+        : [];
+
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password, $username, $avatarId, $car, $trail, $mergedTimes) {
         if (isset($users[$email])) {
             return ['ok' => false, 'code' => 409, 'message' => 'این ایمیل قبلاً ثبت‌نام شده است.'];
         }
@@ -112,7 +172,7 @@ if ($action === 'register') {
             'selected_car' => $car,
             'selected_trail' => $trail,
             'medals' => [],
-            'best_times' => [],
+            'best_times' => $mergedTimes,
             'token' => $token,
             'reset_code' => null,
             'reset_expires' => 0,
@@ -204,9 +264,11 @@ if ($action === 'update_profile') {
         mr_json_out(['ok' => false, 'message' => 'توکن نامعتبر است.'], 401);
     }
 
-    $res = mr_with_locked_json($usersFile, function (&$users) use ($token, $body) {
+    $aliases = is_array($body['aliases'] ?? null) ? $body['aliases'] : [];
+    $res = mr_with_locked_json($usersFile, function (&$users) use ($token, $body, $dataDir, $aliases) {
         foreach ($users as &$u) {
             if (($u['token'] ?? '') === $token) {
+                $oldName = (string)($u['username'] ?? '');
                 if (!empty($body['username'])) {
                     $u['username'] = mb_substr(trim((string)$body['username']), 0, 24);
                 }
@@ -221,6 +283,16 @@ if ($action === 'update_profile') {
                 }
                 if (is_array($body['medals'] ?? null)) {
                     $u['medals'] = $body['medals'];
+                }
+                $allAliases = array_values(array_unique(array_filter(array_merge($aliases, [$oldName]))));
+                if (!empty($allAliases)) {
+                    $merged = mr_merge_aliases_across_leaderboards($dataDir, $allAliases, (string)$u['username'], (string)$u['avatar_id']);
+                    if (!is_array($u['best_times'] ?? null)) $u['best_times'] = [];
+                    foreach ($merged as $tid => $ms) {
+                        if (!isset($u['best_times'][$tid]) || $ms < (int)$u['best_times'][$tid]) {
+                            $u['best_times'][$tid] = $ms;
+                        }
+                    }
                 }
                 return ['ok' => true, 'user' => mr_user_payload($u)];
             }
@@ -282,6 +354,7 @@ if ($action === 'submit_score') {
     $car = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['car'] ?? 'crimson')) ?: 'crimson';
     $avatarId = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['avatar_id'] ?? '')) ?: null;
     $token = trim((string)($body['token'] ?? ''));
+    $aliases = is_array($body['aliases'] ?? null) ? $body['aliases'] : [];
     $ghost = $body['ghost'] ?? [];
 
     if ($timeMs < 3000 || $timeMs > 600000) {
@@ -303,7 +376,10 @@ if ($action === 'submit_score') {
     }
 
     $file = $dataDir . '/lb_' . $track . '.json';
-    $rankResult = mr_with_locked_json($file, function (&$rows) use ($player, $timeMs, $car, $avatarId, $cleanGhost) {
+    $rankResult = mr_with_locked_json($file, function (&$rows) use ($player, $timeMs, $car, $avatarId, $cleanGhost, $aliases) {
+        if (!empty($aliases)) {
+            mr_merge_aliases_in_rows($rows, $aliases, $player, $avatarId);
+        }
         $found = false;
         foreach ($rows as &$r) {
             if (mb_strtolower((string)($r['player'] ?? '')) === mb_strtolower($player)) {
