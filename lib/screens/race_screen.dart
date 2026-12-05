@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -65,6 +66,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   double wallHitCooldown = 0;
   bool wasTouchingWall = false;
   String? finishRankMsg;
+  int? _finishOnlineRank;
+  int? _finishOnlineTotal;
   bool isNewRecord = false;
   int? _sessionBestMs;
   int? _finishDeltaMs;
@@ -123,6 +126,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     wallHitCooldown = 0;
     wasTouchingWall = false;
     finishRankMsg = null;
+    _finishOnlineRank = null;
+    _finishOnlineTotal = null;
     isNewRecord = false;
     _finishDeltaMs = null;
     _confetti.clear();
@@ -371,6 +376,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         }
       }
       setState(() {
+        if (res.ok && res.rank != null) {
+          _finishOnlineRank = res.rank;
+          _finishOnlineTotal = res.total;
+        }
         finishRankMsg = res.ok && res.rank != null
             ? 'رتبه شما در جدول آنلاین: #${res.rank} از ${res.total} راننده'
             : (res.error != null
@@ -818,128 +827,407 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               ),
             ),
 
-          // Finish Modal with celebration confetti & pop-in animation
+          // Finish Modal with Trophy/Flags header, Glassmorphic Neon Card & celebration confetti
           if (racePhase == 'finished')
-            Stack(
-              children: [
-                if (_confetti.isNotEmpty)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(painter: _ConfettiPainter(_confetti)),
-                    ),
-                  ),
-                Container(
-                  color: Colors.black54,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.all(20),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.86, end: 1.0),
-                    duration: const Duration(milliseconds: 340),
-                    curve: Curves.easeOutBack,
-                    builder: (context, scale, child) => Transform.scale(
-                      scale: scale,
-                      child: Opacity(opacity: scale.clamp(0.0, 1.0), child: child),
-                    ),
-                    child: Container(
-                      width: double.infinity,
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
-                        color: const Color(0xEE141418),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: isNewRecord ? const Color(0xAAFBBF24) : const Color(0x557C3AED),
-                          width: 1.6,
+            _buildFinishModal(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFinishModal(BuildContext context) {
+    final accentCol = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFA78BFA);
+    final deltaSec = _finishDeltaMs != null ? (_finishDeltaMs!.abs() / 1000).toStringAsFixed(2) : null;
+    final bool improved = _finishDeltaMs != null && _finishDeltaMs! < 0;
+
+    return Stack(
+      children: [
+        if (_confetti.isNotEmpty)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(painter: _ConfettiPainter(_confetti)),
+            ),
+          ),
+        Container(
+          color: const Color(0xA606040E),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.86, end: 1.0),
+            duration: const Duration(milliseconds: 360),
+            curve: Curves.easeOutBack,
+            builder: (context, scale, child) => Transform.scale(
+              scale: scale,
+              child: Opacity(opacity: scale.clamp(0.0, 1.0), child: child),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Overlapping Trophy / Checkered Flags + Track Title Pill + Main Card
+                  Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.topCenter,
+                    children: [
+                      // Main Glassmorphic Neon Card
+                      Container(
+                        margin: const EdgeInsets.only(top: 90),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(26),
+                          boxShadow: [
+                            BoxShadow(
+                              color: isNewRecord ? const Color(0x44A855F7) : const Color(0x367C3AED),
+                              blurRadius: 34,
+                              spreadRadius: 1,
+                              offset: const Offset(0, 4),
+                            ),
+                            if (isNewRecord)
+                              const BoxShadow(color: Color(0x2AFBBF24), blurRadius: 28, offset: Offset(0, -6)),
+                            const BoxShadow(color: Color(0xB3000000), blurRadius: 28, offset: Offset(0, 14)),
+                          ],
                         ),
-                        boxShadow: [
-                          if (isNewRecord) const BoxShadow(color: Color(0x33FBBF24), blurRadius: 28),
-                          const BoxShadow(color: Colors.black87, blurRadius: 30, offset: Offset(0, 14)),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isNewRecord) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                              margin: const EdgeInsets.only(bottom: 8),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(26),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                            child: Container(
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [Color(0x33FBBF24), Color(0x22F59E0B)]),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(color: const Color(0x88FBBF24)),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Color(0xDC231244), Color(0xEC100820)],
+                                ),
+                                borderRadius: BorderRadius.circular(26),
                               ),
-                              child: const Text('🏆 رکورد جدید!', style: TextStyle(color: Color(0xFFFBBF24), fontWeight: FontWeight.w900, fontSize: 12)),
+                              child: Stack(
+                                children: [
+                                  // Subtle checkered flag pattern on left & right sides
+                                  Positioned.fill(
+                                    child: CustomPaint(
+                                      painter: _FinishCardCheckeredPainter(isNewRecord: isNewRecord),
+                                    ),
+                                  ),
+                                  // Glowing gradient border + corner sparkles
+                                  Positioned.fill(
+                                    child: CustomPaint(
+                                      painter: _FinishBorderPainter(
+                                        radius: 26,
+                                        isNewRecord: isNewRecord,
+                                      ),
+                                    ),
+                                  ),
+                                  // Card Inner Content
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(18, 36, 18, 20),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        // Neon Stopwatch + Big Tabular Time
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            textDirection: TextDirection.ltr,
+                                            children: [
+                                              SizedBox(
+                                                width: 48,
+                                                height: 48,
+                                                child: CustomPaint(
+                                                  painter: _NeonStopwatchPainter(
+                                                    color: isNewRecord ? const Color(0xFFC084FC) : const Color(0xFF818CF8),
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Text(
+                                                formatTime(raceElapsedMs.round()),
+                                                style: const TextStyle(
+                                                  fontSize: 38,
+                                                  fontWeight: FontWeight.w900,
+                                                  fontStyle: FontStyle.italic,
+                                                  color: Colors.white,
+                                                  letterSpacing: 1.0,
+                                                  fontFeatures: [FontFeature.tabularFigures()],
+                                                  shadows: [
+                                                    Shadow(color: Color(0x88A855F7), blurRadius: 16),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+
+                                        // Record / Delta Status Capsule (Both New Record & Normal Finish)
+                                        if (isNewRecord)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [Color(0xB39D174D), Color(0xB37E22CE)],
+                                              ),
+                                              borderRadius: BorderRadius.circular(99),
+                                              border: Border.all(color: const Color(0xCCF472B6), width: 1.3),
+                                              boxShadow: const [
+                                                BoxShadow(color: Color(0x44EC4899), blurRadius: 16),
+                                              ],
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFBBF24), size: 19),
+                                                const SizedBox(width: 6),
+                                                Flexible(
+                                                  child: Text(
+                                                    deltaSec != null && _finishDeltaMs != 0
+                                                        ? 'رکورد جدید! ${improved ? '-' : '+'}$deltaSec ثانیه'
+                                                        : 'رکورد جدید ثبت شد!',
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontWeight: FontWeight.w900,
+                                                      fontSize: 12.5,
+                                                      fontFeatures: [FontFeature.tabularFigures()],
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (improved) ...[
+                                                  const SizedBox(width: 5),
+                                                  const Icon(Icons.arrow_upward_rounded, color: Color(0xFF6EE7B7), size: 15),
+                                                ],
+                                              ],
+                                            ),
+                                          )
+                                        else
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [Color(0x99311B5E), Color(0x991A1036)],
+                                              ),
+                                              borderRadius: BorderRadius.circular(99),
+                                              border: Border.all(color: const Color(0x88818CF8), width: 1.2),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(Icons.speed_rounded, color: Color(0xFFA78BFA), size: 17),
+                                                const SizedBox(width: 6),
+                                                Flexible(
+                                                  child: Text(
+                                                    deltaSec != null && _finishDeltaMs != 0
+                                                        ? '+$deltaSec ثانیه تا بهترین رکورد'
+                                                        : 'مسابقه با موفقیت تمام شد!',
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      color: Color(0xFFE9D5FF),
+                                                      fontWeight: FontWeight.w800,
+                                                      fontSize: 12,
+                                                      fontFeatures: [FontFeature.tabularFigures()],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+
+                                        const SizedBox(height: 12),
+
+                                        // Online Rank Pill
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0x770C0718),
+                                            borderRadius: BorderRadius.circular(99),
+                                            border: Border.all(color: const Color(0x44A78BFA), width: 1.0),
+                                          ),
+                                          child: _finishOnlineRank != null && _finishOnlineTotal != null
+                                              ? FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      const Icon(Icons.leaderboard_rounded, color: Color(0xFFA855F7), size: 15),
+                                                      const SizedBox(width: 6),
+                                                      const Text(
+                                                        'رتبه شما در جدول آنلاین:',
+                                                        style: TextStyle(color: Color(0xFFD4D4D8), fontSize: 11.5, fontWeight: FontWeight.w700),
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Container(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                        decoration: BoxDecoration(
+                                                          color: _finishOnlineRank == 1
+                                                              ? const Color(0x33FBBF24)
+                                                              : const Color(0x33A78BFA),
+                                                          borderRadius: BorderRadius.circular(99),
+                                                          border: Border.all(
+                                                            color: _finishOnlineRank == 1
+                                                                ? const Color(0xCCFBBF24)
+                                                                : const Color(0x99C084FC),
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          '#$_finishOnlineRank',
+                                                          style: TextStyle(
+                                                            color: _finishOnlineRank == 1
+                                                                ? const Color(0xFFFBBF24)
+                                                                : const Color(0xFFE9D5FF),
+                                                            fontSize: 11.5,
+                                                            fontWeight: FontWeight.w900,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Text(
+                                                        'از $_finishOnlineTotal راننده',
+                                                        style: const TextStyle(color: Color(0xFFD4D4D8), fontSize: 11.5, fontWeight: FontWeight.w700),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                )
+                                              : Text(
+                                                  finishRankMsg ?? '',
+                                                  textAlign: TextAlign.center,
+                                                  style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11.5, fontWeight: FontWeight.w700),
+                                                ),
+                                        ),
+
+                                        const SizedBox(height: 18),
+
+                                        // Action Buttons Row
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: GestureDetector(
+                                                onTap: () => setState(_resetRace),
+                                                child: Container(
+                                                  height: 48,
+                                                  decoration: BoxDecoration(
+                                                    gradient: const LinearGradient(
+                                                      begin: Alignment.topLeft,
+                                                      end: Alignment.bottomRight,
+                                                      colors: [Color(0xFFA855F7), Color(0xFF6D28D9)],
+                                                    ),
+                                                    borderRadius: BorderRadius.circular(15),
+                                                    border: Border.all(color: const Color(0xAAECFEFF).withValues(alpha: 0.45), width: 1.1),
+                                                    boxShadow: const [
+                                                      BoxShadow(color: Color(0x669333EA), blurRadius: 16, offset: Offset(0, 4)),
+                                                    ],
+                                                  ),
+                                                  child: const Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Icon(Icons.refresh_rounded, color: Colors.white, size: 19),
+                                                      SizedBox(width: 6),
+                                                      Text('تکرار مسابقه', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: GestureDetector(
+                                                onTap: () => Navigator.pop(context),
+                                                child: Container(
+                                                  height: 48,
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(0x99120B24),
+                                                    borderRadius: BorderRadius.circular(15),
+                                                    border: Border.all(color: const Color(0x66A78BFA), width: 1.1),
+                                                  ),
+                                                  child: const Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Icon(Icons.home_outlined, color: Color(0xFFE9D5FF), size: 19),
+                                                      SizedBox(width: 6),
+                                                      Text('منوی اصلی', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
-                          Text(widget.config.title, style: const TextStyle(color: Color(0xFFA78BFA), fontWeight: FontWeight.w800, fontSize: 13)),
-                          const SizedBox(height: 6),
-                          Text(
-                            formatTime(raceElapsedMs.round()),
-                            style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()]),
                           ),
-                          if (_finishDeltaMs != null && _finishDeltaMs != 0) ...[
-                            const SizedBox(height: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: _finishDeltaMs! < 0 ? const Color(0x2834D399) : const Color(0x28FB7185),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(
-                                  color: _finishDeltaMs! < 0 ? const Color(0x6634D399) : const Color(0x66FB7185),
-                                ),
-                              ),
-                              child: Text(
-                                '${_finishDeltaMs! < 0 ? '-' : '+'}${(_finishDeltaMs!.abs() / 1000).toStringAsFixed(2)}s نسبت به رکورد',
-                                style: TextStyle(
-                                  color: _finishDeltaMs! < 0 ? const Color(0xFF34D399) : const Color(0xFFFB7185),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
-                                ),
-                              ),
+                        ),
+                      ),
+
+                      // Trophy & Crossed Checkered Flags Graphic (above card)
+                      Positioned(
+                        top: 0,
+                        child: SizedBox(
+                          width: 240,
+                          height: 112,
+                          child: CustomPaint(
+                            painter: _FinishTrophyHeaderPainter(isNewRecord: isNewRecord),
+                          ),
+                        ),
+                      ),
+
+                      // Overlapping Track Title Pill with Laurel Wreaths
+                      Positioned(
+                        top: 72,
+                        child: Container(
+                          constraints: const BoxConstraints(maxWidth: 270),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFF341863), Color(0xFF1A0D36)],
                             ),
-                          ],
-                          const SizedBox(height: 6),
-                          Text(finishRankMsg ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13)),
-                          const SizedBox(height: 18),
-                          Row(
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: accentCol.withValues(alpha: 0.78), width: 1.3),
+                            boxShadow: [
+                              BoxShadow(color: accentCol.withValues(alpha: 0.28), blurRadius: 14),
+                              const BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 4)),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Expanded(
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF7C3AED),
-                                    foregroundColor: Colors.white,
-                                    minimumSize: const Size(0, 48),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                  ),
-                                  onPressed: () => setState(_resetRace),
-                                  child: const Text('تکرار مسابقه', style: TextStyle(fontWeight: FontWeight.w800)),
+                              SizedBox(
+                                width: 18,
+                                height: 22,
+                                child: CustomPaint(painter: _LaurelPainter(color: accentCol, flip: false)),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  widget.config.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    side: const BorderSide(color: Colors.white24),
-                                    minimumSize: const Size(0, 48),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                  ),
-                                  onPressed: () => Navigator.pop(context),
-                                  child: const Text('منوی اصلی', style: TextStyle(fontWeight: FontWeight.w700)),
-                                ),
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: 18,
+                                height: 22,
+                                child: CustomPaint(painter: _LaurelPainter(color: accentCol, flip: true)),
                               ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1120,4 +1408,369 @@ class _ConfettiPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ConfettiPainter oldDelegate) => true;
+}
+
+class _FinishTrophyHeaderPainter extends CustomPainter {
+  final bool isNewRecord;
+  const _FinishTrophyHeaderPainter({required this.isNewRecord});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height * 0.48;
+
+    // Central radial glow
+    final glowColor = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFA855F7);
+    canvas.drawCircle(
+      Offset(cx, cy),
+      68,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            glowColor.withValues(alpha: 0.42),
+            const Color(0xFF7C3AED).withValues(alpha: 0.20),
+            Colors.transparent,
+          ],
+        ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 68)),
+    );
+
+    // Draw Left & Right Checkered Flags
+    _drawFlag(canvas, Offset(cx - 20, cy + 28), -0.48, flip: true);
+    _drawFlag(canvas, Offset(cx + 20, cy + 28), 0.48, flip: false);
+
+    if (isNewRecord) {
+      _drawGoldenTrophy(canvas, Offset(cx, cy));
+    } else {
+      _drawRacingCrest(canvas, Offset(cx, cy));
+    }
+
+    // Floating 4-point sparkles
+    _drawSparkle(canvas, Offset(cx - 56, cy - 28), 7, isNewRecord ? const Color(0xFFFDE047) : const Color(0xFFC4B5FD));
+    _drawSparkle(canvas, Offset(cx + 58, cy - 24), 6, const Color(0xFFE9D5FF));
+    _drawSparkle(canvas, Offset(cx + 42, cy - 44), 4.5, const Color(0xFFFBBF24));
+    _drawSparkle(canvas, Offset(cx - 42, cy - 42), 4, const Color(0xFF38BDF8));
+  }
+
+  void _drawFlag(Canvas canvas, Offset base, double angle, {required bool flip}) {
+    canvas.save();
+    canvas.translate(base.dx, base.dy);
+    canvas.rotate(angle);
+    if (flip) canvas.scale(-1, 1);
+
+    // Flagpole
+    canvas.drawLine(
+      const Offset(0, 12),
+      const Offset(0, -64),
+      Paint()
+        ..color = const Color(0xFFE2E8F0)
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(const Offset(0, -65), 3.0, Paint()..color = const Color(0xFFFBBF24));
+
+    // Waving flag grid (5 cols x 3 rows)
+    const cols = 5;
+    const rows = 3;
+    const cw = 9.5;
+    const ch = 9.0;
+    for (int r = 0; r < rows; r++) {
+      for (int c = 0; c < cols; c++) {
+        final wave = sin(c * 0.75) * 2.5;
+        final x = 2.0 + c * cw;
+        final y = -62.0 + r * ch + wave;
+        final isWhite = (r + c) % 2 == 0;
+        final rect = Rect.fromLTWH(x, y, cw + 0.4, ch + 0.4);
+        canvas.drawRect(
+          rect,
+          Paint()..color = isWhite ? const Color(0xFFF8FAFC) : const Color(0xFF1E1B2E),
+        );
+      }
+    }
+    canvas.restore();
+  }
+
+  void _drawGoldenTrophy(Canvas canvas, Offset c) {
+    // Handles
+    final handlePaint = Paint()
+      ..color = const Color(0xFFF59E0B)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.8
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(Rect.fromCenter(center: Offset(c.dx - 22, c.dy - 10), width: 18, height: 22), pi * 0.55, pi * 0.95, false, handlePaint);
+    canvas.drawArc(Rect.fromCenter(center: Offset(c.dx + 22, c.dy - 10), width: 18, height: 22), -pi * 0.5, pi * 0.95, false, handlePaint);
+
+    // Cup Body
+    final cupPath = Path()
+      ..moveTo(c.dx - 21, c.dy - 26)
+      ..lineTo(c.dx + 21, c.dy - 26)
+      ..quadraticBezierTo(c.dx + 20, c.dy + 4, c.dx + 7, c.dy + 9)
+      ..lineTo(c.dx + 7, c.dy + 16)
+      ..lineTo(c.dx - 7, c.dy + 16)
+      ..lineTo(c.dx - 7, c.dy + 9)
+      ..quadraticBezierTo(c.dx - 20, c.dy + 4, c.dx - 21, c.dy - 26)
+      ..close();
+
+    canvas.drawPath(
+      cupPath,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFEF08A), Color(0xFFFBBF24), Color(0xFFD97706)],
+        ).createShader(Rect.fromCenter(center: c, width: 44, height: 48)),
+    );
+
+    // Rim & Highlight
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx, c.dy - 26), width: 45, height: 6), const Radius.circular(3)),
+      Paint()..color = const Color(0xFFFEF9C3),
+    );
+    canvas.drawLine(
+      Offset(c.dx - 11, c.dy - 18),
+      Offset(c.dx - 8, c.dy - 2),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.55)
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Pedestal Base
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx, c.dy + 20), width: 28, height: 8), const Radius.circular(3)),
+      Paint()..color = const Color(0xFFB45309),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx, c.dy + 26), width: 34, height: 7), const Radius.circular(3)),
+      Paint()..color = const Color(0xFF1F1635),
+    );
+  }
+
+  void _drawRacingCrest(Canvas canvas, Offset c) {
+    // Sleek silver-violet racing crest for non-record finish
+    final crestRect = Rect.fromCircle(center: Offset(c.dx, c.dy - 2), radius: 24);
+    canvas.drawCircle(
+      Offset(c.dx, c.dy - 2),
+      26,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFE9D5FF), Color(0xFF8B5CF6), Color(0xFF38BDF8)],
+        ).createShader(crestRect),
+    );
+    canvas.drawCircle(
+      Offset(c.dx, c.dy - 2),
+      21,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF2E1A4D), Color(0xFF130B24)],
+        ).createShader(crestRect),
+    );
+
+    // Inner star/emblem
+    final starPath = Path();
+    const pts = 5;
+    for (int i = 0; i < pts * 2; i++) {
+      final r = i.isEven ? 11.5 : 5.2;
+      final a = -pi / 2 + i * pi / pts;
+      final px = c.dx + cos(a) * r;
+      final py = c.dy - 2 + sin(a) * r;
+      if (i == 0) {
+        starPath.moveTo(px, py);
+      } else {
+        starPath.lineTo(px, py);
+      }
+    }
+    starPath.close();
+    canvas.drawPath(
+      starPath,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFFF8FAFC), Color(0xFFA78BFA)],
+        ).createShader(crestRect),
+    );
+  }
+
+  void _drawSparkle(Canvas canvas, Offset c, double r, Color color) {
+    final p = Path()
+      ..moveTo(c.dx, c.dy - r)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
+      ..close();
+    canvas.drawPath(p, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FinishTrophyHeaderPainter oldDelegate) => oldDelegate.isNewRecord != isNewRecord;
+}
+
+class _LaurelPainter extends CustomPainter {
+  final Color color;
+  final bool flip;
+  const _LaurelPainter({required this.color, required this.flip});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    if (flip) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
+    final paint = Paint()..color = color;
+    final stemPaint = Paint()
+      ..color = color.withValues(alpha: 0.75)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+
+    final stem = Path()
+      ..moveTo(size.width * 0.75, size.height * 0.88)
+      ..quadraticBezierTo(size.width * 0.25, size.height * 0.52, size.width * 0.55, size.height * 0.14);
+    canvas.drawPath(stem, stemPaint);
+
+    const leafAngles = [-0.8, -0.5, -0.2, 0.15];
+    for (int i = 0; i < 4; i++) {
+      final t = i / 3.0;
+      final lx = size.width * (0.62 - t * 0.18);
+      final ly = size.height * (0.80 - t * 0.58);
+      canvas.save();
+      canvas.translate(lx, ly);
+      canvas.rotate(leafAngles[i]);
+      canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 6.2, height: 3.1), paint);
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _LaurelPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.flip != flip;
+}
+
+class _FinishCardCheckeredPainter extends CustomPainter {
+  final bool isNewRecord;
+  const _FinishCardCheckeredPainter({required this.isNewRecord});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cell = 14.0;
+    final cols = (size.width / cell).ceil();
+    final rows = (size.height / cell).ceil();
+    for (int r = 0; r < rows; r++) {
+      for (int c = 0; c < cols; c++) {
+        if ((r + c) % 2 != 0) continue;
+        final nx = (c * cell) / size.width;
+        // Strongest on far left and far right edges, fading completely in center
+        final edgeDist = min(nx, 1.0 - nx);
+        if (edgeDist > 0.26) continue;
+        final fade = (1.0 - edgeDist / 0.26).clamp(0.0, 1.0);
+        final alpha = 0.08 * fade * fade;
+        canvas.drawRect(
+          Rect.fromLTWH(c * cell, r * cell, cell, cell),
+          Paint()..color = (isNewRecord ? const Color(0xFFC084FC) : const Color(0xFF818CF8)).withValues(alpha: alpha),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FinishCardCheckeredPainter oldDelegate) => oldDelegate.isNewRecord != isNewRecord;
+}
+
+class _FinishBorderPainter extends CustomPainter {
+  final double radius;
+  final bool isNewRecord;
+  const _FinishBorderPainter({required this.radius, required this.isNewRecord});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect.deflate(0.8), Radius.circular(radius));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.65
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: isNewRecord
+            ? const [Color(0xFFF3E8FF), Color(0xFFFBBF24), Color(0xFFA855F7), Color(0xFFC084FC)]
+            : const [Color(0xFFE9D5FF), Color(0xFF818CF8), Color(0xFF6D28D9), Color(0xFFA78BFA)],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+
+    // Subtle corner highlights
+    final dotPaint = Paint()..color = Colors.white.withValues(alpha: 0.75);
+    canvas.drawCircle(Offset(radius * 0.55, radius * 0.55), 1.6, dotPaint);
+    canvas.drawCircle(Offset(size.width - radius * 0.55, radius * 0.55), 1.6, dotPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FinishBorderPainter oldDelegate) =>
+      oldDelegate.radius != radius || oldDelegate.isNewRecord != isNewRecord;
+}
+
+class _NeonStopwatchPainter extends CustomPainter {
+  final Color color;
+  const _NeonStopwatchPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width * 0.56;
+    final cy = size.height * 0.56;
+    final r = size.width * 0.34;
+
+    // Outer glow
+    canvas.drawCircle(
+      Offset(cx, cy),
+      r + 4,
+      Paint()..color = color.withValues(alpha: 0.24),
+    );
+
+    // Speed lines to the left
+    final speedPaint = Paint()
+      ..color = color.withValues(alpha: 0.75)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(cx - r - 9, cy - 5), Offset(cx - r - 3, cy - 5), speedPaint);
+    canvas.drawLine(Offset(cx - r - 12, cy + 1), Offset(cx - r - 3, cy + 1), speedPaint);
+    canvas.drawLine(Offset(cx - r - 7, cy + 7), Offset(cx - r - 3, cy + 7), speedPaint);
+
+    // Top crown button
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - r - 4), width: 9, height: 4), const Radius.circular(2)),
+      Paint()..color = const Color(0xFFE9D5FF),
+    );
+
+    // Ring
+    canvas.drawCircle(
+      Offset(cx, cy),
+      r,
+      Paint()
+        ..color = const Color(0xFF1A0E33)
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawCircle(
+      Offset(cx, cy),
+      r,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6,
+    );
+
+    // Hands
+    final handPaint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(cx, cy), Offset(cx, cy - r * 0.56), handPaint);
+    canvas.drawLine(Offset(cx, cy), Offset(cx + r * 0.44, cy + r * 0.2), handPaint);
+    canvas.drawCircle(Offset(cx, cy), 2.4, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _NeonStopwatchPainter oldDelegate) => oldDelegate.color != color;
 }
