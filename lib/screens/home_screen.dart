@@ -2957,7 +2957,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           key: ValueKey(sk.id),
                                           child: sk.isoAsset != null
                                               ? Transform.scale(
-                                                  scale: sk.isoScale * 0.88,
+                                                  scale: 0.96,
                                                   child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
                                                 )
                                               : SizedBox(
@@ -3106,7 +3106,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     borderRadius: BorderRadius.circular(10),
                     child: sk.isoAsset != null
                         ? Transform.scale(
-                            scale: sk.isoScale * 1.08,
+                            scale: 1.06,
                             child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
                           )
                         : Transform.scale(
