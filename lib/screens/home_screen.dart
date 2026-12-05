@@ -2833,9 +2833,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   ),
                                 )
                               : SizedBox(
-                                  width: 138,
-                                  height: 74,
-                                  child: CustomPaint(painter: _SingleCarPainter(curCar)),
+                                  width: 152,
+                                  height: 82,
+                                  child: curCar.id == 'f1_cobalt'
+                                      ? AnimatedBuilder(
+                                          animation: _bgCtrl,
+                                          builder: (_, _) => Transform.rotate(
+                                            angle: -0.10 + 0.04 * sin(_bgCtrl.value * 2 * pi),
+                                            child: Transform.scale(
+                                              scale: 1.55,
+                                              child: CustomPaint(
+                                                painter: _SingleCarPainter(curCar, animPhase: _bgCtrl.value),
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      : CustomPaint(painter: _SingleCarPainter(curCar)),
                                 ),
                         ),
                       ),
@@ -3144,7 +3157,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       : SizedBox(
                                           width: 150,
                                           height: 78,
-                                          child: CustomPaint(painter: _SingleCarPainter(sk)),
+                                          child: sk.id == 'f1_cobalt'
+                                              ? AnimatedBuilder(
+                                                  animation: _bgCtrl,
+                                                  builder: (_, _) => Transform.rotate(
+                                                    angle: -0.10,
+                                                    child: Transform.scale(
+                                                      scale: 1.38,
+                                                      child: CustomPaint(
+                                                        painter: _SingleCarPainter(sk, animPhase: _bgCtrl.value),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                )
+                                              : CustomPaint(painter: _SingleCarPainter(sk)),
                                         ),
                                 ),
                               ),
@@ -4144,16 +4170,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
 class _SingleCarPainter extends CustomPainter {
   final CarSkin skin;
-  _SingleCarPainter(this.skin);
+  final double animPhase;
+  _SingleCarPainter(this.skin, {this.animPhase = 0.0});
 
   @override
   void paint(Canvas canvas, Size size) {
-    drawOpenWheelCar(canvas, size.width / 2, size.height / 2, 0, skin, 0.12);
+    drawOpenWheelCar(canvas, size.width / 2, size.height / 2, 0, skin, 0.12, animPhase: animPhase);
   }
 
   @override
   bool shouldRepaint(covariant _SingleCarPainter oldDelegate) =>
-      oldDelegate.skin.id != skin.id;
+      oldDelegate.skin.id != skin.id || oldDelegate.animPhase != animPhase;
 }
 
 class _RacingBgPainter extends CustomPainter {

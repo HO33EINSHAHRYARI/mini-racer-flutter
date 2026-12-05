@@ -110,6 +110,7 @@ void drawOpenWheelCar(
   double flameIntensity = 0.0,
   bool headlights = false,
   bool braking = false,
+  double animPhase = 0.0,
 }) {
   canvas.save();
   canvas.translate(x, y);
@@ -198,28 +199,47 @@ void drawOpenWheelCar(
   final baseCol = skin.color.withValues(alpha: alpha);
   final accentCol = skin.stripe.withValues(alpha: alpha);
   final darkOutline = const Color(0xFF070A12).withValues(alpha: alpha);
+  final isCobaltF1 = skin.id == 'f1_cobalt';
+  final pulse = 0.5 + 0.5 * sin(animPhase * 2 * pi);
+  final sweepT = (animPhase * 1.25) % 1.0;
 
-  // 1. Soft ground shadow
+  // 1. Soft ground shadow (+ animated neon underglow for Formula Cobalt)
+  if (isCobaltF1) {
+    final glowCol = Color.lerp(const Color(0xFF06B6D4), const Color(0xFF8B5CF6), pulse)!;
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(0, 1.0), width: 50 + pulse * 5, height: 34 + pulse * 4),
+      Paint()
+        ..color = glowCol.withValues(alpha: (0.34 + 0.18 * pulse) * alpha)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+    );
+  }
   canvas.drawOval(
     Rect.fromCenter(center: const Offset(0, 1.5), width: 44, height: 29),
     Paint()..color = Colors.black.withValues(alpha: 0.48 * alpha),
   );
 
-  // High-speed exhaust flame
-  if (flameIntensity > 0.02) {
-    final len = 7.0 + flameIntensity * 11.0;
+  // High-speed exhaust flame (or idle cobalt plasma glow)
+  if (flameIntensity > 0.02 || isCobaltF1) {
+    final effFlame = isCobaltF1 ? max(flameIntensity, 0.22 + 0.20 * pulse) : flameIntensity;
+    final len = 6.5 + effFlame * 11.5;
     final outerFlame = Path()
       ..moveTo(-20.2, -3.0)
       ..lineTo(-20.2 - len, 0)
       ..lineTo(-20.2, 3.0)
       ..close();
-    canvas.drawPath(outerFlame, Paint()..color = const Color(0xCCFB923C).withValues(alpha: 0.85 * alpha));
+    canvas.drawPath(
+      outerFlame,
+      Paint()..color = (isCobaltF1 ? const Color(0xCC06B6D4) : const Color(0xCCFB923C)).withValues(alpha: 0.85 * alpha),
+    );
     final innerFlame = Path()
       ..moveTo(-20.2, -1.5)
       ..lineTo(-20.2 - len * 0.62, 0)
       ..lineTo(-20.2, 1.5)
       ..close();
-    canvas.drawPath(innerFlame, Paint()..color = const Color(0xFF7C3AED).withValues(alpha: 0.9 * alpha));
+    canvas.drawPath(
+      innerFlame,
+      Paint()..color = (isCobaltF1 ? const Color(0xFFE0F2FE) : const Color(0xFF7C3AED)).withValues(alpha: 0.92 * alpha),
+    );
   }
 
   // 2. Exposed A-Arm Suspension Wishbones
@@ -246,6 +266,12 @@ void drawOpenWheelCar(
       RRect.fromRectAndRadius(Rect.fromLTWH(-15.7, wy - 2.2, 8.6, 4.4), const Radius.circular(1.2)),
       Paint()..color = const Color(0xFF273043).withValues(alpha: alpha),
     );
+    if (isCobaltF1) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(-14.8, wy - 0.8, 6.8, 1.6), const Radius.circular(0.8)),
+        Paint()..color = Color.lerp(const Color(0xFF38BDF8), const Color(0xFFA855F7), pulse)!.withValues(alpha: 0.85 * alpha),
+      );
+    }
   }
   for (final wy in [-12.6, 12.6]) {
     canvas.save();
@@ -259,6 +285,12 @@ void drawOpenWheelCar(
       RRect.fromRectAndRadius(const Rect.fromLTWH(-4.1, -1.9, 8.2, 3.8), const Radius.circular(1.1)),
       Paint()..color = const Color(0xFF273043).withValues(alpha: alpha),
     );
+    if (isCobaltF1) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(const Rect.fromLTWH(-3.2, -0.7, 6.4, 1.4), const Radius.circular(0.7)),
+        Paint()..color = Color.lerp(const Color(0xFF38BDF8), const Color(0xFFA855F7), pulse)!.withValues(alpha: 0.85 * alpha),
+      );
+    }
     canvas.restore();
   }
 
@@ -269,7 +301,19 @@ void drawOpenWheelCar(
   );
   canvas.drawRRect(
     RRect.fromRectAndRadius(const Rect.fromLTWH(15.8, -10.4, 4.2, 20.8), const Radius.circular(1.3)),
-    Paint()..color = shadeColor(baseCol, -24),
+    Paint()
+      ..shader = isCobaltF1
+          ? LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color.lerp(const Color(0xFF06B6D4), const Color(0xFF8B5CF6), pulse)!.withValues(alpha: alpha),
+                const Color(0xFF1E3A8A).withValues(alpha: alpha),
+                Color.lerp(const Color(0xFF8B5CF6), const Color(0xFF06B6D4), pulse)!.withValues(alpha: alpha),
+              ],
+            ).createShader(const Rect.fromLTWH(15.8, -10.4, 4.2, 20.8))
+          : null
+      ..color = isCobaltF1 ? Colors.white : shadeColor(baseCol, -24),
   );
   canvas.drawRect(const Rect.fromLTWH(15.8, -10.4, 4.2, 2.0), Paint()..color = accentCol);
   canvas.drawRect(const Rect.fromLTWH(15.8, 8.4, 4.2, 2.0), Paint()..color = accentCol);
@@ -281,7 +325,19 @@ void drawOpenWheelCar(
   );
   canvas.drawRRect(
     RRect.fromRectAndRadius(const Rect.fromLTWH(-19.8, -11.0, 3.8, 22.0), const Radius.circular(1.2)),
-    Paint()..color = shadeColor(baseCol, -30),
+    Paint()
+      ..shader = isCobaltF1
+          ? LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color.lerp(const Color(0xFF8B5CF6), const Color(0xFF38BDF8), pulse)!.withValues(alpha: alpha),
+                const Color(0xFF0F172A).withValues(alpha: alpha),
+                Color.lerp(const Color(0xFF38BDF8), const Color(0xFF8B5CF6), pulse)!.withValues(alpha: alpha),
+              ],
+            ).createShader(const Rect.fromLTWH(-19.8, -11.0, 3.8, 22.0))
+          : null
+      ..color = isCobaltF1 ? Colors.white : shadeColor(baseCol, -30),
   );
   canvas.drawRect(const Rect.fromLTWH(-19.8, -11.0, 3.8, 2.1), Paint()..color = accentCol);
   canvas.drawRect(const Rect.fromLTWH(-19.8, 8.9, 3.8, 2.1), Paint()..color = accentCol);
@@ -298,11 +354,23 @@ void drawOpenWheelCar(
     ..close();
   canvas.drawPath(podPathOut, Paint()..color = darkOutline);
 
-  final podGrad = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [shadeColor(baseCol, 28), baseCol, shadeColor(baseCol, -34)],
-  ).createShader(const Rect.fromLTWH(-15, -10, 24, 20));
+  final podGrad = isCobaltF1
+      ? LinearGradient(
+          begin: Alignment(-1.0 + sweepT * 1.4, -1.0),
+          end: Alignment(0.2 + sweepT * 1.4, 1.0),
+          colors: [
+            Color.lerp(const Color(0xFF38BDF8), const Color(0xFFA855F7), pulse)!.withValues(alpha: alpha),
+            const Color(0xFF2563EB).withValues(alpha: alpha),
+            const Color(0xFF06B6D4).withValues(alpha: alpha),
+            const Color(0xFF1E1B4B).withValues(alpha: alpha),
+          ],
+          stops: const [0.0, 0.35, 0.65, 1.0],
+        ).createShader(const Rect.fromLTWH(-16, -11, 38, 22))
+      : LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [shadeColor(baseCol, 28), baseCol, shadeColor(baseCol, -34)],
+        ).createShader(const Rect.fromLTWH(-15, -10, 24, 20));
 
   final podPathIn = Path()
     ..moveTo(-13.7, -6.4)
@@ -335,7 +403,30 @@ void drawOpenWheelCar(
     ..close();
   canvas.drawPath(noseIn, Paint()..shader = podGrad);
 
-  canvas.drawRect(const Rect.fromLTWH(6, -1.0, 13.5, 2.0), Paint()..color = accentCol);
+  if (isCobaltF1) {
+    // Live glowing aero veins & moving holographic sheen on Formula Cobalt
+    final veinCol = Color.lerp(const Color(0xFF7DD3FC), const Color(0xFFE9D5FF), pulse)!.withValues(alpha: 0.92 * alpha);
+    final veinPaint = Paint()
+      ..color = veinCol
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(-12, -5.8), const Offset(3.5, -6.8), veinPaint);
+    canvas.drawLine(const Offset(-12, 5.8), const Offset(3.5, 6.8), veinPaint);
+    canvas.drawLine(const Offset(5.5, -1.2), const Offset(19.6, -0.5), veinPaint);
+    canvas.drawLine(const Offset(5.5, 1.2), const Offset(19.6, 0.5), veinPaint);
+
+    // Sweeping specular energy pulse along chassis
+    final sweepX = -15.0 + sweepT * 34.0;
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(sweepX, 0), width: 9.0, height: 6.5),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.34 * alpha)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+    );
+  } else {
+    canvas.drawRect(const Rect.fromLTWH(6, -1.0, 13.5, 2.0), Paint()..color = accentCol);
+  }
 
   if (skin.style == 'rally') {
     final lightPaint = Paint()..color = const Color(0xFFFEF08A).withValues(alpha: alpha);
@@ -714,6 +805,7 @@ class RacePainter extends CustomPainter {
       flameIntensity: flame,
       headlights: false,
       braking: isBraking,
+      animPhase: (raceElapsedSec * 0.45) % 1.0,
     );
 
     canvas.restore();
