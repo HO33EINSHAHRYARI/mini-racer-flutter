@@ -840,7 +840,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     final deltaSec = _finishDeltaMs != null ? (_finishDeltaMs!.abs() / 1000).toStringAsFixed(2) : null;
     final bool improved = _finishDeltaMs != null && _finishDeltaMs! < 0;
 
-    return Stack(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Stack(
       children: [
         if (_confetti.isNotEmpty)
           Positioned.fill(
@@ -1239,6 +1241,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           ),
         ),
       ],
+    ),
     );
   }
 
