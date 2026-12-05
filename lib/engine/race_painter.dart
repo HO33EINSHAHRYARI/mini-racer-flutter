@@ -846,12 +846,12 @@ class RacePainter extends CustomPainter {
       }
     }
 
-    // Particles (Short dark charcoal drift smoke + crisp sparks)
+    // Particles (Visible dark smoky-charcoal drift smoke + crisp sparks)
     for (final p in particles) {
       final t = (p.life / p.maxLife).clamp(0.0, 1.0);
       if (p.isSmoke) {
-        final fadeIn = ((1.0 - t) / 0.12).clamp(0.0, 1.0);
-        final op = (t * t * 0.72 * fadeIn).clamp(0.0, 0.72);
+        final fadeIn = ((1.0 - t) / 0.10).clamp(0.0, 1.0);
+        final op = (t * 0.82 * fadeIn).clamp(0.0, 0.82);
         final rect = Rect.fromCircle(center: Offset(p.x, p.y), radius: p.size);
         canvas.drawCircle(
           Offset(p.x, p.y),
@@ -860,10 +860,10 @@ class RacePainter extends CustomPainter {
             ..shader = RadialGradient(
               colors: [
                 p.color.withValues(alpha: op),
-                p.color.withValues(alpha: op * 0.55),
-                p.color.withValues(alpha: 0.0),
+                const Color(0xFF0F172A).withValues(alpha: op * 0.75),
+                Colors.transparent,
               ],
-              stops: const [0.0, 0.55, 1.0],
+              stops: const [0.0, 0.58, 1.0],
             ).createShader(rect),
         );
       } else {

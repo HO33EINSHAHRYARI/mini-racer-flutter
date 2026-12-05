@@ -279,27 +279,29 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final rng = Random();
     if (drifting) {
-      // Short, fast-fading dark charcoal smoke from center rear (no green off-road smoke)
+      // Short, visible dark smoky-charcoal puffs behind rear bumper
       final smokeCol = widget.trailSkin.id == 'smoke'
-          ? const Color(0xFF18181B)
-          : Color.lerp(const Color(0xFF18181B), widget.trailSkin.color.withValues(alpha: 1.0), 0.28)!;
-      if (rng.nextDouble() < 0.80) {
-        final life = 0.24 + rng.nextDouble() * 0.11;
+          ? const Color(0xFF64748B)
+          : Color.lerp(const Color(0xFF64748B), widget.trailSkin.color.withValues(alpha: 1.0), 0.34)!;
+      final emitX = rearX - cos(carAngle) * 10;
+      final emitY = rearY - sin(carAngle) * 10;
+      for (int k = 0; k < 2; k++) {
+        final life = 0.34 + rng.nextDouble() * 0.12;
         particles.add(RaceParticle(
-          x: rearX + (rng.nextDouble() - 0.5) * 6.0,
-          y: rearY + (rng.nextDouble() - 0.5) * 6.0,
-          vx: -carVx * 0.10 + (rng.nextDouble() - 0.5) * 26,
-          vy: -carVy * 0.10 + (rng.nextDouble() - 0.5) * 26,
+          x: emitX + (rng.nextDouble() - 0.5) * 7.0,
+          y: emitY + (rng.nextDouble() - 0.5) * 7.0,
+          vx: -carVx * 0.10 + (rng.nextDouble() - 0.5) * 28,
+          vy: -carVy * 0.10 + (rng.nextDouble() - 0.5) * 28,
           life: life,
           maxLife: life,
-          size: 4.5 + rng.nextDouble() * 3.0,
-          growRate: 12.0 + rng.nextDouble() * 8.0,
+          size: 7.0 + rng.nextDouble() * 3.5,
+          growRate: 18.0 + rng.nextDouble() * 10.0,
           isSmoke: true,
           color: smokeCol,
         ));
       }
-      if (particles.length > 120) {
-        particles.removeRange(0, particles.length - 120);
+      if (particles.length > 140) {
+        particles.removeRange(0, particles.length - 140);
       }
     }
 
