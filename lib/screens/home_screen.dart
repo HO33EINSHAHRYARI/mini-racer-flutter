@@ -2937,46 +2937,48 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   bottom: 84,
                                   left: 14,
                                   right: 14,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      // Ground contact shadow
-                                      Positioned(
-                                        bottom: 18,
-                                        child: Container(
-                                          width: 170,
-                                          height: 22,
-                                          decoration: const BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            boxShadow: [BoxShadow(color: Color(0xAA000000), blurRadius: 22, spreadRadius: 4)],
+                                  child: ClipRect(
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        // Ground contact shadow
+                                        Positioned(
+                                          bottom: 14,
+                                          child: Container(
+                                            width: 165,
+                                            height: 22,
+                                            decoration: const BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              boxShadow: [BoxShadow(color: Color(0xAA000000), blurRadius: 22, spreadRadius: 4)],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      KeyedSubtree(
-                                        key: ValueKey(sk.id),
-                                        child: sk.isoAsset != null
-                                            ? Transform.scale(
-                                                scale: sk.isoScale * 1.48,
-                                                child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
-                                              )
-                                            : SizedBox(
-                                                width: 185,
-                                                height: 100,
-                                                child: AnimatedBuilder(
-                                                  animation: _bgCtrl,
-                                                  builder: (_, _) => Transform.rotate(
-                                                    angle: -0.10 + 0.04 * sin(_bgCtrl.value * 2 * pi),
-                                                    child: Transform.scale(
-                                                      scale: 1.85,
-                                                      child: CustomPaint(
-                                                        painter: _SingleCarPainter(sk, animPhase: _bgCtrl.value),
+                                        KeyedSubtree(
+                                          key: ValueKey(sk.id),
+                                          child: sk.isoAsset != null
+                                              ? Transform.scale(
+                                                  scale: sk.isoScale * 0.88,
+                                                  child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                                                )
+                                              : SizedBox(
+                                                  width: 110,
+                                                  height: 175,
+                                                  child: AnimatedBuilder(
+                                                    animation: _bgCtrl,
+                                                    builder: (_, _) => Transform.rotate(
+                                                      angle: -pi / 2 + 0.04 * sin(_bgCtrl.value * 2 * pi),
+                                                      child: Transform.scale(
+                                                        scale: 1.85,
+                                                        child: CustomPaint(
+                                                          painter: _SingleCarPainter(sk, animPhase: _bgCtrl.value),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                      ),
-                                    ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                                 // Smooth Faded Bottom Specs & Description
@@ -3100,12 +3102,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ? [BoxShadow(color: sk.color.withValues(alpha: 0.38), blurRadius: 10)]
                         : null,
                   ),
-                  child: sk.isoAsset != null
-                      ? Transform.scale(
-                          scale: sk.isoScale * 0.72,
-                          child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
-                        )
-                      : CustomPaint(painter: _SingleCarPainter(sk)),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: sk.isoAsset != null
+                        ? Transform.scale(
+                            scale: sk.isoScale * 1.08,
+                            child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                          )
+                        : Transform.scale(
+                            scale: 0.72,
+                            child: CustomPaint(painter: _SingleCarPainter(sk)),
+                          ),
+                  ),
                 ),
               );
             },
