@@ -530,20 +530,34 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                         children: [
                       Row(
                         children: [
-                          _hudIconBtn(Icons.menu_rounded, () => Navigator.pop(context)),
+                          _hudIconBtn(
+                            Icons.menu_rounded,
+                            () => Navigator.pop(context),
+                            accent: const Color(0xFFA855F7),
+                          ),
                           const SizedBox(width: 6),
-                          _hudIconBtn(Icons.refresh_rounded, () {
-                            _sound.stopEngine();
-                            setState(_resetRace);
-                          }),
+                          _hudIconBtn(
+                            Icons.refresh_rounded,
+                            () {
+                              _sound.stopEngine();
+                              setState(_resetRace);
+                            },
+                            accent: const Color(0xFF38BDF8),
+                          ),
                           const SizedBox(width: 6),
-                          _hudIconBtn(SoundService.sfxEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, () {
-                            setState(() => _sound.toggleSfx());
-                          }),
+                          _hudIconBtn(
+                            SoundService.sfxEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                            () => setState(() => _sound.toggleSfx()),
+                            accent: SoundService.sfxEnabled ? const Color(0xFF34D399) : const Color(0xFFFB7185),
+                            activeDot: SoundService.sfxEnabled,
+                          ),
                           const SizedBox(width: 6),
-                          _hudIconBtn(SoundService.musicEnabled ? Icons.music_note_rounded : Icons.music_off_rounded, () {
-                            setState(() => _sound.toggleMusic());
-                          }),
+                          _hudIconBtn(
+                            SoundService.musicEnabled ? Icons.music_note_rounded : Icons.music_off_rounded,
+                            () => setState(() => _sound.toggleMusic()),
+                            accent: SoundService.musicEnabled ? const Color(0xFFC084FC) : const Color(0xFFFB7185),
+                            activeDot: SoundService.musicEnabled,
+                          ),
                         ],
                       ),
                       const SizedBox(width: 6),
@@ -1322,30 +1336,103 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _hudIconBtn(IconData icon, VoidCallback onTap) {
+  Widget _hudIconBtn(
+    IconData icon,
+    VoidCallback onTap, {
+    Color accent = const Color(0xFFA855F7),
+    bool? activeDot,
+  }) {
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          width: 40,
-          height: 40,
+          width: 41,
+          height: 41,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xD927154B), Color(0xE0110922)],
-            ),
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: const Color(0x77A78BFA), width: 1.15),
-            boxShadow: const [
-              BoxShadow(color: Color(0x337C3AED), blurRadius: 8),
-              BoxShadow(color: Color(0x55000000), blurRadius: 6, offset: Offset(0, 2)),
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(color: accent.withValues(alpha: 0.34), blurRadius: 12, offset: const Offset(0, 2)),
+              const BoxShadow(color: Color(0x77000000), blurRadius: 8, offset: Offset(0, 3)),
             ],
           ),
-          child: Icon(icon, color: const Color(0xFFF3E8FF), size: 18),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Deep glass base gradient tinted with accent
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.lerp(const Color(0xE02A164F), accent.withValues(alpha: 0.42), 0.30)!,
+                        const Color(0xEC0E081B),
+                      ],
+                    ),
+                  ),
+                ),
+                // Top glossy specular highlight
+                Positioned(
+                  top: 0,
+                  left: 2,
+                  right: 2,
+                  height: 18,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.20),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                // Gradient neon border
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _HudBtnBorderPainter(radius: 14, accent: accent),
+                  ),
+                ),
+                // Icon with subtle glow
+                Icon(
+                  icon,
+                  color: Colors.white,
+                  size: 19,
+                  shadows: [Shadow(color: accent.withValues(alpha: 0.85), blurRadius: 10)],
+                ),
+                // Optional live active status dot
+                if (activeDot != null)
+                  Positioned(
+                    top: 5,
+                    right: 5,
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: activeDot ? accent : const Color(0xFFFB7185),
+                        border: Border.all(color: const Color(0xFF0E081B), width: 1.0),
+                        boxShadow: [
+                          BoxShadow(
+                            color: (activeDot ? accent : const Color(0xFFFB7185)).withValues(alpha: 0.9),
+                            blurRadius: 5,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -1834,4 +1921,34 @@ class _NeonStopwatchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _NeonStopwatchPainter oldDelegate) => oldDelegate.color != color;
+}
+
+class _HudBtnBorderPainter extends CustomPainter {
+  final double radius;
+  final Color accent;
+  const _HudBtnBorderPainter({required this.radius, required this.accent});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect.deflate(0.75), Radius.circular(radius));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.72),
+          accent.withValues(alpha: 0.90),
+          const Color(0x444C1D95),
+          accent.withValues(alpha: 0.55),
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _HudBtnBorderPainter oldDelegate) =>
+      oldDelegate.radius != radius || oldDelegate.accent != accent;
 }
