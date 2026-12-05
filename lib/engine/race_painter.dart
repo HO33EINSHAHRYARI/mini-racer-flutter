@@ -199,18 +199,80 @@ void drawOpenWheelCar(
   final baseCol = skin.color.withValues(alpha: alpha);
   final accentCol = skin.stripe.withValues(alpha: alpha);
   final darkOutline = const Color(0xFF070A12).withValues(alpha: alpha);
-  final isCobaltF1 = skin.id == 'f1_cobalt';
+  final isLiveF1 = skin.spriteSlug == null;
   final pulse = 0.5 + 0.5 * sin(animPhase * 2 * pi);
   final sweepT = (animPhase * 1.25) % 1.0;
 
-  // 1. Soft ground shadow (+ animated neon underglow for Formula Cobalt)
-  if (isCobaltF1) {
-    final glowCol = Color.lerp(const Color(0xFF06B6D4), const Color(0xFF8B5CF6), pulse)!;
+  final ({Color c1, Color c2, Color c3, Color dark, Color vein, Color flameOut, Color flameIn}) livePal = switch (skin.id) {
+    'f1_crimson' => (
+        c1: const Color(0xFFEF4444),
+        c2: const Color(0xFFF97316),
+        c3: const Color(0xFFFBBF24),
+        dark: const Color(0xFF2B0909),
+        vein: const Color(0xFFFECACA),
+        flameOut: const Color(0xCCFB923C),
+        flameIn: const Color(0xFFFEF08A),
+      ),
+    'f1_emerald' => (
+        c1: const Color(0xFF10B981),
+        c2: const Color(0xFF22C55E),
+        c3: const Color(0xFF34D399),
+        dark: const Color(0xFF052E16),
+        vein: const Color(0xFFA7F3D0),
+        flameOut: const Color(0xCC10B981),
+        flameIn: const Color(0xFFD1FAE5),
+      ),
+    'f1_amber' => (
+        c1: const Color(0xFFF59E0B),
+        c2: const Color(0xFFEA580C),
+        c3: const Color(0xFFFDE047),
+        dark: const Color(0xFF291704),
+        vein: const Color(0xFFFEF3C7),
+        flameOut: const Color(0xCCF59E0B),
+        flameIn: const Color(0xFFFEF9C3),
+      ),
+    'f1_violet' => (
+        c1: const Color(0xFF8B5CF6),
+        c2: const Color(0xFFEC4899),
+        c3: const Color(0xFFC084FC),
+        dark: const Color(0xFF1E0B36),
+        vein: const Color(0xFFF5D0FE),
+        flameOut: const Color(0xCCA855F7),
+        flameIn: const Color(0xFFFCE7F3),
+      ),
+    'f1_gold' => (
+        c1: const Color(0xFFFBBF24),
+        c2: const Color(0xFFFDE047),
+        c3: const Color(0xFFD97706),
+        dark: const Color(0xFF261803),
+        vein: const Color(0xFFFEF9C3),
+        flameOut: const Color(0xCCFBBF24),
+        flameIn: const Color(0xFFFFFFFF),
+      ),
+    _ => (
+        c1: const Color(0xFF38BDF8),
+        c2: const Color(0xFF2563EB),
+        c3: const Color(0xFFA855F7),
+        dark: const Color(0xFF1E1B4B),
+        vein: const Color(0xFFE0F2FE),
+        flameOut: const Color(0xCC06B6D4),
+        flameIn: const Color(0xFFE0F2FE),
+      ),
+  };
+
+  // 1. Soft ground shadow (+ GPU-friendly RadialGradient neon underglow for custom F1 cars)
+  if (isLiveF1) {
+    final glowCol = Color.lerp(livePal.c1, livePal.c3, pulse)!;
+    final glowRect = Rect.fromCenter(center: const Offset(0, 1.0), width: 54 + pulse * 5, height: 36 + pulse * 4);
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(0, 1.0), width: 50 + pulse * 5, height: 34 + pulse * 4),
+      glowRect,
       Paint()
-        ..color = glowCol.withValues(alpha: (0.34 + 0.18 * pulse) * alpha)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        ..shader = RadialGradient(
+          colors: [
+            glowCol.withValues(alpha: (0.44 + 0.18 * pulse) * alpha),
+            glowCol.withValues(alpha: 0.0),
+          ],
+        ).createShader(glowRect),
     );
   }
   canvas.drawOval(
@@ -218,9 +280,9 @@ void drawOpenWheelCar(
     Paint()..color = Colors.black.withValues(alpha: 0.48 * alpha),
   );
 
-  // High-speed exhaust flame (or idle cobalt plasma glow)
-  if (flameIntensity > 0.02 || isCobaltF1) {
-    final effFlame = isCobaltF1 ? max(flameIntensity, 0.22 + 0.20 * pulse) : flameIntensity;
+  // High-speed exhaust flame (or idle plasma glow for custom F1 cars)
+  if (flameIntensity > 0.02 || isLiveF1) {
+    final effFlame = isLiveF1 ? max(flameIntensity, 0.22 + 0.20 * pulse) : flameIntensity;
     final len = 6.5 + effFlame * 11.5;
     final outerFlame = Path()
       ..moveTo(-20.2, -3.0)
@@ -229,7 +291,7 @@ void drawOpenWheelCar(
       ..close();
     canvas.drawPath(
       outerFlame,
-      Paint()..color = (isCobaltF1 ? const Color(0xCC06B6D4) : const Color(0xCCFB923C)).withValues(alpha: 0.85 * alpha),
+      Paint()..color = (isLiveF1 ? livePal.flameOut : const Color(0xCCFB923C)).withValues(alpha: 0.85 * alpha),
     );
     final innerFlame = Path()
       ..moveTo(-20.2, -1.5)
@@ -238,7 +300,7 @@ void drawOpenWheelCar(
       ..close();
     canvas.drawPath(
       innerFlame,
-      Paint()..color = (isCobaltF1 ? const Color(0xFFE0F2FE) : const Color(0xFF7C3AED)).withValues(alpha: 0.92 * alpha),
+      Paint()..color = (isLiveF1 ? livePal.flameIn : const Color(0xFF7C3AED)).withValues(alpha: 0.92 * alpha),
     );
   }
 
@@ -266,10 +328,10 @@ void drawOpenWheelCar(
       RRect.fromRectAndRadius(Rect.fromLTWH(-15.7, wy - 2.2, 8.6, 4.4), const Radius.circular(1.2)),
       Paint()..color = const Color(0xFF273043).withValues(alpha: alpha),
     );
-    if (isCobaltF1) {
+    if (isLiveF1) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromLTWH(-14.8, wy - 0.8, 6.8, 1.6), const Radius.circular(0.8)),
-        Paint()..color = Color.lerp(const Color(0xFF38BDF8), const Color(0xFFA855F7), pulse)!.withValues(alpha: 0.85 * alpha),
+        Paint()..color = Color.lerp(livePal.c1, livePal.c3, pulse)!.withValues(alpha: 0.88 * alpha),
       );
     }
   }
@@ -285,10 +347,10 @@ void drawOpenWheelCar(
       RRect.fromRectAndRadius(const Rect.fromLTWH(-4.1, -1.9, 8.2, 3.8), const Radius.circular(1.1)),
       Paint()..color = const Color(0xFF273043).withValues(alpha: alpha),
     );
-    if (isCobaltF1) {
+    if (isLiveF1) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(const Rect.fromLTWH(-3.2, -0.7, 6.4, 1.4), const Radius.circular(0.7)),
-        Paint()..color = Color.lerp(const Color(0xFF38BDF8), const Color(0xFFA855F7), pulse)!.withValues(alpha: 0.85 * alpha),
+        Paint()..color = Color.lerp(livePal.c1, livePal.c3, pulse)!.withValues(alpha: 0.88 * alpha),
       );
     }
     canvas.restore();
@@ -302,18 +364,18 @@ void drawOpenWheelCar(
   canvas.drawRRect(
     RRect.fromRectAndRadius(const Rect.fromLTWH(15.8, -10.4, 4.2, 20.8), const Radius.circular(1.3)),
     Paint()
-      ..shader = isCobaltF1
+      ..shader = isLiveF1
           ? LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(const Color(0xFF06B6D4), const Color(0xFF8B5CF6), pulse)!.withValues(alpha: alpha),
-                const Color(0xFF1E3A8A).withValues(alpha: alpha),
-                Color.lerp(const Color(0xFF8B5CF6), const Color(0xFF06B6D4), pulse)!.withValues(alpha: alpha),
+                Color.lerp(livePal.c1, livePal.c3, pulse)!.withValues(alpha: alpha),
+                livePal.dark.withValues(alpha: alpha),
+                Color.lerp(livePal.c3, livePal.c1, pulse)!.withValues(alpha: alpha),
               ],
             ).createShader(const Rect.fromLTWH(15.8, -10.4, 4.2, 20.8))
           : null
-      ..color = isCobaltF1 ? Colors.white : shadeColor(baseCol, -24),
+      ..color = isLiveF1 ? Colors.white : shadeColor(baseCol, -24),
   );
   canvas.drawRect(const Rect.fromLTWH(15.8, -10.4, 4.2, 2.0), Paint()..color = accentCol);
   canvas.drawRect(const Rect.fromLTWH(15.8, 8.4, 4.2, 2.0), Paint()..color = accentCol);
@@ -326,18 +388,18 @@ void drawOpenWheelCar(
   canvas.drawRRect(
     RRect.fromRectAndRadius(const Rect.fromLTWH(-19.8, -11.0, 3.8, 22.0), const Radius.circular(1.2)),
     Paint()
-      ..shader = isCobaltF1
+      ..shader = isLiveF1
           ? LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(const Color(0xFF8B5CF6), const Color(0xFF38BDF8), pulse)!.withValues(alpha: alpha),
-                const Color(0xFF0F172A).withValues(alpha: alpha),
-                Color.lerp(const Color(0xFF38BDF8), const Color(0xFF8B5CF6), pulse)!.withValues(alpha: alpha),
+                Color.lerp(livePal.c3, livePal.c1, pulse)!.withValues(alpha: alpha),
+                livePal.dark.withValues(alpha: alpha),
+                Color.lerp(livePal.c1, livePal.c3, pulse)!.withValues(alpha: alpha),
               ],
             ).createShader(const Rect.fromLTWH(-19.8, -11.0, 3.8, 22.0))
           : null
-      ..color = isCobaltF1 ? Colors.white : shadeColor(baseCol, -30),
+      ..color = isLiveF1 ? Colors.white : shadeColor(baseCol, -30),
   );
   canvas.drawRect(const Rect.fromLTWH(-19.8, -11.0, 3.8, 2.1), Paint()..color = accentCol);
   canvas.drawRect(const Rect.fromLTWH(-19.8, 8.9, 3.8, 2.1), Paint()..color = accentCol);
@@ -354,15 +416,15 @@ void drawOpenWheelCar(
     ..close();
   canvas.drawPath(podPathOut, Paint()..color = darkOutline);
 
-  final podGrad = isCobaltF1
+  final podGrad = isLiveF1
       ? LinearGradient(
           begin: Alignment(-1.0 + sweepT * 1.4, -1.0),
           end: Alignment(0.2 + sweepT * 1.4, 1.0),
           colors: [
-            Color.lerp(const Color(0xFF38BDF8), const Color(0xFFA855F7), pulse)!.withValues(alpha: alpha),
-            const Color(0xFF2563EB).withValues(alpha: alpha),
-            const Color(0xFF06B6D4).withValues(alpha: alpha),
-            const Color(0xFF1E1B4B).withValues(alpha: alpha),
+            Color.lerp(livePal.c1, livePal.c3, pulse)!.withValues(alpha: alpha),
+            livePal.c2.withValues(alpha: alpha),
+            livePal.c1.withValues(alpha: alpha),
+            livePal.dark.withValues(alpha: alpha),
           ],
           stops: const [0.0, 0.35, 0.65, 1.0],
         ).createShader(const Rect.fromLTWH(-16, -11, 38, 22))
@@ -403,9 +465,9 @@ void drawOpenWheelCar(
     ..close();
   canvas.drawPath(noseIn, Paint()..shader = podGrad);
 
-  if (isCobaltF1) {
-    // Live glowing aero veins & moving holographic sheen on Formula Cobalt
-    final veinCol = Color.lerp(const Color(0xFF7DD3FC), const Color(0xFFE9D5FF), pulse)!.withValues(alpha: 0.92 * alpha);
+  if (isLiveF1) {
+    // Live glowing aero veins & fast RadialGradient sheen on custom F1/Rally cars
+    final veinCol = Color.lerp(livePal.vein, Colors.white, pulse)!.withValues(alpha: 0.90 * alpha);
     final veinPaint = Paint()
       ..color = veinCol
       ..style = PaintingStyle.stroke
@@ -418,11 +480,16 @@ void drawOpenWheelCar(
 
     // Sweeping specular energy pulse along chassis
     final sweepX = -15.0 + sweepT * 34.0;
+    final sweepRect = Rect.fromCenter(center: Offset(sweepX, 0), width: 12.0, height: 8.5);
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(sweepX, 0), width: 9.0, height: 6.5),
+      sweepRect,
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.34 * alpha)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.42 * alpha),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(sweepRect),
     );
   } else {
     canvas.drawRect(const Rect.fromLTWH(6, -1.0, 13.5, 2.0), Paint()..color = accentCol);

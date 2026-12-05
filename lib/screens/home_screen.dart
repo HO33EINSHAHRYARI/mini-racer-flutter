@@ -2835,20 +2835,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               : SizedBox(
                                   width: 152,
                                   height: 82,
-                                  child: curCar.id == 'f1_cobalt'
-                                      ? AnimatedBuilder(
-                                          animation: _bgCtrl,
-                                          builder: (_, _) => Transform.rotate(
-                                            angle: -0.10 + 0.04 * sin(_bgCtrl.value * 2 * pi),
-                                            child: Transform.scale(
-                                              scale: 1.55,
-                                              child: CustomPaint(
-                                                painter: _SingleCarPainter(curCar, animPhase: _bgCtrl.value),
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                      : CustomPaint(painter: _SingleCarPainter(curCar)),
+                                  child: AnimatedBuilder(
+                                    animation: _bgCtrl,
+                                    builder: (_, _) => Transform.rotate(
+                                      angle: -0.10 + 0.04 * sin(_bgCtrl.value * 2 * pi),
+                                      child: Transform.scale(
+                                        scale: 1.55,
+                                        child: CustomPaint(
+                                          painter: _SingleCarPainter(curCar, animPhase: _bgCtrl.value),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                         ),
                       ),
@@ -3157,20 +3155,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       : SizedBox(
                                           width: 150,
                                           height: 78,
-                                          child: sk.id == 'f1_cobalt'
-                                              ? AnimatedBuilder(
-                                                  animation: _bgCtrl,
-                                                  builder: (_, _) => Transform.rotate(
-                                                    angle: -0.10,
-                                                    child: Transform.scale(
-                                                      scale: 1.38,
-                                                      child: CustomPaint(
-                                                        painter: _SingleCarPainter(sk, animPhase: _bgCtrl.value),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                )
-                                              : CustomPaint(painter: _SingleCarPainter(sk)),
+                                          child: AnimatedBuilder(
+                                            animation: _bgCtrl,
+                                            builder: (_, _) => Transform.rotate(
+                                              angle: -0.10,
+                                              child: Transform.scale(
+                                                scale: 1.38,
+                                                child: CustomPaint(
+                                                  painter: _SingleCarPainter(sk, animPhase: _bgCtrl.value),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                         ),
                                 ),
                               ),
