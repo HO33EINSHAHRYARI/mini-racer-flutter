@@ -1814,7 +1814,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               Expanded(
                 child: _quickActionCard(
                   icon: Icons.calendar_month_rounded,
-                  iconColor: Colors.white,
+                  iconColor: const Color(0xFF818CF8),
                   title: 'چالش روزانه',
                   subtitle: 'پیست امروز',
                   badge: '1',
