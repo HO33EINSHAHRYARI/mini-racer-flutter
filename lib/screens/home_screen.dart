@@ -2205,13 +2205,71 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Widget _difficultyBadge(double complexity) {
+    final level = complexity >= 0.42 ? 3 : (complexity >= 0.34 ? 2 : 1);
+    final label = level == 3 ? 'سخت' : (level == 2 ? 'متوسط' : 'آسان');
+    final col = level == 3
+        ? const Color(0xFFFB7185)
+        : (level == 2 ? const Color(0xFFFBBF24) : const Color(0xFF34D399));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.lerp(const Color(0xE821133B), col.withValues(alpha: 0.42), 0.32)!,
+            const Color(0xEE0C0818),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: col.withValues(alpha: 0.85), width: 1.15),
+        boxShadow: [
+          BoxShadow(color: col.withValues(alpha: 0.36), blurRadius: 10, offset: const Offset(0, 2)),
+          const BoxShadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: List.generate(3, (i) {
+              final active = i < level;
+              return Container(
+                width: 2.6,
+                height: 4.5 + i * 2.2,
+                margin: EdgeInsets.only(left: i == 2 ? 0 : 1.5),
+                decoration: BoxDecoration(
+                  color: active ? col : const Color(0x33FFFFFF),
+                  borderRadius: BorderRadius.circular(2),
+                  boxShadow: active ? [BoxShadow(color: col.withValues(alpha: 0.85), blurRadius: 4)] : null,
+                ),
+              );
+            }),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 9.2,
+              fontWeight: FontWeight.w900,
+              shadows: [Shadow(color: col.withValues(alpha: 0.85), blurRadius: 6)],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _suggestedTrackCard(TrackConfig cfg, BuiltTrack built, int? bestMs) {
     final envCol = cfg.env == 'dirt' ? const Color(0xFFC084FC) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
     final topEntry = _trackTopEntries[cfg.id];
     final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
     final cardAccent = isFirst ? const Color(0xFFFBBF24) : envCol;
     final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
-    final diffLabel = cfg.complexity >= 0.42 ? 'سخت' : (cfg.complexity >= 0.34 ? 'متوسط' : 'آسان');
     final imgAsset = cfg.id.startsWith('weekly')
         ? 'assets/images/track_weekly.jpg'
         : (cfg.id == 'drift_arena'
@@ -2317,26 +2375,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                         const SizedBox(width: 4),
                       ],
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xE0161324),
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: envCol.withValues(alpha: 0.78)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 5,
-                              height: 5,
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: envCol),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(diffLabel, style: TextStyle(color: envCol, fontSize: 9, fontWeight: FontWeight.w900)),
-                          ],
-                        ),
-                      ),
+                      _difficultyBadge(cfg.complexity),
                     ],
                   ),
                 ),
@@ -2531,56 +2570,115 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
                     ),
                   ),
-                  // Environment badge
+                  // Environment badge (Neon Glass Pill with Icon)
                   Positioned(
-                    top: 7,
+                    top: 8,
                     right: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                       decoration: BoxDecoration(
-                        color: const Color(0xCC161324),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color.lerp(const Color(0xE622133D), envCol.withValues(alpha: 0.45), 0.35)!,
+                            const Color(0xEE0D0819),
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(99),
-                        border: Border.all(color: envCol.withValues(alpha: 0.65), width: 0.9),
+                        border: Border.all(color: envCol.withValues(alpha: 0.85), width: 1.15),
+                        boxShadow: [
+                          BoxShadow(color: envCol.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 2)),
+                          const BoxShadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 2)),
+                        ],
                       ),
-                      child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w900)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            cfg.env == 'dirt'
+                                ? Icons.bolt_rounded
+                                : (cfg.env == 'track' ? Icons.flag_circle_rounded : Icons.location_city_rounded),
+                            size: 11,
+                            color: envCol,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            envLabel,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.2,
+                              fontWeight: FontWeight.w900,
+                              shadows: [Shadow(color: envCol.withValues(alpha: 0.8), blurRadius: 6)],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   // Arcade PLAY / LOCK badge + #1 Cup
                   Positioned(
-                    top: 7,
+                    top: 8,
                     left: 8,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                           decoration: BoxDecoration(
-                            gradient: unlocked ? const LinearGradient(colors: [Color(0xFF9333EA), Color(0xFF6D28D9)]) : null,
-                            color: unlocked ? null : const Color(0x66000000),
+                            gradient: unlocked
+                                ? const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [Color(0xFFA855F7), Color(0xFF6D28D9)],
+                                  )
+                                : const LinearGradient(colors: [Color(0xCC1E1B2E), Color(0xCC0F0D18)]),
                             borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: unlocked ? const Color(0x99E9D5FF) : Colors.white24, width: 0.9),
+                            border: Border.all(
+                              color: unlocked ? const Color(0xCCF3E8FF) : const Color(0x44FFFFFF),
+                              width: unlocked ? 1.15 : 0.9,
+                            ),
+                            boxShadow: unlocked
+                                ? const [
+                                    BoxShadow(color: Color(0x889333EA), blurRadius: 12, offset: Offset(0, 2)),
+                                    BoxShadow(color: Color(0x77000000), blurRadius: 6, offset: Offset(0, 2)),
+                                  ]
+                                : const [BoxShadow(color: Color(0x66000000), blurRadius: 6)],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 11, color: Colors.white),
+                              Icon(
+                                unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded,
+                                size: 12.5,
+                                color: unlocked ? Colors.white : const Color(0xFF94A3B8),
+                              ),
                               if (unlocked) ...[
-                                const SizedBox(width: 2),
-                                const Text('RACE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                                const SizedBox(width: 3),
+                                const Text(
+                                  'RACE',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9.2,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.7,
+                                  ),
+                                ),
                               ],
                             ],
                           ),
                         ),
                         if (isFirst) ...[
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 5),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
+                              gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
                               borderRadius: BorderRadius.circular(99),
-                              boxShadow: const [BoxShadow(color: Color(0x88FBBF24), blurRadius: 8)],
+                              border: Border.all(color: const Color(0xAAFEF9C3), width: 1.0),
+                              boxShadow: const [BoxShadow(color: Color(0x99FBBF24), blurRadius: 10)],
                             ),
-                            child: const Icon(Icons.emoji_events_rounded, size: 11, color: Color(0xFF1E1304)),
+                            child: const Icon(Icons.emoji_events_rounded, size: 12, color: Color(0xFF1E1304)),
                           ),
                         ],
                       ],
