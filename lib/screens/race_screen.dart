@@ -1177,10 +1177,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
                       // Trophy & Crossed Checkered Flags Graphic (above card)
                       Positioned(
-                        top: 0,
+                        top: -10,
                         child: SizedBox(
-                          width: 240,
-                          height: 112,
+                          width: 260,
+                          height: 124,
                           child: CustomPaint(
                             painter: _FinishTrophyHeaderPainter(isNewRecord: isNewRecord),
                           ),
@@ -1500,6 +1500,11 @@ class _FinishTrophyHeaderPainter extends CustomPainter {
   }
 
   void _drawTrophy(Canvas canvas, Offset c, {required bool isGold}) {
+    canvas.save();
+    canvas.translate(c.dx, c.dy - 6);
+    canvas.scale(1.34);
+    canvas.translate(-c.dx, -c.dy);
+
     final handleCol = isGold ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8);
     final cupColors = isGold
         ? const [Color(0xFFFEF08A), Color(0xFFFBBF24), Color(0xFFD97706)]
@@ -1560,6 +1565,7 @@ class _FinishTrophyHeaderPainter extends CustomPainter {
       RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx, c.dy + 26), width: 34, height: 7), const Radius.circular(3)),
       Paint()..color = const Color(0xFF1F1635),
     );
+    canvas.restore();
   }
 
   void _drawSparkle(Canvas canvas, Offset c, double r, Color color) {
