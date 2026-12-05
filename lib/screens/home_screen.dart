@@ -2363,10 +2363,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   right: 0,
                   bottom: 0,
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xDE0C0816),
-                      border: Border(top: BorderSide(color: cardAccent.withValues(alpha: 0.35), width: 0.9)),
+                    padding: const EdgeInsets.fromLTRB(9, 24, 9, 8),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          Color(0xF50B0714),
+                          Color(0xCC0B0714),
+                          Color(0x550B0714),
+                          Colors.transparent,
+                        ],
+                        stops: [0.0, 0.46, 0.78, 1.0],
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2621,16 +2630,25 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ],
                     ),
                   ),
-                  // Bottom telemetry footer
+                  // Bottom telemetry footer (smooth upward fade)
                   Positioned(
                     left: 0,
                     right: 0,
                     bottom: 0,
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(9, 6, 9, 7),
+                      padding: const EdgeInsets.fromLTRB(9, 22, 9, 7),
                       decoration: const BoxDecoration(
-                        color: Color(0xD90B0814),
-                        border: Border(top: BorderSide(color: Color(0x22A78BFA), width: 0.8)),
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            Color(0xF50B0714),
+                            Color(0xCC0B0714),
+                            Color(0x550B0714),
+                            Colors.transparent,
+                          ],
+                          stops: [0.0, 0.46, 0.78, 1.0],
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
