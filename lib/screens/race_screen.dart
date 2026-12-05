@@ -558,8 +558,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       ),
                       const SizedBox(width: 6),
                       Container(
+                        width: 96,
                         height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 11),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
@@ -609,15 +610,19 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                 ),
                               ],
                             ),
-                            Text(
-                              deltaText,
-                              style: TextStyle(fontSize: 8.5, height: 1.1, fontWeight: FontWeight.w800, color: deltaCol),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                deltaText,
+                                maxLines: 1,
+                                style: TextStyle(fontSize: 8.5, height: 1.1, fontWeight: FontWeight.w800, color: deltaCol),
+                              ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Flexible(
+                      Expanded(
                         child: Container(
                           height: 40,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
