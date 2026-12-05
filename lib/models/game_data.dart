@@ -111,7 +111,6 @@ const List<TrackConfig> kCampaignStages = [
   TrackConfig(id: 'stage_3', title: 'تور شبانه شهر', env: 'street', seed: 3099, complexity: 0.38, roadWidth: 142),
   TrackConfig(id: 'stage_4', title: 'دره نئون', env: 'dirt', seed: 4120, complexity: 0.26, roadWidth: 158),
   TrackConfig(id: 'stage_5', title: 'باران شبانه', env: 'dirt', seed: 5288, complexity: 0.34, roadWidth: 150),
-  TrackConfig(id: 'stage_6', title: 'موج بنفش', env: 'dirt', seed: 6391, complexity: 0.42, roadWidth: 144),
   TrackConfig(id: 'stage_7', title: 'پیست آئورا', env: 'track', seed: 7415, complexity: 0.30, roadWidth: 152),
   TrackConfig(id: 'stage_8', title: 'گرندپری سرعت', env: 'track', seed: 8532, complexity: 0.39, roadWidth: 144),
   TrackConfig(id: 'stage_9', title: 'فینال قهرمانان', env: 'track', seed: 9677, complexity: 0.47, roadWidth: 138),
