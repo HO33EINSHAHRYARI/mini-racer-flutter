@@ -87,19 +87,7 @@ class TrackConfig {
 const List<CarSkin> kCarSkins = [
   CarSkin(id: 'cyber_phantom', name: 'هایپر نئون بنفش', color: Color(0xFF9333EA), stripe: Color(0xFF38BDF8), style: 'gt', spriteSlug: 'cyber-phantom', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار سایبری با نورپردازی نئون بنفش و آبی.'),
   CarSkin(id: 'azure_viper', name: 'هایپر وایپر آبی', color: Color(0xFF0284C7), stripe: Color(0xFFEF4444), style: 'gt', spriteSlug: 'azure-viper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار آیرودینامیک با باله مسابقه‌ای و چراغ‌های لیزری.'),
-  CarSkin(id: 'crimson', name: 'اسپرت آتشین', color: Color(0xFFEF4444), stripe: Colors.white, style: 'gt', spriteSlug: 'sports-car', topScale: 1.05, isoScale: 1.55, reqMedals: 0, desc: 'سوپراسپرت سریع با تعادل عالی.'),
-  CarSkin(id: 'cobalt', name: 'کوپه کبالت', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', spriteSlug: 'coupe', topScale: 1.08, isoScale: 1.60, reqMedals: 0, desc: 'شاسی آبی کبالت با کنترل دقیق در پیچ‌ها.'),
-  CarSkin(id: 'emerald', name: 'هاچ‌بک توربو', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', spriteSlug: 'compact-car', topScale: 1.22, isoScale: 1.72, reqMedals: 0, desc: 'شتاب نرم و پاسخ سریع فرمان.'),
-  CarSkin(id: 'amber', name: 'باگی صحرا', color: Color(0xFFF59E0B), stripe: Color(0xFF1E293B), style: 'rally', spriteSlug: 'dune-buggy', topScale: 1.26, isoScale: 1.78, reqMedals: 0, desc: 'باگی رالی مخصوص پیست‌های خاکی و دریفت.'),
-  CarSkin(id: 'violet', name: 'کروک ویولت', color: Color(0xFF8B5CF6), stripe: Color(0xFFF5D0FE), style: 'gt', spriteSlug: 'convertible', topScale: 1.14, isoScale: 1.62, reqMedals: 0, desc: 'ثبات بالا در دریفت‌های طولانی.'),
-  CarSkin(id: 'carbon', name: 'ماسل کربن', color: Color(0xFF334155), stripe: Color(0xFFFF4500), style: 'gt', spriteSlug: 'muscle-car', topScale: 1.04, isoScale: 1.48, reqMedals: 0, desc: 'ماسل‌کار قدرتمند با گشتاور بالا.'),
-  CarSkin(id: 'gold', name: 'کلاسیک GT', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', spriteSlug: 'classic-car', topScale: 1.05, isoScale: 1.48, reqMedals: 0, desc: 'مدل کلاسیک و افسانه‌ای قهرمانان.'),
-  CarSkin(id: 'cyan_pulse', name: 'نئون برقی', color: Color(0xFF06B6D4), stripe: Color(0xFFCFFAFE), style: 'gt', spriteSlug: 'electric-car', topScale: 1.06, isoScale: 1.56, reqMedals: 0, desc: 'طراحی آینده‌نگرانه با شتاب فوری برقی.'),
-  CarSkin(id: 'rose_fury', name: 'شاسی‌بلند اسپرت', color: Color(0xFFF43F5E), stripe: Color(0xFFFFE4E6), style: 'gt', spriteSlug: 'suv', topScale: 1.00, isoScale: 1.44, reqMedals: 0, desc: 'چسبندگی فوق‌العاده در پیچ‌های تند.'),
-  CarSkin(id: 'snow_ghost', name: 'پیکاپ رالی', color: Color(0xFFF8FAFC), stripe: Color(0xFF7C3AED), style: 'gt', spriteSlug: 'pickup-truck', topScale: 0.94, isoScale: 1.32, reqMedals: 0, desc: 'پیکاپ پرقدرت با پایداری بالا.'),
-  CarSkin(id: 'desert_fox', name: 'آفرود ۴×۴', color: Color(0xFFD97706), stripe: Color(0xFFFEF3C7), style: 'rally', spriteSlug: 'off-road-4x4', topScale: 0.96, isoScale: 1.38, reqMedals: 0, desc: 'تقویت‌شده برای مسیرهای سخت و خاکی.'),
-  CarSkin(id: 'obsidian_gt', name: 'مانستر تراک', color: Color(0xFF18181B), stripe: Color(0xFF00E5FF), style: 'gt', spriteSlug: 'monster-truck', topScale: 0.92, isoScale: 1.24, reqMedals: 0, desc: 'غول آفرود با تایرهای عظیم.'),
-  // Original custom F1 & Rally cars
+  // Custom animated F1 & Rally cars
   CarSkin(id: 'f1_crimson', name: 'فرمولا آتشین', color: Color(0xFFEF4444), stripe: Colors.white, style: 'gt', reqMedals: 0, desc: 'فرمولای مسابقه‌ای سبک با تعادل عالی.'),
   CarSkin(id: 'f1_cobalt', name: 'فرمولا کبالت', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', reqMedals: 0, desc: 'فرمولای آبی کبالت با کنترل دقیق در پیچ‌ها.'),
   CarSkin(id: 'f1_emerald', name: 'فرمولا ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', reqMedals: 0, desc: 'فرمولای سبز با پاسخ سریع فرمان.'),
