@@ -21,6 +21,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _bgCtrl;
+  late final PageController _garagePageCtrl;
   final SoundService _uiSound = SoundService();
   int _tabIndex = 0; // 0: Daily, 1: Campaign, 2: Garage, 3: Leaderboard
   String _playerName = 'راننده_${100 + Random().nextInt(899)}';
@@ -49,6 +50,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _bgCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 7))..repeat();
+    final initCarIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId);
+    _garagePageCtrl = PageController(
+      initialPage: initCarIdx >= 0 ? initCarIdx : 0,
+      viewportFraction: 0.78,
+    );
     _uiSound.init();
     _lbTrackId = getDailyConfig(0).id;
     _loadPrefs();
@@ -57,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void dispose() {
     _bgCtrl.dispose();
+    _garagePageCtrl.dispose();
     _uiSound.dispose();
     _nameCtrl.dispose();
     super.dispose();
@@ -2713,561 +2720,433 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildGarageTab() {
     final meds = _totalMedals;
-    final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    final curIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId).clamp(0, kCarSkins.length - 1);
+    final curCar = kCarSkins[curIdx];
+
+    return Column(
       children: [
-        // Pro 3D Neon Hero Showroom Stage
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            color: const Color(0xFF2E1065),
-            boxShadow: [
-              BoxShadow(color: curCar.color.withValues(alpha: 0.32), blurRadius: 24, offset: const Offset(0, 6)),
-              const BoxShadow(color: Color(0x447C3AED), blurRadius: 22, offset: Offset(0, 6)),
-              const BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 8)),
-            ],
-          ),
-          padding: const EdgeInsets.only(bottom: 5),
-          child: Container(
-            height: 172,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.lerp(const Color(0xFF2B1B4D), curCar.color, 0.16)!,
-                  const Color(0xFF17102B),
-                  const Color(0xFF0B0814),
+        // Top Header Pill: Title + Car Counter
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.directions_car_rounded, color: Color(0xFFC084FC), size: 18),
+                  SizedBox(width: 6),
+                  Text('نمایشگاه خودرو', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
                 ],
               ),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0x99C084FC), width: 1.4),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(21),
-              child: Stack(
-                children: [
-                  // AAA Showroom diagonal light shafts & subtle floor grid
-                  Positioned.fill(
-                    child: CustomPaint(painter: _ShowroomBgPainter(curCar.color)),
-                  ),
-                  // Top glossy 3D highlight rim
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 24,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
+                decoration: BoxDecoration(
+                  color: const Color(0x28A855F7),
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: const Color(0x66C084FC)),
+                ),
+                child: Text(
+                  '${curIdx + 1} / ${kCarSkins.length}',
+                  style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 10.5, fontWeight: FontWeight.w900),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Main Horizontal Showroom Carousel (PageView)
+        Expanded(
+          child: PageView.builder(
+            controller: _garagePageCtrl,
+            itemCount: kCarSkins.length,
+            physics: const BouncingScrollPhysics(),
+            onPageChanged: (i) {
+              final sk = kCarSkins[i];
+              if (meds >= sk.reqMedals) {
+                _uiSound.playClick();
+                setState(() => _selectedCarId = sk.id);
+                _savePrefs();
+              }
+            },
+            itemBuilder: (_, i) {
+              final sk = kCarSkins[i];
+              final unlocked = meds >= sk.reqMedals;
+              final selected = _selectedCarId == sk.id;
+              final isHyper = sk.id == 'cyber_phantom' || sk.id == 'azure_viper' || sk.id.startsWith('f1_');
+              final speedVal = sk.id == 'cyber_phantom' || sk.id == 'f1_gold'
+                  ? 0.96
+                  : (sk.id == 'azure_viper' || sk.id == 'f1_crimson' ? 0.92 : 0.85);
+              final ctrlVal = sk.id == 'f1_cobalt' || sk.id == 'azure_viper' ? 0.95 : 0.88;
+              final driftVal = sk.id == 'f1_violet' || sk.id == 'f1_amber' ? 0.96 : 0.87;
+
+              return AnimatedBuilder(
+                animation: _garagePageCtrl,
+                builder: (context, child) {
+                  double pageOffset = (i - curIdx).toDouble();
+                  if (_garagePageCtrl.position.haveDimensions) {
+                    pageOffset = (_garagePageCtrl.page ?? curIdx.toDouble()) - i;
+                  }
+                  final dist = pageOffset.abs().clamp(0.0, 1.0);
+                  final scale = 1.0 - dist * 0.13;
+                  final opacity = 1.0 - dist * 0.44;
+                  return Transform.scale(
+                    scale: scale,
+                    child: Opacity(opacity: opacity, child: child),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                  child: Opacity(
+                    opacity: unlocked ? 1.0 : 0.48,
                     child: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x36FFFFFF), Colors.transparent],
-                        ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(26),
+                        boxShadow: [
+                          if (selected)
+                            BoxShadow(color: sk.color.withValues(alpha: 0.40), blurRadius: 26, offset: const Offset(0, 6))
+                          else
+                            const BoxShadow(color: Color(0x337C3AED), blurRadius: 16, offset: Offset(0, 4)),
+                          const BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 10)),
+                        ],
                       ),
-                    ),
-                  ),
-                  // Pulsing ambient spotlight tinted with active car color
-                  Positioned(
-                    left: -20,
-                    top: -20,
-                    child: AnimatedBuilder(
-                      animation: _bgCtrl,
-                      builder: (_, _) {
-                        final pulse = 0.5 + 0.5 * sin(_bgCtrl.value * 2 * pi);
-                        return Transform.scale(
-                          scale: 0.94 + pulse * 0.14,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(26),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                           child: Container(
-                            width: 225,
-                            height: 205,
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                                 colors: [
-                                  Color.lerp(const Color(0x48A855F7), curCar.color.withValues(alpha: 0.42), pulse)!,
-                                  Colors.transparent,
+                                  Color.lerp(const Color(0x703A2468), sk.color.withValues(alpha: 0.48), 0.32)!,
+                                  const Color(0x55140C28),
                                 ],
                               ),
+                              borderRadius: BorderRadius.circular(26),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  // Soft showroom floor shadow under active car
-                  Positioned(
-                    left: 24,
-                    bottom: 22,
-                    width: 134,
-                    height: 24,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.elliptical(134, 24)),
-                        gradient: RadialGradient(colors: [Color(0xAA000000), Colors.transparent]),
-                      ),
-                    ),
-                  ),
-                  // Active car on the showcase floor with smooth swap animation
-                  Positioned(
-                    left: 14,
-                    top: 16,
-                    bottom: 22,
-                    width: 154,
-                    child: Center(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 280),
-                        switchInCurve: Curves.easeOutBack,
-                        transitionBuilder: (child, anim) => FadeTransition(
-                          opacity: anim,
-                          child: ScaleTransition(scale: Tween(begin: 0.86, end: 1.0).animate(anim), child: child),
-                        ),
-                        child: KeyedSubtree(
-                          key: ValueKey(curCar.id),
-                          child: curCar.isoAsset != null
-                              ? Transform.translate(
-                                  offset: const Offset(0, -14),
-                                  child: Transform.scale(
-                                    scale: curCar.isoScale * 1.30,
-                                    child: Image.asset(curCar.isoAsset!, fit: BoxFit.contain),
+                            child: Stack(
+                              children: [
+                                // Showroom background shafts & perspective floor
+                                Positioned.fill(
+                                  child: Opacity(
+                                    opacity: selected ? 0.95 : 0.50,
+                                    child: CustomPaint(painter: _ShowroomBgPainter(sk.color)),
                                   ),
-                                )
-                              : SizedBox(
-                                  width: 152,
-                                  height: 82,
-                                  child: AnimatedBuilder(
-                                    animation: _bgCtrl,
-                                    builder: (_, _) => Transform.rotate(
-                                      angle: -0.10 + 0.04 * sin(_bgCtrl.value * 2 * pi),
-                                      child: Transform.scale(
-                                        scale: 1.55,
-                                        child: CustomPaint(
-                                          painter: _SingleCarPainter(curCar, animPhase: _bgCtrl.value),
-                                        ),
+                                ),
+                                // Pulsing spotlight behind the showcase car
+                                Positioned.fill(
+                                  child: Center(
+                                    child: AnimatedBuilder(
+                                      animation: _bgCtrl,
+                                      builder: (_, _) {
+                                        final pulse = 0.5 + 0.5 * sin(_bgCtrl.value * 2 * pi);
+                                        return Transform.scale(
+                                          scale: 0.94 + pulse * 0.14,
+                                          child: Container(
+                                            width: 220,
+                                            height: 160,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              gradient: RadialGradient(
+                                                colors: [
+                                                  sk.color.withValues(alpha: selected ? 0.42 : 0.22),
+                                                  Colors.transparent,
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                // Top glossy highlight
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  height: 26,
+                                  child: Container(
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [Color(0x36FFFFFF), Colors.transparent],
                                       ),
                                     ),
                                   ),
                                 ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Right-side title, badge, and description
-                  Positioned(
-                    right: 16,
-                    top: 16,
-                    bottom: 16,
-                    left: 174,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [Color(0xFF9333EA), Color(0xFF6D28D9)]),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(color: const Color(0xAAE9D5FF)),
-                                boxShadow: const [BoxShadow(color: Color(0x557C3AED), blurRadius: 8)],
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.workspace_premium_rounded, color: Color(0xFFFBBF24), size: 12),
-                                  SizedBox(width: 4),
-                                  Text('خودرو فعال', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
-                              decoration: BoxDecoration(
-                                color: const Color(0xAA0B0814),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(color: curCar.color.withValues(alpha: 0.7)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: curCar.color)),
-                                  const SizedBox(width: 4),
-                                  Text(curCar.style == 'rally' ? 'RALLY' : 'GT', style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w900)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 9),
-                        Text(
-                          curCar.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19.5, shadows: [Shadow(color: Colors.black54, blurRadius: 6)]),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          curCar.desc,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, height: 1.3, fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 8),
-                        // 3 Mini Telemetry Spec Bars
-                        Row(
-                          children: [
-                            _miniSpecBar('سرعت', curCar.id.startsWith('cyber') || curCar.id.startsWith('azure') ? 0.96 : (curCar.style == 'rally' ? 0.78 : 0.88), const Color(0xFF38BDF8)),
-                            const SizedBox(width: 6),
-                            _miniSpecBar('شتاب', curCar.id.startsWith('f1_') || curCar.id.startsWith('cyber') ? 0.94 : 0.84, const Color(0xFFC084FC)),
-                            const SizedBox(width: 6),
-                            _miniSpecBar('دریفت', curCar.style == 'rally' ? 0.95 : 0.86, const Color(0xFF34D399)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Luminous multi-stop gradient border on Hero Showroom
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: _GradientBorderPainter(
-                          radius: 21,
-                          strokeWidth: 1.8,
-                          colors: [
-                            const Color(0xFFE9D5FF),
-                            curCar.color.withValues(alpha: 0.95),
-                            const Color(0xFF5B21B6),
-                            const Color(0xFFC084FC),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Row(
-              children: [
-                Icon(Icons.directions_car_rounded, color: Color(0xFFC084FC), size: 18),
-                SizedBox(width: 6),
-                Text('انتخاب بدنه ماشین', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5)),
-              ],
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0x28A855F7),
-                borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: const Color(0x55C084FC)),
-              ),
-              child: Text('${kCarSkins.length} خودرو', style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 10, fontWeight: FontWeight.w800)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        GridView.builder(
-          padding: EdgeInsets.zero,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: kCarSkins.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 11, crossAxisSpacing: 11, childAspectRatio: 0.98),
-          itemBuilder: (_, i) {
-            final sk = kCarSkins[i];
-            final unlocked = meds >= sk.reqMedals;
-            final selected = _selectedCarId == sk.id;
-            return GestureDetector(
-              onTap: unlocked
-                  ? () {
-                      _uiSound.playClick();
-                      setState(() => _selectedCarId = sk.id);
-                      _savePrefs();
-                    }
-                  : null,
-              child: Opacity(
-                opacity: unlocked ? 1.0 : 0.45,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(19),
-                    boxShadow: [
-                      if (selected)
-                        BoxShadow(color: sk.color.withValues(alpha: 0.42), blurRadius: 18, offset: const Offset(0, 4))
-                      else
-                        const BoxShadow(color: Color(0x287C3AED), blurRadius: 12, offset: Offset(0, 3)),
-                      const BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 6)),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: selected
-                                ? [
-                                    Color.lerp(const Color(0x6E3F2970), sk.color.withValues(alpha: 0.45), 0.32)!,
-                                    const Color(0x441A1032),
-                                  ]
-                                : [
-                                    Color.lerp(const Color(0x482B1E4A), sk.color.withValues(alpha: 0.28), 0.18)!,
-                                    const Color(0x2A120B22),
-                                  ],
-                          ),
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Stack(
-                        children: [
-                          // Mini showroom light shafts & perspective floor
-                          Positioned.fill(
-                            child: Opacity(
-                              opacity: selected ? 0.90 : 0.42,
-                              child: CustomPaint(painter: _ShowroomBgPainter(sk.color)),
-                            ),
-                          ),
-                          // Top glossy sheen
-                          Positioned(
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            height: 18,
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [Color(0x2EFFFFFF), Colors.transparent],
-                                ),
-                              ),
-                            ),
-                          ),
-                          // Colored radial spotlight behind car
-                          Positioned.fill(
-                            child: Center(
-                              child: Container(
-                                width: 118,
-                                height: 88,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      sk.color.withValues(alpha: selected ? 0.34 : 0.16),
-                                      Colors.transparent,
+                                // Top Header inside Card: Class Badge + Name + Active Pill
+                                Positioned(
+                                  top: 14,
+                                  left: 14,
+                                  right: 14,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: sk.color.withValues(alpha: 0.22),
+                                              borderRadius: BorderRadius.circular(8),
+                                              border: Border.all(color: sk.color.withValues(alpha: 0.78)),
+                                            ),
+                                            child: Text(
+                                              isHyper ? 'S+' : 'A+',
+                                              style: TextStyle(
+                                                color: Color.lerp(sk.color, Colors.white, 0.5),
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            sk.name,
+                                            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
+                                          ),
+                                        ],
+                                      ),
+                                      if (selected)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                                          decoration: BoxDecoration(
+                                            gradient: const LinearGradient(colors: [Color(0xFF34D399), Color(0xFF059669)]),
+                                            borderRadius: BorderRadius.circular(99),
+                                            boxShadow: const [BoxShadow(color: Color(0x6610B981), blurRadius: 8)],
+                                          ),
+                                          child: const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.check_rounded, size: 12, color: Colors.white),
+                                              SizedBox(width: 3),
+                                              Text('فعال', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                                            ],
+                                          ),
+                                        ),
                                     ],
                                   ),
                                 ),
-                              ),
-                            ),
-                          ),
-                          // Soft ground shadow under car
-                          Positioned(
-                            left: 24,
-                            right: 24,
-                            bottom: 36,
-                            height: 18,
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                borderRadius: BorderRadius.all(Radius.elliptical(100, 18)),
-                                gradient: RadialGradient(colors: [Color(0x99000000), Colors.transparent]),
-                              ),
-                            ),
-                          ),
-                          // Top row: status pill + color dot
-                          Positioned(
-                            top: 8,
-                            left: 8,
-                            right: 8,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2.5),
-                                  decoration: BoxDecoration(
-                                    color: selected ? const Color(0x667C3AED) : const Color(0x3310B981),
-                                    borderRadius: BorderRadius.circular(99),
-                                    border: Border.all(color: selected ? const Color(0xFFD8B4FE) : const Color(0x6634D399)),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
+                                // Giant Showcase Car in Center
+                                Positioned(
+                                  top: 48,
+                                  bottom: 84,
+                                  left: 14,
+                                  right: 14,
+                                  child: Stack(
+                                    alignment: Alignment.center,
                                     children: [
-                                      Container(
-                                        width: 5,
-                                        height: 5,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: selected ? const Color(0xFFE9D5FF) : const Color(0xFF34D399),
+                                      // Ground contact shadow
+                                      Positioned(
+                                        bottom: 18,
+                                        child: Container(
+                                          width: 170,
+                                          height: 22,
+                                          decoration: const BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            boxShadow: [BoxShadow(color: Color(0xAA000000), blurRadius: 22, spreadRadius: 4)],
+                                          ),
                                         ),
                                       ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        unlocked ? (selected ? 'فعال' : 'آماده') : '${sk.reqMedals} مدال',
-                                        style: TextStyle(color: selected ? Colors.white : const Color(0xFF6EE7B7), fontSize: 8.5, fontWeight: FontWeight.w900),
+                                      KeyedSubtree(
+                                        key: ValueKey(sk.id),
+                                        child: sk.isoAsset != null
+                                            ? Transform.scale(
+                                                scale: sk.isoScale * 1.48,
+                                                child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                                              )
+                                            : SizedBox(
+                                                width: 185,
+                                                height: 100,
+                                                child: AnimatedBuilder(
+                                                  animation: _bgCtrl,
+                                                  builder: (_, _) => Transform.rotate(
+                                                    angle: -0.10 + 0.04 * sin(_bgCtrl.value * 2 * pi),
+                                                    child: Transform.scale(
+                                                      scale: 1.85,
+                                                      child: CustomPaint(
+                                                        painter: _SingleCarPainter(sk, animPhase: _bgCtrl.value),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xAA0B0814),
-                                    borderRadius: BorderRadius.circular(99),
-                                    border: Border.all(color: sk.color.withValues(alpha: 0.65), width: 0.9),
+                                // Smooth Faded Bottom Specs & Description
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.fromLTRB(14, 22, 14, 14),
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.bottomCenter,
+                                        end: Alignment.topCenter,
+                                        colors: [
+                                          Color(0xEE0B0714),
+                                          Color(0xAA0B0714),
+                                          Colors.transparent,
+                                        ],
+                                        stops: [0.0, 0.62, 1.0],
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          sk.desc,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Color(0xFFD4D4D8), fontSize: 10.5, fontWeight: FontWeight.w600),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          children: [
+                                            _miniSpecBar('سرعت', speedVal, sk.color),
+                                            const SizedBox(width: 10),
+                                            _miniSpecBar('کنترل', ctrlVal, const Color(0xFF38BDF8)),
+                                            const SizedBox(width: 10),
+                                            _miniSpecBar('دریفت', driftVal, const Color(0xFFC084FC)),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  child: Text(
-                                    sk.style == 'rally' ? 'RALLY' : 'GT',
-                                    style: const TextStyle(color: Colors.white70, fontSize: 7.5, fontWeight: FontWeight.w900, letterSpacing: 0.4),
+                                ),
+                                // Neon Gradient Border
+                                Positioned.fill(
+                                  child: IgnorePointer(
+                                    child: CustomPaint(
+                                      painter: _GradientBorderPainter(
+                                        radius: 26,
+                                        strokeWidth: selected ? 2.0 : 1.25,
+                                        colors: selected
+                                            ? [
+                                                const Color(0xFFF3E8FF),
+                                                sk.color,
+                                                const Color(0xFF6D28D9),
+                                                const Color(0xFFC084FC),
+                                              ]
+                                            : [
+                                                const Color(0x77E9D5FF),
+                                                sk.color.withValues(alpha: 0.45),
+                                                const Color(0x334C1D95),
+                                                const Color(0x55A78BFA),
+                                              ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          // Centered car preview above nameplate (pops forward when selected)
-                          Positioned(
-                            top: 26,
-                            left: 6,
-                            right: 6,
-                            bottom: 34,
-                            child: ClipRect(
-                              child: Center(
-                                child: AnimatedScale(
-                                  scale: selected ? 1.07 : 1.0,
-                                  duration: const Duration(milliseconds: 240),
-                                  curve: Curves.easeOutBack,
-                                  child: sk.isoAsset != null
-                                      ? Transform.translate(
-                                          offset: const Offset(0, -10),
-                                          child: Transform.scale(
-                                            scale: sk.isoScale * 1.18,
-                                            child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
-                                          ),
-                                        )
-                                      : SizedBox(
-                                          width: 150,
-                                          height: 78,
-                                          child: AnimatedBuilder(
-                                            animation: _bgCtrl,
-                                            builder: (_, _) => Transform.rotate(
-                                              angle: -0.10,
-                                              child: Transform.scale(
-                                                scale: 1.38,
-                                                child: CustomPaint(
-                                                  painter: _SingleCarPainter(sk, animPhase: _bgCtrl.value),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          // Soft faded glass nameplate (no black box)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: Container(
-                              padding: const EdgeInsets.fromLTRB(9, 14, 9, 8),
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    Color(0x401D1336),
-                                    Color(0x70140D26),
-                                  ],
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      sk.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11.5),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: sk.color.withValues(alpha: 0.22),
-                                      borderRadius: BorderRadius.circular(5),
-                                      border: Border.all(color: sk.color.withValues(alpha: 0.65), width: 0.8),
-                                    ),
-                                    child: Text(
-                                      (sk.id == 'cyber_phantom' || sk.id == 'azure_viper' || sk.id.startsWith('f1_')) ? 'S+' : 'A+',
-                                      style: TextStyle(color: Color.lerp(sk.color, Colors.white, 0.45), fontSize: 8, fontWeight: FontWeight.w900),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          if (selected)
-                            Positioned(
-                              bottom: 0,
-                              left: 0,
-                              right: 0,
-                              child: Center(
-                                child: Container(
-                                  width: 38,
-                                  height: 2.5,
-                                  decoration: BoxDecoration(
-                                    color: sk.color,
-                                    borderRadius: BorderRadius.circular(99),
-                                    boxShadow: [BoxShadow(color: sk.color.withValues(alpha: 0.85), blurRadius: 8)],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          // Multi-stop metallic-neon gradient border
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: CustomPaint(
-                                painter: _GradientBorderPainter(
-                                  radius: 18,
-                                  strokeWidth: selected ? 2.0 : 1.25,
-                                  colors: selected
-                                      ? [
-                                          const Color(0xFFF3E8FF),
-                                          sk.color,
-                                          const Color(0xFF6D28D9),
-                                          const Color(0xFFC084FC),
-                                        ]
-                                      : [
-                                          const Color(0x77E9D5FF),
-                                          sk.color.withValues(alpha: 0.45),
-                                          const Color(0x334C1D95),
-                                          const Color(0x55A78BFA),
-                                        ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
+              );
+            },
+          ),
+        ),
+
+        // Quick-Jump Horizontal Mini Car Strip
+        SizedBox(
+          height: 60,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            itemCount: kCarSkins.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (_, i) {
+              final sk = kCarSkins[i];
+              final sel = _selectedCarId == sk.id;
+              return GestureDetector(
+                onTap: () {
+                  _uiSound.playClick();
+                  _garagePageCtrl.animateToPage(
+                    i,
+                    duration: const Duration(milliseconds: 340),
+                    curve: Curves.easeOutCubic,
+                  );
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 58,
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: sel
+                          ? [sk.color.withValues(alpha: 0.38), const Color(0xAA17102B)]
+                          : const [Color(0x5524193E), Color(0x44120B22)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: sel ? sk.color : const Color(0x33A78BFA),
+                      width: sel ? 1.6 : 1.0,
+                    ),
+                    boxShadow: sel
+                        ? [BoxShadow(color: sk.color.withValues(alpha: 0.38), blurRadius: 10)]
+                        : null,
+                  ),
+                  child: sk.isoAsset != null
+                      ? Transform.scale(
+                          scale: sk.isoScale * 0.72,
+                          child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
+                        )
+                      : CustomPaint(painter: _SingleCarPainter(sk)),
+                ),
+              );
+            },
+          ),
+        ),
+
+        // Bottom Race CTA with Current Car
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          child: GestureDetector(
+            onTap: () => _startTrack(getDailyConfig(0)),
+            child: Container(
+              height: 46,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.lerp(const Color(0xFFA855F7), curCar.color, 0.25)!,
+                    const Color(0xFF6D28D9),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: const Color(0x88E9D5FF), width: 1.2),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x667C3AED), blurRadius: 16, offset: Offset(0, 4)),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.sports_score_rounded, color: Colors.white, size: 19),
+                  const SizedBox(width: 8),
+                  Text(
+                    'مسابقه با ${curCar.name}',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5),
+                  ),
+                ],
               ),
             ),
-          );
-        },
+          ),
         ),
       ],
     );
