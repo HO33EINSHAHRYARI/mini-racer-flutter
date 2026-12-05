@@ -75,7 +75,8 @@ class SkidSegment {
 }
 
 class RaceParticle {
-  double x, y, vx, vy, life, maxLife, size;
+  double x, y, vx, vy, life, maxLife, size, growRate;
+  bool isSmoke;
   Color color;
   RaceParticle({
     required this.x,
@@ -86,6 +87,8 @@ class RaceParticle {
     required this.maxLife,
     required this.size,
     required this.color,
+    this.growRate = 0.0,
+    this.isSmoke = false,
   });
 }
 
@@ -843,10 +846,30 @@ class RacePainter extends CustomPainter {
       }
     }
 
-    // Particles
+    // Particles (Volumetric soft RadialGradient smoke + crisp sparks)
     for (final p in particles) {
-      final op = (p.life / p.maxLife).clamp(0.0, 1.0);
-      canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withValues(alpha: op * 0.65));
+      final t = (p.life / p.maxLife).clamp(0.0, 1.0);
+      if (p.isSmoke) {
+        // Smooth fade-in then long organic fade-out
+        final fadeIn = ((1.0 - t) / 0.14).clamp(0.0, 1.0);
+        final op = (t * t * 0.56 * fadeIn).clamp(0.0, 0.56);
+        final rect = Rect.fromCircle(center: Offset(p.x, p.y), radius: p.size);
+        canvas.drawCircle(
+          Offset(p.x, p.y),
+          p.size,
+          Paint()
+            ..shader = RadialGradient(
+              colors: [
+                p.color.withValues(alpha: op),
+                p.color.withValues(alpha: op * 0.48),
+                p.color.withValues(alpha: 0.0),
+              ],
+              stops: const [0.0, 0.52, 1.0],
+            ).createShader(rect),
+        );
+      } else {
+        canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withValues(alpha: t * 0.85));
+      }
     }
 
     // Ghost Car (#1 Server Record) — visible on starting grid during countdown too

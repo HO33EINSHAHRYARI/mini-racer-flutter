@@ -279,25 +279,43 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final rng = Random();
     if (drifting) {
-      if (rng.nextDouble() < 0.72) {
-        final pCol = !onRoad ? const Color(0xFF86EFAC) : const Color(0x73E2E8F0);
-        particles.add(RaceParticle(
-          x: rearX + (rng.nextDouble() - 0.5) * 12,
-          y: rearY + (rng.nextDouble() - 0.5) * 12,
-          vx: -carVx * 0.12 + (rng.nextDouble() - 0.5) * 35,
-          vy: -carVy * 0.12 + (rng.nextDouble() - 0.5) * 35,
-          life: 0.42,
-          maxLife: 0.42,
-          size: 4 + rng.nextDouble() * 4.5,
-          color: pCol,
-        ));
+      // Spawn volumetric tire smoke puffs from BOTH rear wheels (rL & rR)
+      final trailBase = widget.trailSkin.id == 'smoke'
+          ? const Color(0xFFE2E8F0)
+          : Color.lerp(const Color(0xFFE2E8F0), widget.trailSkin.color.withValues(alpha: 1.0), 0.36)!;
+      final smokeCol = !onRoad ? const Color(0xFFA7F3D0) : trailBase;
+      for (final wheelPos in [rL, rR]) {
+        if (rng.nextDouble() < 0.88) {
+          final life = 0.54 + rng.nextDouble() * 0.28;
+          particles.add(RaceParticle(
+            x: wheelPos.dx + (rng.nextDouble() - 0.5) * 5.0,
+            y: wheelPos.dy + (rng.nextDouble() - 0.5) * 5.0,
+            vx: -carVx * 0.14 + (rng.nextDouble() - 0.5) * 34,
+            vy: -carVy * 0.14 + (rng.nextDouble() - 0.5) * 34,
+            life: life,
+            maxLife: life,
+            size: 4.5 + rng.nextDouble() * 3.5,
+            growRate: 20.0 + rng.nextDouble() * 14.0,
+            isSmoke: true,
+            color: smokeCol,
+          ));
+        }
+      }
+      if (particles.length > 150) {
+        particles.removeRange(0, particles.length - 150);
       }
     }
 
+    final dragFactor = pow(0.08, dt).toDouble();
     for (int i = particles.length - 1; i >= 0; i--) {
       final p = particles[i];
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      if (p.isSmoke) {
+        p.vx *= dragFactor;
+        p.vy *= dragFactor;
+        p.size += p.growRate * dt;
+      }
       p.life -= dt;
       if (p.life <= 0) particles.removeAt(i);
     }
