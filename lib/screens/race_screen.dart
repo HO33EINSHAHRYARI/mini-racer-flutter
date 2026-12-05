@@ -68,7 +68,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   String? finishRankMsg;
   int? _finishOnlineRank;
   int? _finishOnlineTotal;
-  int _finishMedals = 0;
   bool isNewRecord = false;
   int? _sessionBestMs;
   int? _finishDeltaMs;
@@ -129,7 +128,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     finishRankMsg = null;
     _finishOnlineRank = null;
     _finishOnlineTotal = null;
-    _finishMedals = 0;
     isNewRecord = false;
     _finishDeltaMs = null;
     _confetti.clear();
@@ -373,7 +371,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (finalMs <= track.bronzeMs) medals = 1;
     if (finalMs <= track.silverMs) medals = 2;
     if (finalMs <= track.goldMs) medals = 3;
-    _finishMedals = medals;
     widget.onFinish(finalMs, medals);
 
     setState(() => finishRankMsg = 'در حال ثبت رکورد در جدول آنلاین...');
@@ -487,19 +484,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
-
-          // High-Speed Neon Edge Lines (Warp Feel)
-          if (racePhase == 'racing' && carSpeed > 410)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _SpeedLinesPainter(
-                    intensity: ((carSpeed - 410) / 170).clamp(0.0, 1.0),
-                    phase: raceElapsedMs / 1000.0,
-                  ),
-                ),
-              ),
-            ),
 
           // Left / Right Touch Zones
           Positioned.fill(
@@ -1096,61 +1080,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                             ],
                                           ),
                                         ),
-                                        const SizedBox(height: 10),
-
-                                        // Subtle 3-Medal Tier Indicator (Bronze / Silver / Gold)
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            for (int m = 1; m <= 3; m++) ...[
-                                              Builder(builder: (_) {
-                                                final earned = _finishMedals >= m;
-                                                final mCol = m == 3
-                                                    ? const Color(0xFFFBBF24)
-                                                    : (m == 2 ? const Color(0xFFE2E8F0) : const Color(0xFFFB923C));
-                                                return Container(
-                                                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                                                  padding: const EdgeInsets.all(4.5),
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    color: earned ? mCol.withValues(alpha: 0.18) : const Color(0x22FFFFFF),
-                                                    border: Border.all(
-                                                      color: earned ? mCol.withValues(alpha: 0.85) : const Color(0x28FFFFFF),
-                                                      width: earned ? 1.2 : 0.8,
-                                                    ),
-                                                    boxShadow: earned
-                                                        ? [BoxShadow(color: mCol.withValues(alpha: 0.40), blurRadius: 8)]
-                                                        : null,
-                                                  ),
-                                                  child: Icon(
-                                                    Icons.military_tech_rounded,
-                                                    size: 14,
-                                                    color: earned ? mCol : const Color(0x44FFFFFF),
-                                                  ),
-                                                );
-                                              }),
-                                            ],
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              _finishMedals == 3
-                                                  ? 'مدال طلا'
-                                                  : (_finishMedals == 2
-                                                      ? 'مدال نقره'
-                                                      : (_finishMedals == 1 ? 'مدال برنز' : 'بدون مدال')),
-                                              style: TextStyle(
-                                                color: _finishMedals == 3
-                                                    ? const Color(0xFFFDE047)
-                                                    : (_finishMedals == 2
-                                                        ? const Color(0xFFE2E8F0)
-                                                        : (_finishMedals == 1 ? const Color(0xFFFDBA74) : const Color(0x88CBD5E1))),
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-
-                                        const SizedBox(height: 11),
+                                        const SizedBox(height: 14),
 
                                         // Record / Delta Status Capsule (Both New Record & Normal Finish)
                                         if (isNewRecord)
@@ -2028,47 +1958,4 @@ class _HudBtnBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _HudBtnBorderPainter oldDelegate) =>
       oldDelegate.radius != radius || oldDelegate.accent != accent;
-}
-
-class _SpeedLinesPainter extends CustomPainter {
-  final double intensity;
-  final double phase;
-  const _SpeedLinesPainter({required this.intensity, required this.phase});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (intensity <= 0.02) return;
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-    final maxR = sqrt(cx * cx + cy * cy);
-    const count = 18;
-    for (int i = 0; i < count; i++) {
-      final angle = (i / count) * 2 * pi + sin(i * 3.1) * 0.08;
-      final t = (phase * 2.8 + i * 0.37) % 1.0;
-      final rStart = maxR * (0.58 + t * 0.24);
-      final len = (28.0 + 52.0 * intensity) * (0.6 + 0.4 * ((i % 3) / 2.0));
-      final rEnd = rStart + len;
-      final p1 = Offset(cx + cos(angle) * rStart, cy + sin(angle) * rStart);
-      final p2 = Offset(cx + cos(angle) * rEnd, cy + sin(angle) * rEnd);
-
-      final col = i.isEven ? const Color(0xFF38BDF8) : const Color(0xFFC084FC);
-      final alpha = (0.14 + 0.24 * intensity) * (1.0 - t * 0.5);
-      canvas.drawLine(
-        p1,
-        p2,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [col.withValues(alpha: 0.0), col.withValues(alpha: alpha)],
-          ).createShader(Rect.fromPoints(p1, p2))
-          ..strokeWidth = 1.4 + intensity * 1.1
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SpeedLinesPainter oldDelegate) =>
-      oldDelegate.intensity != intensity || oldDelegate.phase != phase;
 }
