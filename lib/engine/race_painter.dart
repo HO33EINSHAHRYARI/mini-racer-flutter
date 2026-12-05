@@ -846,13 +846,12 @@ class RacePainter extends CustomPainter {
       }
     }
 
-    // Particles (Volumetric soft RadialGradient smoke + crisp sparks)
+    // Particles (Rich Sling-Drift style volumetric smoke clouds + crisp sparks)
     for (final p in particles) {
       final t = (p.life / p.maxLife).clamp(0.0, 1.0);
       if (p.isSmoke) {
-        // Smooth fade-in then long organic fade-out
-        final fadeIn = ((1.0 - t) / 0.14).clamp(0.0, 1.0);
-        final op = (t * t * 0.56 * fadeIn).clamp(0.0, 0.56);
+        final fadeIn = ((1.0 - t) / 0.08).clamp(0.0, 1.0);
+        final op = (pow(t, 1.35) * 0.88 * fadeIn).clamp(0.0, 0.88);
         final rect = Rect.fromCircle(center: Offset(p.x, p.y), radius: p.size);
         canvas.drawCircle(
           Offset(p.x, p.y),
@@ -861,14 +860,15 @@ class RacePainter extends CustomPainter {
             ..shader = RadialGradient(
               colors: [
                 p.color.withValues(alpha: op),
-                p.color.withValues(alpha: op * 0.48),
+                p.color.withValues(alpha: op * 0.72),
+                p.color.withValues(alpha: op * 0.22),
                 p.color.withValues(alpha: 0.0),
               ],
-              stops: const [0.0, 0.52, 1.0],
+              stops: const [0.0, 0.42, 0.76, 1.0],
             ).createShader(rect),
         );
       } else {
-        canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withValues(alpha: t * 0.85));
+        canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withValues(alpha: t * 0.88));
       }
     }
 

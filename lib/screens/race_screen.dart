@@ -254,7 +254,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final vAng = atan2(carVy, carVx);
     final slipAngle = atan2(sin(carAngle - vAng), cos(carAngle - vAng)).abs();
-    drifting = (slipAngle > 0.15 && carSpeed > 210) || (steerAbs > 0.68 && carSpeed > 280);
+    drifting = (slipAngle > 0.11 && carSpeed > 185) || (steerAbs > 0.52 && carSpeed > 220);
 
     final rearX = carX - cos(carAngle) * 14;
     final rearY = carY - sin(carAngle) * 14;
@@ -279,30 +279,30 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final rng = Random();
     if (drifting) {
-      // Spawn volumetric tire smoke puffs from BOTH rear wheels (rL & rR)
+      // Dense Sling-Drift style cloud puffs from BOTH rear wheels (rL & rR)
       final trailBase = widget.trailSkin.id == 'smoke'
-          ? const Color(0xFFE2E8F0)
-          : Color.lerp(const Color(0xFFE2E8F0), widget.trailSkin.color.withValues(alpha: 1.0), 0.36)!;
-      final smokeCol = !onRoad ? const Color(0xFFA7F3D0) : trailBase;
+          ? const Color(0xFFF8FAFC)
+          : Color.lerp(const Color(0xFFF8FAFC), widget.trailSkin.color.withValues(alpha: 1.0), 0.34)!;
+      final smokeCol = !onRoad ? const Color(0xFFBBF7D0) : trailBase;
       for (final wheelPos in [rL, rR]) {
-        if (rng.nextDouble() < 0.88) {
-          final life = 0.54 + rng.nextDouble() * 0.28;
+        for (int k = 0; k < 2; k++) {
+          final life = 0.62 + rng.nextDouble() * 0.32;
           particles.add(RaceParticle(
-            x: wheelPos.dx + (rng.nextDouble() - 0.5) * 5.0,
-            y: wheelPos.dy + (rng.nextDouble() - 0.5) * 5.0,
-            vx: -carVx * 0.14 + (rng.nextDouble() - 0.5) * 34,
-            vy: -carVy * 0.14 + (rng.nextDouble() - 0.5) * 34,
+            x: wheelPos.dx + (rng.nextDouble() - 0.5) * 7.0,
+            y: wheelPos.dy + (rng.nextDouble() - 0.5) * 7.0,
+            vx: -carVx * 0.10 + (rng.nextDouble() - 0.5) * 42,
+            vy: -carVy * 0.10 + (rng.nextDouble() - 0.5) * 42,
             life: life,
             maxLife: life,
-            size: 4.5 + rng.nextDouble() * 3.5,
-            growRate: 20.0 + rng.nextDouble() * 14.0,
+            size: 6.0 + rng.nextDouble() * 4.5,
+            growRate: 25.0 + rng.nextDouble() * 14.0,
             isSmoke: true,
             color: smokeCol,
           ));
         }
       }
-      if (particles.length > 150) {
-        particles.removeRange(0, particles.length - 150);
+      if (particles.length > 260) {
+        particles.removeRange(0, particles.length - 260);
       }
     }
 
