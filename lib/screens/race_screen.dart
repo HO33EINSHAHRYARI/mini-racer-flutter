@@ -836,7 +836,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildFinishModal(BuildContext context) {
-    final accentCol = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFA78BFA);
+    final accentCol = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFFB7185);
     final deltaSec = _finishDeltaMs != null ? (_finishDeltaMs!.abs() / 1000).toStringAsFixed(2) : null;
     final bool improved = _finishDeltaMs != null && _finishDeltaMs! < 0;
 
@@ -877,13 +877,16 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           borderRadius: BorderRadius.circular(26),
                           boxShadow: [
                             BoxShadow(
-                              color: isNewRecord ? const Color(0x44A855F7) : const Color(0x367C3AED),
+                              color: isNewRecord ? const Color(0x44A855F7) : const Color(0x44EF4444),
                               blurRadius: 34,
                               spreadRadius: 1,
                               offset: const Offset(0, 4),
                             ),
-                            if (isNewRecord)
-                              const BoxShadow(color: Color(0x2AFBBF24), blurRadius: 28, offset: Offset(0, -6)),
+                            BoxShadow(
+                              color: isNewRecord ? const Color(0x2AFBBF24) : const Color(0x28FB7185),
+                              blurRadius: 28,
+                              offset: const Offset(0, -6),
+                            ),
                             const BoxShadow(color: Color(0xB3000000), blurRadius: 28, offset: Offset(0, 14)),
                           ],
                         ),
@@ -893,10 +896,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                             child: Container(
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
+                                gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: [Color(0xDC231244), Color(0xEC100820)],
+                                  colors: isNewRecord
+                                      ? const [Color(0xDC231244), Color(0xEC100820)]
+                                      : const [Color(0xDC381122), Color(0xEC170814)],
                                 ),
                                 borderRadius: BorderRadius.circular(26),
                               ),
@@ -935,22 +940,25 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                 height: 48,
                                                 child: CustomPaint(
                                                   painter: _NeonStopwatchPainter(
-                                                    color: isNewRecord ? const Color(0xFFC084FC) : const Color(0xFF818CF8),
+                                                    color: isNewRecord ? const Color(0xFFC084FC) : const Color(0xFFFB7185),
                                                   ),
                                                 ),
                                               ),
                                               const SizedBox(width: 12),
                                               Text(
                                                 formatTime(raceElapsedMs.round()),
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 38,
                                                   fontWeight: FontWeight.w900,
                                                   fontStyle: FontStyle.italic,
                                                   color: Colors.white,
                                                   letterSpacing: 1.0,
-                                                  fontFeatures: [FontFeature.tabularFigures()],
+                                                  fontFeatures: const [FontFeature.tabularFigures()],
                                                   shadows: [
-                                                    Shadow(color: Color(0x88A855F7), blurRadius: 16),
+                                                    Shadow(
+                                                      color: isNewRecord ? const Color(0x88A855F7) : const Color(0x88EF4444),
+                                                      blurRadius: 16,
+                                                    ),
                                                   ],
                                                 ),
                                               ),
@@ -1004,25 +1012,28 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                                             decoration: BoxDecoration(
                                               gradient: const LinearGradient(
-                                                colors: [Color(0x99311B5E), Color(0x991A1036)],
+                                                colors: [Color(0xB3991B1B), Color(0xB37F1D1D)],
                                               ),
                                               borderRadius: BorderRadius.circular(99),
-                                              border: Border.all(color: const Color(0x88818CF8), width: 1.2),
+                                              border: Border.all(color: const Color(0xCCFB7185), width: 1.3),
+                                              boxShadow: const [
+                                                BoxShadow(color: Color(0x44EF4444), blurRadius: 14),
+                                              ],
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                const Icon(Icons.speed_rounded, color: Color(0xFFA78BFA), size: 17),
+                                                const Icon(Icons.trending_down_rounded, color: Color(0xFFFCA5A5), size: 18),
                                                 const SizedBox(width: 6),
                                                 Flexible(
                                                   child: Text(
                                                     deltaSec != null && _finishDeltaMs != 0
-                                                        ? '+$deltaSec ثانیه تا بهترین رکورد'
-                                                        : 'مسابقه با موفقیت تمام شد!',
+                                                        ? 'رکورد شکسته نشد (+$deltaSec ثانیه)'
+                                                        : 'رکورد جدیدی ثبت نشد!',
                                                     overflow: TextOverflow.ellipsis,
                                                     style: const TextStyle(
-                                                      color: Color(0xFFE9D5FF),
-                                                      fontWeight: FontWeight.w800,
+                                                      color: Color(0xFFFEE2E2),
+                                                      fontWeight: FontWeight.w900,
                                                       fontSize: 12,
                                                       fontFeatures: [FontFeature.tabularFigures()],
                                                     ),
@@ -1420,15 +1431,15 @@ class _FinishTrophyHeaderPainter extends CustomPainter {
     final cy = size.height * 0.48;
 
     // Central radial glow
-    final glowColor = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFA855F7);
+    final glowColor = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFEF4444);
     canvas.drawCircle(
       Offset(cx, cy),
       68,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            glowColor.withValues(alpha: 0.42),
-            const Color(0xFF7C3AED).withValues(alpha: 0.20),
+            glowColor.withValues(alpha: 0.44),
+            (isNewRecord ? const Color(0xFF7C3AED) : const Color(0xFFFB7185)).withValues(alpha: 0.22),
             Colors.transparent,
           ],
         ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 68)),
@@ -1438,17 +1449,13 @@ class _FinishTrophyHeaderPainter extends CustomPainter {
     _drawFlag(canvas, Offset(cx - 20, cy + 28), -0.48, flip: true);
     _drawFlag(canvas, Offset(cx + 20, cy + 28), 0.48, flip: false);
 
-    if (isNewRecord) {
-      _drawGoldenTrophy(canvas, Offset(cx, cy));
-    } else {
-      _drawRacingCrest(canvas, Offset(cx, cy));
-    }
+    _drawTrophy(canvas, Offset(cx, cy), isGold: isNewRecord);
 
     // Floating 4-point sparkles
-    _drawSparkle(canvas, Offset(cx - 56, cy - 28), 7, isNewRecord ? const Color(0xFFFDE047) : const Color(0xFFC4B5FD));
-    _drawSparkle(canvas, Offset(cx + 58, cy - 24), 6, const Color(0xFFE9D5FF));
-    _drawSparkle(canvas, Offset(cx + 42, cy - 44), 4.5, const Color(0xFFFBBF24));
-    _drawSparkle(canvas, Offset(cx - 42, cy - 42), 4, const Color(0xFF38BDF8));
+    _drawSparkle(canvas, Offset(cx - 56, cy - 28), 7, isNewRecord ? const Color(0xFFFDE047) : const Color(0xFFFCA5A5));
+    _drawSparkle(canvas, Offset(cx + 58, cy - 24), 6, isNewRecord ? const Color(0xFFE9D5FF) : const Color(0xFFFB7185));
+    _drawSparkle(canvas, Offset(cx + 42, cy - 44), 4.5, isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFFECDD3));
+    _drawSparkle(canvas, Offset(cx - 42, cy - 42), 4, isNewRecord ? const Color(0xFF38BDF8) : const Color(0xFFEF4444));
   }
 
   void _drawFlag(Canvas canvas, Offset base, double angle, {required bool flip}) {
@@ -1466,7 +1473,7 @@ class _FinishTrophyHeaderPainter extends CustomPainter {
         ..strokeWidth = 2.6
         ..strokeCap = StrokeCap.round,
     );
-    canvas.drawCircle(const Offset(0, -65), 3.0, Paint()..color = const Color(0xFFFBBF24));
+    canvas.drawCircle(const Offset(0, -65), 3.0, Paint()..color = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFFB7185));
 
     // Waving flag grid (5 cols x 3 rows)
     const cols = 5;
@@ -1489,10 +1496,17 @@ class _FinishTrophyHeaderPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _drawGoldenTrophy(Canvas canvas, Offset c) {
+  void _drawTrophy(Canvas canvas, Offset c, {required bool isGold}) {
+    final handleCol = isGold ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8);
+    final cupColors = isGold
+        ? const [Color(0xFFFEF08A), Color(0xFFFBBF24), Color(0xFFD97706)]
+        : const [Color(0xFFF1F5F9), Color(0xFF94A3B8), Color(0xFF475569)];
+    final rimCol = isGold ? const Color(0xFFFEF9C3) : const Color(0xFFE2E8F0);
+    final baseCol = isGold ? const Color(0xFFB45309) : const Color(0xFF64748B);
+
     // Handles
     final handlePaint = Paint()
-      ..color = const Color(0xFFF59E0B)
+      ..color = handleCol
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.8
       ..strokeCap = StrokeCap.round;
@@ -1513,17 +1527,17 @@ class _FinishTrophyHeaderPainter extends CustomPainter {
     canvas.drawPath(
       cupPath,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFEF08A), Color(0xFFFBBF24), Color(0xFFD97706)],
+          colors: cupColors,
         ).createShader(Rect.fromCenter(center: c, width: 44, height: 48)),
     );
 
     // Rim & Highlight
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx, c.dy - 26), width: 45, height: 6), const Radius.circular(3)),
-      Paint()..color = const Color(0xFFFEF9C3),
+      Paint()..color = rimCol,
     );
     canvas.drawLine(
       Offset(c.dx - 11, c.dy - 18),
@@ -1537,59 +1551,11 @@ class _FinishTrophyHeaderPainter extends CustomPainter {
     // Pedestal Base
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx, c.dy + 20), width: 28, height: 8), const Radius.circular(3)),
-      Paint()..color = const Color(0xFFB45309),
+      Paint()..color = baseCol,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx, c.dy + 26), width: 34, height: 7), const Radius.circular(3)),
       Paint()..color = const Color(0xFF1F1635),
-    );
-  }
-
-  void _drawRacingCrest(Canvas canvas, Offset c) {
-    // Sleek silver-violet racing crest for non-record finish
-    final crestRect = Rect.fromCircle(center: Offset(c.dx, c.dy - 2), radius: 24);
-    canvas.drawCircle(
-      Offset(c.dx, c.dy - 2),
-      26,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE9D5FF), Color(0xFF8B5CF6), Color(0xFF38BDF8)],
-        ).createShader(crestRect),
-    );
-    canvas.drawCircle(
-      Offset(c.dx, c.dy - 2),
-      21,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF2E1A4D), Color(0xFF130B24)],
-        ).createShader(crestRect),
-    );
-
-    // Inner star/emblem
-    final starPath = Path();
-    const pts = 5;
-    for (int i = 0; i < pts * 2; i++) {
-      final r = i.isEven ? 11.5 : 5.2;
-      final a = -pi / 2 + i * pi / pts;
-      final px = c.dx + cos(a) * r;
-      final py = c.dy - 2 + sin(a) * r;
-      if (i == 0) {
-        starPath.moveTo(px, py);
-      } else {
-        starPath.lineTo(px, py);
-      }
-    }
-    starPath.close();
-    canvas.drawPath(
-      starPath,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xFFF8FAFC), Color(0xFFA78BFA)],
-        ).createShader(crestRect),
     );
   }
 
@@ -1670,7 +1636,7 @@ class _FinishCardCheckeredPainter extends CustomPainter {
         final alpha = 0.08 * fade * fade;
         canvas.drawRect(
           Rect.fromLTWH(c * cell, r * cell, cell, cell),
-          Paint()..color = (isNewRecord ? const Color(0xFFC084FC) : const Color(0xFF818CF8)).withValues(alpha: alpha),
+          Paint()..color = (isNewRecord ? const Color(0xFFC084FC) : const Color(0xFFFB7185)).withValues(alpha: alpha),
         );
       }
     }
@@ -1697,7 +1663,7 @@ class _FinishBorderPainter extends CustomPainter {
         end: Alignment.bottomRight,
         colors: isNewRecord
             ? const [Color(0xFFF3E8FF), Color(0xFFFBBF24), Color(0xFFA855F7), Color(0xFFC084FC)]
-            : const [Color(0xFFE9D5FF), Color(0xFF818CF8), Color(0xFF6D28D9), Color(0xFFA78BFA)],
+            : const [Color(0xFFFECDD3), Color(0xFFEF4444), Color(0xFF9F1239), Color(0xFFFB7185)],
       ).createShader(rect);
     canvas.drawRRect(rrect, paint);
 
