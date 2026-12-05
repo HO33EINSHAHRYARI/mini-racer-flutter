@@ -505,13 +505,58 @@ void drawOpenWheelCar(
     }
   }
 
-  // 8. Teardrop Glass Canopy
-  canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 15.2, height: 8.8), Paint()..color = darkOutline);
-  canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 12.8, height: 6.8), Paint()..color = const Color(0xFF334155).withValues(alpha: alpha));
-  canvas.drawOval(
-    Rect.fromCenter(center: const Offset(0.5, -1.0), width: 7.2, height: 2.6),
-    Paint()..color = Colors.white.withValues(alpha: 0.34 * alpha),
-  );
+  // 8. Cockpit + Driver Helmet + Halo Bar (for custom F1 cars) or Glass Canopy
+  if (isLiveF1) {
+    // Carbon center spine strip on nose
+    canvas.drawPath(
+      Path()
+        ..moveTo(-14.0, -2.1)
+        ..lineTo(18.5, -0.7)
+        ..lineTo(18.5, 0.7)
+        ..lineTo(-14.0, 2.1)
+        ..close(),
+      Paint()..color = const Color(0xFF0F172A).withValues(alpha: 0.82 * alpha),
+    );
+    // Open cockpit tub
+    canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 13.4, height: 7.4), Paint()..color = darkOutline);
+    canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 11.2, height: 5.6), Paint()..color = const Color(0xFF090D16).withValues(alpha: alpha));
+    // Driver helmet
+    canvas.drawCircle(const Offset(-2.6, 0), 2.5, Paint()..color = livePal.c1.withValues(alpha: alpha));
+    canvas.drawArc(
+      Rect.fromCircle(center: const Offset(-2.2, 0), radius: 2.0),
+      -0.8,
+      1.6,
+      false,
+      Paint()
+        ..color = const Color(0xFF0F172A).withValues(alpha: alpha)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1,
+    );
+    // Y-shaped F1 Halo safety bar
+    final haloPaint = Paint()
+      ..color = const Color(0xFF1E293B).withValues(alpha: alpha)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.9
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(4.8, 0), const Offset(-0.5, 0), haloPaint);
+    canvas.drawArc(Rect.fromCenter(center: const Offset(-1.6, 0), width: 10.6, height: 6.4), -1.4, 2.8, false, haloPaint);
+    // Subtle neon trim on halo
+    canvas.drawLine(
+      const Offset(4.4, 0),
+      const Offset(0.5, 0),
+      Paint()
+        ..color = livePal.vein.withValues(alpha: 0.75 * alpha)
+        ..strokeWidth = 0.7
+        ..strokeCap = StrokeCap.round,
+    );
+  } else {
+    canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 15.2, height: 8.8), Paint()..color = darkOutline);
+    canvas.drawOval(Rect.fromCenter(center: const Offset(-1.5, 0), width: 12.8, height: 6.8), Paint()..color = const Color(0xFF334155).withValues(alpha: alpha));
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(0.5, -1.0), width: 7.2, height: 2.6),
+      Paint()..color = Colors.white.withValues(alpha: 0.34 * alpha),
+    );
+  }
 
   canvas.restore();
   }
