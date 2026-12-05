@@ -534,7 +534,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                             Icons.menu_rounded,
                             () => Navigator.pop(context),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 4),
                           _hudIconBtn(
                             Icons.refresh_rounded,
                             () {
@@ -542,13 +542,13 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                               setState(_resetRace);
                             },
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 4),
                           _hudIconBtn(
                             SoundService.sfxEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
                             () => setState(() => _sound.toggleSfx()),
                             muted: !SoundService.sfxEnabled,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 4),
                           _hudIconBtn(
                             SoundService.musicEnabled ? Icons.music_note_rounded : Icons.music_off_rounded,
                             () => setState(() => _sound.toggleMusic()),
@@ -556,10 +556,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           ),
                         ],
                       ),
+                      const SizedBox(width: 5),
                       Container(
-                        width: 122,
-                        height: 41,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        width: 88,
+                        height: 38,
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
@@ -567,10 +568,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                             end: Alignment.bottomCenter,
                             colors: [Color(0xDD27144A), Color(0xE6100820)],
                           ),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xAAA855F7), width: 1.25),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xAAA855F7), width: 1.2),
                           boxShadow: const [
-                            BoxShadow(color: Color(0x447C3AED), blurRadius: 12),
+                            BoxShadow(color: Color(0x447C3AED), blurRadius: 10),
                             BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3)),
                           ],
                         ),
@@ -582,8 +583,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Container(
-                                  width: 6,
-                                  height: 6,
+                                  width: 5.5,
+                                  height: 5.5,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: racePhase == 'racing' ? const Color(0xFF22C55E) : const Color(0xFFF59E0B),
@@ -595,15 +596,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 5),
+                                const SizedBox(width: 4),
                                 Text(
                                   formatTime(raceElapsedMs.round()),
                                   style: const TextStyle(
-                                    fontSize: 13.5,
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w900,
                                     color: Colors.white,
                                     height: 1.05,
-                                    letterSpacing: 0.4,
+                                    letterSpacing: 0.3,
                                     fontFeatures: [FontFeature.tabularFigures()],
                                   ),
                                 ),
@@ -614,10 +615,46 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                               child: Text(
                                 deltaText,
                                 maxLines: 1,
-                                style: TextStyle(fontSize: 8.5, height: 1.15, fontWeight: FontWeight.w800, color: deltaCol),
+                                style: TextStyle(fontSize: 8.2, height: 1.1, fontWeight: FontWeight.w800, color: deltaCol),
                               ),
                             ),
                           ],
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Container(
+                          height: 38,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xD9231342), Color(0xE0100820)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0x77A78BFA), width: 1.15),
+                            boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
+                          ),
+                          child: Directionality(
+                            textDirection: TextDirection.rtl,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.route_rounded, color: Color(0xFFC084FC), size: 12),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    widget.config.title,
+                                    maxLines: 1,
+                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -628,50 +665,29 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     final ghostMs = activeGhost?.timeMs;
                     final ghostProg = (ghostMs != null && ghostMs > 0) ? (raceElapsedMs / ghostMs).clamp(0.0, 1.0) : null;
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xD61E1038), Color(0xD60F081D)],
+                          colors: [Color(0xCC1E1038), Color(0xCC0F081D)],
                         ),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(11),
                         border: Border.all(color: const Color(0x55A78BFA), width: 0.9),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                      child: Row(
                         children: [
-                          Directionality(
-                            textDirection: TextDirection.rtl,
-                            child: Row(
-                              children: [
-                                const Icon(Icons.route_rounded, color: Color(0xFFC084FC), size: 12),
-                                const SizedBox(width: 5),
-                                Expanded(
-                                  child: Text(
-                                    widget.config.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.white),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '${(playerProg * 100).round()}%',
-                                  style: const TextStyle(
-                                    color: Color(0xFFC084FC),
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w900,
-                                    fontFeatures: [FontFeature.tabularFigures()],
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            '${(playerProg * 100).round()}%',
+                            style: const TextStyle(
+                              color: Color(0xFFA78BFA),
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w900,
+                              fontFeatures: [FontFeature.tabularFigures()],
                             ),
                           ),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: SizedBox(
-                                  height: 11,
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: SizedBox(
+                              height: 11,
                               child: LayoutBuilder(
                                 builder: (context, c) => Stack(
                                   alignment: Alignment.centerLeft,
@@ -739,8 +755,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           ),
                           const SizedBox(width: 6),
                           const Icon(Icons.flag_rounded, size: 13, color: Color(0xFFFBBF24)),
-                        ],
-                      ),
                         ],
                       ),
                     );
@@ -1339,10 +1353,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-          width: 41,
-          height: 41,
+          width: 37,
+          height: 38,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
                 color: accent.withValues(alpha: muted ? 0.16 : 0.42),
