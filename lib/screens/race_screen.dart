@@ -265,10 +265,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     if ((drifting && onRoad) || isDirt) {
       if (prevRearL != null && prevRearR != null) {
-        final a = isDirt ? 0.18 : 0.34;
-        skidSegments.add(SkidSegment(prevRearL!.dx, prevRearL!.dy, rL.dx, rL.dy, a));
-        skidSegments.add(SkidSegment(prevRearR!.dx, prevRearR!.dy, rR.dx, rR.dy, a));
-        if (skidSegments.length > 420) skidSegments.removeRange(0, 2);
+        final a = isDirt ? 0.24 : 0.64;
+        const skCol = Color(0xFF04060A);
+        skidSegments.add(SkidSegment(prevRearL!.dx, prevRearL!.dy, rL.dx, rL.dy, a, color: skCol));
+        skidSegments.add(SkidSegment(prevRearR!.dx, prevRearR!.dy, rR.dx, rR.dy, a, color: skCol));
+        if (skidSegments.length > 480) skidSegments.removeRange(0, 2);
       }
       prevRearL = rL;
       prevRearR = rR;
@@ -279,29 +280,29 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final rng = Random();
     if (drifting) {
-      // Short, visible dark smoky-charcoal puffs behind rear bumper
+      // Sling-Drift style soft white-grey misty smoke over bold black skid marks
       final smokeCol = widget.trailSkin.id == 'smoke'
-          ? const Color(0xFF64748B)
-          : Color.lerp(const Color(0xFF64748B), widget.trailSkin.color.withValues(alpha: 1.0), 0.34)!;
-      final emitX = rearX - cos(carAngle) * 10;
-      final emitY = rearY - sin(carAngle) * 10;
-      for (int k = 0; k < 2; k++) {
-        final life = 0.34 + rng.nextDouble() * 0.12;
-        particles.add(RaceParticle(
-          x: emitX + (rng.nextDouble() - 0.5) * 7.0,
-          y: emitY + (rng.nextDouble() - 0.5) * 7.0,
-          vx: -carVx * 0.10 + (rng.nextDouble() - 0.5) * 28,
-          vy: -carVy * 0.10 + (rng.nextDouble() - 0.5) * 28,
-          life: life,
-          maxLife: life,
-          size: 7.0 + rng.nextDouble() * 3.5,
-          growRate: 18.0 + rng.nextDouble() * 10.0,
-          isSmoke: true,
-          color: smokeCol,
-        ));
+          ? const Color(0xFFE2E8F0)
+          : Color.lerp(const Color(0xFFE2E8F0), widget.trailSkin.color.withValues(alpha: 1.0), 0.30)!;
+      for (final wheelPos in [rL, rR]) {
+        if (rng.nextDouble() < 0.85) {
+          final life = 0.42 + rng.nextDouble() * 0.16;
+          particles.add(RaceParticle(
+            x: wheelPos.dx + (rng.nextDouble() - 0.5) * 6.0,
+            y: wheelPos.dy + (rng.nextDouble() - 0.5) * 6.0,
+            vx: -carVx * 0.08 + (rng.nextDouble() - 0.5) * 28,
+            vy: -carVy * 0.08 + (rng.nextDouble() - 0.5) * 28,
+            life: life,
+            maxLife: life,
+            size: 6.0 + rng.nextDouble() * 4.0,
+            growRate: 20.0 + rng.nextDouble() * 12.0,
+            isSmoke: true,
+            color: smokeCol,
+          ));
+        }
       }
-      if (particles.length > 140) {
-        particles.removeRange(0, particles.length - 140);
+      if (particles.length > 180) {
+        particles.removeRange(0, particles.length - 180);
       }
     }
 
