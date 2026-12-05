@@ -30,13 +30,17 @@ class CarSkin {
   final Color stripe;
   final String style;
   final String? spriteSlug;
+  final String? isoSlug;
   final double topScale;
   final double isoScale;
   final int reqMedals;
   final String desc;
 
   String? get topAsset => spriteSlug != null ? 'assets/cars/top/${spriteSlug}_top.png' : null;
-  String? get isoAsset => spriteSlug != null ? 'assets/cars/iso/${spriteSlug}_iso.png' : null;
+  String? get isoAsset {
+    final s = isoSlug ?? spriteSlug;
+    return s != null ? 'assets/cars/iso/${s}_iso.png' : null;
+  }
 
   const CarSkin({
     required this.id,
@@ -45,6 +49,7 @@ class CarSkin {
     required this.stripe,
     required this.style,
     this.spriteSlug,
+    this.isoSlug,
     this.topScale = 1.0,
     this.isoScale = 1.55,
     required this.reqMedals,
@@ -87,13 +92,11 @@ class TrackConfig {
 const List<CarSkin> kCarSkins = [
   CarSkin(id: 'cyber_phantom', name: 'هایپر نئون بنفش', color: Color(0xFF9333EA), stripe: Color(0xFF38BDF8), style: 'gt', spriteSlug: 'cyber-phantom', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار سایبری با نورپردازی نئون بنفش و آبی.'),
   CarSkin(id: 'azure_viper', name: 'هایپر وایپر آبی', color: Color(0xFF0284C7), stripe: Color(0xFFEF4444), style: 'gt', spriteSlug: 'azure-viper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار آیرودینامیک با باله مسابقه‌ای و چراغ‌های لیزری.'),
-  // Custom animated F1 & Rally cars
   CarSkin(id: 'f1_crimson', name: 'فرمولا آتشین', color: Color(0xFFEF4444), stripe: Color(0xFFFBBF24), style: 'gt', spriteSlug: 'crimson-hyper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار آتشین با نورپردازی قرمز و طلایی گداخته.'),
-  CarSkin(id: 'f1_cobalt', name: 'فرمولا کبالت', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', reqMedals: 0, desc: 'فرمولای آبی کبالت با کنترل دقیق در پیچ‌ها.'),
-  CarSkin(id: 'f1_emerald', name: 'فرمولا ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', reqMedals: 0, desc: 'فرمولای سبز با پاسخ سریع فرمان.'),
-  CarSkin(id: 'f1_amber', name: 'رالی طلایی', color: Color(0xFFF59E0B), stripe: Color(0xFF1E293B), style: 'rally', reqMedals: 0, desc: 'مجهز به چراغ سقفی رالی مخصوص پیست خاکی.'),
-  CarSkin(id: 'f1_violet', name: 'فرمولا ویولت', color: Color(0xFF8B5CF6), stripe: Color(0xFFF5D0FE), style: 'gt', reqMedals: 0, desc: 'فرمولای نئونی با ثبات بالا در دریفت.'),
-  CarSkin(id: 'f1_gold', name: 'فرمولا تاج طلا', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', reqMedals: 0, desc: 'فرمولای طلایی قهرمانان.'),
+  // Custom animated F1 cars in race, isometric HD showcase in garage
+  CarSkin(id: 'f1_cobalt', name: 'فرمولا کبالت', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', isoSlug: 'f1-cobalt', reqMedals: 0, desc: 'فرمولای آبی کبالت با کنترل دقیق در پیچ‌ها.'),
+  CarSkin(id: 'f1_emerald', name: 'فرمولا ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', isoSlug: 'f1-emerald', reqMedals: 0, desc: 'فرمولای سبز با پاسخ سریع فرمان.'),
+  CarSkin(id: 'f1_gold', name: 'فرمولا تاج طلا', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', isoSlug: 'f1-gold', reqMedals: 0, desc: 'فرمولای طلایی قهرمانان.'),
 ];
 
 const List<TrailSkin> kTrailSkins = [
