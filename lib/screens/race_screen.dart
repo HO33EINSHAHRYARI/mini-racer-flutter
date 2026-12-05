@@ -294,8 +294,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             vy: -carVy * 0.08 + (rng.nextDouble() - 0.5) * 28,
             life: life,
             maxLife: life,
-            size: 6.0 + rng.nextDouble() * 4.0,
-            growRate: 20.0 + rng.nextDouble() * 12.0,
+            size: 13.0 + rng.nextDouble() * 6.0,
+            growRate: 26.0 + rng.nextDouble() * 14.0,
             isSmoke: true,
             color: smokeCol,
           ));
