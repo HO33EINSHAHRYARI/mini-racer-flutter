@@ -851,7 +851,7 @@ class RacePainter extends CustomPainter {
       final t = (p.life / p.maxLife).clamp(0.0, 1.0);
       if (p.isSmoke) {
         final fadeIn = ((1.0 - t) / 0.14).clamp(0.0, 1.0);
-        final op = (t * 0.28 * fadeIn).clamp(0.0, 0.28);
+        final op = (t * 0.48 * fadeIn).clamp(0.0, 0.48);
         final rect = Rect.fromCircle(center: Offset(p.x, p.y), radius: p.size);
         canvas.drawCircle(
           Offset(p.x, p.y),
@@ -860,11 +860,11 @@ class RacePainter extends CustomPainter {
             ..shader = RadialGradient(
               colors: [
                 p.color.withValues(alpha: op),
-                p.color.withValues(alpha: op * 0.45),
-                p.color.withValues(alpha: op * 0.10),
+                p.color.withValues(alpha: op * 0.58),
+                p.color.withValues(alpha: op * 0.16),
                 Colors.transparent,
               ],
-              stops: const [0.0, 0.24, 0.58, 1.0],
+              stops: const [0.0, 0.30, 0.65, 1.0],
             ).createShader(rect),
         );
       } else {
