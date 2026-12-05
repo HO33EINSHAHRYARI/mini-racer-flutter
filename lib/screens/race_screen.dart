@@ -279,30 +279,27 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final rng = Random();
     if (drifting) {
-      // Dense Sling-Drift style cloud puffs from BOTH rear wheels (rL & rR)
-      final trailBase = widget.trailSkin.id == 'smoke'
-          ? const Color(0xFFF8FAFC)
-          : Color.lerp(const Color(0xFFF8FAFC), widget.trailSkin.color.withValues(alpha: 1.0), 0.34)!;
-      final smokeCol = !onRoad ? const Color(0xFFBBF7D0) : trailBase;
-      for (final wheelPos in [rL, rR]) {
-        for (int k = 0; k < 2; k++) {
-          final life = 0.62 + rng.nextDouble() * 0.32;
-          particles.add(RaceParticle(
-            x: wheelPos.dx + (rng.nextDouble() - 0.5) * 7.0,
-            y: wheelPos.dy + (rng.nextDouble() - 0.5) * 7.0,
-            vx: -carVx * 0.10 + (rng.nextDouble() - 0.5) * 42,
-            vy: -carVy * 0.10 + (rng.nextDouble() - 0.5) * 42,
-            life: life,
-            maxLife: life,
-            size: 6.0 + rng.nextDouble() * 4.5,
-            growRate: 25.0 + rng.nextDouble() * 14.0,
-            isSmoke: true,
-            color: smokeCol,
-          ));
-        }
+      // Short, fast-fading dark charcoal smoke from center rear (no green off-road smoke)
+      final smokeCol = widget.trailSkin.id == 'smoke'
+          ? const Color(0xFF18181B)
+          : Color.lerp(const Color(0xFF18181B), widget.trailSkin.color.withValues(alpha: 1.0), 0.28)!;
+      if (rng.nextDouble() < 0.80) {
+        final life = 0.24 + rng.nextDouble() * 0.11;
+        particles.add(RaceParticle(
+          x: rearX + (rng.nextDouble() - 0.5) * 6.0,
+          y: rearY + (rng.nextDouble() - 0.5) * 6.0,
+          vx: -carVx * 0.10 + (rng.nextDouble() - 0.5) * 26,
+          vy: -carVy * 0.10 + (rng.nextDouble() - 0.5) * 26,
+          life: life,
+          maxLife: life,
+          size: 4.5 + rng.nextDouble() * 3.0,
+          growRate: 12.0 + rng.nextDouble() * 8.0,
+          isSmoke: true,
+          color: smokeCol,
+        ));
       }
-      if (particles.length > 260) {
-        particles.removeRange(0, particles.length - 260);
+      if (particles.length > 120) {
+        particles.removeRange(0, particles.length - 120);
       }
     }
 
