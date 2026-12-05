@@ -21,11 +21,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _bgCtrl;
-  late final PageController _garagePageCtrl;
+  late PageController _garagePageCtrl;
+  bool _garageAnimating = false;
   final SoundService _uiSound = SoundService();
   int _tabIndex = 0; // 0: Daily, 1: Campaign, 2: Garage, 3: Leaderboard
   String _playerName = 'راننده_${100 + Random().nextInt(899)}';
-  String _selectedCarId = 'crimson';
+  String _selectedCarId = 'cyber_phantom';
   String _selectedTrailId = 'smoke';
   String _selectedAvatarId = 'helmet';
   String? _avatarImagePath;
@@ -79,7 +80,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         } else {
           prefs.setString('mr_name', _playerName);
         }
-        _selectedCarId = prefs.getString('mr_car') ?? 'crimson';
+        final savedCar = prefs.getString('mr_car');
+        _selectedCarId = (savedCar != null && kCarSkins.any((c) => c.id == savedCar))
+            ? savedCar
+            : kCarSkins.first.id;
+        final carIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId);
+        if (carIdx >= 0) {
+          if (_garagePageCtrl.hasClients) {
+            _garagePageCtrl.jumpToPage(carIdx);
+          } else {
+            _garagePageCtrl.dispose();
+            _garagePageCtrl = PageController(initialPage: carIdx, viewportFraction: 0.78);
+          }
+        }
         _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
         _selectedAvatarId = prefs.getString('mr_avatar') ?? 'helmet';
         _avatarImagePath = prefs.getString('mr_avatar_path');
@@ -2761,8 +2774,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             itemCount: kCarSkins.length,
             physics: const BouncingScrollPhysics(),
             onPageChanged: (i) {
+              if (_garageAnimating) return;
               final sk = kCarSkins[i];
-              if (meds >= sk.reqMedals) {
+              if (meds >= sk.reqMedals && _selectedCarId != sk.id) {
                 _uiSound.playClick();
                 setState(() => _selectedCarId = sk.id);
                 _savePrefs();
@@ -3073,13 +3087,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               final sk = kCarSkins[i];
               final sel = _selectedCarId == sk.id;
               return GestureDetector(
-                onTap: () {
+                onTap: () async {
                   _uiSound.playClick();
-                  _garagePageCtrl.animateToPage(
+                  setState(() => _selectedCarId = sk.id);
+                  _savePrefs();
+                  _garageAnimating = true;
+                  await _garagePageCtrl.animateToPage(
                     i,
-                    duration: const Duration(milliseconds: 340),
+                    duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
                   );
+                  _garageAnimating = false;
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
