@@ -533,7 +533,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           _hudIconBtn(
                             Icons.menu_rounded,
                             () => Navigator.pop(context),
-                            accent: const Color(0xFFA855F7),
                           ),
                           const SizedBox(width: 6),
                           _hudIconBtn(
@@ -542,21 +541,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                               _sound.stopEngine();
                               setState(_resetRace);
                             },
-                            accent: const Color(0xFF38BDF8),
                           ),
                           const SizedBox(width: 6),
                           _hudIconBtn(
                             SoundService.sfxEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
                             () => setState(() => _sound.toggleSfx()),
-                            accent: SoundService.sfxEnabled ? const Color(0xFF34D399) : const Color(0xFFFB7185),
-                            activeDot: SoundService.sfxEnabled,
+                            muted: !SoundService.sfxEnabled,
                           ),
                           const SizedBox(width: 6),
                           _hudIconBtn(
                             SoundService.musicEnabled ? Icons.music_note_rounded : Icons.music_off_rounded,
                             () => setState(() => _sound.toggleMusic()),
-                            accent: SoundService.musicEnabled ? const Color(0xFFC084FC) : const Color(0xFFFB7185),
-                            activeDot: SoundService.musicEnabled,
+                            muted: !SoundService.musicEnabled,
                           ),
                         ],
                       ),
@@ -1339,9 +1335,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   Widget _hudIconBtn(
     IconData icon,
     VoidCallback onTap, {
-    Color accent = const Color(0xFFA855F7),
-    bool? activeDot,
+    bool muted = false,
   }) {
+    const accent = Color(0xFFA855F7);
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(14),
@@ -1354,8 +1350,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
-              BoxShadow(color: accent.withValues(alpha: 0.34), blurRadius: 12, offset: const Offset(0, 2)),
-              const BoxShadow(color: Color(0x77000000), blurRadius: 8, offset: Offset(0, 3)),
+              BoxShadow(
+                color: accent.withValues(alpha: muted ? 0.16 : 0.42),
+                blurRadius: muted ? 8 : 14,
+                offset: const Offset(0, 2),
+              ),
+              const BoxShadow(color: Color(0x88000000), blurRadius: 8, offset: Offset(0, 4)),
             ],
           ),
           child: ClipRRect(
@@ -1363,16 +1363,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Deep glass base gradient tinted with accent
+                // Deep violet 3D glass base gradient
                 Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        Color.lerp(const Color(0xE02A164F), accent.withValues(alpha: 0.42), 0.30)!,
-                        const Color(0xEC0E081B),
-                      ],
+                      colors: muted
+                          ? const [Color(0xD9201338), Color(0xE60D0818)]
+                          : const [Color(0xE83B1D6E), Color(0xEE140B29)],
                     ),
                   ),
                 ),
@@ -1389,47 +1388,29 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.white.withValues(alpha: 0.20),
+                          Colors.white.withValues(alpha: muted ? 0.10 : 0.24),
                           Colors.white.withValues(alpha: 0.0),
                         ],
                       ),
                     ),
                   ),
                 ),
-                // Gradient neon border
+                // Gradient neon violet border
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: _HudBtnBorderPainter(radius: 14, accent: accent),
-                  ),
-                ),
-                // Icon with subtle glow
-                Icon(
-                  icon,
-                  color: Colors.white,
-                  size: 19,
-                  shadows: [Shadow(color: accent.withValues(alpha: 0.85), blurRadius: 10)],
-                ),
-                // Optional live active status dot
-                if (activeDot != null)
-                  Positioned(
-                    top: 5,
-                    right: 5,
-                    child: Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: activeDot ? accent : const Color(0xFFFB7185),
-                        border: Border.all(color: const Color(0xFF0E081B), width: 1.0),
-                        boxShadow: [
-                          BoxShadow(
-                            color: (activeDot ? accent : const Color(0xFFFB7185)).withValues(alpha: 0.9),
-                            blurRadius: 5,
-                          ),
-                        ],
-                      ),
+                    painter: _HudBtnBorderPainter(
+                      radius: 14,
+                      accent: muted ? const Color(0xFF7C3AED) : const Color(0xFFC084FC),
                     ),
                   ),
+                ),
+                // Icon with subtle violet glow
+                Icon(
+                  icon,
+                  color: muted ? const Color(0x99E9D5FF) : Colors.white,
+                  size: 19,
+                  shadows: muted ? null : const [Shadow(color: Color(0xCCA855F7), blurRadius: 10)],
+                ),
               ],
             ),
           ),
