@@ -94,13 +94,12 @@ class TrackConfig {
 }
 
 const List<CarSkin> kCarSkins = [
-  CarSkin(id: 'cyber_phantom', name: 'هایپر نئون بنفش', color: Color(0xFF9333EA), stripe: Color(0xFF38BDF8), style: 'gt', spriteSlug: 'cyber-phantom', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار سایبری با نورپردازی نئون بنفش و آبی.'),
-  CarSkin(id: 'azure_viper', name: 'هایپر وایپر آبی', color: Color(0xFF0284C7), stripe: Color(0xFFEF4444), style: 'gt', spriteSlug: 'azure-viper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار آیرودینامیک با باله مسابقه‌ای و چراغ‌های لیزری.'),
-  CarSkin(id: 'f1_crimson', name: 'فرمولا آتشین', color: Color(0xFFEF4444), stripe: Color(0xFFFBBF24), style: 'gt', spriteSlug: 'crimson-hyper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, desc: 'هایپرکار آتشین با نورپردازی قرمز و طلایی گداخته.'),
-  // Custom animated F1 cars in race, isometric HD showcase in garage
   CarSkin(id: 'f1_cobalt', name: 'فرمولا کبالت', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', isoSlug: 'f1-cobalt', reqMedals: 0, desc: 'فرمولای آبی کبالت با کنترل دقیق در پیچ‌ها.'),
   CarSkin(id: 'f1_emerald', name: 'فرمولا ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', isoSlug: 'f1-emerald', reqMedals: 0, desc: 'فرمولای سبز با پاسخ سریع فرمان.'),
   CarSkin(id: 'f1_gold', name: 'فرمولا تاج طلا', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', isoSlug: 'f1-gold', reqMedals: 0, desc: 'فرمولای طلایی قهرمانان.'),
+  CarSkin(id: 'cyber_phantom', name: 'هایپر نئون بنفش', color: Color(0xFF9333EA), stripe: Color(0xFF38BDF8), style: 'gt', spriteSlug: 'cyber-phantom', topScale: 1.06, isoScale: 1.50, reqMedals: 0, isPremiumOnly: true, desc: 'هایپرکار سایبری با نورپردازی نئون بنفش و آبی.'),
+  CarSkin(id: 'azure_viper', name: 'هایپر وایپر آبی', color: Color(0xFF0284C7), stripe: Color(0xFFEF4444), style: 'gt', spriteSlug: 'azure-viper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, isPremiumOnly: true, desc: 'هایپرکار آیرودینامیک با باله مسابقه‌ای و چراغ‌های لیزری.'),
+  CarSkin(id: 'f1_crimson', name: 'فرمولا آتشین', color: Color(0xFFEF4444), stripe: Color(0xFFFBBF24), style: 'gt', spriteSlug: 'crimson-hyper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, isPremiumOnly: true, desc: 'هایپرکار آتشین با نورپردازی قرمز و طلایی گداخته.'),
   CarSkin(id: 'f1_obsidian', name: 'فرمولا ابسیدین طلایی', color: Color(0xFF1E1B2E), stripe: Color(0xFFFBBF24), style: 'gt', isoSlug: 'f1-obsidian', reqMedals: 0, isPremiumOnly: true, desc: 'خودرو انحصاری پریمیوم با بدنه ابسیدین و رینگ طلایی.'),
   CarSkin(id: 'f1_galaxy', name: 'فرمولا کهکشانی', color: Color(0xFF7C3AED), stripe: Color(0xFF22D3EE), style: 'gt', isoSlug: 'f1-galaxy', reqMedals: 0, isPremiumOnly: true, desc: 'خودرو انحصاری پریمیوم با رنگ‌آمیزی نئونی کهکشانی.'),
 ];

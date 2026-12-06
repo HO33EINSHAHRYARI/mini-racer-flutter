@@ -24,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _bgCtrl;
   late PageController _garagePageCtrl;
+  int _garagePageIdx = 0;
   bool _garageAnimating = false;
   bool _isLaunchingRace = false;
   final SoundService _uiSound = SoundService();
@@ -95,8 +96,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     WidgetsBinding.instance.addObserver(this);
     _bgCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 7))..repeat();
     final initCarIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId);
+    _garagePageIdx = initCarIdx >= 0 ? initCarIdx : 0;
     _garagePageCtrl = PageController(
-      initialPage: initCarIdx >= 0 ? initCarIdx : 0,
+      initialPage: _garagePageIdx,
       viewportFraction: 0.78,
     );
     _uiSound.init();
@@ -130,6 +132,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void _syncGarageController() {
     final carIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId);
     final target = carIdx >= 0 ? carIdx : 0;
+    _garagePageIdx = target;
     if (_garagePageCtrl.hasClients) {
       _garagePageCtrl.jumpToPage(target);
     } else {
@@ -5242,9 +5245,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (index < 0 || index >= kCarSkins.length) return;
     final sk = kCarSkins[index];
     _uiSound.playClick();
+    setState(() => _garagePageIdx = index);
     if ((!sk.isPremiumOnly || _isPremium) && _totalMedals >= sk.reqMedals) {
       setState(() => _selectedCarId = sk.id);
       _savePrefs();
+    } else if (sk.isPremiumOnly && !_isPremium) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('برای استفاده از این خودرو باید حساب پریمیوم تهیه کنید'),
+          backgroundColor: const Color(0xFF4C1D95),
+          action: SnackBarAction(
+            label: 'خرید پریمیوم',
+            textColor: const Color(0xFFFDE047),
+            onPressed: _openPremiumModal,
+          ),
+        ),
+      );
     }
     _garageAnimating = true;
     await _garagePageCtrl.animateToPage(
@@ -5322,11 +5338,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               if (_garageAnimating) return;
               final sk = kCarSkins[i];
               final canUse = (!sk.isPremiumOnly || _isPremium) && meds >= sk.reqMedals;
-              if (canUse && _selectedCarId != sk.id) {
-                _uiSound.playClick();
-                setState(() => _selectedCarId = sk.id);
-                _savePrefs();
-              }
+              setState(() {
+                _garagePageIdx = i;
+                if (canUse && _selectedCarId != sk.id) {
+                  _uiSound.playClick();
+                  _selectedCarId = sk.id;
+                  _savePrefs();
+                }
+              });
             },
             itemBuilder: (_, i) {
               final sk = kCarSkins[i];
@@ -5356,8 +5375,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-                  child: Opacity(
-                    opacity: unlocked ? 1.0 : 0.48,
+                  child: GestureDetector(
+                    onTap: (!unlocked && sk.isPremiumOnly)
+                        ? () {
+                            _uiSound.playClick();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: const Text('برای استفاده از این خودرو باید حساب پریمیوم تهیه کنید'),
+                                backgroundColor: const Color(0xFF4C1D95),
+                                action: SnackBarAction(
+                                  label: 'خرید پریمیوم',
+                                  textColor: const Color(0xFFFDE047),
+                                  onPressed: _openPremiumModal,
+                                ),
+                              ),
+                            );
+                          }
+                        : null,
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(26),
@@ -5445,32 +5479,38 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                            decoration: BoxDecoration(
-                                              color: sk.color.withValues(alpha: 0.22),
-                                              borderRadius: BorderRadius.circular(8),
-                                              border: Border.all(color: sk.color.withValues(alpha: 0.78)),
-                                            ),
-                                            child: Text(
-                                              isHyper ? 'S+' : 'A+',
-                                              style: TextStyle(
-                                                color: Color.lerp(sk.color, Colors.white, 0.5),
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w900,
+                                      Expanded(
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color: sk.color.withValues(alpha: 0.22),
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(color: sk.color.withValues(alpha: 0.78)),
+                                              ),
+                                              child: Text(
+                                                isHyper ? 'S+' : 'A+',
+                                                style: TextStyle(
+                                                  color: Color.lerp(sk.color, Colors.white, 0.5),
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w900,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            sk.name,
-                                            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
-                                          ),
-                                        ],
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                sk.name,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
+                                      const SizedBox(width: 6),
                                       if (selected)
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
@@ -5492,13 +5532,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                         GestureDetector(
                                           onTap: _openPremiumModal,
                                           child: Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                                             decoration: BoxDecoration(
                                               gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
                                               borderRadius: BorderRadius.circular(99),
                                               boxShadow: const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 10)],
                                             ),
-                                            child: const Text('👑 مخصوص پریمیوم', style: TextStyle(color: Color(0xFF2E1065), fontSize: 9.5, fontWeight: FontWeight.w900)),
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.lock_rounded, size: 11, color: Color(0xFF2E1065)),
+                                                SizedBox(width: 3),
+                                                Text('پریمیوم', style: TextStyle(color: Color(0xFF2E1065), fontSize: 9.5, fontWeight: FontWeight.w900)),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                     ],
@@ -5640,8 +5687,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(kCarSkins.length, (i) {
-              final sk = kCarSkins[i];
-              final sel = _selectedCarId == sk.id;
+              final sel = _garagePageIdx == i;
               return GestureDetector(
                 onTap: () => _selectAndScrollGarageCar(i),
                 child: AnimatedContainer(
