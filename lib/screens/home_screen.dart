@@ -162,7 +162,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _avatarPhotoB64 = prefs.getString('mr_avatar_photo');
         _authToken = prefs.getString('mr_token');
         _authEmail = prefs.getString('mr_email');
-        _isPremium = prefs.getBool('mr_is_premium') ?? false;
+        _isPremium = (_authToken != null && _authToken!.isNotEmpty) && (prefs.getBool('mr_is_premium') ?? false);
+        final curCarObj = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
+        if (curCarObj.isPremiumOnly && !_isPremium) {
+          _selectedCarId = kCarSkins.first.id;
+          _syncGarageController();
+        }
         _promptedAuthAfterRace = prefs.getBool('mr_prompted_auth') ?? false;
         SoundService.sfxEnabled = prefs.getBool('mr_sfx') ?? true;
         SoundService.musicEnabled = prefs.getBool('mr_music') ?? true;
@@ -976,6 +981,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       k == 'mr_pending_scores' ||
                                       k == 'mr_token' ||
                                       k == 'mr_email' ||
+                                      k == 'mr_is_premium' ||
                                       k == 'mr_avatar_path' ||
                                       k == 'mr_avatar_photo' ||
                                       k == 'mr_aliases') {
@@ -987,6 +993,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 setState(() {
                                   _authToken = null;
                                   _authEmail = null;
+                                  _isPremium = false;
                                   _playerName = newGuestName;
                                   _nameCtrl.text = newGuestName;
                                   _bestTimes.clear();
@@ -3993,6 +4000,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     bool busy = false;
     String? feedback;
     bool feedbackOk = false;
+    final premCars = kCarSkins.where((c) => c.isPremiumOnly).toList();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -4001,66 +4009,170 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         builder: (ctx, setSheet) => Directionality(
           textDirection: TextDirection.rtl,
           child: Container(
-            padding: EdgeInsets.fromLTRB(20, 14, 20, MediaQuery.of(ctx).padding.bottom + 22),
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
+            padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 18),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF28174B), Color(0xFF140C24)],
+                colors: [Color(0xFF2B1454), Color(0xFF130A24)],
               ),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border(top: BorderSide(color: Color(0xBBFBBF24), width: 1.8)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+              border: Border(top: BorderSide(color: Color(0xCCE879F9), width: 2.0)),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(width: 42, height: 4.5, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
-                const SizedBox(height: 14),
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(colors: [Color(0xFFFDE68A), Color(0xFFF59E0B)]),
-                    boxShadow: [BoxShadow(color: const Color(0xFFFBBF24).withValues(alpha: 0.45), blurRadius: 22)],
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(width: 44, height: 4.5, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(colors: [Color(0xFFE879F9), Color(0xFF7C3AED)]),
+                      border: Border.all(color: Colors.white38, width: 1.5),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x99E879F9), blurRadius: 22),
+                        BoxShadow(color: Color(0x667C3AED), blurRadius: 12),
+                      ],
+                    ),
+                    child: const Icon(Icons.verified_rounded, color: Colors.white, size: 30),
                   ),
-                  child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFF2E1065), size: 32),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'حساب پریمیوم دائمی Apex Rush',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _isPremium
-                      ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
-                      : 'یک‌بار خرید برای همیشه • پرداخت امن از طریق کافه‌بازار',
-                  style: TextStyle(color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFC4B5FD), fontSize: 12.5, fontWeight: FontWeight.w700),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0E091A),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0x44FBBF24)),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'حساب پریمیوم دائمی Apex Rush',
+                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
                   ),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('✨ خودروهای انحصاری و ویژه پریمیوم', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                      SizedBox(height: 7),
-                      Text('👑 نشان طلایی پریمیوم در پاتوق و جدول رده‌بندی', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                      SizedBox(height: 7),
-                      Text('🔥 باز شدن تمام دنباله‌دودهای اسپرت و ویژه', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                      SizedBox(height: 7),
-                      Text('⚡ قاب نئونی اختصاصی پیام‌ها در پاتوق', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    ],
+                  const SizedBox(height: 4),
+                  Text(
+                    _isPremium
+                        ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
+                        : 'یک‌بار خرید برای همیشه • پرداخت امن کافه‌بازار',
+                    style: TextStyle(color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFE9D5FF), fontSize: 12, fontWeight: FontWeight.w700),
+                    textAlign: TextAlign.center,
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text('پیش‌نمایش کادر و تیک بنفش شما در پاتوق:', style: TextStyle(color: const Color(0xFFF0ABFC).withValues(alpha: 0.9), fontSize: 11.5, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: [Color(0xAA4C1D95), Color(0xBB2E1065), Color(0xCC130A26)],
+                      ),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(18),
+                        topRight: Radius.circular(18),
+                        bottomLeft: Radius.circular(18),
+                        bottomRight: Radius.circular(6),
+                      ),
+                      border: Border.all(color: const Color(0xCCE879F9), width: 1.6),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x55E879F9), blurRadius: 16),
+                        BoxShadow(color: Color(0x3322D3EE), blurRadius: 10),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(_playerName, style: const TextStyle(color: Color(0xFFF0ABFC), fontSize: 12, fontWeight: FontWeight.w900)),
+                            const SizedBox(width: 4),
+                            Container(
+                              padding: const EdgeInsets.all(1.5),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [BoxShadow(color: Color(0xAAE879F9), blurRadius: 10)],
+                              ),
+                              child: const Icon(Icons.verified_rounded, color: Color(0xFFE879F9), size: 15),
+                            ),
+                            const SizedBox(width: 6),
+                            Text('• ${_driverTier(_totalMedals).title}', style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 10, fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        const Text('سلام بچه‌ها! بریم برای رکورد جدید 🏁⚡', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text('پیش‌نمایش ۵ خودروی انحصاری پریمیوم:', style: TextStyle(color: const Color(0xFFF0ABFC).withValues(alpha: 0.9), fontSize: 11.5, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 104,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: premCars.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (_, idx) {
+                        final c = premCars[idx];
+                        final isAnim = c.id == 'f1_obsidian' || c.id == 'f1_galaxy';
+                        return Container(
+                          width: 118,
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [c.color.withValues(alpha: 0.35), const Color(0xFF0E091A)],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0x66E879F9)),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: c.isoAsset != null
+                                    ? Image.asset(c.isoAsset!, fit: BoxFit.contain)
+                                    : Transform.rotate(
+                                        angle: -pi / 2,
+                                        child: CustomPaint(size: const Size(36, 56), painter: _SingleCarPainter(c, animPhase: 0.2)),
+                                      ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                              if (isAnim)
+                                const Text('✨ رنگ متحرک', style: TextStyle(color: Color(0xFFE879F9), fontSize: 8.5, fontWeight: FontWeight.w900)),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0E091A),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0x44E879F9)),
+                    ),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('🏎️ دسترسی همیشگی به ۵ خودروی ویژه (با بدنه متحرک در پیست)', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                        SizedBox(height: 6),
+                        Text('💜 تیک و کادر بنفش نئونی در پاتوق و جدول رده‌بندی', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                        SizedBox(height: 6),
+                        Text('⚡ ارسال پیام پاتوق با محدودیت ۲ ثانیه به جای ۵ ثانیه', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
                 if (feedback != null) ...[
                   const SizedBox(height: 12),
                   Container(
@@ -4148,8 +4260,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       onPressed: () => Navigator.pop(ctx),
                       child: const Text('👑 پریمیوم فعال است', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
                     ),
-                  ),
-              ],
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -4635,8 +4748,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               begin: Alignment.topRight,
                                               end: Alignment.bottomLeft,
                                               colors: isMe
-                                                  ? const [Color(0xAA78350F), Color(0xBB4C1D95), Color(0xCC240F42)]
-                                                  : const [Color(0x99422006), Color(0xAA231442), Color(0xBB150B29)],
+                                                  ? const [Color(0xCC7C3AED), Color(0xBB4C1D95), Color(0xDD1E1B4B)]
+                                                  : const [Color(0xAA4C1D95), Color(0xBB2E1065), Color(0xCC130A26)],
                                             )
                                           : isMe
                                               ? const LinearGradient(
@@ -4656,18 +4769,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                         color: isHighlighted
                                             ? const Color(0xFFFDE047)
                                             : (item.isPremium || (isMe && _isPremium))
-                                                ? const Color(0xCCFBBF24)
+                                                ? const Color(0xCCE879F9)
                                                 : isReplyToMe
                                                     ? const Color(0x99FBBF24)
                                                     : (isMe ? const Color(0x66C084FC) : const Color(0x30A855F7)),
-                                        width: isHighlighted ? 2.0 : ((item.isPremium || (isMe && _isPremium)) ? 1.55 : (isReplyToMe ? 1.2 : 0.9)),
+                                        width: isHighlighted ? 2.0 : ((item.isPremium || (isMe && _isPremium)) ? 1.65 : (isReplyToMe ? 1.2 : 0.9)),
                                       ),
                                       boxShadow: isHighlighted
                                           ? const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 16)]
                                           : (item.isPremium || (isMe && _isPremium))
                                               ? const [
-                                                  BoxShadow(color: Color(0x55FBBF24), blurRadius: 16, spreadRadius: 0.5),
-                                                  BoxShadow(color: Color(0x33A855F7), blurRadius: 10),
+                                                  BoxShadow(color: Color(0x66E879F9), blurRadius: 16, spreadRadius: 0.5),
+                                                  BoxShadow(color: Color(0x4422D3EE), blurRadius: 10),
                                                 ]
                                               : isReplyToMe
                                                   ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
@@ -4687,7 +4800,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                   Text(
                                                     item.player,
                                                     style: TextStyle(
-                                                      color: item.isPremium ? const Color(0xFFFDE047) : tierCol,
+                                                      color: item.isPremium ? const Color(0xFFF0ABFC) : tierCol,
                                                       fontSize: 11.5,
                                                       fontWeight: FontWeight.w900,
                                                     ),
@@ -4700,11 +4813,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                         padding: const EdgeInsets.all(1.5),
                                                         decoration: const BoxDecoration(
                                                           shape: BoxShape.circle,
-                                                          boxShadow: [BoxShadow(color: Color(0x99FBBF24), blurRadius: 9)],
+                                                          boxShadow: [BoxShadow(color: Color(0xAAE879F9), blurRadius: 10)],
                                                         ),
                                                         child: const Icon(
                                                           Icons.verified_rounded,
-                                                          color: Color(0xFFFDE047),
+                                                          color: Color(0xFFE879F9),
                                                           size: 14.5,
                                                         ),
                                                       ),
@@ -6409,9 +6522,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     padding: const EdgeInsets.all(1.5),
                                     decoration: const BoxDecoration(
                                       shape: BoxShape.circle,
-                                      boxShadow: [BoxShadow(color: Color(0x88FBBF24), blurRadius: 8)],
+                                      boxShadow: [BoxShadow(color: Color(0xAAE879F9), blurRadius: 10)],
                                     ),
-                                    child: const Icon(Icons.verified_rounded, color: Color(0xFFFDE047), size: 15.5),
+                                    child: const Icon(Icons.verified_rounded, color: Color(0xFFE879F9), size: 15.5),
                                   ),
                                 ],
                                 if (isMe) ...[
