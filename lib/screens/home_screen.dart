@@ -2940,15 +2940,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        // Quick-Jump Horizontal Mini Car Strip
-        SizedBox(
-          height: 60,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            itemCount: kCarSkins.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (_, i) {
+        // Sleek Tappable Showroom Dot Indicator
+        Padding(
+          padding: const EdgeInsets.only(top: 10, bottom: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(kCarSkins.length, (i) {
               final sk = kCarSkins[i];
               final sel = _selectedCarId == sk.id;
               return GestureDetector(
@@ -2965,51 +2962,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   _garageAnimating = false;
                 },
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 58,
-                  padding: const EdgeInsets.all(5),
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: sel ? 24 : 7,
+                  height: 7,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: sel
-                          ? [sk.color.withValues(alpha: 0.38), const Color(0xAA17102B)]
-                          : const [Color(0x5524193E), Color(0x44120B22)],
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: sel ? sk.color : const Color(0x33A78BFA),
-                      width: sel ? 1.6 : 1.0,
-                    ),
+                    borderRadius: BorderRadius.circular(99),
+                    color: sel ? const Color(0xFFA855F7) : const Color(0x44C4B5FD),
                     boxShadow: sel
-                        ? [BoxShadow(color: sk.color.withValues(alpha: 0.38), blurRadius: 10)]
+                        ? const [BoxShadow(color: Color(0x88A855F7), blurRadius: 8)]
                         : null,
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: sk.isoAsset != null
-                        ? Transform.scale(
-                            scale: 1.06,
-                            child: Image.asset(sk.isoAsset!, fit: BoxFit.contain),
-                          )
-                        : Transform.scale(
-                            scale: 0.72,
-                            child: CustomPaint(painter: _SingleCarPainter(sk)),
-                          ),
                   ),
                 ),
               );
-            },
+            }),
           ),
         ),
 
         // Bottom Race CTA with Current Car
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          padding: const EdgeInsets.fromLTRB(32, 4, 32, 16),
           child: GestureDetector(
             onTap: () => _startTrack(getDailyConfig(0)),
             child: Container(
-              height: 46,
+              height: 44,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
