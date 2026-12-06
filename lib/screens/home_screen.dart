@@ -4821,8 +4821,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                         radius: 16,
                                         strokeWidth: 1.3,
                                         colors: hasUpdate
-                                            ? const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFE879F9)]
-                                            : const [Color(0xFF34D399), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                            ? const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFE879F9), Color(0xFFFB7185)]
+                                            : const [Color(0xFF34D399), Color(0xFF22D3EE), Color(0xFFA855F7), Color(0xFF34D399)],
                                       ),
                                     ),
                                   ),
@@ -8009,7 +8009,7 @@ class _GradientBorderPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: colors,
-        stops: const [0.0, 0.36, 0.68, 1.0],
+        stops: colors.length == 4 ? const [0.0, 0.36, 0.68, 1.0] : null,
       ).createShader(rect);
     canvas.drawRRect(rrect, paint);
   }
