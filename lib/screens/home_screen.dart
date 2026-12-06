@@ -1668,88 +1668,60 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               onTap: () => _startTrack(todayCfg),
               child: Transform(
                 alignment: Alignment.center,
-                transform: Matrix4.skewX(-0.18),
+                transform: Matrix4.skewX(-0.22),
                 child: AnimatedBuilder(
                   animation: _bgCtrl,
                   builder: (_, _) {
                     final sheen = (_bgCtrl.value * 2.2) % 2.2 - 0.6;
-                    final pulse = 0.5 + 0.5 * sin(_bgCtrl.value * 2 * pi);
                     return Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(16),
                         color: const Color(0xFF3B0764),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.lerp(const Color(0xAA9333EA), const Color(0xCCE879F9), pulse)!,
-                            blurRadius: 20 + pulse * 10,
-                            spreadRadius: pulse * 1.2,
-                            offset: const Offset(0, 6),
-                          ),
-                          const BoxShadow(color: Color(0x7738BDF8), blurRadius: 18, offset: Offset(-4, 2)),
-                          const BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 7)),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0xAA9333EA), blurRadius: 24, offset: Offset(0, 8)),
+                          BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
                         ],
                       ),
-                      padding: const EdgeInsets.only(bottom: 5.5),
+                      padding: const EdgeInsets.only(bottom: 5),
                       child: Container(
-                        height: 54,
+                        height: 50,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFFD946EF),
-                              Color(0xFF9333EA),
-                              Color(0xFF6D28D9),
-                              Color(0xFF3B82F6),
-                            ],
-                            stops: [0.0, 0.36, 0.72, 1.0],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFA855F7), Color(0xFF7C3AED), Color(0xFF5B21B6)],
                           ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xCCF5D0FE), width: 1.5),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0x99E9D5FF), width: 1.3),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14.5),
+                          borderRadius: BorderRadius.circular(13),
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
-                              // Top glossy specular rim
                               Positioned(
                                 top: 0,
                                 left: 0,
                                 right: 0,
-                                height: 22,
+                                height: 18,
                                 child: Container(
                                   decoration: const BoxDecoration(
                                     gradient: LinearGradient(
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
-                                      colors: [Color(0x55FFFFFF), Colors.transparent],
+                                      colors: [Color(0x44FFFFFF), Colors.transparent],
                                     ),
                                   ),
                                 ),
                               ),
-                              // Subtle motorsport speed stripes on right edge
-                              Positioned(
-                                right: 10,
-                                top: 0,
-                                bottom: 0,
-                                child: Row(
-                                  children: [
-                                    Container(width: 4, color: const Color(0x1EFFFFFF)),
-                                    const SizedBox(width: 4),
-                                    Container(width: 2.5, color: const Color(0x14FFFFFF)),
-                                  ],
-                                ),
-                              ),
-                              // Moving light sheen
                               Positioned.fill(
                                 child: FractionallySizedBox(
-                                  widthFactor: 0.42,
+                                  widthFactor: 0.45,
                                   alignment: Alignment(sheen * 2 - 1, 0),
                                   child: Container(
                                     decoration: const BoxDecoration(
                                       gradient: LinearGradient(
-                                        colors: [Colors.transparent, Color(0x4DFFFFFF), Colors.transparent],
+                                        colors: [Colors.transparent, Color(0x38FFFFFF), Colors.transparent],
                                       ),
                                     ),
                                   ),
@@ -1757,44 +1729,35 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                               Transform(
                                 alignment: Alignment.center,
-                                transform: Matrix4.skewX(0.18),
-                                child: Row(
+                                transform: Matrix4.skewX(0.22),
+                                child: const Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Container(
-                                      width: 30,
-                                      height: 30,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: const Color(0x33000000),
-                                        border: Border.all(color: const Color(0x99FDE047), width: 1.2),
-                                        boxShadow: const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 8)],
-                                      ),
-                                      child: const Icon(Icons.sports_score_rounded, color: Color(0xFFFDE047), size: 18),
+                                    Icon(
+                                      Icons.sports_score_rounded,
+                                      color: Color(0xFFFDE68A),
+                                      size: 24,
+                                      shadows: [
+                                        Shadow(color: Color(0x99FBBF24), blurRadius: 10),
+                                        Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2)),
+                                      ],
                                     ),
-                                    const SizedBox(width: 10),
-                                    const Text(
+                                    SizedBox(width: 9),
+                                    Text(
                                       'شروع مسابقه',
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w900,
-                                        fontSize: 18,
-                                        letterSpacing: 0.2,
-                                        shadows: [
-                                          Shadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 2)),
-                                        ],
+                                        fontSize: 17.5,
+                                        shadows: [Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2))],
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.chevron_left_rounded, color: Colors.white.withValues(alpha: 0.95), size: 22),
-                                        Transform.translate(
-                                          offset: const Offset(10, 0),
-                                          child: Icon(Icons.chevron_left_rounded, color: const Color(0xFFBAE6FD).withValues(alpha: 0.72), size: 22),
-                                        ),
-                                      ],
+                                    SizedBox(width: 7),
+                                    Icon(
+                                      Icons.chevron_left_rounded,
+                                      color: Color(0xFFE9D5FF),
+                                      size: 23,
+                                      shadows: [Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2))],
                                     ),
                                   ],
                                 ),
