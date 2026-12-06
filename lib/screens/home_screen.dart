@@ -3221,8 +3221,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       if (cleanText.isNotEmpty) _hangoutCtrl.text = cleanText;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(res.error == 'cooldown' ? 'هر ۵ ثانیه یک پیام می‌توانید بفرستید' : 'ارسال پیام ناموفق بود'),
-          duration: const Duration(seconds: 2),
+          content: Text(
+            res.error == 'cooldown'
+                ? 'هر ۵ ثانیه یک پیام می‌توانید بفرستید'
+                : res.error == 'device_banned'
+                    ? 'این دستگاه به دلیل نقض قوانین مسدود شده است'
+                    : res.error == 'account_banned'
+                        ? 'حساب کاربری شما مسدود شده است'
+                        : 'ارسال پیام ناموفق بود',
+          ),
+          duration: const Duration(seconds: 3),
           backgroundColor: res.error == 'cooldown' ? const Color(0xFF4C1D95) : const Color(0xFF9F1239),
         ),
       );

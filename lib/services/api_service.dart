@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -250,6 +251,23 @@ class ApiService {
   static final Map<String, Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds, String? avatarPhoto})>> _inflightProfile = {};
   static Future<Map<String, TrackTopSummary>?>? _inflightTops;
   static ({Map<String, TrackTopSummary> data, DateTime at})? _topsCache;
+  static const MethodChannel _deviceChannel = MethodChannel('ir.arefazad.mini_racer/links');
+  static String? _cachedDeviceHash;
+
+  static Future<String> getDeviceHash() async {
+    if (_cachedDeviceHash != null) return _cachedDeviceHash!;
+    if (kIsWeb) {
+      _cachedDeviceHash = '';
+      return '';
+    }
+    try {
+      final h = await _deviceChannel.invokeMethod<String>('getDeviceHash');
+      _cachedDeviceHash = (h ?? '').trim();
+    } catch (_) {
+      _cachedDeviceHash = '';
+    }
+    return _cachedDeviceHash!;
+  }
 
   static Future<AuthResult> register({
     required String email,
@@ -260,6 +278,7 @@ class ApiService {
     required String selectedTrail,
     List<String>? aliases,
   }) async {
+    final deviceHash = await getDeviceHash();
     return _postAuth('register', {
       'email': email.trim(),
       'password': password,
@@ -267,6 +286,7 @@ class ApiService {
       'avatar_id': avatarId,
       'selected_car': selectedCar,
       'selected_trail': selectedTrail,
+      if (deviceHash.isNotEmpty) 'device_hash': deviceHash,
       if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
     });
   }
@@ -276,9 +296,11 @@ class ApiService {
     required String password,
     List<String>? aliases,
   }) async {
+    final deviceHash = await getDeviceHash();
     return _postAuth('login', {
       'email': email.trim(),
       'password': password,
+      if (deviceHash.isNotEmpty) 'device_hash': deviceHash,
       if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
     });
   }
@@ -504,6 +526,7 @@ class ApiService {
     List<String>? aliases,
     bool queueOnFailure = true,
   }) async {
+    final deviceHash = await getDeviceHash();
     final payload = <String, dynamic>{
       'track': trackId,
       'player': player,
@@ -511,6 +534,7 @@ class ApiService {
       'car': car,
       'avatar_id': ?avatarId,
       if (token != null && token.isNotEmpty) 'token': token,
+      if (deviceHash.isNotEmpty) 'device_hash': deviceHash,
       if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
       'ghost': ghost,
     };
@@ -529,11 +553,13 @@ class ApiService {
           .timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) {
         if (kDebugMode) debugPrint('submitScore HTTP ${res.statusCode}: ${res.body}');
-        final transient = res.statusCode >= 500 || res.statusCode == 403 || res.statusCode == 429;
+        final isBan = res.statusCode == 403 &&
+            (res.body.contains('device_banned') || res.body.contains('account_banned'));
+        final transient = !isBan && (res.statusCode >= 500 || res.statusCode == 403 || res.statusCode == 429);
         if (!transient && queueOnFailure) {
           await _removeOfflineScore(trackId, timeMs);
         }
-        return (ok: false, rank: null, roundRank: null, total: null, error: 'HTTP ${res.statusCode}');
+        return (ok: false, rank: null, roundRank: null, total: null, error: isBan ? 'banned' : 'HTTP ${res.statusCode}');
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) {
@@ -687,6 +713,7 @@ class ApiService {
     String? replySnippet,
   }) async {
     try {
+      final deviceHash = await getDeviceHash();
       final uri = Uri.parse('$_base?action=post_hangout');
       final res = await http
           .post(
@@ -695,6 +722,7 @@ class ApiService {
             body: jsonEncode({
               'player': player.trim(),
               'token': token.trim(),
+              if (deviceHash.isNotEmpty) 'device_hash': deviceHash,
               'msg_code': msgCode,
               if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
               if (replyTo != null && replyTo.trim().isNotEmpty) 'reply_to': replyTo.trim(),
@@ -703,6 +731,14 @@ class ApiService {
             }),
           )
           .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 403) {
+        try {
+          final j = jsonDecode(res.body) as Map<String, dynamic>;
+          return (ok: false, error: j['error']?.toString() ?? 'banned');
+        } catch (_) {
+          return (ok: false, error: 'banned');
+        }
+      }
       if (res.statusCode != 200) return (ok: false, error: 'network');
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) return (ok: true, error: null);
@@ -719,12 +755,19 @@ class ApiService {
     required String message,
   }) async {
     try {
+      final deviceHash = await getDeviceHash();
       final uri = Uri.parse('$_base?action=edit_hangout');
       final res = await http
           .post(
             uri,
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'id': id, 'player': player.trim(), 'token': token.trim(), 'message': message.trim()}),
+            body: jsonEncode({
+              'id': id,
+              'player': player.trim(),
+              'token': token.trim(),
+              if (deviceHash.isNotEmpty) 'device_hash': deviceHash,
+              'message': message.trim(),
+            }),
           )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return false;
@@ -741,12 +784,18 @@ class ApiService {
     required String token,
   }) async {
     try {
+      final deviceHash = await getDeviceHash();
       final uri = Uri.parse('$_base?action=delete_hangout');
       final res = await http
           .post(
             uri,
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'id': id, 'player': player.trim(), 'token': token.trim()}),
+            body: jsonEncode({
+              'id': id,
+              'player': player.trim(),
+              'token': token.trim(),
+              if (deviceHash.isNotEmpty) 'device_hash': deviceHash,
+            }),
           )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return false;
