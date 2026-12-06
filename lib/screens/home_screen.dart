@@ -1803,26 +1803,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 child: _quickActionCard(
                   icon: Icons.emoji_events_rounded,
                   iconColor: const Color(0xFFFBBF24),
-                  title: 'مسابقات لیگ',
-                  subtitle: 'جدول رکوردها',
-                  onTap: () {
-                    _uiSound.playClick();
-                    setState(() => _tabIndex = 3);
-                    _loadLeaderboard(_lbTrackId);
-                  },
+                  title: 'چالش هفتگی',
+                  subtitle: 'رقابت هفته',
+                  onTap: () => _startTrack(getWeeklyConfig()),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _quickActionCard(
-                  icon: Icons.directions_car_rounded,
+                  icon: Icons.local_fire_department_rounded,
                   iconColor: const Color(0xFFA855F7),
-                  title: 'گاراژ',
-                  subtitle: 'ماشین‌های شما',
+                  title: 'تمرین سرعت',
+                  subtitle: 'پیست تصادفی',
                   onTap: () {
-                    _uiSound.playClick();
-                    _syncGarageController();
-                    setState(() => _tabIndex = 2);
+                    final pool = [...kAlwaysOnModes, ...kCampaignStages];
+                    _startTrack(pool[Random().nextInt(pool.length)]);
                   },
                 ),
               ),
