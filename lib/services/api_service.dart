@@ -379,6 +379,33 @@ class ApiService {
     }
   }
 
+  static Map<String, TrackTopSummary> _parseTrackTops(Map<String, dynamic> rawTops) {
+    final out = <String, TrackTopSummary>{};
+    for (final e in rawTops.entries) {
+      if (e.value is! Map<String, dynamic>) continue;
+      final v = e.value as Map<String, dynamic>;
+      if (v['top'] is! Map<String, dynamic>) continue;
+      out[e.key] = TrackTopSummary(
+        top: LeaderboardEntry.fromJson(v['top'] as Map<String, dynamic>),
+        myRank: (v['my_rank'] as num?)?.toInt(),
+        myTimeMs: (v['my_time_ms'] as num?)?.toInt(),
+      );
+    }
+    return out;
+  }
+
+  static ({AppRemoteConfig config, List<AppAnnouncement> announcements}) _parseAppConfigBundle(
+    Map<String, dynamic> json,
+  ) {
+    final cfgRaw = json['config'];
+    final cfg = cfgRaw is Map<String, dynamic> ? AppRemoteConfig.fromJson(cfgRaw) : const AppRemoteConfig();
+    final list = ((json['announcements'] as List?) ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(AppAnnouncement.fromJson)
+        .toList();
+    return (config: cfg, announcements: list);
+  }
+
   static Future<Map<String, TrackTopSummary>?> getTrackTops(
     List<String> trackIds, {
     List<String> myNames = const [],
@@ -401,18 +428,7 @@ class ApiService {
         if (res.statusCode != 200) return null;
         final json = jsonDecode(res.body) as Map<String, dynamic>;
         if (json['ok'] != true || json['tops'] is! Map) return null;
-        final rawTops = json['tops'] as Map<String, dynamic>;
-        final out = <String, TrackTopSummary>{};
-        for (final e in rawTops.entries) {
-          if (e.value is! Map<String, dynamic>) continue;
-          final v = e.value as Map<String, dynamic>;
-          if (v['top'] is! Map<String, dynamic>) continue;
-          out[e.key] = TrackTopSummary(
-            top: LeaderboardEntry.fromJson(v['top'] as Map<String, dynamic>),
-            myRank: (v['my_rank'] as num?)?.toInt(),
-            myTimeMs: (v['my_time_ms'] as num?)?.toInt(),
-          );
-        }
+        final out = _parseTrackTops(json['tops'] as Map<String, dynamic>);
         _topsCache = (data: out, at: DateTime.now());
         return out;
       } catch (_) {
@@ -832,13 +848,35 @@ class ApiService {
       if (res.statusCode != 200) return null;
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] != true) return null;
-      final cfgRaw = json['config'];
-      final cfg = cfgRaw is Map<String, dynamic> ? AppRemoteConfig.fromJson(cfgRaw) : const AppRemoteConfig();
-      final list = ((json['announcements'] as List?) ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map(AppAnnouncement.fromJson)
-          .toList();
-      return (config: cfg, announcements: list);
+      return _parseAppConfigBundle(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<({
+    AppRemoteConfig config,
+    List<AppAnnouncement> announcements,
+    Map<String, TrackTopSummary> tops,
+  })?> getBootstrap(
+    List<String> trackIds, {
+    List<String> myNames = const [],
+  }) async {
+    try {
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final tracks = trackIds.map(Uri.encodeComponent).join(',');
+      final me = myNames.where((s) => s.trim().isNotEmpty).map(Uri.encodeComponent).join(',');
+      final uri = Uri.parse('$_base?action=get_bootstrap&tracks=$tracks&me=$me&_=$ts');
+      final res = await http.get(uri).timeout(const Duration(seconds: 9));
+      if (res.statusCode != 200) return null;
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      if (json['ok'] != true) return null;
+      final bundle = _parseAppConfigBundle(json);
+      final tops = json['tops'] is Map<String, dynamic>
+          ? _parseTrackTops(json['tops'] as Map<String, dynamic>)
+          : <String, TrackTopSummary>{};
+      _topsCache = (data: tops, at: DateTime.now());
+      return (config: bundle.config, announcements: bundle.announcements, tops: tops);
     } catch (_) {
       return null;
     }

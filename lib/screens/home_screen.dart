@@ -104,7 +104,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _uiSound.init();
     _lbTrackId = getDailyConfig(0).id;
     _loadPrefs();
-    _loadAppConfig();
   }
 
   @override
@@ -226,8 +225,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           if (rk != null) _trackBestRanks[cfg.id] = rk;
         }
       });
-      final synced = await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
-      if (mounted) _loadDailyTop(forceRefresh: synced);
+      await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
+      if (mounted) _loadStartupBundle();
     } catch (_) {}
   }
 
@@ -1666,14 +1665,61 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  List<String> _allHomeTrackIds(String todayId) => <String>{
+        todayId,
+        getWeeklyConfig().id,
+        ...kAlwaysOnModes.map((m) => m.id),
+        ...kCampaignStages.map((s) => s.id),
+      }.toList();
+
+  void _applyTrackTops(Map<String, TrackTopSummary> tops, List<String> allTrackIds, String todayId) {
+    setState(() {
+      for (final id in allTrackIds) {
+        final summary = tops[id];
+        if (summary != null) {
+          _trackTopEntries[id] = summary.top;
+          if (id == todayId) _dailyTopEntry = summary.top;
+          if (summary.myRank != null) {
+            _trackBestRanks[id] = summary.myRank!;
+            if (summary.myTimeMs != null) {
+              final prev = _bestTimes[id];
+              if (prev == null || summary.myTimeMs! < prev) {
+                _bestTimes[id] = summary.myTimeMs!;
+              }
+            }
+          } else {
+            _trackBestRanks.remove(id);
+          }
+        } else {
+          _trackTopEntries.remove(id);
+          if (id == todayId) _dailyTopEntry = null;
+          _trackBestRanks.remove(id);
+        }
+      }
+    });
+  }
+
+  Future<void> _loadStartupBundle() async {
+    final todayId = getDailyConfig(0).id;
+    final allTrackIds = _allHomeTrackIds(todayId);
+    final res = await ApiService.getBootstrap(
+      allTrackIds,
+      myNames: {_playerName, ..._myAliases}.toList(),
+    );
+    if (!mounted) return;
+    if (res != null) {
+      await _applyAppConfigBundle(res.config, res.announcements);
+      if (mounted) _applyTrackTops(res.tops, allTrackIds, todayId);
+      return;
+    }
+    // Graceful fallback if bootstrap fails
+    _loadAppConfig();
+    _loadDailyTop();
+  }
+
   Future<void> _loadDailyTop({bool forceRefresh = false}) async {
     final todayId = getDailyConfig(0).id;
-    final allTrackIds = <String>{
-      todayId,
-      getWeeklyConfig().id,
-      ...kAlwaysOnModes.map((m) => m.id),
-      ...kCampaignStages.map((s) => s.id),
-    }.toList();
+    final allTrackIds = _allHomeTrackIds(todayId);
 
     // Single batch request (prevents triggering server rate-limit/IP ban)
     final tops = await ApiService.getTrackTops(
@@ -1683,30 +1729,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
     if (!mounted) return;
     if (tops != null) {
-      setState(() {
-        for (final id in allTrackIds) {
-          final summary = tops[id];
-          if (summary != null) {
-            _trackTopEntries[id] = summary.top;
-            if (id == todayId) _dailyTopEntry = summary.top;
-            if (summary.myRank != null) {
-              _trackBestRanks[id] = summary.myRank!;
-              if (summary.myTimeMs != null) {
-                final prev = _bestTimes[id];
-                if (prev == null || summary.myTimeMs! < prev) {
-                  _bestTimes[id] = summary.myTimeMs!;
-                }
-              }
-            } else {
-              _trackBestRanks.remove(id);
-            }
-          } else {
-            _trackTopEntries.remove(id);
-            if (id == todayId) _dailyTopEntry = null;
-            _trackBestRanks.remove(id);
-          }
-        }
-      });
+      _applyTrackTops(tops, allTrackIds, todayId);
       return;
     }
 
@@ -4242,29 +4265,34 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Future<void> _loadAppConfig() async {
-    final res = await ApiService.getAppConfig();
-    if (!mounted || res == null) return;
+  Future<void> _applyAppConfigBundle(AppRemoteConfig config, List<AppAnnouncement> announcements) async {
     final prefs = await SharedPreferences.getInstance();
     final lastSeenId = prefs.getInt('mr_last_seen_ann_id') ?? 0;
-    final maxId = res.announcements.isEmpty
+    final maxId = announcements.isEmpty
         ? 0
-        : res.announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
+        : announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
+    if (!mounted) return;
     setState(() {
-      _appConfig = res.config;
-      _announcements = res.announcements;
+      _appConfig = config;
+      _announcements = announcements;
       _hasUnreadAnnouncements = maxId > lastSeenId;
     });
-    if (_kAppVersionCode < res.config.minVersionCode) {
+    if (_kAppVersionCode < config.minVersionCode) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showUpdateDialog(force: true);
       });
-    } else if (_kAppVersionCode < res.config.latestVersionCode && !_promptedOptionalUpdate) {
+    } else if (_kAppVersionCode < config.latestVersionCode && !_promptedOptionalUpdate) {
       _promptedOptionalUpdate = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showUpdateDialog(force: false);
       });
     }
+  }
+
+  Future<void> _loadAppConfig() async {
+    final res = await ApiService.getAppConfig();
+    if (!mounted || res == null) return;
+    await _applyAppConfigBundle(res.config, res.announcements);
   }
 
   Future<void> _openExternalUrl(String url) async {
