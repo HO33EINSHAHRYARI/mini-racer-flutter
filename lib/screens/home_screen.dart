@@ -3289,6 +3289,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return '${diff.inDays} روز پیش';
   }
 
+  TrackConfig? _trackConfigForId(String trackId) {
+    final today = getDailyConfig(0);
+    if (trackId == today.id || trackId.startsWith('daily_')) return today;
+    final weekly = getWeeklyConfig();
+    if (trackId == weekly.id || trackId.startsWith('weekly_')) return weekly;
+    for (final m in [...kAlwaysOnModes, ...kCampaignStages]) {
+      if (m.id == trackId) return m;
+    }
+    return null;
+  }
+
   String _trackTitleForId(String trackId) {
     if (trackId.startsWith('daily_')) return 'چالش روزانه';
     if (trackId.startsWith('weekly_')) return 'چالش هفتگی';
@@ -3551,7 +3562,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   .color;
                               if (item.kind == 'record') {
                                 final parts = (item.meta ?? '').split('|');
-                                final trackName = parts.isNotEmpty ? _trackTitleForId(parts[0]) : 'پیست';
+                                final trackId = parts.isNotEmpty ? parts[0] : '';
+                                final trackName = trackId.isNotEmpty ? _trackTitleForId(trackId) : 'پیست';
+                                final trackCfg = trackId.isNotEmpty ? _trackConfigForId(trackId) : null;
                                 final ms = parts.length > 1 ? int.tryParse(parts[1]) : null;
                                 final timeStr = ms != null ? formatTime(ms) : '';
                                 return Center(
@@ -3559,7 +3572,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     onTap: () => _openHangoutPlayerProfile(item),
                                     child: Container(
                                       margin: const EdgeInsets.symmetric(vertical: 6),
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                      padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
                                       decoration: BoxDecoration(
                                         gradient: const LinearGradient(colors: [Color(0x33FBBF24), Color(0x287C3AED)]),
                                         borderRadius: BorderRadius.circular(99),
@@ -3576,6 +3589,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               style: const TextStyle(color: Color(0xFFFEF3C7), fontSize: 11, fontWeight: FontWeight.w800),
                                             ),
                                           ),
+                                          if (trackCfg != null) ...[
+                                            const SizedBox(width: 8),
+                                            GestureDetector(
+                                              onTap: () => _startTrack(trackCfg),
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
+                                                  borderRadius: BorderRadius.circular(99),
+                                                  boxShadow: const [BoxShadow(color: Color(0x44FBBF24), blurRadius: 8)],
+                                                ),
+                                                child: const Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Icon(Icons.sports_score_rounded, color: Color(0xFF1A102E), size: 12),
+                                                    SizedBox(width: 3),
+                                                    Text('رقابت', style: TextStyle(color: Color(0xFF1A102E), fontSize: 10, fontWeight: FontWeight.w900)),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ),
