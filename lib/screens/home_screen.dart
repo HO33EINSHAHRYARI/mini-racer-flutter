@@ -1141,25 +1141,41 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _profileStatBox(String label, String value, Color color, IconData icon) {
+  Widget _profileStatBox(
+    String label,
+    String value,
+    Color color,
+    IconData icon, {
+    Color bgColor = const Color(0xFF1A1A1F),
+    Color borderColor = const Color(0xFF2C2C2E),
+    double radius = 12,
+  }) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1F),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF2C2C2E)),
+          color: bgColor,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: borderColor),
         ),
         child: Row(
           children: [
             Icon(icon, color: color, size: 18),
             const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 10, fontWeight: FontWeight.w600)),
-                Text(value, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w900)),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w900),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -1167,14 +1183,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _podiumStatBox(String label, int count, Color color, String emoji) {
+  Widget _podiumStatBox(
+    String label,
+    int count,
+    Color color,
+    String emoji, {
+    Color? bgColor,
+    Color? borderColor,
+    double radius = 12,
+  }) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.35)),
+          color: bgColor ?? color.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: borderColor ?? color.withValues(alpha: 0.35)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -4076,82 +4100,87 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ],
                   ),
                   const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: const Color(0x55130C24),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0x3334D399)),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('زمان ثبت‌شده', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 3),
-                              Text(
-                                formatTime(e.timeMs),
-                                style: const TextStyle(
-                                  color: Color(0xFF34D399),
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0x66160E29),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0x44A855F7)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text('زمان ثبت‌شده', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 3),
+                                Text(
+                                  formatTime(e.timeMs),
+                                  style: const TextStyle(
+                                    color: Color(0xFF34D399),
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w900,
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
                                 ),
-                              ),
-                              if (diffText != null) ...[
-                                const SizedBox(height: 2),
-                                Text(diffText, style: TextStyle(color: diffColor, fontSize: 9.5, fontWeight: FontWeight.w800)),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: const Color(0x55130C24),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: car.color.withValues(alpha: 0.45)),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('خودروی مسابقه', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 9,
-                                    height: 9,
-                                    decoration: BoxDecoration(shape: BoxShape.circle, color: car.color),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      car.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
-                                    ),
-                                  ),
+                                if (diffText != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(diffText, style: TextStyle(color: diffColor, fontSize: 9.5, fontWeight: FontWeight.w800)),
                                 ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                rank == 1 ? 'دارنده شبح پیست' : 'ثبت‌شده در جدول',
-                                style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.w700),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0x66160E29),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0x44A855F7)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text('خودروی مسابقه', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 9,
+                                      height: 9,
+                                      decoration: BoxDecoration(shape: BoxShape.circle, color: car.color),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        car.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  rank == 1 ? 'دارنده شبح پیست' : 'ثبت‌شده در جدول',
+                                  style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   if (loadingStats)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 14),
@@ -4164,19 +4193,59 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   else ...[
                     Row(
                       children: [
-                        _profileStatBox('سطح راننده', tierTitle, tierCol, Icons.military_tech_rounded),
+                        _profileStatBox(
+                          'سطح راننده',
+                          tierTitle,
+                          tierCol,
+                          Icons.military_tech_rounded,
+                          bgColor: const Color(0x66160E29),
+                          borderColor: const Color(0x44A855F7),
+                          radius: 14,
+                        ),
                         const SizedBox(width: 8),
-                        _profileStatBox('کل مدال‌ها', '$medalsCount', const Color(0xFFFBBF24), Icons.star_rounded),
+                        _profileStatBox(
+                          'کل مدال‌ها',
+                          '$medalsCount',
+                          const Color(0xFFFBBF24),
+                          Icons.star_rounded,
+                          bgColor: const Color(0x66160E29),
+                          borderColor: const Color(0x44A855F7),
+                          radius: 14,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        _podiumStatBox('اول', firsts, const Color(0xFFFBBF24), '🥇'),
+                        _podiumStatBox(
+                          'اول',
+                          firsts,
+                          const Color(0xFFFBBF24),
+                          '🥇',
+                          bgColor: const Color(0x66160E29),
+                          borderColor: const Color(0x44A855F7),
+                          radius: 14,
+                        ),
                         const SizedBox(width: 8),
-                        _podiumStatBox('دوم', seconds, const Color(0xFFE2E8F0), '🥈'),
+                        _podiumStatBox(
+                          'دوم',
+                          seconds,
+                          const Color(0xFFE2E8F0),
+                          '🥈',
+                          bgColor: const Color(0x66160E29),
+                          borderColor: const Color(0x44A855F7),
+                          radius: 14,
+                        ),
                         const SizedBox(width: 8),
-                        _podiumStatBox('سوم', thirds, const Color(0xFFFB923C), '🥉'),
+                        _podiumStatBox(
+                          'سوم',
+                          thirds,
+                          const Color(0xFFFB923C),
+                          '🥉',
+                          bgColor: const Color(0x66160E29),
+                          borderColor: const Color(0x44A855F7),
+                          radius: 14,
+                        ),
                       ],
                     ),
                   ],
