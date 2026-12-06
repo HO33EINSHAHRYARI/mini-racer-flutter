@@ -2153,12 +2153,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _difficultyBadge(double complexity) {
-    final level = complexity >= 0.42 ? 3 : (complexity >= 0.34 ? 2 : 1);
-    final label = level == 3 ? 'سخت' : (level == 2 ? 'متوسط' : 'آسان');
-    final col = level == 3
-        ? const Color(0xFFFB7185)
-        : (level == 2 ? const Color(0xFFFBBF24) : const Color(0xFF34D399));
+  Widget _trackTopPill(String label, Color col, {IconData? icon}) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(99),
       child: BackdropFilter(
@@ -2169,19 +2164,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0x662B1E4A), Color(0x44120B22)],
+              colors: [Color(0x7722173D), Color(0x550F091E)],
             ),
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: col.withValues(alpha: 0.72), width: 0.9),
+            border: Border.all(color: col.withValues(alpha: 0.65), width: 0.9),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 5,
-                height: 5,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: col),
-              ),
+              if (icon != null)
+                Icon(icon, size: 11, color: col)
+              else
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: col),
+                ),
               const SizedBox(width: 4),
               Text(label, style: TextStyle(color: col, fontSize: 9, fontWeight: FontWeight.w900)),
             ],
@@ -2189,6 +2187,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
       ),
     );
+  }
+
+  Widget _floatingMinimap(BuiltTrack built, Color envCol) {
+    return Container(
+      width: 56,
+      height: 40,
+      padding: const EdgeInsets.all(4),
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [Color(0xB8080512), Color(0x55080512), Colors.transparent],
+          stops: [0.0, 0.62, 1.0],
+        ),
+      ),
+      child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+    );
+  }
+
+  Widget _difficultyBadge(double complexity) {
+    final level = complexity >= 0.42 ? 3 : (complexity >= 0.34 ? 2 : 1);
+    final label = level == 3 ? 'سخت' : (level == 2 ? 'متوسط' : 'آسان');
+    final col = level == 3
+        ? const Color(0xFFFB7185)
+        : (level == 2 ? const Color(0xFFFBBF24) : const Color(0xFF34D399));
+    return _trackTopPill(label, col);
   }
 
   Widget _suggestedTrackCard(TrackConfig cfg, BuiltTrack built, int? bestMs) {
@@ -2262,20 +2285,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    width: 48,
-                    height: 34,
-                    padding: const EdgeInsets.all(2.5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xE00B0814),
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: envCol.withValues(alpha: 0.78), width: 1.2),
-                      boxShadow: [BoxShadow(color: envCol.withValues(alpha: 0.32), blurRadius: 8)],
-                    ),
-                    child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
-                  ),
+                  top: 6,
+                  right: 6,
+                  child: _floatingMinimap(built, envCol),
                 ),
                 Positioned(
                   top: 8,
@@ -2284,22 +2296,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (isFirst) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
-                            borderRadius: BorderRadius.circular(99),
-                            boxShadow: const [BoxShadow(color: Color(0x88FBBF24), blurRadius: 8)],
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.emoji_events_rounded, color: Color(0xFF1E1304), size: 11),
-                              SizedBox(width: 2),
-                              Text('اول', style: TextStyle(color: Color(0xFF1E1304), fontSize: 8.5, fontWeight: FontWeight.w900)),
-                            ],
-                          ),
-                        ),
+                        _trackTopPill('اول', const Color(0xFFFBBF24), icon: Icons.emoji_events_rounded),
                         const SizedBox(width: 4),
                       ],
                       _difficultyBadge(cfg.complexity),
@@ -2490,90 +2487,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
-                  // Subtle track minimap badge
+                  // Borderless floating neon minimap
                   Positioned(
-                    top: 30,
-                    right: 8,
-                    child: Container(
-                      width: 46,
-                      height: 32,
-                      padding: const EdgeInsets.all(2.5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xDD0B0814),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: envCol.withValues(alpha: 0.68), width: 1.1),
-                      ),
-                      child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
-                    ),
+                    top: 6,
+                    right: 6,
+                    child: _floatingMinimap(built, envCol),
                   ),
-                  // Environment badge (Glassmorphic)
+                  // Clean top-left environment + rank badges
                   Positioned(
-                    top: 7,
-                    right: 8,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [Color(0x662B1E4A), Color(0x44120B22)],
-                            ),
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: envCol.withValues(alpha: 0.65), width: 0.9),
-                          ),
-                          child: Text(envLabel, style: TextStyle(color: envCol, fontSize: 8.5, fontWeight: FontWeight.w900)),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Arcade PLAY / LOCK badge + #1 Cup (Glassmorphic)
-                  Positioned(
-                    top: 7,
+                    top: 8,
                     left: 8,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                              decoration: BoxDecoration(
-                                gradient: unlocked
-                                    ? const LinearGradient(colors: [Color(0x999333EA), Color(0x886D28D9)])
-                                    : const LinearGradient(colors: [Color(0x661E1B2E), Color(0x440F0D18)]),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(color: unlocked ? const Color(0x99E9D5FF) : Colors.white24, width: 0.9),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 11, color: Colors.white),
-                                  if (unlocked) ...[
-                                    const SizedBox(width: 2),
-                                    const Text('RACE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                        _trackTopPill(envLabel, envCol),
                         if (isFirst) ...[
                           const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
-                              borderRadius: BorderRadius.circular(99),
-                              boxShadow: const [BoxShadow(color: Color(0x88FBBF24), blurRadius: 8)],
-                            ),
-                            child: const Icon(Icons.emoji_events_rounded, size: 11, color: Color(0xFF1E1304)),
-                          ),
+                          _trackTopPill('اول', const Color(0xFFFBBF24), icon: Icons.emoji_events_rounded),
                         ],
                       ],
                     ),
