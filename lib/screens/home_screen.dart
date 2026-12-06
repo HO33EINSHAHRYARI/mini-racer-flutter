@@ -2620,11 +2620,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
     return Column(
       children: [
-        // Top Header: Title + Sleek Prev/Next Telemetry Stepper
+        // Top Header: Title + Minimal Telemetry Counter (no box)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
               const Row(
                 children: [
@@ -2633,61 +2635,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   Text('نمایشگاه خودرو', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
                 ],
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xAA130C24),
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: const Color(0x66A855F7), width: 1.0),
-                  boxShadow: const [BoxShadow(color: Color(0x337C3AED), blurRadius: 8)],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GestureDetector(
-                      onTap: curIdx > 0 ? () => _selectAndScrollGarageCar(curIdx - 1) : null,
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                        child: Icon(
-                          Icons.chevron_right_rounded,
-                          size: 17,
-                          color: curIdx > 0 ? const Color(0xFFE9D5FF) : const Color(0x38C4B5FD),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text.rich(
+                  TextSpan(
+                    style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+                    children: [
+                      TextSpan(
+                        text: idxStr,
+                        style: const TextStyle(
+                          color: Color(0xFFC084FC),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          shadows: [Shadow(color: Color(0x88A855F7), blurRadius: 10)],
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text.rich(
-                          TextSpan(
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
-                              fontFeatures: [FontFeature.tabularFigures()],
-                            ),
-                            children: [
-                              TextSpan(text: idxStr, style: const TextStyle(color: Colors.white)),
-                              TextSpan(text: ' / $totalStr', style: const TextStyle(color: Color(0xFF94A3B8))),
-                            ],
-                          ),
+                      TextSpan(
+                        text: ' / $totalStr',
+                        style: const TextStyle(
+                          color: Color(0x77C4B5FD),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ),
-                    GestureDetector(
-                      onTap: curIdx < kCarSkins.length - 1 ? () => _selectAndScrollGarageCar(curIdx + 1) : null,
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                        child: Icon(
-                          Icons.chevron_left_rounded,
-                          size: 17,
-                          color: curIdx < kCarSkins.length - 1 ? const Color(0xFFE9D5FF) : const Color(0x38C4B5FD),
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
