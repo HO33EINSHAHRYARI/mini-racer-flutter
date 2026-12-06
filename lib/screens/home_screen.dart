@@ -4280,9 +4280,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   void _showUpdateDialog({required bool force}) {
     final cfg = _appConfig;
-    final msg = cfg.updateMessage.trim().isNotEmpty
-        ? cfg.updateMessage.trim()
-        : 'برای تجربه بهتر، رفع باگ‌ها و دسترسی به امکانات جدید، بازی را به آخرین نسخه به‌روزرسانی کنید.';
+    final rawMsg = cfg.updateMessage.trim();
+    final msg = rawMsg.isNotEmpty
+        ? rawMsg.replaceAll('و پیست‌های تازه ', '').replaceAll('پیست‌های تازه و ', '').replaceAll('پیست‌های تازه', 'امکانات تازه')
+        : 'برای تجربه بهتر، رفع باگ‌ها و دسترسی به امکانات تازه، بازی را به آخرین نسخه به‌روزرسانی کنید.';
     showDialog(
       context: context,
       barrierDismissible: !force,
@@ -4319,41 +4320,43 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // 3D Glowing Rocket/Update Orb
+                          // 3D Glowing App Logo Orb
                           Stack(
                             alignment: Alignment.center,
                             children: [
                               Container(
-                                width: 84,
-                                height: 84,
+                                width: 88,
+                                height: 88,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   gradient: RadialGradient(
                                     colors: [
-                                      const Color(0xFFE879F9).withValues(alpha: 0.42),
-                                      const Color(0xFFFDE047).withValues(alpha: 0.16),
+                                      const Color(0xFFE879F9).withValues(alpha: 0.45),
+                                      const Color(0xFFFDE047).withValues(alpha: 0.18),
                                       Colors.transparent,
                                     ],
                                   ),
                                 ),
                               ),
                               Container(
-                                width: 60,
-                                height: 60,
-                                decoration: BoxDecoration(
+                                width: 66,
+                                height: 66,
+                                padding: const EdgeInsets.all(2.2),
+                                decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
+                                  gradient: LinearGradient(
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
-                                    colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF7C3AED)],
+                                    colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE)],
                                   ),
-                                  border: Border.all(color: Colors.white70, width: 1.8),
-                                  boxShadow: const [
+                                  boxShadow: [
                                     BoxShadow(color: Color(0xAAE879F9), blurRadius: 18),
                                     BoxShadow(color: Color(0x66FBBF24), blurRadius: 12),
                                   ],
                                 ),
-                                child: const Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 30),
+                                child: ClipOval(
+                                  child: Image.asset('assets/images/app_logo.jpg', fit: BoxFit.cover),
+                                ),
                               ),
                             ],
                           ),
@@ -4369,17 +4372,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                           ),
                           const SizedBox(height: 10),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(colors: [Color(0x44A855F7), Color(0x337C3AED)]),
-                              borderRadius: BorderRadius.circular(99),
-                              border: Border.all(color: const Color(0x77E879F9)),
-                            ),
-                            child: Text(
-                              'نسخه جدید: v${cfg.latestVersionName}  •  نسخه فعلی: v$_kAppVersionName',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: Color(0xFFF5D0FE), fontSize: 11, fontWeight: FontWeight.w800),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(99),
+                            child: Stack(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(colors: [Color(0xFF2E1259), Color(0xFF170A2E)]),
+                                  ),
+                                  child: Text(
+                                    'نسخه جدید: v${cfg.latestVersionName}  •  نسخه فعلی: v$_kAppVersionName',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: Color(0xFFF5D0FE), fontSize: 11, fontWeight: FontWeight.w800),
+                                  ),
+                                ),
+                                const Positioned.fill(
+                                  child: IgnorePointer(
+                                    child: CustomPaint(
+                                      painter: _GradientBorderPainter(
+                                        radius: 99,
+                                        strokeWidth: 1.35,
+                                        colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 12),
