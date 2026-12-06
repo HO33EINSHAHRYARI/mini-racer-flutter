@@ -3964,7 +3964,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       }
     }
 
-    final rivalFuture = ApiService.getPlayerProfile(isMe ? _playerName : e.player);
+    final rivalFuture = isMe ? null : ApiService.getPlayerProfile(e.player);
 
     showModalBottomSheet(
       context: context,

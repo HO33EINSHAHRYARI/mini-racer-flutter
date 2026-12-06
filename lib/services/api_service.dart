@@ -138,6 +138,8 @@ class ApiService {
   static const String _base = 'https://arefazad.ir/mini-racer/api.php';
   static final Map<String, ({LeaderboardResponse res, DateTime at})> _lbCache = {};
   static final Map<String, Future<LeaderboardResponse>> _inflightLb = {};
+  static final Map<String, ({({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds}) res, DateTime at})> _profileCache = {};
+  static final Map<String, Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds})>> _inflightProfile = {};
   static Future<Map<String, TrackTopSummary>?>? _inflightTops;
   static ({Map<String, TrackTopSummary> data, DateTime at})? _topsCache;
 
@@ -284,28 +286,50 @@ class ApiService {
     return future;
   }
 
-  static Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds})> getPlayerProfile(String player) async {
+  static Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds})> getPlayerProfile(
+    String player, {
+    bool forceRefresh = false,
+  }) async {
+    final key = player.trim().toLowerCase();
+    if (!forceRefresh) {
+      final cached = _profileCache[key];
+      if (cached != null && DateTime.now().difference(cached.at) < const Duration(seconds: 60)) {
+        return cached.res;
+      }
+    }
+    final inflight = _inflightProfile[key];
+    if (inflight != null) return inflight;
+
+    final future = () async {
+      try {
+        final uri = Uri.parse('$_base?action=get_player_profile&player=${Uri.encodeComponent(player)}');
+        final res = await http.get(uri).timeout(const Duration(seconds: 8));
+        if (res.statusCode == 200) {
+          final json = jsonDecode(res.body) as Map<String, dynamic>;
+          final p = json['profile'];
+          if (json['ok'] == true && p is Map<String, dynamic>) {
+            final out = (
+              ok: true,
+              driverTier: p['driver_tier']?.toString(),
+              totalMedals: (p['total_medals'] as num?)?.toInt() ?? 0,
+              tracksCount: (p['tracks_count'] as num?)?.toInt() ?? 0,
+              firsts: (p['firsts'] as num?)?.toInt() ?? 0,
+              seconds: (p['seconds'] as num?)?.toInt() ?? 0,
+              thirds: (p['thirds'] as num?)?.toInt() ?? 0,
+            );
+            _profileCache[key] = (res: out, at: DateTime.now());
+            return out;
+          }
+        }
+      } catch (_) {}
+      return (ok: false, driverTier: null, totalMedals: 0, tracksCount: 0, firsts: 0, seconds: 0, thirds: 0);
+    }();
+    _inflightProfile[key] = future;
     try {
-      final uri = Uri.parse('$_base?action=get_player_profile&player=${Uri.encodeComponent(player)}');
-      final res = await http.get(uri).timeout(const Duration(seconds: 8));
-      if (res.statusCode != 200) {
-        return (ok: false, driverTier: null, totalMedals: 0, tracksCount: 0, firsts: 0, seconds: 0, thirds: 0);
-      }
-      final json = jsonDecode(res.body) as Map<String, dynamic>;
-      final p = json['profile'];
-      if (json['ok'] == true && p is Map<String, dynamic>) {
-        return (
-          ok: true,
-          driverTier: p['driver_tier']?.toString(),
-          totalMedals: (p['total_medals'] as num?)?.toInt() ?? 0,
-          tracksCount: (p['tracks_count'] as num?)?.toInt() ?? 0,
-          firsts: (p['firsts'] as num?)?.toInt() ?? 0,
-          seconds: (p['seconds'] as num?)?.toInt() ?? 0,
-          thirds: (p['thirds'] as num?)?.toInt() ?? 0,
-        );
-      }
-    } catch (_) {}
-    return (ok: false, driverTier: null, totalMedals: 0, tracksCount: 0, firsts: 0, seconds: 0, thirds: 0);
+      return await future;
+    } finally {
+      _inflightProfile.remove(key);
+    }
   }
 
   static int? estimateRunRank(String trackId, int timeMs) {
