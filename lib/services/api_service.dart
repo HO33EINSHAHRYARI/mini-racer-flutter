@@ -699,29 +699,38 @@ class ApiService {
     }
   }
 
+  static Map<String, String> _hangoutAvatarsCache = {};
+  static DateTime? _hangoutAvatarsAt;
+
   static Future<({List<HangoutItem> items, Map<String, String> avatars})?> getHangoutFeed() async {
     try {
       final ts = DateTime.now().millisecondsSinceEpoch;
-      final uri = Uri.parse('$_base?action=get_hangout&_=$ts');
+      final skipAv = _hangoutAvatarsAt != null &&
+          DateTime.now().difference(_hangoutAvatarsAt!) < const Duration(seconds: 60);
+      final uri = Uri.parse('$_base?action=get_hangout${skipAv ? '&skip_avatars=1' : ''}&_=$ts');
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return null;
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] != true) return null;
       final items = (json['items'] as List?) ?? const [];
-      final rawAvatars = json['avatars'];
-      final avatars = <String, String>{};
-      if (rawAvatars is Map) {
-        rawAvatars.forEach((k, v) {
-          final key = k.toString().trim().toLowerCase();
-          final val = v?.toString() ?? '';
-          if (key.isNotEmpty && val.isNotEmpty) {
-            avatars[key] = val;
-          }
-        });
+      if (!skipAv) {
+        final rawAvatars = json['avatars'];
+        final avatars = <String, String>{};
+        if (rawAvatars is Map) {
+          rawAvatars.forEach((k, v) {
+            final key = k.toString().trim().toLowerCase();
+            final val = v?.toString() ?? '';
+            if (key.isNotEmpty && val.isNotEmpty) {
+              avatars[key] = val;
+            }
+          });
+        }
+        _hangoutAvatarsCache = avatars;
+        _hangoutAvatarsAt = DateTime.now();
       }
       return (
         items: items.whereType<Map<String, dynamic>>().map(HangoutItem.fromJson).toList(),
-        avatars: avatars,
+        avatars: _hangoutAvatarsCache,
       );
     } catch (_) {
       return null;
@@ -858,15 +867,18 @@ class ApiService {
     AppRemoteConfig config,
     List<AppAnnouncement> announcements,
     Map<String, TrackTopSummary> tops,
+    bool? isPremium,
   })?> getBootstrap(
     List<String> trackIds, {
     List<String> myNames = const [],
+    String? token,
   }) async {
     try {
       final ts = DateTime.now().millisecondsSinceEpoch;
       final tracks = trackIds.map(Uri.encodeComponent).join(',');
       final me = myNames.where((s) => s.trim().isNotEmpty).map(Uri.encodeComponent).join(',');
-      final uri = Uri.parse('$_base?action=get_bootstrap&tracks=$tracks&me=$me&_=$ts');
+      final tok = (token != null && token.trim().isNotEmpty) ? '&token=${Uri.encodeComponent(token.trim())}' : '';
+      final uri = Uri.parse('$_base?action=get_bootstrap&tracks=$tracks&me=$me$tok&_=$ts');
       final res = await http.get(uri).timeout(const Duration(seconds: 9));
       if (res.statusCode != 200) return null;
       final json = jsonDecode(res.body) as Map<String, dynamic>;
@@ -876,7 +888,8 @@ class ApiService {
           ? _parseTrackTops(json['tops'] as Map<String, dynamic>)
           : <String, TrackTopSummary>{};
       _topsCache = (data: tops, at: DateTime.now());
-      return (config: bundle.config, announcements: bundle.announcements, tops: tops);
+      final isPrem = json['is_premium'] is bool ? json['is_premium'] as bool : null;
+      return (config: bundle.config, announcements: bundle.announcements, tops: tops, isPremium: isPrem);
     } catch (_) {
       return null;
     }

@@ -125,6 +125,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ApiService.syncPendingScores(token: _authToken, playerName: _playerName).then((synced) {
         if (synced && mounted) _loadDailyTop(forceRefresh: true);
       });
+      if (_authToken != null && _authToken!.isNotEmpty && !_isPremium) {
+        ApiService.syncPendingPurchase(token: _authToken!).then((synced) async {
+          if (synced && mounted) {
+            setState(() => _isPremium = true);
+            await _savePrefs(syncRemote: false);
+          }
+        });
+      }
+      _loadAppConfig();
     }
   }
 
@@ -144,9 +153,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     try {
       final prefs = await SharedPreferences.getInstance();
       setState(() {
+        final savedToken = prefs.getString('mr_token');
         final savedName = prefs.getString('mr_name');
         if (savedName != null && savedName.isNotEmpty) {
-          _playerName = savedName;
+          final isGuestOld = (savedToken == null || savedToken.isEmpty) &&
+              !RegExp(r'^[a-zA-Z0-9]{3,16}$').hasMatch(savedName);
+          if (isGuestOld) {
+            _playerName = 'Racer${100 + Random().nextInt(899)}';
+            prefs.setString('mr_name', _playerName);
+          } else {
+            _playerName = savedName;
+          }
         } else {
           prefs.setString('mr_name', _playerName);
         }
@@ -1705,9 +1722,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final res = await ApiService.getBootstrap(
       allTrackIds,
       myNames: {_playerName, ..._myAliases}.toList(),
+      token: _authToken,
     );
     if (!mounted) return;
     if (res != null) {
+      if (res.isPremium != null && res.isPremium != _isPremium) {
+        setState(() {
+          _isPremium = res.isPremium!;
+          final curCarObj = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
+          if (curCarObj.isPremiumOnly && !_isPremium) {
+            _selectedCarId = kCarSkins.first.id;
+            _syncGarageController();
+          }
+        });
+        await _savePrefs(syncRemote: false);
+      }
       await _applyAppConfigBundle(res.config, res.announcements);
       if (mounted) _applyTrackTops(res.tops, allTrackIds, todayId);
       return;
