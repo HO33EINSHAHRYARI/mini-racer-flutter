@@ -115,14 +115,14 @@ const List<TrailSkin> kTrailSkins = [
 ];
 
 const List<TrackConfig> kCampaignStages = [
-  TrackConfig(id: 'stage_1', title: 'مارینا', env: 'street', seed: 1011, complexity: 0.28, roadWidth: 154),
-  TrackConfig(id: 'stage_2', title: 'گرندپری', env: 'street', seed: 2044, complexity: 0.34, roadWidth: 148),
-  TrackConfig(id: 'stage_3', title: 'لومان', env: 'street', seed: 3099, complexity: 0.32, roadWidth: 146),
-  TrackConfig(id: 'stage_4', title: 'نوربرگ‌رینگ', env: 'dirt', seed: 4120, complexity: 0.42, roadWidth: 152),
-  TrackConfig(id: 'stage_5', title: 'سوزوکا', env: 'dirt', seed: 5288, complexity: 0.40, roadWidth: 148),
-  TrackConfig(id: 'stage_7', title: 'اینترلاگوس', env: 'track', seed: 7415, complexity: 0.36, roadWidth: 150),
-  TrackConfig(id: 'stage_8', title: 'مونزا', env: 'track', seed: 8532, complexity: 0.30, roadWidth: 152),
-  TrackConfig(id: 'stage_9', title: 'سیلورستون', env: 'track', seed: 9677, complexity: 0.42, roadWidth: 144),
+  TrackConfig(id: 'stage_1', title: 'مارینا', env: 'street', seed: 1011, complexity: 0.22, roadWidth: 156),
+  TrackConfig(id: 'stage_2', title: 'گرندپری', env: 'street', seed: 2044, complexity: 0.30, roadWidth: 148),
+  TrackConfig(id: 'stage_3', title: 'لومان', env: 'street', seed: 3099, complexity: 0.38, roadWidth: 142),
+  TrackConfig(id: 'stage_4', title: 'نوربرگ‌رینگ', env: 'dirt', seed: 4120, complexity: 0.26, roadWidth: 158),
+  TrackConfig(id: 'stage_5', title: 'سوزوکا', env: 'dirt', seed: 5288, complexity: 0.34, roadWidth: 150),
+  TrackConfig(id: 'stage_7', title: 'اینترلاگوس', env: 'track', seed: 7415, complexity: 0.30, roadWidth: 152),
+  TrackConfig(id: 'stage_8', title: 'مونزا', env: 'track', seed: 8532, complexity: 0.39, roadWidth: 144),
+  TrackConfig(id: 'stage_9', title: 'سیلورستون', env: 'track', seed: 9677, complexity: 0.47, roadWidth: 138),
 ];
 
 double Function() mulberry32(int seed) {
@@ -212,10 +212,10 @@ TrackConfig getWeeklyConfig() {
 }
 
 const List<TrackConfig> kAlwaysOnModes = [
-  TrackConfig(id: 'drift_arena', title: 'دریفت مارپیچ', env: 'dirt', seed: 7741, complexity: 0.48, roadWidth: 148),
-  TrackConfig(id: 'always_gp', title: 'گرندپری کلاب', env: 'track', seed: 8821, complexity: 0.28, roadWidth: 162),
-  TrackConfig(id: 'always_neon', title: 'شب‌های نئون', env: 'street', seed: 9913, complexity: 0.39, roadWidth: 144),
-  TrackConfig(id: 'always_turbo', title: 'بزرگراه توربو', env: 'street', seed: 6529, complexity: 0.34, roadWidth: 152),
+  TrackConfig(id: 'drift_arena', title: 'سوزوکا', env: 'dirt', seed: 7741, complexity: 0.48, roadWidth: 148),
+  TrackConfig(id: 'always_gp', title: 'نوربرگ‌رینگ', env: 'track', seed: 8821, complexity: 0.28, roadWidth: 162),
+  TrackConfig(id: 'always_neon', title: 'مارینا', env: 'street', seed: 9913, complexity: 0.39, roadWidth: 144),
+  TrackConfig(id: 'always_turbo', title: 'گرندپری', env: 'street', seed: 6529, complexity: 0.34, roadWidth: 152),
 ];
 
 String formatTime(int ms) {
