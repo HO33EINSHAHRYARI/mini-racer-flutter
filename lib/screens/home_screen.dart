@@ -2620,19 +2620,41 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
     return Column(
       children: [
-        // Top Header: Title + Minimal Telemetry Counter (no box)
+        // Top Header: Custom Neon Speed Icon + Title + Minimal Telemetry Counter
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.directions_car_rounded, color: Color(0xFFA855F7), size: 18),
-                  SizedBox(width: 6),
-                  Text('نمایشگاه خودرو', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
+                  AnimatedBuilder(
+                    animation: _bgCtrl,
+                    builder: (_, _) {
+                      final pulse = 0.5 + 0.5 * sin(_bgCtrl.value * 2 * pi);
+                      return CustomPaint(
+                        size: const Size(24, 22),
+                        painter: _GarageSpeedIconPainter(pulse: pulse),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'نمایشگاه خودرو',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14, height: 1.1),
+                      ),
+                      SizedBox(height: 1),
+                      Text(
+                        'انتخاب خودروی مسابقه',
+                        style: TextStyle(color: Color(0x99C4B5FD), fontWeight: FontWeight.w700, fontSize: 9.5, height: 1.1),
+                      ),
+                    ],
+                  ),
                 ],
               ),
               Directionality(
@@ -4064,6 +4086,74 @@ class _GradientBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _GradientBorderPainter oldDelegate) =>
       oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth || oldDelegate.colors != colors;
+}
+
+class _GarageSpeedIconPainter extends CustomPainter {
+  final double pulse;
+  const _GarageSpeedIconPainter({required this.pulse});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    void drawSlash(double x0, double width, double topY, double botY, Color c1, Color c2, double glowAlpha) {
+      final path = Path()
+        ..moveTo(x0 + 5.5, topY)
+        ..lineTo(x0 + 5.5 + width, topY)
+        ..lineTo(x0 + width, botY)
+        ..lineTo(x0, botY)
+        ..close();
+
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0xFFA855F7).withValues(alpha: glowAlpha)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      );
+      canvas.drawPath(
+        path,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [c1, c2],
+          ).createShader(Rect.fromLTWH(x0, topY, width + 6, botY - topY)),
+      );
+    }
+
+    // Primary bright neon slash + secondary deep violet slash + micro speed accent
+    drawSlash(
+      w * 0.44,
+      4.8,
+      h * 0.08,
+      h * 0.92,
+      const Color(0xFFF5D0FE),
+      const Color(0xFFA855F7),
+      0.45 + pulse * 0.35,
+    );
+    drawSlash(
+      w * 0.18,
+      4.0,
+      h * 0.22,
+      h * 0.92,
+      const Color(0xFFC084FC),
+      const Color(0xFF7C3AED),
+      0.28 + pulse * 0.22,
+    );
+    drawSlash(
+      w * 0.02,
+      2.4,
+      h * 0.46,
+      h * 0.92,
+      const Color(0x99A78BFA),
+      const Color(0x666D28D9),
+      0.15,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _GarageSpeedIconPainter oldDelegate) => oldDelegate.pulse != pulse;
 }
 
 class _DailyChallengePill extends StatefulWidget {
