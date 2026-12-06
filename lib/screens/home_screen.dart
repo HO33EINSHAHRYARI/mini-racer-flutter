@@ -153,13 +153,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         SoundService.musicEnabled = prefs.getBool('mr_music') ?? true;
         _myAliases.addAll(prefs.getStringList('mr_aliases') ?? const []);
         _myAliases.add(_playerName);
-        if (!(prefs.getBool('mr_records_reset_v2') ?? false)) {
+        if (!(prefs.getBool('mr_records_reset_v3') ?? false)) {
           for (final k in prefs.getKeys().toList()) {
             if (k.startsWith('mr_bt_') || k.startsWith('mr_rk_') || k == 'mr_best_rank' || k == 'mr_pending_scores') {
               prefs.remove(k);
             }
           }
-          prefs.setBool('mr_records_reset_v2', true);
+          prefs.setBool('mr_records_reset_v3', true);
         }
         _bestRank = prefs.getInt('mr_best_rank');
         _nameCtrl.text = _playerName;
