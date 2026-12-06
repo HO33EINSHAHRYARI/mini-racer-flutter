@@ -3,14 +3,62 @@ package ir.apexrush.game
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import ir.cafebazaar.poolakey.Connection
+import ir.cafebazaar.poolakey.ConnectionState
+import ir.cafebazaar.poolakey.Payment
+import ir.cafebazaar.poolakey.config.PaymentConfiguration
+import ir.cafebazaar.poolakey.config.SecurityCheck
+import ir.cafebazaar.poolakey.request.PurchaseRequest
 import java.security.MessageDigest
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
+    companion object {
+        private const val BAZAAR_RSA_KEY =
+            "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwCJ8eqVar/QY+R7fyYr02s7GQjjKRYvcAxrKMLNFGRRpnjem6Dbi6kg/u/RHAFYaZNREhfgfHqEpPDn6vjKT1P/hCqp1ZN0HeDV7APgBV8Wq2D6lTjdq2pwV4mSuad1UEaELwuYMIWpT7U0QH5tJjUzl4P6ro46lt3YkWajsNg9eslIwYVqG7Uon7EYh0sADpcqwOTjq+cOHt5xeaa0hO4MJjZOVcLNVSKOt6WjnWMCAwEAAQ=="
+    }
+
+    private var payment: Payment? = null
+    private var paymentConnection: Connection? = null
+
+    private fun ensureBazaarConnected(onReady: (Boolean, String?) -> Unit) {
+        val pay = payment ?: Payment(
+            context = this,
+            config = PaymentConfiguration(
+                localSecurityCheck = SecurityCheck.Enable(rsaPublicKey = BAZAAR_RSA_KEY)
+            )
+        ).also { payment = it }
+
+        if (paymentConnection?.getState() == ConnectionState.Connected) {
+            onReady(true, null)
+            return
+        }
+
+        var completed = false
+        paymentConnection = pay.connect {
+            connectionSucceed {
+                if (!completed) {
+                    completed = true
+                    onReady(true, null)
+                }
+            }
+            connectionFailed { throwable ->
+                if (!completed) {
+                    completed = true
+                    onReady(false, throwable.message ?: "اتصال به کافه‌بازار برقرار نشد. مطمئن شوید برنامه کافه‌بازار نصب است.")
+                }
+            }
+            disconnected {
+                paymentConnection = null
+            }
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ir.arefazad.mini_racer/links")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -51,5 +99,102 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ir.apexrush.game/billing")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "purchaseProduct" -> {
+                        val sku = call.argument<String>("sku")?.trim() ?: ""
+                        val payload = call.argument<String>("payload") ?: ""
+                        if (sku.isEmpty()) {
+                            result.success(mapOf("ok" to false, "status" to "invalid", "message" to "شناسه محصول نامعتبر است"))
+                            return@setMethodCallHandler
+                        }
+                        ensureBazaarConnected { ok, err ->
+                            if (!ok || payment == null) {
+                                runOnUiThread {
+                                    result.success(mapOf("ok" to false, "status" to "connect_failed", "message" to (err ?: "خطا در اتصال به کافه‌بازار")))
+                                }
+                                return@ensureBazaarConnected
+                            }
+                            var replied = false
+                            fun replyOnce(map: Map<String, Any?>) {
+                                if (!replied) {
+                                    replied = true
+                                    runOnUiThread { result.success(map) }
+                                }
+                            }
+                            payment!!.purchaseProduct(
+                                registry = activityResultRegistry,
+                                request = PurchaseRequest(
+                                    productId = sku,
+                                    payload = payload,
+                                    dynamicPriceToken = null
+                                )
+                            ) {
+                                failedToBeginFlow { t ->
+                                    replyOnce(mapOf("ok" to false, "status" to "begin_failed", "message" to (t.message ?: "شروع درگاه کافه‌بازار ناموفق بود")))
+                                }
+                                purchaseSucceed { info ->
+                                    replyOnce(
+                                        mapOf(
+                                            "ok" to true,
+                                            "status" to "purchased",
+                                            "sku" to info.productId,
+                                            "purchaseToken" to info.purchaseToken,
+                                            "orderId" to info.orderId,
+                                            "dataSignature" to info.dataSignature
+                                        )
+                                    )
+                                }
+                                purchaseCanceled {
+                                    replyOnce(mapOf("ok" to false, "status" to "canceled", "message" to "پرداخت توسط شما لغو شد"))
+                                }
+                                purchaseFailed { t ->
+                                    replyOnce(mapOf("ok" to false, "status" to "failed", "message" to (t.message ?: "پرداخت ناموفق بود")))
+                                }
+                            }
+                        }
+                    }
+                    "queryPurchased" -> {
+                        ensureBazaarConnected { ok, err ->
+                            if (!ok || payment == null) {
+                                runOnUiThread {
+                                    result.success(mapOf("ok" to false, "message" to (err ?: "خطا در اتصال به کافه‌بازار"), "skus" to emptyList<String>()))
+                                }
+                                return@ensureBazaarConnected
+                            }
+                            payment!!.getPurchasedProducts {
+                                querySucceed { list ->
+                                    val skus = list.map { it.productId }
+                                    val details = list.map {
+                                        mapOf(
+                                            "sku" to it.productId,
+                                            "purchaseToken" to it.purchaseToken,
+                                            "orderId" to it.orderId,
+                                            "dataSignature" to it.dataSignature
+                                        )
+                                    }
+                                    runOnUiThread {
+                                        result.success(mapOf("ok" to true, "skus" to skus, "purchases" to details))
+                                    }
+                                }
+                                queryFailed { t ->
+                                    runOnUiThread {
+                                        result.success(mapOf("ok" to false, "message" to (t.message ?: "بررسی خریدها ناموفق بود"), "skus" to emptyList<String>()))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    override fun onDestroy() {
+        paymentConnection?.disconnect()
+        paymentConnection = null
+        super.onDestroy()
     }
 }

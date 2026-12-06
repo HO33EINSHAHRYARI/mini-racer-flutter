@@ -70,3 +70,7 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    implementation("com.github.cafebazaar.Poolakey:poolakey:2.2.0")
+}

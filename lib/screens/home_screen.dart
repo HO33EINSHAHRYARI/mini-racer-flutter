@@ -36,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   String? _avatarPhotoB64;
   String? _authToken;
   String? _authEmail;
+  bool _isPremium = false;
   bool _promptedAuthAfterRace = false;
   final Set<String> _myAliases = {};
   final Map<String, int> _bestTimes = {};
@@ -158,6 +159,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _avatarPhotoB64 = prefs.getString('mr_avatar_photo');
         _authToken = prefs.getString('mr_token');
         _authEmail = prefs.getString('mr_email');
+        _isPremium = prefs.getBool('mr_is_premium') ?? false;
         _promptedAuthAfterRace = prefs.getBool('mr_prompted_auth') ?? false;
         SoundService.sfxEnabled = prefs.getBool('mr_sfx') ?? true;
         SoundService.musicEnabled = prefs.getBool('mr_music') ?? true;
@@ -242,6 +244,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       } else {
         await prefs.remove('mr_email');
       }
+      await prefs.setBool('mr_is_premium', _isPremium);
       _myAliases.add(_playerName);
       await prefs.setStringList('mr_aliases', _myAliases.toList());
       if (_bestRank != null) {
@@ -594,6 +597,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               setState(() {
                 _authToken = u.token;
                 _authEmail = u.email;
+                _isPremium = u.isPremium;
                 _playerName = u.username;
                 _selectedAvatarId = u.avatarId;
                 _avatarPhotoB64 = u.avatarPhoto;
@@ -1767,7 +1771,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
 
-                  // Daily Challenge Pill + Settings Gear (Pro 3D Arcade Bevel)
+                  // Daily Challenge Pill + Premium Crown + News Hub (Pro 3D Arcade Bevel)
                   Row(
                     children: [
                       _DailyChallengePill(
@@ -1782,6 +1786,41 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           _loadDailyTop(forceRefresh: true);
                           if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
                         },
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () {
+                          _uiSound.playClick();
+                          _openPremiumModal();
+                        },
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFF92400E),
+                            boxShadow: [
+                              BoxShadow(color: Color(0x88FBBF24), blurRadius: 18, offset: Offset(0, 4)),
+                              BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
+                            ],
+                          ),
+                          padding: const EdgeInsets.only(bottom: 4.5),
+                          child: Container(
+                            width: 41,
+                            height: 41,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFFFDE68A), Color(0xFFF59E0B), Color(0xFFD97706)],
+                              ),
+                            ),
+                            child: Icon(
+                              _isPremium ? Icons.verified_rounded : Icons.workspace_premium_rounded,
+                              color: const Color(0xFF2E1065),
+                              size: 21,
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       GestureDetector(
@@ -3940,6 +3979,174 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 label: const Text('دانلود نسخه جدید', style: TextStyle(fontWeight: FontWeight.w900)),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPremiumModal() async {
+    bool busy = false;
+    String? feedback;
+    bool feedbackOk = false;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(20, 14, 20, MediaQuery.of(ctx).padding.bottom + 22),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF28174B), Color(0xFF140C24)],
+              ),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border(top: BorderSide(color: Color(0xBBFBBF24), width: 1.8)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(width: 42, height: 4.5, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+                const SizedBox(height: 14),
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(colors: [Color(0xFFFDE68A), Color(0xFFF59E0B)]),
+                    boxShadow: [BoxShadow(color: const Color(0xFFFBBF24).withValues(alpha: 0.45), blurRadius: 22)],
+                  ),
+                  child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFF2E1065), size: 32),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'حساب پریمیوم دائمی Apex Rush',
+                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _isPremium
+                      ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
+                      : 'یک‌بار خرید برای همیشه • پرداخت امن از طریق کافه‌بازار',
+                  style: TextStyle(color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFC4B5FD), fontSize: 12.5, fontWeight: FontWeight.w700),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E091A),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0x44FBBF24)),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('✨ خودروهای انحصاری و ویژه پریمیوم', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      SizedBox(height: 7),
+                      Text('👑 نشان طلایی پریمیوم در پاتوق و جدول رده‌بندی', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      SizedBox(height: 7),
+                      Text('🔥 باز شدن تمام دنباله‌دودهای اسپرت و ویژه', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      SizedBox(height: 7),
+                      Text('⚡ قاب نئونی اختصاصی پیام‌ها در پاتوق', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
+                if (feedback != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: (feedbackOk ? const Color(0xFF34D399) : const Color(0xFFEF4444)).withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: (feedbackOk ? const Color(0xFF34D399) : const Color(0xFFEF4444)).withValues(alpha: 0.5)),
+                    ),
+                    child: Text(feedback!, style: TextStyle(color: feedbackOk ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5), fontSize: 12, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                if (!_isPremium) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFF59E0B),
+                        foregroundColor: const Color(0xFF1E1038),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              setSheet(() {
+                                busy = true;
+                                feedback = null;
+                              });
+                              final res = await ApiService.purchasePremium(
+                                token: _authToken ?? '',
+                                payload: _playerName,
+                              );
+                              if (!ctx.mounted) return;
+                              if (res.ok && res.isPremium) {
+                                setState(() => _isPremium = true);
+                                await _savePrefs();
+                              }
+                              setSheet(() {
+                                busy = false;
+                                feedbackOk = res.ok;
+                                feedback = res.message;
+                              });
+                            },
+                      child: busy
+                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1E1038)))
+                          : const Text('خرید از کافه‌بازار • ۱۴۹,۰۰۰ تومان', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            setSheet(() {
+                              busy = true;
+                              feedback = null;
+                            });
+                            final res = await ApiService.restoreBazaarPurchases(token: _authToken ?? '');
+                            if (!ctx.mounted) return;
+                            if (res.ok && res.isPremium) {
+                              setState(() => _isPremium = true);
+                              await _savePrefs();
+                            }
+                            setSheet(() {
+                              busy = false;
+                              feedbackOk = res.ok && res.isPremium;
+                              feedback = res.message;
+                            });
+                          },
+                    child: const Text('قبلاً خریده‌ام (بازیابی خرید)', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  ),
+                ] else
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('👑 پریمیوم فعال است', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

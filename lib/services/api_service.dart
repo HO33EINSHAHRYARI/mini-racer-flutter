@@ -91,6 +91,7 @@ class AuthUser {
   final String selectedTrail;
   final Map<String, int> medals;
   final Map<String, int> bestTimes;
+  final bool isPremium;
 
   AuthUser({
     required this.token,
@@ -102,6 +103,7 @@ class AuthUser {
     required this.selectedTrail,
     required this.medals,
     required this.bestTimes,
+    this.isPremium = false,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> j) {
@@ -123,6 +125,7 @@ class AuthUser {
         for (final e in rawTimes.entries)
           if (e.value is num) e.key.toString(): (e.value as num).toInt(),
       },
+      isPremium: (j['is_premium'] == true) || (j['is_premium'] == 1) || (j['is_premium']?.toString() == '1'),
     );
   }
 }
@@ -886,4 +889,80 @@ class ApiService {
     required String targetPlayer,
   }) =>
       _postAdminAction('admin_unban_user', {'token': token, 'target_player': targetPlayer});
+
+  static const MethodChannel _billingChannel = MethodChannel('ir.apexrush.game/billing');
+
+  static Future<({bool ok, String message, bool isPremium})> purchasePremium({
+    required String token,
+    String payload = '',
+  }) async {
+    if (kIsWeb) {
+      return (ok: false, message: 'پرداخت کافه‌بازار فقط در نسخه اندروید فعال است.', isPremium: false);
+    }
+    try {
+      final res = await _billingChannel.invokeMapMethod<String, dynamic>(
+        'purchaseProduct',
+        {'sku': 'premium_pass', 'payload': payload},
+      );
+      if (res == null || res['ok'] != true) {
+        return (
+          ok: false,
+          message: (res?['message'] ?? 'پرداخت انجام نشد').toString(),
+          isPremium: false,
+        );
+      }
+      if (token.isNotEmpty) {
+        await _postAdminAction('record_purchase', {
+          'token': token,
+          'sku': (res['sku'] ?? 'premium_pass').toString(),
+          'purchase_token': (res['purchaseToken'] ?? '').toString(),
+          'order_id': (res['orderId'] ?? '').toString(),
+          'data_signature': (res['dataSignature'] ?? '').toString(),
+        });
+      }
+      return (ok: true, message: 'حساب پریمیوم با موفقیت خریداری و فعال شد!', isPremium: true);
+    } catch (e) {
+      return (ok: false, message: 'خطا در ارتباط با درگاه کافه‌بازار', isPremium: false);
+    }
+  }
+
+  static Future<({bool ok, String message, bool isPremium})> restoreBazaarPurchases({
+    required String token,
+  }) async {
+    if (kIsWeb) {
+      return (ok: false, message: 'فقط در نسخه اندروید پشتیبانی می‌شود.', isPremium: false);
+    }
+    try {
+      final res = await _billingChannel.invokeMapMethod<String, dynamic>('queryPurchased');
+      if (res == null || res['ok'] != true) {
+        return (
+          ok: false,
+          message: (res?['message'] ?? 'بررسی خریدهای قبلی ناموفق بود').toString(),
+          isPremium: false,
+        );
+      }
+      final skus = ((res['skus'] as List?) ?? const []).map((e) => e.toString()).toList();
+      final hasPrem = skus.contains('premium_pass') || skus.contains('vip_pass');
+      if (!hasPrem) {
+        return (ok: true, message: 'خرید پریمیوم قبلی در کافه‌بازار یافت نشد.', isPremium: false);
+      }
+      final purchases = ((res['purchases'] as List?) ?? const []).whereType<Map>().toList();
+      final match = purchases.cast<Map?>().firstWhere(
+            (p) => p?['sku'] == 'premium_pass' || p?['sku'] == 'vip_pass',
+            orElse: () => null,
+          );
+      if (token.isNotEmpty && match != null) {
+        await _postAdminAction('record_purchase', {
+          'token': token,
+          'sku': (match['sku'] ?? 'premium_pass').toString(),
+          'purchase_token': (match['purchaseToken'] ?? '').toString(),
+          'order_id': (match['orderId'] ?? '').toString(),
+          'data_signature': (match['dataSignature'] ?? '').toString(),
+        });
+      }
+      return (ok: true, message: 'حساب پریمیوم شما از کافه‌بازار بازیابی و فعال شد!', isPremium: true);
+    } catch (_) {
+      return (ok: false, message: 'خطا در بازیابی خرید از کافه‌بازار', isPremium: false);
+    }
+  }
 }
