@@ -284,6 +284,13 @@ class ApiService {
     return future;
   }
 
+  static int? estimateRunRank(String trackId, int timeMs) {
+    final cached = _lbCache[trackId];
+    if (cached == null || !cached.res.ok || cached.res.entries.isEmpty) return null;
+    final faster = cached.res.entries.where((e) => e.timeMs < timeMs).length;
+    return faster + 1;
+  }
+
   static Future<LeaderboardResponse> getLeaderboard(String trackId, {bool forceRefresh = false}) async {
     if (!forceRefresh) {
       final cached = _lbCache[trackId];

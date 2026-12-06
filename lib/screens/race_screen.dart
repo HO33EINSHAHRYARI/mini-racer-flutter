@@ -70,6 +70,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   bool _submittingRank = false;
   int? _finishOnlineRank;
   int? _finishOnlineTotal;
+  int? _thisRunRank;
   bool isNewRecord = false;
   bool _beatPersonalThisRun = false;
   int? _sessionBestMs;
@@ -132,6 +133,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _submittingRank = false;
     _finishOnlineRank = null;
     _finishOnlineTotal = null;
+    _thisRunRank = null;
     isNewRecord = false;
     _beatPersonalThisRun = false;
     _finishDeltaMs = null;
@@ -380,9 +382,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (finalMs <= track.goldMs) medals = 3;
     widget.onFinish(finalMs, medals);
 
+    final estRunRank = beatPersonal ? null : ApiService.estimateRunRank(widget.config.id, finalMs);
     setState(() {
       _submittingRank = true;
       finishRankMsg = null;
+      _thisRunRank = estRunRank;
     });
     final res = await ApiService.submitScore(
       trackId: widget.config.id,
@@ -408,6 +412,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         if (res.ok && res.rank != null) {
           _finishOnlineRank = res.rank;
           _finishOnlineTotal = res.total;
+          if (beatPersonal) {
+            _thisRunRank = res.rank;
+          } else {
+            _thisRunRank ??= res.rank;
+          }
         }
         finishRankMsg = res.ok && res.rank != null
             ? null
@@ -1438,7 +1447,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                           Text(
                                                             _beatPersonalThisRun
                                                                 ? 'رتبه آنلاین شما'
-                                                                : (_finishOnlineRank == 1 ? 'همچنان صدرنشین جدول' : 'بهترین رتبه ثبت‌شده'),
+                                                                : (_thisRunRank != null
+                                                                    ? 'رتبه این دور: #$_thisRunRank'
+                                                                    : (_finishOnlineRank == 1 ? 'همچنان صدرنشین جدول' : 'بهترین رتبه ثبت‌شده')),
                                                             style: const TextStyle(
                                                               color: Color(0xFFC4B5FD),
                                                               fontSize: 9.8,
@@ -1448,10 +1459,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                           Text(
                                                             _beatPersonalThisRun
                                                                 ? 'از $_finishOnlineTotal راننده'
-                                                                : 'رکورد قبلی حفظ شد • از $_finishOnlineTotal راننده',
+                                                                : 'بهترین رکورد شما: #$_finishOnlineRank از $_finishOnlineTotal راننده',
                                                             style: const TextStyle(
                                                               color: Colors.white,
-                                                              fontSize: 11,
+                                                              fontSize: 10.8,
                                                               fontWeight: FontWeight.w800,
                                                             ),
                                                           ),
@@ -1465,20 +1476,20 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                         gradient: LinearGradient(
                                                           begin: Alignment.topCenter,
                                                           end: Alignment.bottomCenter,
-                                                          colors: _finishOnlineRank == 1
+                                                          colors: (_beatPersonalThisRun ? _finishOnlineRank == 1 : _thisRunRank == 1)
                                                               ? const [Color(0xFFFDE047), Color(0xFFD97706)]
                                                               : const [Color(0xFFA855F7), Color(0xFF6D28D9)],
                                                         ),
                                                         borderRadius: BorderRadius.circular(11),
                                                         border: Border.all(
-                                                          color: _finishOnlineRank == 1
+                                                          color: (_beatPersonalThisRun ? _finishOnlineRank == 1 : _thisRunRank == 1)
                                                               ? const Color(0xFFFEF08A)
                                                               : const Color(0x99E9D5FF),
                                                           width: 1.0,
                                                         ),
                                                         boxShadow: [
                                                           BoxShadow(
-                                                            color: _finishOnlineRank == 1
+                                                            color: (_beatPersonalThisRun ? _finishOnlineRank == 1 : _thisRunRank == 1)
                                                                 ? const Color(0x66FBBF24)
                                                                 : const Color(0x669333EA),
                                                             blurRadius: 10,
@@ -1488,9 +1499,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                       child: Directionality(
                                                         textDirection: TextDirection.ltr,
                                                         child: Text(
-                                                          '#$_finishOnlineRank',
+                                                          '#${_beatPersonalThisRun ? _finishOnlineRank : (_thisRunRank ?? _finishOnlineRank)}',
                                                           style: TextStyle(
-                                                            color: _finishOnlineRank == 1
+                                                            color: (_beatPersonalThisRun ? _finishOnlineRank == 1 : _thisRunRank == 1)
                                                                 ? const Color(0xFF1E1304)
                                                                 : Colors.white,
                                                             fontSize: 14,
