@@ -1773,7 +1773,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
             // Matching Midnight-Plum 3D Bottom Navigation Dock (glides away smoothly when keyboard is open)
             Builder(
-              builder: (context) {
+              builder: (_) {
                 final kbOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
                 return ClipRect(
                   child: AnimatedAlign(
