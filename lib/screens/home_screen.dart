@@ -4099,21 +4099,17 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
     return diff.isNegative ? Duration.zero : diff;
   }
 
-  String _formatRemaining(Duration d) {
-    final h = d.inHours.toString().padLeft(2, '0');
-    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
-    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return '$h:$m:$s';
-  }
-
   @override
   Widget build(BuildContext context) {
     final done = widget.playedToday;
     const bevelColor = Color(0xFF4C1D95);
     const borderColor = Color(0xCCD8B4FE);
     const glowColor = Color(0x77A855F7);
-    final iconColor = done ? const Color(0xFF34D399) : const Color(0xFFFBBF24);
-    final timerColor = done ? const Color(0xFF6EE7B7) : const Color(0xFFE9D5FF);
+    final accentColor = done ? const Color(0xFF34D399) : const Color(0xFFFBBF24);
+    final progress = (_remaining.inSeconds / 86400.0).clamp(0.0, 1.0);
+    final h = _remaining.inHours.toString().padLeft(2, '0');
+    final m = (_remaining.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (_remaining.inSeconds % 60).toString().padLeft(2, '0');
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -4159,37 +4155,74 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.fromLTRB(9, 2, 7, 2),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        done ? Icons.check_circle_rounded : Icons.bolt_rounded,
-                        color: iconColor,
-                        size: 18,
+                      SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CustomPaint(
+                          painter: _TimerRingPainter(progress: progress, color: accentColor),
+                          child: Center(
+                            child: Icon(
+                              done ? Icons.check_rounded : Icons.bolt_rounded,
+                              color: accentColor,
+                              size: 14,
+                            ),
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 5),
+                      const SizedBox(width: 6),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            done ? 'چالش بعدی' : 'پایان چالش',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              fontWeight: FontWeight.w800,
-                              fontSize: 9.5,
-                              height: 1.05,
-                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: accentColor,
+                                  boxShadow: [BoxShadow(color: accentColor.withValues(alpha: 0.8), blurRadius: 5)],
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                done ? 'چالش بعدی' : 'پایان چالش',
+                                style: const TextStyle(
+                                  color: Color(0xFFD8B4FE),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 8.8,
+                                  height: 1.05,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            _formatRemaining(_remaining),
-                            style: TextStyle(
-                              color: timerColor,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 11,
-                              height: 1.1,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                          const SizedBox(height: 1),
+                          Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Text.rich(
+                              TextSpan(
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 11.5,
+                                  height: 1.1,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  shadows: [Shadow(color: Colors.black54, blurRadius: 3)],
+                                ),
+                                children: [
+                                  TextSpan(text: h),
+                                  TextSpan(text: ':', style: TextStyle(color: accentColor)),
+                                  TextSpan(text: m),
+                                  TextSpan(text: ':', style: TextStyle(color: accentColor)),
+                                  TextSpan(text: s),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -4204,4 +4237,45 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
       ),
     );
   }
+}
+
+class _TimerRingPainter extends CustomPainter {
+  final double progress;
+  final Color color;
+  const _TimerRingPainter({required this.progress, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (min(size.width, size.height) - 3) / 2;
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()..color = const Color(0x550B0618),
+    );
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.14)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2,
+    );
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -pi / 2,
+      2 * pi * progress,
+      false,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _TimerRingPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }
