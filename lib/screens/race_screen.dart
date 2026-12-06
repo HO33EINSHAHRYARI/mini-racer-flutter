@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:math';
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
 import '../services/sound_service.dart';
@@ -383,6 +385,24 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     widget.onFinish(finalMs, medals);
 
     final estRunRank = beatPersonal ? null : ApiService.estimateRunRank(widget.config.id, finalMs);
+    final isGuest = widget.authToken == null || widget.authToken!.trim().isEmpty;
+    if (isGuest) {
+      if (beatPersonal && recordedGhost.isNotEmpty) {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('mr_guest_ghost_${widget.config.id}', jsonEncode(recordedGhost));
+        } catch (_) {}
+      }
+      if (mounted) {
+        setState(() {
+          _submittingRank = false;
+          _thisRunRank = estRunRank;
+          finishRankMsg = 'ثبت محلی • برای ثبت در جدول جهانی وارد حساب شوید';
+        });
+      }
+      return;
+    }
+
     setState(() {
       _submittingRank = true;
       finishRankMsg = null;

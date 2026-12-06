@@ -572,6 +572,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             });
             if (res.ok && res.user != null) {
               final u = res.user!;
+              final localToSync = <String, int>{};
+              for (final entry in _bestTimes.entries) {
+                final remoteBest = u.bestTimes[entry.key];
+                if (remoteBest == null || entry.value < remoteBest) {
+                  localToSync[entry.key] = entry.value;
+                }
+              }
               setState(() {
                 _authToken = u.token;
                 _authEmail = u.email;
@@ -588,7 +595,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 }
               });
               await _savePrefs();
-              _loadDailyTop();
+              if (localToSync.isNotEmpty) {
+                final prefs = await SharedPreferences.getInstance();
+                for (final entry in localToSync.entries) {
+                  List<List<double>> ghost = const [];
+                  final rawGhost = prefs.getString('mr_guest_ghost_${entry.key}');
+                  if (rawGhost != null && rawGhost.isNotEmpty) {
+                    try {
+                      ghost = (jsonDecode(rawGhost) as List)
+                          .whereType<List>()
+                          .map((f) => f.map((n) => (n as num).toDouble()).toList())
+                          .toList();
+                    } catch (_) {}
+                  }
+                  await ApiService.submitScore(
+                    trackId: entry.key,
+                    player: u.username,
+                    timeMs: entry.value,
+                    car: u.selectedCar,
+                    ghost: ghost,
+                    avatarId: u.avatarId,
+                    token: u.token,
+                    aliases: _myAliases.toList(),
+                  );
+                  await prefs.remove('mr_guest_ghost_${entry.key}');
+                }
+              }
+              _loadDailyTop(forceRefresh: localToSync.isNotEmpty);
               if (ctx.mounted) Navigator.pop(ctx);
             }
           }
