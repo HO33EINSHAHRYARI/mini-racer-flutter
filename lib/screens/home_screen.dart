@@ -3655,30 +3655,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           GestureDetector(
                                             onTap: () => _jumpToHangoutMessage(item.replyToId),
                                             child: Container(
-                                              width: double.infinity,
-                                              margin: const EdgeInsets.only(bottom: 6),
-                                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                                              margin: const EdgeInsets.only(bottom: 5),
+                                              padding: const EdgeInsets.fromLTRB(8, 3.5, 8, 3.5),
                                               decoration: BoxDecoration(
-                                                color: const Color(0x28FFFFFF),
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: const Border(right: BorderSide(color: Color(0xFFC084FC), width: 2.5)),
+                                                color: const Color(0x20FFFFFF),
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: const Border(right: BorderSide(color: Color(0xFFC084FC), width: 2.2)),
                                               ),
                                               child: Column(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   Text(
                                                     item.replyTo!,
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
-                                                    style: const TextStyle(color: Color(0xFFD8B4FE), fontSize: 10.2, fontWeight: FontWeight.w900),
+                                                    style: const TextStyle(color: Color(0xFFD8B4FE), fontSize: 9.5, fontWeight: FontWeight.w900, height: 1.15),
                                                   ),
                                                   if (replyPreview != null && replyPreview.isNotEmpty) ...[
-                                                    const SizedBox(height: 1.5),
+                                                    const SizedBox(height: 1),
                                                     Text(
                                                       replyPreview,
                                                       maxLines: 1,
                                                       overflow: TextOverflow.ellipsis,
-                                                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10, fontWeight: FontWeight.w600),
+                                                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9.5, fontWeight: FontWeight.w600, height: 1.2),
                                                     ),
                                                   ],
                                                 ],
@@ -3815,15 +3815,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
               Container(
-                padding: const EdgeInsets.fromLTRB(6, 5, 14, 5),
+                padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xCC19102E),
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: const Color(0x55C084FC)),
-                  boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4))],
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xEE22163E), Color(0xEE130C24)],
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0x66A855F7), width: 1.1),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x337C3AED), blurRadius: 14, offset: Offset(0, 3)),
+                    BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 4)),
+                  ],
                 ),
                 child: Row(
                   children: [
+                    const Icon(Icons.chat_bubble_outline_rounded, color: Color(0x99C084FC), size: 17),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: TextField(
                         controller: _hangoutCtrl,
@@ -3834,10 +3843,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                         decoration: const InputDecoration(
                           hintText: 'پیام خودت را بنویس...',
-                          hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5),
+                          hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.2),
                           counterText: '',
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 8),
                           isDense: true,
                         ),
                       ),
@@ -3848,24 +3857,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
-                          color: const Color(0xFF3B0764),
+                          color: const Color(0xFF2E1065),
                           boxShadow: const [
-                            BoxShadow(color: Color(0xCCA855F7), blurRadius: 16, offset: Offset(0, 3)),
-                            BoxShadow(color: Color(0x66C084FC), blurRadius: 8, offset: Offset(0, 1)),
+                            BoxShadow(color: Color(0x557C3AED), blurRadius: 10, offset: Offset(0, 2)),
                           ],
                         ),
-                        padding: const EdgeInsets.only(bottom: 3.5),
+                        padding: const EdgeInsets.only(bottom: 3),
                         child: Container(
-                          width: 44,
-                          height: 38,
+                          width: 42,
+                          height: 36,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Color(0xFFD8B4FE), Color(0xFFA855F7), Color(0xFF6D28D9)],
+                              colors: [Color(0xFF9333EA), Color(0xFF6D28D9), Color(0xFF4C1D95)],
                             ),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xCCF3E8FF), width: 1.25),
+                            border: Border.all(color: const Color(0x88D8B4FE), width: 1.0),
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(15),
@@ -3876,24 +3884,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   top: 0,
                                   left: 0,
                                   right: 0,
-                                  height: 14,
+                                  height: 12,
                                   child: Container(
                                     decoration: const BoxDecoration(
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
-                                        colors: [Color(0x4DFFFFFF), Colors.transparent],
+                                        colors: [Color(0x24FFFFFF), Colors.transparent],
                                       ),
                                     ),
                                   ),
                                 ),
                                 _hangoutSending
-                                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                    ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                     : Icon(
                                         _editingHangoutItem != null ? Icons.check_rounded : Icons.send_rounded,
-                                        color: Colors.white,
-                                        size: 18,
-                                        shadows: const [Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 1.5))],
+                                        color: const Color(0xFFF3E8FF),
+                                        size: 17,
+                                        shadows: const [Shadow(color: Colors.black38, blurRadius: 3, offset: Offset(0, 1))],
                                       ),
                               ],
                             ),
