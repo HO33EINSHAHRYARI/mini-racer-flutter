@@ -67,6 +67,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   double wallHitCooldown = 0;
   bool wasTouchingWall = false;
   String? finishRankMsg;
+  bool _submittingRank = false;
   int? _finishOnlineRank;
   int? _finishOnlineTotal;
   bool isNewRecord = false;
@@ -127,6 +128,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     wallHitCooldown = 0;
     wasTouchingWall = false;
     finishRankMsg = null;
+    _submittingRank = false;
     _finishOnlineRank = null;
     _finishOnlineTotal = null;
     isNewRecord = false;
@@ -375,7 +377,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (finalMs <= track.goldMs) medals = 3;
     widget.onFinish(finalMs, medals);
 
-    setState(() => finishRankMsg = 'در حال ثبت رکورد در جدول آنلاین...');
+    setState(() {
+      _submittingRank = true;
+      finishRankMsg = null;
+    });
     final res = await ApiService.submitScore(
       trackId: widget.config.id,
       player: widget.playerName,
@@ -396,15 +401,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         }
       }
       setState(() {
+        _submittingRank = false;
         if (res.ok && res.rank != null) {
           _finishOnlineRank = res.rank;
           _finishOnlineTotal = res.total;
         }
         finishRankMsg = res.ok && res.rank != null
-            ? 'رتبه شما در جدول آنلاین: #${res.rank} از ${res.total} راننده'
-            : (res.error != null
-                ? 'خطا در ثبت آنلاین (${res.error}) - ذخیره محلی انجام شد'
-                : 'رکورد محلی ذخیره شد (با اتصال اینترنت خودکار ثبت می‌شود)');
+            ? null
+            : 'رکورد ذخیره شد (همگام‌سازی خودکار با اینترنت)';
       });
     }
   }
@@ -1378,62 +1382,159 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                         // Online Rank Pill
                                         Container(
                                           width: double.infinity,
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                                           decoration: BoxDecoration(
-                                            color: const Color(0x770C0718),
-                                            borderRadius: BorderRadius.circular(99),
-                                            border: Border.all(color: const Color(0x44A78BFA), width: 1.0),
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: _finishOnlineRank == 1
+                                                  ? const [Color(0x44FBBF24), Color(0x66160D26)]
+                                                  : const [Color(0x662B194D), Color(0x7710081F)],
+                                            ),
+                                            borderRadius: BorderRadius.circular(16),
+                                            border: Border.all(
+                                              color: _finishOnlineRank == 1
+                                                  ? const Color(0x99FBBF24)
+                                                  : const Color(0x55A78BFA),
+                                              width: 1.15,
+                                            ),
                                           ),
                                           child: _finishOnlineRank != null && _finishOnlineTotal != null
-                                              ? FittedBox(
-                                                  fit: BoxFit.scaleDown,
-                                                  child: Row(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                      const Icon(Icons.leaderboard_rounded, color: Color(0xFFA855F7), size: 15),
-                                                      const SizedBox(width: 6),
-                                                      const Text(
-                                                        'رتبه شما در جدول آنلاین:',
-                                                        style: TextStyle(color: Color(0xFFD4D4D8), fontSize: 11.5, fontWeight: FontWeight.w700),
-                                                      ),
-                                                      const SizedBox(width: 6),
-                                                      Container(
-                                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                                        decoration: BoxDecoration(
+                                              ? Row(
+                                                  children: [
+                                                    Container(
+                                                      width: 30,
+                                                      height: 30,
+                                                      decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: _finishOnlineRank == 1
+                                                            ? const Color(0x28FBBF24)
+                                                            : const Color(0x28A855F7),
+                                                        border: Border.all(
                                                           color: _finishOnlineRank == 1
-                                                              ? const Color(0x33FBBF24)
-                                                              : const Color(0x33A78BFA),
-                                                          borderRadius: BorderRadius.circular(99),
-                                                          border: Border.all(
-                                                            color: _finishOnlineRank == 1
-                                                                ? const Color(0xCCFBBF24)
-                                                                : const Color(0x99C084FC),
-                                                          ),
+                                                              ? const Color(0x88FBBF24)
+                                                              : const Color(0x88C084FC),
                                                         ),
+                                                      ),
+                                                      child: Icon(
+                                                        _finishOnlineRank == 1
+                                                            ? Icons.workspace_premium_rounded
+                                                            : Icons.leaderboard_rounded,
+                                                        color: _finishOnlineRank == 1
+                                                            ? const Color(0xFFFBBF24)
+                                                            : const Color(0xFFC084FC),
+                                                        size: 17,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 9),
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        mainAxisSize: MainAxisSize.min,
+                                                        children: [
+                                                          const Text(
+                                                            'رتبه آنلاین شما',
+                                                            style: TextStyle(
+                                                              color: Color(0xFFC4B5FD),
+                                                              fontSize: 9.8,
+                                                              fontWeight: FontWeight.w800,
+                                                            ),
+                                                          ),
+                                                          Text(
+                                                            'از $_finishOnlineTotal راننده',
+                                                            style: const TextStyle(
+                                                              color: Colors.white,
+                                                              fontSize: 11.5,
+                                                              fontWeight: FontWeight.w800,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                                                      decoration: BoxDecoration(
+                                                        gradient: LinearGradient(
+                                                          begin: Alignment.topCenter,
+                                                          end: Alignment.bottomCenter,
+                                                          colors: _finishOnlineRank == 1
+                                                              ? const [Color(0xFFFDE047), Color(0xFFD97706)]
+                                                              : const [Color(0xFFA855F7), Color(0xFF6D28D9)],
+                                                        ),
+                                                        borderRadius: BorderRadius.circular(11),
+                                                        border: Border.all(
+                                                          color: _finishOnlineRank == 1
+                                                              ? const Color(0xFFFEF08A)
+                                                              : const Color(0x99E9D5FF),
+                                                          width: 1.0,
+                                                        ),
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: _finishOnlineRank == 1
+                                                                ? const Color(0x66FBBF24)
+                                                                : const Color(0x669333EA),
+                                                            blurRadius: 10,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      child: Directionality(
+                                                        textDirection: TextDirection.ltr,
                                                         child: Text(
                                                           '#$_finishOnlineRank',
                                                           style: TextStyle(
                                                             color: _finishOnlineRank == 1
-                                                                ? const Color(0xFFFBBF24)
-                                                                : const Color(0xFFE9D5FF),
-                                                            fontSize: 11.5,
+                                                                ? const Color(0xFF1E1304)
+                                                                : Colors.white,
+                                                            fontSize: 14,
                                                             fontWeight: FontWeight.w900,
+                                                            fontFeatures: const [FontFeature.tabularFigures()],
                                                           ),
                                                         ),
                                                       ),
-                                                      const SizedBox(width: 6),
-                                                      Text(
-                                                        'از $_finishOnlineTotal راننده',
-                                                        style: const TextStyle(color: Color(0xFFD4D4D8), fontSize: 11.5, fontWeight: FontWeight.w700),
-                                                      ),
-                                                    ],
-                                                  ),
+                                                    ),
+                                                  ],
                                                 )
-                                              : Text(
-                                                  finishRankMsg ?? '',
-                                                  textAlign: TextAlign.center,
-                                                  style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11.5, fontWeight: FontWeight.w700),
-                                                ),
+                                              : (_submittingRank
+                                                  ? const Row(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Icon(Icons.check_circle_rounded, color: Color(0xFF34D399), size: 14),
+                                                        SizedBox(width: 5),
+                                                        Text(
+                                                          'رکورد ثبت شد',
+                                                          style: TextStyle(color: Color(0xFF6EE7B7), fontSize: 11, fontWeight: FontWeight.w800),
+                                                        ),
+                                                        Text('  •  ', style: TextStyle(color: Color(0x66FFFFFF), fontSize: 11)),
+                                                        SizedBox(
+                                                          width: 12,
+                                                          height: 12,
+                                                          child: CircularProgressIndicator(
+                                                            strokeWidth: 1.8,
+                                                            color: Color(0xFFC084FC),
+                                                          ),
+                                                        ),
+                                                        SizedBox(width: 6),
+                                                        Text(
+                                                          'محاسبه رتبه...',
+                                                          style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 11, fontWeight: FontWeight.w800),
+                                                        ),
+                                                      ],
+                                                    )
+                                                  : Row(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        const Icon(Icons.check_circle_rounded, color: Color(0xFF34D399), size: 14),
+                                                        const SizedBox(width: 6),
+                                                        Flexible(
+                                                          child: Text(
+                                                            finishRankMsg ?? '',
+                                                            textAlign: TextAlign.center,
+                                                            style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11, fontWeight: FontWeight.w700),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    )),
                                         ),
 
                                         const SizedBox(height: 18),
