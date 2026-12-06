@@ -3843,6 +3843,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
+                // Subtle F1-style watermark rank number in card background
+                Positioned(
+                  top: -8,
+                  right: 8,
+                  child: IgnorePointer(
+                    child: Text(
+                      '$rank',
+                      style: TextStyle(
+                        color: color.withValues(alpha: isFirst ? 0.16 : 0.11),
+                        fontSize: isFirst ? 56 : 46,
+                        fontWeight: FontWeight.w900,
+                        height: 1.0,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
                 Positioned.fill(
                   child: CustomPaint(
                     painter: _GradientBorderPainter(
@@ -3865,49 +3882,43 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                          decoration: BoxDecoration(
-                            color: const Color(0x55120B22),
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: color.withValues(alpha: isFirst ? 0.45 : 0.30), width: 0.8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                isFirst ? Icons.emoji_events_rounded : Icons.military_tech_rounded,
-                                size: isFirst ? 12.5 : 11.5,
-                                color: color.withValues(alpha: 0.90),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.bottomCenter,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 7),
+                              child: _avatarCircle(
+                                av,
+                                isFirst ? 48 : 40,
+                                borderColor: color.withValues(alpha: isFirst ? 0.92 : 0.72),
+                                allowCustomPhoto: isMe,
+                                photoBase64: e.avatarPhoto,
                               ),
-                              const SizedBox(width: 3.5),
-                              Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: Text.rich(
-                                  TextSpan(
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: isFirst ? 11 : 10,
-                                      height: 1.05,
-                                      fontFeatures: const [FontFeature.tabularFigures()],
-                                    ),
-                                    children: [
-                                      TextSpan(text: '#', style: TextStyle(color: color.withValues(alpha: 0.65), fontSize: isFirst ? 9.5 : 9)),
-                                      TextSpan(text: '$rank', style: TextStyle(color: Colors.white.withValues(alpha: 0.92))),
-                                    ],
-                                  ),
+                            ),
+                            Container(
+                              width: isFirst ? 21 : 18,
+                              height: isFirst ? 21 : 18,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: color,
+                                border: Border.all(color: const Color(0xFF140C24), width: 2),
+                                boxShadow: [
+                                  BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 6),
+                                ],
+                              ),
+                              child: Text(
+                                '$rank',
+                                style: TextStyle(
+                                  color: const Color(0xFF120B22),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: isFirst ? 10.5 : 9.5,
+                                  height: 1.0,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        _avatarCircle(
-                          av,
-                          isFirst ? 44 : 36,
-                          borderColor: color.withValues(alpha: isFirst ? 0.92 : 0.72),
-                          allowCustomPhoto: isMe,
-                          photoBase64: e.avatarPhoto,
+                            ),
+                          ],
                         ),
                         Text(
                           isMe ? _playerName : e.player,
