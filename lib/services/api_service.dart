@@ -897,15 +897,94 @@ class ApiService {
       _postAdminAction('admin_unban_user', {'token': token, 'target_player': targetPlayer});
 
   static const MethodChannel _billingChannel = MethodChannel('ir.apexrush.game/billing');
+  static const String _pendingPurchaseKey = 'mr_pending_bazaar_purchase';
+
+  static Future<bool> _recordPurchasePayload({
+    required String token,
+    required Map<String, dynamic> receipt,
+  }) async {
+    final res = await _postAdminAction('record_purchase', {
+      'token': token,
+      'sku': (receipt['sku'] ?? 'premium_pass').toString(),
+      'purchase_token': (receipt['purchaseToken'] ?? receipt['purchase_token'] ?? '').toString(),
+      'order_id': (receipt['orderId'] ?? receipt['order_id'] ?? '').toString(),
+      'data_signature': (receipt['dataSignature'] ?? receipt['data_signature'] ?? '').toString(),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    if (res.ok) {
+      await prefs.remove(_pendingPurchaseKey);
+      return true;
+    }
+    await prefs.setString(
+      _pendingPurchaseKey,
+      jsonEncode({
+        'sku': (receipt['sku'] ?? 'premium_pass').toString(),
+        'purchaseToken': (receipt['purchaseToken'] ?? receipt['purchase_token'] ?? '').toString(),
+        'orderId': (receipt['orderId'] ?? receipt['order_id'] ?? '').toString(),
+        'dataSignature': (receipt['dataSignature'] ?? receipt['data_signature'] ?? '').toString(),
+      }),
+    );
+    return false;
+  }
+
+  static Future<bool> syncPendingPurchase({required String token}) async {
+    if (token.trim().isEmpty) return false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_pendingPurchaseKey);
+      if (raw == null || raw.isEmpty) return false;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return false;
+      return await _recordPurchasePayload(
+        token: token,
+        receipt: Map<String, dynamic>.from(decoded),
+      );
+    } catch (_) {
+      return false;
+    }
+  }
 
   static Future<({bool ok, String message, bool isPremium})> purchasePremium({
     required String token,
     String payload = '',
   }) async {
+    if (token.trim().isEmpty) {
+      return (
+        ok: false,
+        message: 'برای خرید حساب پریمیوم، ابتدا وارد حساب کاربری خود شوید تا خرید شما همیشه قابل بازیابی باشد.',
+        isPremium: false,
+      );
+    }
     if (kIsWeb) {
       return (ok: false, message: 'پرداخت کافه‌بازار فقط در نسخه اندروید فعال است.', isPremium: false);
     }
     try {
+      // Pre-check: if already purchased on this Cafe Bazaar account, restore directly without error
+      final existing = await _billingChannel.invokeMapMethod<String, dynamic>('queryPurchased');
+      if (existing != null && existing['ok'] == true) {
+        final skus = ((existing['skus'] as List?) ?? const []).map((e) => e.toString()).toList();
+        if (skus.contains('premium_pass') || skus.contains('vip_pass')) {
+          final purchases = ((existing['purchases'] as List?) ?? const []).whereType<Map>().toList();
+          final match = purchases.cast<Map?>().firstWhere(
+                (p) => p?['sku'] == 'premium_pass' || p?['sku'] == 'vip_pass',
+                orElse: () => null,
+              );
+          if (match != null) {
+            final synced = await _recordPurchasePayload(
+              token: token,
+              receipt: Map<String, dynamic>.from(match),
+            );
+            return (
+              ok: true,
+              message: synced
+                  ? 'خرید قبلی شما در کافه‌بازار یافت و روی حساب شما فعال شد!'
+                  : 'خرید قبلی شما در کافه‌بازار یافت شد! به محض اتصال پایدار به سرور همگام‌سازی می‌شود.',
+              isPremium: true,
+            );
+          }
+        }
+      }
+
       final res = await _billingChannel.invokeMapMethod<String, dynamic>(
         'purchaseProduct',
         {'sku': 'premium_pass', 'payload': payload},
@@ -917,16 +996,17 @@ class ApiService {
           isPremium: false,
         );
       }
-      if (token.isNotEmpty) {
-        await _postAdminAction('record_purchase', {
-          'token': token,
-          'sku': (res['sku'] ?? 'premium_pass').toString(),
-          'purchase_token': (res['purchaseToken'] ?? '').toString(),
-          'order_id': (res['orderId'] ?? '').toString(),
-          'data_signature': (res['dataSignature'] ?? '').toString(),
-        });
-      }
-      return (ok: true, message: 'حساب پریمیوم با موفقیت خریداری و فعال شد!', isPremium: true);
+      final synced = await _recordPurchasePayload(
+        token: token,
+        receipt: Map<String, dynamic>.from(res),
+      );
+      return (
+        ok: true,
+        message: synced
+            ? 'حساب پریمیوم با موفقیت خریداری و در حساب شما ثبت شد!'
+            : 'پرداخت در کافه‌بازار انجام شد! برای ثبت نهایی در سرور، اتصال اینترنت را بررسی کرده یا یک بار «بازیابی خرید» را بزنید.',
+        isPremium: true,
+      );
     } catch (e) {
       return (ok: false, message: 'خطا در ارتباط با درگاه کافه‌بازار', isPremium: false);
     }
@@ -935,6 +1015,13 @@ class ApiService {
   static Future<({bool ok, String message, bool isPremium})> restoreBazaarPurchases({
     required String token,
   }) async {
+    if (token.trim().isEmpty) {
+      return (
+        ok: false,
+        message: 'برای بازیابی خرید، ابتدا وارد حساب کاربری خود شوید.',
+        isPremium: false,
+      );
+    }
     if (kIsWeb) {
       return (ok: false, message: 'فقط در نسخه اندروید پشتیبانی می‌شود.', isPremium: false);
     }
@@ -957,16 +1044,20 @@ class ApiService {
             (p) => p?['sku'] == 'premium_pass' || p?['sku'] == 'vip_pass',
             orElse: () => null,
           );
-      if (token.isNotEmpty && match != null) {
-        await _postAdminAction('record_purchase', {
-          'token': token,
-          'sku': (match['sku'] ?? 'premium_pass').toString(),
-          'purchase_token': (match['purchaseToken'] ?? '').toString(),
-          'order_id': (match['orderId'] ?? '').toString(),
-          'data_signature': (match['dataSignature'] ?? '').toString(),
-        });
+      bool synced = false;
+      if (match != null) {
+        synced = await _recordPurchasePayload(
+          token: token,
+          receipt: Map<String, dynamic>.from(match),
+        );
       }
-      return (ok: true, message: 'حساب پریمیوم شما از کافه‌بازار بازیابی و فعال شد!', isPremium: true);
+      return (
+        ok: true,
+        message: synced
+            ? 'حساب پریمیوم شما از کافه‌بازار بازیابی و در سرور ثبت شد!'
+            : 'خرید شما در کافه‌بازار یافت شد! ثبت نهایی در سرور با مشکل اینترنت مواجه شد و به‌زودی همگام‌سازی می‌شود.',
+        isPremium: true,
+      );
     } catch (_) {
       return (ok: false, message: 'خطا در بازیابی خرید از کافه‌بازار', isPremium: false);
     }

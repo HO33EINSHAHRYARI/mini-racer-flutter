@@ -168,6 +168,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           _selectedCarId = kCarSkins.first.id;
           _syncGarageController();
         }
+        if (_authToken != null && _authToken!.isNotEmpty && !_isPremium) {
+          ApiService.syncPendingPurchase(token: _authToken!).then((synced) async {
+            if (synced && mounted) {
+              setState(() => _isPremium = true);
+              await _savePrefs();
+            }
+          });
+        }
         _promptedAuthAfterRace = prefs.getBool('mr_prompted_auth') ?? false;
         SoundService.sfxEnabled = prefs.getBool('mr_sfx') ?? true;
         SoundService.musicEnabled = prefs.getBool('mr_music') ?? true;
@@ -619,6 +627,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 }
               });
               await _savePrefs();
+              if (!_isPremium) {
+                final syncedPrem = await ApiService.syncPendingPurchase(token: u.token);
+                if (syncedPrem && mounted) {
+                  setState(() => _isPremium = true);
+                  await _savePrefs();
+                }
+              }
               if (localToSync.isNotEmpty) {
                 final prefs = await SharedPreferences.getInstance();
                 for (final entry in localToSync.entries) {
@@ -649,6 +664,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ..clear()
                 ..add(u.username);
               await _savePrefs();
+              if (!_isPremium) {
+                final syncedPrem = await ApiService.syncPendingPurchase(token: u.token);
+                if (syncedPrem && mounted) {
+                  setState(() => _isPremium = true);
+                  await _savePrefs();
+                }
+              }
               _loadDailyTop(forceRefresh: localToSync.isNotEmpty);
               if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
               if (ctx.mounted) Navigator.pop(ctx);
@@ -4443,7 +4465,59 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ],
                 const SizedBox(height: 16),
-                if (!_isPremium) ...[
+                if (!_isPremium && (_authToken == null || _authToken!.trim().isEmpty)) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.55)),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.lock_person_rounded, color: Color(0xFFFDE047), size: 22),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'کاربر مهمان امکان خرید ندارد! برای حفظ همیشگی خرید روی اکانت و بازیابی پس از حذف بازی، ابتدا وارد حساب خود شوید.',
+                            style: TextStyle(color: Color(0xFFFEF3C7), fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.45),
+                            textAlign: TextAlign.right,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _openAuthSheet();
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.only(bottom: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF78350F),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x66FBBF24), blurRadius: 18, offset: Offset(0, 5)),
+                          BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 7)),
+                        ],
+                      ),
+                      child: Container(
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xCCFFFFFF), width: 1.2),
+                        ),
+                        child: const Text('🔐 ورود / ثبت‌نام برای خرید پریمیوم', style: TextStyle(color: Color(0xFF2E1065), fontSize: 14.5, fontWeight: FontWeight.w900)),
+                      ),
+                    ),
+                  ),
+                ] else if (!_isPremium) ...[
                   GestureDetector(
                     onTap: busy
                         ? null
