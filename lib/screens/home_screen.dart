@@ -4076,49 +4076,53 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   flex: 58,
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      const Text(
-                                        'حساب پریمیوم',
-                                        textAlign: TextAlign.right,
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w900,
-                                          height: 1.15,
-                                          shadows: [Shadow(color: Color(0xCCE879F9), blurRadius: 14)],
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          textDirection: TextDirection.rtl,
+                                          children: [
+                                            const Text(
+                                              'حساب پریمیوم ',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 16.5,
+                                                fontWeight: FontWeight.w900,
+                                                shadows: [Shadow(color: Color(0xCCE879F9), blurRadius: 14)],
+                                              ),
+                                            ),
+                                            ShaderMask(
+                                              shaderCallback: (bounds) => const LinearGradient(
+                                                colors: [Color(0xFFFDE047), Color(0xFFF5D0FE), Color(0xFF67E8F9)],
+                                              ).createShader(bounds),
+                                              child: const Text(
+                                                'Apex Rush',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 17.5,
+                                                  fontWeight: FontWeight.w900,
+                                                  letterSpacing: 0.3,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      const SizedBox(height: 2),
-                                      ShaderMask(
-                                        shaderCallback: (bounds) => const LinearGradient(
-                                          colors: [Color(0xFFFDE047), Color(0xFFF5D0FE), Color(0xFF67E8F9)],
-                                        ).createShader(bounds),
-                                        child: const Text(
-                                          'Apex Rush',
-                                          textAlign: TextAlign.right,
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.w900,
-                                            letterSpacing: 0.5,
-                                            height: 1.1,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 7),
+                                      const SizedBox(height: 8),
                                       Container(
-                                        width: 56,
+                                        width: 68,
                                         height: 2,
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(2),
                                           gradient: const LinearGradient(
-                                            colors: [Colors.transparent, Color(0xFFE879F9), Color(0xFFFDE047)],
+                                            colors: [Colors.transparent, Color(0xFFE879F9), Color(0xFFFDE047), Colors.transparent],
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 7),
+                                      const SizedBox(height: 8),
                                       Text(
                                         _isPremium
                                             ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
@@ -4130,7 +4134,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           height: 1.55,
                                           shadows: const [Shadow(color: Colors.black87, blurRadius: 8)],
                                         ),
-                                        textAlign: TextAlign.right,
+                                        textAlign: TextAlign.center,
                                       ),
                                     ],
                                   ),
