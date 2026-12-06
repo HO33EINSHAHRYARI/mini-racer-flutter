@@ -468,7 +468,7 @@ class ApiService {
           )
           .timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) {
-        debugPrint('submitScore HTTP ${res.statusCode}: ${res.body}');
+        if (kDebugMode) debugPrint('submitScore HTTP ${res.statusCode}: ${res.body}');
         final transient = res.statusCode >= 500 || res.statusCode == 403 || res.statusCode == 429;
         if (!transient && queueOnFailure) {
           await _removeOfflineScore(trackId, timeMs);
@@ -490,13 +490,13 @@ class ApiService {
           error: null,
         );
       }
-      debugPrint('submitScore ok=false: ${res.body}');
+      if (kDebugMode) debugPrint('submitScore ok=false: ${res.body}');
       if (queueOnFailure) {
         await _removeOfflineScore(trackId, timeMs);
       }
       return (ok: false, rank: null, roundRank: null, total: null, error: json['error']?.toString() ?? 'server_rejected');
     } catch (e) {
-      debugPrint('submitScore exception: $e');
+      if (kDebugMode) debugPrint('submitScore exception: $e');
       return (ok: false, rank: null, roundRank: null, total: null, error: null);
     }
   }
@@ -608,6 +608,7 @@ class ApiService {
 
   static Future<({bool ok, String? error})> postHangoutMessage({
     required String player,
+    required String token,
     int msgCode = 0,
     String? message,
     String? replyTo,
@@ -622,6 +623,7 @@ class ApiService {
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'player': player.trim(),
+              'token': token.trim(),
               'msg_code': msgCode,
               if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
               if (replyTo != null && replyTo.trim().isNotEmpty) 'reply_to': replyTo.trim(),
@@ -642,6 +644,7 @@ class ApiService {
   static Future<bool> editHangoutMessage({
     required int id,
     required String player,
+    required String token,
     required String message,
   }) async {
     try {
@@ -650,7 +653,7 @@ class ApiService {
           .post(
             uri,
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'id': id, 'player': player.trim(), 'message': message.trim()}),
+            body: jsonEncode({'id': id, 'player': player.trim(), 'token': token.trim(), 'message': message.trim()}),
           )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return false;
@@ -664,6 +667,7 @@ class ApiService {
   static Future<bool> deleteHangoutMessage({
     required int id,
     required String player,
+    required String token,
   }) async {
     try {
       final uri = Uri.parse('$_base?action=delete_hangout');
@@ -671,7 +675,7 @@ class ApiService {
           .post(
             uri,
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'id': id, 'player': player.trim()}),
+            body: jsonEncode({'id': id, 'player': player.trim(), 'token': token.trim()}),
           )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return false;

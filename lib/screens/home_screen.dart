@@ -3043,6 +3043,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       final ok = await ApiService.editHangoutMessage(
         id: editing.id,
         player: _playerName,
+        token: _authToken ?? '',
         message: cleanText,
       );
       if (!mounted) return;
@@ -3098,6 +3099,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     });
     final res = await ApiService.postHangoutMessage(
       player: _playerName,
+      token: _authToken ?? '',
       msgCode: msgCode,
       message: cleanText.isNotEmpty ? cleanText : null,
       replyTo: replyTarget?.player,
@@ -3205,7 +3207,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _hangoutCtrl.clear();
       }
     });
-    final ok = await ApiService.deleteHangoutMessage(id: item.id, player: _playerName);
+    final ok = await ApiService.deleteHangoutMessage(
+      id: item.id,
+      player: _playerName,
+      token: _authToken ?? '',
+    );
     if (!mounted) return;
     if (!ok) {
       setState(() => _hangoutItems = oldItems);
