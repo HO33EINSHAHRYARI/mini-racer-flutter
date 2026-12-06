@@ -2596,14 +2596,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Future<void> _selectAndScrollGarageCar(int index) async {
+    if (index < 0 || index >= kCarSkins.length) return;
+    final sk = kCarSkins[index];
+    _uiSound.playClick();
+    setState(() => _selectedCarId = sk.id);
+    _savePrefs();
+    _garageAnimating = true;
+    await _garagePageCtrl.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
+    _garageAnimating = false;
+  }
+
   Widget _buildGarageTab() {
     final meds = _totalMedals;
     final curIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId).clamp(0, kCarSkins.length - 1);
     final curCar = kCarSkins[curIdx];
+    final idxStr = (curIdx + 1).toString().padLeft(2, '0');
+    final totalStr = kCarSkins.length.toString().padLeft(2, '0');
 
     return Column(
       children: [
-        // Top Header Pill: Title + Car Counter
+        // Top Header: Title + Sleek Prev/Next Telemetry Stepper
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Row(
@@ -2611,21 +2628,66 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             children: [
               const Row(
                 children: [
-                  Icon(Icons.directions_car_rounded, color: Color(0xFFC084FC), size: 18),
+                  Icon(Icons.directions_car_rounded, color: Color(0xFFA855F7), size: 18),
                   SizedBox(width: 6),
                   Text('نمایشگاه خودرو', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0x28A855F7),
+                  color: const Color(0xAA130C24),
                   borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: const Color(0x66C084FC)),
+                  border: Border.all(color: const Color(0x66A855F7), width: 1.0),
+                  boxShadow: const [BoxShadow(color: Color(0x337C3AED), blurRadius: 8)],
                 ),
-                child: Text(
-                  '${curIdx + 1} / ${kCarSkins.length}',
-                  style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 10.5, fontWeight: FontWeight.w900),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      onTap: curIdx > 0 ? () => _selectAndScrollGarageCar(curIdx - 1) : null,
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          size: 17,
+                          color: curIdx > 0 ? const Color(0xFFE9D5FF) : const Color(0x38C4B5FD),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text.rich(
+                          TextSpan(
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                            children: [
+                              TextSpan(text: idxStr, style: const TextStyle(color: Colors.white)),
+                              TextSpan(text: ' / $totalStr', style: const TextStyle(color: Color(0xFF94A3B8))),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: curIdx < kCarSkins.length - 1 ? () => _selectAndScrollGarageCar(curIdx + 1) : null,
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        child: Icon(
+                          Icons.chevron_left_rounded,
+                          size: 17,
+                          color: curIdx < kCarSkins.length - 1 ? const Color(0xFFE9D5FF) : const Color(0x38C4B5FD),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -2949,18 +3011,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               final sk = kCarSkins[i];
               final sel = _selectedCarId == sk.id;
               return GestureDetector(
-                onTap: () async {
-                  _uiSound.playClick();
-                  setState(() => _selectedCarId = sk.id);
-                  _savePrefs();
-                  _garageAnimating = true;
-                  await _garagePageCtrl.animateToPage(
-                    i,
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                  );
-                  _garageAnimating = false;
-                },
+                onTap: () => _selectAndScrollGarageCar(i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOutCubic,
