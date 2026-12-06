@@ -89,7 +89,6 @@ BuiltTrack buildTrack(TrackConfig cfg) {
     }
   }
 
-  double totalLen = 0;
   final n = pts.length;
   for (int i = 0; i < n; i++) {
     final a = pts[i];
@@ -102,8 +101,42 @@ BuiltTrack buildTrack(TrackConfig cfg) {
     a.ty = dy / safeLen;
     a.nx = -a.ty;
     a.ny = a.tx;
+  }
+
+  // Rotate track points so pts[0] (Start/Finish line) always sits on the straightest segment
+  int bestStart = 0;
+  double minCurvature = double.infinity;
+  const halfWin = 10;
+  for (int i = 0; i < n; i++) {
+    double curv = 0;
+    for (int k = -halfWin; k < halfWin; k++) {
+      final p1 = pts[(i + k + n) % n];
+      final p2 = pts[(i + k + 1 + n) % n];
+      final dot = (p1.tx * p2.tx + p1.ty * p2.ty).clamp(-1.0, 1.0);
+      curv += 1.0 - dot;
+    }
+    if (curv < minCurvature) {
+      minCurvature = curv;
+      bestStart = i;
+    }
+  }
+  if (bestStart != 0) {
+    final rotated = <TrackPoint>[
+      ...pts.sublist(bestStart),
+      ...pts.sublist(0, bestStart),
+    ];
+    pts
+      ..clear()
+      ..addAll(rotated);
+  }
+
+  double totalLen = 0;
+  for (int i = 0; i < n; i++) {
+    final a = pts[i];
+    final b = pts[(i + 1) % n];
+    final len = sqrt(pow(b.x - a.x, 2) + pow(b.y - a.y, 2));
     a.dist = totalLen;
-    totalLen += safeLen;
+    totalLen += len == 0 ? 1.0 : len;
   }
 
   final props = <TrackProp>[];
