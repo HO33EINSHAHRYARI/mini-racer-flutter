@@ -3688,14 +3688,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  if (isDailyKing) ...[
-                                                    const Text('👑', style: TextStyle(fontSize: 11)),
-                                                    const SizedBox(width: 4),
-                                                  ],
                                                   Text(
                                                     item.player,
                                                     style: TextStyle(color: tierCol, fontSize: 11.5, fontWeight: FontWeight.w900),
                                                   ),
+                                                  if (isDailyKing) ...[
+                                                    const SizedBox(width: 4),
+                                                    Tooltip(
+                                                      message: 'رکورددار چالش روزانه',
+                                                      child: Container(
+                                                        padding: const EdgeInsets.all(1.5),
+                                                        decoration: const BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                          boxShadow: [BoxShadow(color: Color(0x88A855F7), blurRadius: 8)],
+                                                        ),
+                                                        child: const Icon(
+                                                          Icons.verified_rounded,
+                                                          color: Color(0xFFC084FC),
+                                                          size: 14,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
                                                   const SizedBox(width: 5),
                                                   Text(
                                                     '• ${item.driverTier}',
