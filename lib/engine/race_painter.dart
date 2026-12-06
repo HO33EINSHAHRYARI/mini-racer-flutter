@@ -165,20 +165,67 @@ void drawOpenWheelCar(
   if (sprite != null) {
     if (skin.id == 'f1_obsidian' || skin.id == 'f1_galaxy') {
       final p = 0.5 + 0.5 * sin(animPhase * 2 * pi);
-      final rgb1 = HSVColor.fromAHSV(1.0, (animPhase * 360) % 360, 0.92, 1.0).toColor();
-      final rgb2 = HSVColor.fromAHSV(1.0, ((animPhase * 360) + 120) % 360, 0.92, 1.0).toColor();
-      final glowRect = Rect.fromCenter(center: Offset.zero, width: 74 + p * 8, height: 48 + p * 5);
+      final baseHue = (animPhase * 360) % 360;
+      final c1 = HSVColor.fromAHSV(1.0, baseHue, 0.95, 1.0).toColor();
+      final c2 = HSVColor.fromAHSV(1.0, (baseHue + 90) % 360, 0.95, 1.0).toColor();
+      final c3 = HSVColor.fromAHSV(1.0, (baseHue + 180) % 360, 0.95, 1.0).toColor();
+      final c4 = HSVColor.fromAHSV(1.0, (baseHue + 270) % 360, 0.95, 1.0).toColor();
+
+      // 1. Wide flowing multi-color asphalt light pool (SweepGradient + soft blur)
+      final poolRect = Rect.fromCenter(center: Offset.zero, width: 88 + p * 6, height: 54 + p * 5);
       canvas.drawOval(
-        glowRect,
+        poolRect,
         Paint()
-          ..shader = RadialGradient(
+          ..shader = SweepGradient(
+            transform: GradientRotation(animPhase * 2 * pi),
             colors: [
-              rgb1.withValues(alpha: (0.62 + 0.16 * p) * alpha),
-              rgb2.withValues(alpha: (0.34 + 0.12 * p) * alpha),
-              rgb2.withValues(alpha: 0.0),
+              c1.withValues(alpha: (0.42 + 0.14 * p) * alpha),
+              c2.withValues(alpha: (0.42 + 0.14 * p) * alpha),
+              c3.withValues(alpha: (0.42 + 0.14 * p) * alpha),
+              c4.withValues(alpha: (0.42 + 0.14 * p) * alpha),
+              c1.withValues(alpha: (0.42 + 0.14 * p) * alpha),
             ],
-            stops: const [0.0, 0.55, 1.0],
-          ).createShader(glowRect),
+          ).createShader(poolRect)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 11),
+      );
+
+      // 2. Intense inner underbody neon glow hugging the F1 floor
+      final innerRect = Rect.fromCenter(center: Offset.zero, width: 66 + p * 3, height: 34 + p * 2);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(innerRect, const Radius.circular(14)),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [
+              c1.withValues(alpha: 0.72 * alpha),
+              c2.withValues(alpha: 0.78 * alpha),
+              c3.withValues(alpha: 0.72 * alpha),
+            ],
+          ).createShader(innerRect)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      );
+
+      // 3. Crisp LED side-skirt strips along left & right sidepods
+      for (final sy in [-11.5, 11.5]) {
+        final tubeRect = Rect.fromCenter(center: Offset(-1, sy), width: 42, height: 2.6);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(tubeRect, const Radius.circular(2)),
+          Paint()
+            ..shader = LinearGradient(
+              colors: [
+                c1.withValues(alpha: 0.95 * alpha),
+                Colors.white.withValues(alpha: 0.85 * alpha),
+                c3.withValues(alpha: 0.95 * alpha),
+              ],
+            ).createShader(tubeRect),
+        );
+      }
+
+      // 4. Center chassis contact shadow so light clearly spills from beneath the car
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: 54, height: 20),
+        Paint()..color = Colors.black.withValues(alpha: 0.52 * alpha),
       );
     }
     // Sleek dual afterburner exhaust plumes when at high speed
