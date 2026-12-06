@@ -123,12 +123,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _myAliases.add(_playerName);
         _bestRank = prefs.getInt('mr_best_rank');
         _nameCtrl.text = _playerName;
+        for (final key in prefs.getKeys()) {
+          if (key.startsWith('mr_md_')) {
+            final id = key.substring(6);
+            final md = prefs.getInt(key);
+            if (md != null && md > 0) _medals[id] = md;
+          }
+        }
         for (final st in kCampaignStages) {
           final bt = prefs.getInt('mr_bt_${st.id}');
-          final md = prefs.getInt('mr_md_${st.id}');
           final rk = prefs.getInt('mr_rk_${st.id}');
           if (bt != null) _bestTimes[st.id] = bt;
-          if (md != null) _medals[st.id] = md;
           if (rk != null) _trackBestRanks[st.id] = rk;
         }
         for (int d = 0; d <= 6; d++) {
@@ -209,6 +214,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   int get _totalMedals => _medals.values.fold(0, (a, b) => a + b);
+
+  ({String title, Color color, double progress}) _driverTier(int medals) {
+    if (medals >= 60) {
+      return (title: 'اوج سرعت', color: const Color(0xFFFBBF24), progress: 1.0);
+    }
+    if (medals >= 30) {
+      return (title: 'شبح شب', color: const Color(0xFFE879F9), progress: ((medals - 30) / 30.0).clamp(0.08, 1.0));
+    }
+    if (medals >= 15) {
+      return (title: 'شکارچی پیچ', color: const Color(0xFFC084FC), progress: ((medals - 15) / 15.0).clamp(0.08, 1.0));
+    }
+    if (medals >= 6) {
+      return (title: 'توربوسوار', color: const Color(0xFFA78BFA), progress: ((medals - 6) / 9.0).clamp(0.08, 1.0));
+    }
+    return (title: 'دنده یک', color: const Color(0xFFCBD5E1), progress: (medals / 6.0).clamp(0.10, 1.0));
+  }
 
   bool _isMe(String player) => player == _playerName || _myAliases.contains(player);
 
@@ -804,7 +825,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    _profileStatBox('مدال‌ها', '$_totalMedals / 27', const Color(0xFFFBBF24), Icons.star_rounded),
+                    _profileStatBox('مدال‌ها', '$_totalMedals', const Color(0xFFFBBF24), Icons.star_rounded),
                     const SizedBox(width: 8),
                     _profileStatBox('پیست‌های ثبت‌شده', '${_bestTimes.length} پیست', const Color(0xFF34D399), Icons.flag_rounded),
                   ],
@@ -1301,35 +1322,40 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                             ),
                                           )
                                         else
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                'Lv.${(_totalMedals ~/ 3) + 1}',
-                                                style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.w900),
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Container(
-                                                width: 44,
-                                                height: 4.5,
-                                                decoration: BoxDecoration(
-                                                  color: const Color(0x44000000),
-                                                  borderRadius: BorderRadius.circular(99),
-                                                  border: Border.all(color: const Color(0x22FFFFFF), width: 0.5),
-                                                ),
-                                                child: FractionallySizedBox(
-                                                  alignment: Alignment.centerRight,
-                                                  widthFactor: ((_totalMedals % 3) + 0.35) / 3.0,
-                                                  child: Container(
+                                          Builder(
+                                            builder: (_) {
+                                              final tier = _driverTier(_totalMedals);
+                                              return Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    tier.title,
+                                                    style: TextStyle(color: tier.color, fontSize: 9.5, fontWeight: FontWeight.w900),
+                                                  ),
+                                                  const SizedBox(width: 5),
+                                                  Container(
+                                                    width: 40,
+                                                    height: 4.5,
                                                     decoration: BoxDecoration(
-                                                      gradient: const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF7C3AED)]),
+                                                      color: const Color(0x44000000),
                                                       borderRadius: BorderRadius.circular(99),
-                                                      boxShadow: const [BoxShadow(color: Color(0x88A855F7), blurRadius: 4)],
+                                                      border: Border.all(color: const Color(0x22FFFFFF), width: 0.5),
+                                                    ),
+                                                    child: FractionallySizedBox(
+                                                      alignment: Alignment.centerRight,
+                                                      widthFactor: tier.progress,
+                                                      child: Container(
+                                                        decoration: BoxDecoration(
+                                                          gradient: LinearGradient(colors: [tier.color, const Color(0xFF7C3AED)]),
+                                                          borderRadius: BorderRadius.circular(99),
+                                                          boxShadow: [BoxShadow(color: tier.color.withValues(alpha: 0.55), blurRadius: 4)],
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ),
-                                            ],
+                                                ],
+                                              );
+                                            },
                                           ),
                                       ],
                                     ),
