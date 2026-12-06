@@ -1733,14 +1733,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 child: const Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
-                                      Icons.sports_score_rounded,
-                                      color: Color(0xFFFDE68A),
-                                      size: 24,
-                                      shadows: [
-                                        Shadow(color: Color(0x99FBBF24), blurRadius: 10),
-                                        Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2)),
-                                      ],
+                                    CustomPaint(
+                                      size: Size(26, 26),
+                                      painter: _StartFlagPainter(),
                                     ),
                                     SizedBox(width: 9),
                                     Text(
@@ -4078,6 +4073,54 @@ class _GradientBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _GradientBorderPainter oldDelegate) =>
       oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth || oldDelegate.colors != colors;
+}
+
+class _StartFlagPainter extends CustomPainter {
+  const _StartFlagPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(size.width * 0.24, size.height * 0.86);
+    canvas.rotate(-0.16);
+
+    // Metallic flagpole + golden finial
+    canvas.drawLine(
+      const Offset(0, 2),
+      const Offset(0, -21),
+      Paint()
+        ..color = const Color(0xFFE2E8F0)
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      const Offset(0, -22),
+      2.2,
+      Paint()..color = const Color(0xFFFBBF24),
+    );
+
+    // Waving 5x3 checkered flag grid (matches finish modal flag)
+    const cols = 5;
+    const rows = 3;
+    const cw = 3.5;
+    const ch = 3.4;
+    for (int r = 0; r < rows; r++) {
+      for (int c = 0; c < cols; c++) {
+        final wave = sin(c * 0.85) * 1.1;
+        final x = 1.4 + c * cw;
+        final y = -20.2 + r * ch + wave;
+        final isWhite = (r + c) % 2 == 0;
+        canvas.drawRect(
+          Rect.fromLTWH(x, y, cw + 0.25, ch + 0.25),
+          Paint()..color = isWhite ? const Color(0xFFF8FAFC) : const Color(0xFF1E1B2E),
+        );
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _StartFlagPainter oldDelegate) => false;
 }
 
 class _DailyChallengePill extends StatefulWidget {
