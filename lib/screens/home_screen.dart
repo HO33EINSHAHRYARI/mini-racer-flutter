@@ -2161,13 +2161,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0x7722173D), Color(0x550F091E)],
-            ),
+            color: const Color(0xB80E091C),
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: col.withValues(alpha: 0.65), width: 0.9),
+            border: Border.all(color: col.withValues(alpha: 0.42), width: 0.8),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -2178,10 +2174,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Container(
                   width: 5,
                   height: 5,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: col),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: col,
+                    boxShadow: [BoxShadow(color: col.withValues(alpha: 0.7), blurRadius: 4)],
+                  ),
                 ),
-              const SizedBox(width: 4),
-              Text(label, style: TextStyle(color: col, fontSize: 9, fontWeight: FontWeight.w900)),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ],
           ),
         ),
@@ -2209,8 +2216,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final level = complexity >= 0.42 ? 3 : (complexity >= 0.34 ? 2 : 1);
     final label = level == 3 ? 'سخت' : (level == 2 ? 'متوسط' : 'آسان');
     final col = level == 3
-        ? const Color(0xFFFB7185)
-        : (level == 2 ? const Color(0xFFFBBF24) : const Color(0xFF34D399));
+        ? const Color(0xFFF472B6)
+        : (level == 2 ? const Color(0xFF38BDF8) : const Color(0xFF34D399));
     return _trackTopPill(label, col);
   }
 
@@ -2218,7 +2225,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final envCol = cfg.env == 'dirt' ? const Color(0xFFC084FC) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
     final topEntry = _trackTopEntries[cfg.id];
     final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
-    final cardAccent = isFirst ? const Color(0xFFFBBF24) : envCol;
+    final cardAccent = envCol;
     final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
     final imgAsset = cfg.id.startsWith('weekly')
         ? 'assets/images/track_weekly.jpg'
@@ -2296,7 +2303,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (isFirst) ...[
-                        _trackTopPill('اول', const Color(0xFFFBBF24), icon: Icons.emoji_events_rounded),
+                        _trackTopPill('نفر اول', const Color(0xFF38BDF8), icon: Icons.emoji_events_rounded),
                         const SizedBox(width: 4),
                       ],
                       _difficultyBadge(cfg.complexity),
@@ -2423,7 +2430,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final envCol = cfg.env == 'dirt' ? const Color(0xFFC084FC) : (cfg.env == 'track' ? const Color(0xFFA855F7) : const Color(0xFF38BDF8));
     final topEntry = _trackTopEntries[cfg.id];
     final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
-    final cardAccent = isFirst ? const Color(0xFFFBBF24) : envCol;
+    final cardAccent = envCol;
     final envLabel = cfg.env == 'dirt' ? 'نئون بنفش' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
     final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
     const streetImgs = ['assets/images/camp_street_rain.jpg', 'assets/images/track_neon.jpg', 'assets/images/track_gp.jpg'];
@@ -2503,7 +2510,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         _trackTopPill(envLabel, envCol),
                         if (isFirst) ...[
                           const SizedBox(width: 4),
-                          _trackTopPill('اول', const Color(0xFFFBBF24), icon: Icons.emoji_events_rounded),
+                          _trackTopPill('نفر اول', const Color(0xFF38BDF8), icon: Icons.emoji_events_rounded),
                         ],
                       ],
                     ),
