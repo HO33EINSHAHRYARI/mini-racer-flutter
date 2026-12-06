@@ -3791,17 +3791,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       children: [
                         Expanded(
                           child: _lbEntries.length >= 2
-                              ? _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 142)
+                              ? GestureDetector(
+                                  onTap: () => _openRivalProfileSheet(_lbEntries[1], 2, currentTrack),
+                                  child: _podiumCard(_lbEntries[1], 2, const Color(0xFFE2E8F0), '🥈', 142),
+                                )
                               : const SizedBox(),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 162),
+                          child: GestureDetector(
+                            onTap: () => _openRivalProfileSheet(_lbEntries[0], 1, currentTrack),
+                            child: _podiumCard(_lbEntries[0], 1, const Color(0xFFFBBF24), '👑', 162),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: _lbEntries.length >= 3
-                              ? _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 132)
+                              ? GestureDetector(
+                                  onTap: () => _openRivalProfileSheet(_lbEntries[2], 3, currentTrack),
+                                  child: _podiumCard(_lbEntries[2], 3, const Color(0xFFFB923C), '🥉', 132),
+                                )
                               : const SizedBox(),
                         ),
                       ],
@@ -3899,16 +3908,239 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
             sliver: SliverList.builder(
               itemCount: top100Count - 3,
-              itemBuilder: (_, idx) => _buildLeaderboardRow(idx + 3, _lbEntries[idx + 3]),
+              itemBuilder: (_, idx) => _buildLeaderboardRow(idx + 3, _lbEntries[idx + 3], currentTrack),
             ),
           ),
       ],
     );
   }
 
-  Widget _buildLeaderboardRow(int i, LeaderboardEntry r) {
+  void _openRivalProfileSheet(LeaderboardEntry e, int rank, TrackConfig track) {
+    _uiSound.playClick();
+    final isMe = _isMe(e.player);
+    final av = _avatarFor(e.player, e.avatarId);
+    final car = kCarSkins.firstWhere((c) => c.id == e.car, orElse: () => kCarSkins.first);
+    final myBest = _bestTimes[track.id];
+    final rankColor = rank == 1
+        ? const Color(0xFFFBBF24)
+        : (rank == 2 ? const Color(0xFFE2E8F0) : (rank == 3 ? const Color(0xFFFB923C) : const Color(0xFFA855F7)));
+    String? diffText;
+    Color diffColor = const Color(0xFF94A3B8);
+    if (!isMe && myBest != null) {
+      final diffMs = myBest - e.timeMs;
+      if (diffMs > 0) {
+        diffText = '${(diffMs / 1000).toStringAsFixed(2)}s سریع‌تر از شما';
+        diffColor = const Color(0xFFFB7185);
+      } else if (diffMs < 0) {
+        diffText = '${(-diffMs / 1000).toStringAsFixed(2)}s کندتر از شما';
+        diffColor = const Color(0xFF34D399);
+      } else {
+        diffText = 'هم‌زمان با رکورد شما';
+        diffColor = const Color(0xFFC084FC);
+      }
+    }
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 20),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF21143B), Color(0xFF100A1E)],
+            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  _avatarCircle(
+                    av,
+                    58,
+                    borderColor: rankColor,
+                    allowCustomPhoto: isMe,
+                    photoBase64: e.avatarPhoto,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                isMe ? _playerName : e.player,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                            if (isMe) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0x33A855F7),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: const Color(0x66C084FC)),
+                                ),
+                                child: const Text('شما', style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.5, fontWeight: FontWeight.w900)),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          track.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11.5, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: rankColor.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: rankColor.withValues(alpha: 0.72), width: 1.2),
+                    ),
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        '#$rank',
+                        style: TextStyle(
+                          color: rankColor,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0x55130C24),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0x3334D399)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('زمان ثبت‌شده', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 3),
+                          Text(
+                            formatTime(e.timeMs),
+                            style: const TextStyle(
+                              color: Color(0xFF34D399),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          if (diffText != null) ...[
+                            const SizedBox(height: 2),
+                            Text(diffText, style: TextStyle(color: diffColor, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0x55130C24),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: car.color.withValues(alpha: 0.45)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('خودروی مسابقه', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(shape: BoxShape.circle, color: car.color),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  car.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            rank == 1 ? 'دارنده شبح پیست' : 'ثبت‌شده در جدول',
+                            style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF7C3AED),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _startTrack(track);
+                  },
+                  icon: const Icon(Icons.sports_score_rounded, size: 19),
+                  label: Text(
+                    isMe ? 'تکرار مسابقه در این پیست' : 'رقابت در این پیست',
+                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLeaderboardRow(int i, LeaderboardEntry r, TrackConfig track) {
     final isMe = _isMe(r.player);
-    return Container(
+    return GestureDetector(
+      onTap: () => _openRivalProfileSheet(r, i + 1, track),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -4027,6 +4259,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
       ),
+    ),
     );
   }
   void _openTrackPickerSheet(List<TrackConfig> tracks) {
