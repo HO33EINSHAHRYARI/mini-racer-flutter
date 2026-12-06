@@ -572,13 +572,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             });
             if (res.ok && res.user != null) {
               final u = res.user!;
-              final localToSync = <String, int>{};
-              for (final entry in _bestTimes.entries) {
-                final remoteBest = u.bestTimes[entry.key];
-                if (remoteBest == null || entry.value < remoteBest) {
-                  localToSync[entry.key] = entry.value;
-                }
-              }
+              final localToSync = Map<String, int>.from(_bestTimes);
               setState(() {
                 _authToken = u.token;
                 _authEmail = u.email;
@@ -622,6 +616,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 }
               }
               _loadDailyTop(forceRefresh: localToSync.isNotEmpty);
+              if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
               if (ctx.mounted) Navigator.pop(ctx);
             }
           }
