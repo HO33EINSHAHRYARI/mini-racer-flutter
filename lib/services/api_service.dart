@@ -350,6 +350,10 @@ class ApiService {
       if (aliases != null && aliases.isNotEmpty) 'aliases': aliases,
       'ghost': ghost,
     };
+    // Write-ahead queue: persist locally before network call so even an instant app-kill never loses the record
+    if (queueOnFailure) {
+      await _queueOfflineScore(payload);
+    }
     try {
       final uri = Uri.parse('$_base?action=submit_score');
       final res = await http
@@ -361,15 +365,17 @@ class ApiService {
           .timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) {
         debugPrint('submitScore HTTP ${res.statusCode}: ${res.body}');
-        if (res.statusCode >= 500 && queueOnFailure) {
-          await _queueOfflineScore(payload);
-        } else if (res.statusCode == 403 || res.statusCode == 429) {
-          if (queueOnFailure) await _queueOfflineScore(payload);
+        final transient = res.statusCode >= 500 || res.statusCode == 403 || res.statusCode == 429;
+        if (!transient && queueOnFailure) {
+          await _removeOfflineScore(trackId, timeMs);
         }
         return (ok: false, rank: null, total: null, error: 'HTTP ${res.statusCode}');
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) {
+        if (queueOnFailure) {
+          await _removeOfflineScore(trackId, timeMs);
+        }
         _lbCache.remove(trackId);
         _topsCache = null;
         return (
@@ -380,12 +386,28 @@ class ApiService {
         );
       }
       debugPrint('submitScore ok=false: ${res.body}');
+      if (queueOnFailure) {
+        await _removeOfflineScore(trackId, timeMs);
+      }
       return (ok: false, rank: null, total: null, error: json['error']?.toString() ?? 'server_rejected');
     } catch (e) {
       debugPrint('submitScore exception: $e');
-      if (queueOnFailure) await _queueOfflineScore(payload);
       return (ok: false, rank: null, total: null, error: null);
     }
+  }
+
+  static Future<void> _removeOfflineScore(String trackId, int timeMs) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('mr_pending_scores');
+      if (raw == null || raw.isEmpty) return;
+      final Map<String, dynamic> pending = jsonDecode(raw) as Map<String, dynamic>;
+      final existing = pending[trackId];
+      if (existing is Map && ((existing['time_ms'] as num?)?.toInt() ?? 0) == timeMs) {
+        pending.remove(trackId);
+        await prefs.setString('mr_pending_scores', jsonEncode(pending));
+      }
+    } catch (_) {}
   }
 
   static Future<void> _queueOfflineScore(Map<String, dynamic> payload) async {
