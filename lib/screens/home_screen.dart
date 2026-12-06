@@ -4290,7 +4290,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       final p = const [
                                         ('🏎️', '۵ خودروی ویژه', 'با نور RGB', false),
                                         ('', 'تیک و کادر بنفش', 'پاتوق و جدول', true),
-                                        ('⚡', 'چت سریع‌تر', 'هر ۲ ثانیه', false),
+                                        ('🚫', 'حذف کامل تبلیغات', 'بازی بدون وقفه', false),
                                       ][i];
                                       return Container(
                                         width: cardW,
@@ -4332,7 +4332,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                   else
                                                     Text(p.$1, style: const TextStyle(fontSize: 18)),
                                                   const SizedBox(height: 4),
-                                                  Text(p.$2, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
+                                                  FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(p.$2, textAlign: TextAlign.center, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
+                                                  ),
                                                   const SizedBox(height: 2),
                                                   Text(p.$3, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.2, fontWeight: FontWeight.w700)),
                                                 ],
