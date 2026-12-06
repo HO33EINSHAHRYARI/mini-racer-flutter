@@ -3883,43 +3883,53 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: isFirst ? 8 : 7, vertical: 2.5),
+                              width: isFirst ? 25 : 22,
+                              height: isFirst ? 25 : 22,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(99),
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Color.lerp(color, const Color(0xFF1D1233), 0.72)!,
-                                    const Color(0xFF110A20),
-                                  ],
-                                ),
-                                border: Border.all(color: color.withValues(alpha: isFirst ? 0.85 : 0.65), width: 1.15),
+                                shape: BoxShape.circle,
+                                color: const Color(0xFF140C24),
                                 boxShadow: [
-                                  BoxShadow(color: color.withValues(alpha: isFirst ? 0.45 : 0.25), blurRadius: 8, offset: const Offset(0, 2)),
-                                  const BoxShadow(color: Colors.black87, blurRadius: 4, offset: Offset(0, 2)),
+                                  BoxShadow(
+                                    color: color.withValues(alpha: isFirst ? 0.65 : 0.38),
+                                    blurRadius: isFirst ? 11 : 7,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                  const BoxShadow(color: Colors.black87, blurRadius: 5, offset: Offset(0, 3)),
                                 ],
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isFirst ? Icons.workspace_premium_rounded : Icons.military_tech_rounded,
-                                    size: isFirst ? 12.5 : 11.5,
-                                    color: color,
+                              padding: const EdgeInsets.all(2),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color.lerp(color, Colors.black, 0.45),
+                                ),
+                                padding: const EdgeInsets.only(bottom: 2.2),
+                                child: Container(
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        Color.lerp(color, Colors.white, 0.68)!,
+                                        color,
+                                        Color.lerp(color, Colors.black, 0.22)!,
+                                      ],
+                                      stops: const [0.0, 0.48, 1.0],
+                                    ),
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.78), width: 1.0),
                                   ),
-                                  const SizedBox(width: 2.5),
-                                  Text(
+                                  child: Text(
                                     '$rank',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: const Color(0xFF140C24),
                                       fontWeight: FontWeight.w900,
-                                      fontSize: isFirst ? 10.5 : 9.5,
+                                      fontSize: isFirst ? 11.5 : 10.5,
                                       height: 1.0,
-                                      fontFeatures: const [FontFeature.tabularFigures()],
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ],
