@@ -4260,7 +4260,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       onPressed: () => Navigator.pop(ctx),
                       child: const Text('👑 پریمیوم فعال است', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
