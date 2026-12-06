@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -1322,9 +1323,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
 
-                  // Settings Gear (Pro 3D Arcade Bevel)
+                  // Daily Challenge Pill + Settings Gear (Pro 3D Arcade Bevel)
                   Row(
                     children: [
+                      _DailyChallengePill(
+                        playedToday: _bestTimes[getDailyConfig(0).id] != null,
+                        onTap: () {
+                          _uiSound.playClick();
+                          _startTrack(getDailyConfig(0));
+                        },
+                      ),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () {
                           _uiSound.playClick();
@@ -4118,4 +4127,152 @@ class _GradientBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _GradientBorderPainter oldDelegate) =>
       oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth || oldDelegate.colors != colors;
+}
+
+class _DailyChallengePill extends StatefulWidget {
+  final bool playedToday;
+  final VoidCallback onTap;
+
+  const _DailyChallengePill({
+    required this.playedToday,
+    required this.onTap,
+  });
+
+  @override
+  State<_DailyChallengePill> createState() => _DailyChallengePillState();
+}
+
+class _DailyChallengePillState extends State<_DailyChallengePill> {
+  Timer? _timer;
+  late Duration _remaining;
+
+  @override
+  void initState() {
+    super.initState();
+    _remaining = _calcRemaining();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _remaining = _calcRemaining());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Duration _calcRemaining() {
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    final diff = nextMidnight.difference(now);
+    return diff.isNegative ? Duration.zero : diff;
+  }
+
+  String _formatRemaining(Duration d) {
+    final h = d.inHours.toString().padLeft(2, '0');
+    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return '$h:$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final done = widget.playedToday;
+    final bevelColor = done ? const Color(0xFF065F46) : const Color(0xFF1E40AF);
+    final borderColor = done ? const Color(0xCC6EE7B7) : const Color(0xCC7DD3FC);
+    final glowColor = done ? const Color(0x6610B981) : const Color(0x6638BDF8);
+    final iconColor = done ? const Color(0xFF34D399) : const Color(0xFF38BDF8);
+
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(99),
+          color: bevelColor,
+          boxShadow: [
+            BoxShadow(color: glowColor, blurRadius: 14, offset: const Offset(0, 4)),
+            const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+          ],
+        ),
+        padding: const EdgeInsets.only(bottom: 4.5),
+        child: Container(
+          height: 41,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: done
+                  ? const [Color(0xFF1A473A), Color(0xFF102E27), Color(0xFF091B17)]
+                  : const [Color(0xFF233966), Color(0xFF162244), Color(0xFF0D142B)],
+            ),
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: borderColor, width: 1.4),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 17,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x3DFFFFFF), Colors.transparent],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        done ? Icons.check_circle_rounded : Icons.bolt_rounded,
+                        color: iconColor,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 5),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'چالش روز',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 9.5,
+                              height: 1.05,
+                            ),
+                          ),
+                          Text(
+                            _formatRemaining(_remaining),
+                            style: TextStyle(
+                              color: iconColor,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 11,
+                              height: 1.1,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
