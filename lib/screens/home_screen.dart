@@ -20,10 +20,11 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _bgCtrl;
   late PageController _garagePageCtrl;
   bool _garageAnimating = false;
+  bool _isLaunchingRace = false;
   final SoundService _uiSound = SoundService();
   int _tabIndex = 0; // 0: Daily, 1: Campaign, 2: Garage, 3: Leaderboard
   String _playerName = 'راننده_${100 + Random().nextInt(899)}';
@@ -51,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _bgCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 7))..repeat();
     final initCarIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId);
     _garagePageCtrl = PageController(
@@ -64,11 +66,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _bgCtrl.dispose();
     _garagePageCtrl.dispose();
     _uiSound.dispose();
     _nameCtrl.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ApiService.syncPendingScores(token: _authToken, playerName: _playerName).then((synced) {
+        if (synced && mounted) _loadDailyTop(forceRefresh: true);
+      });
+    }
   }
 
   void _syncGarageController() {
@@ -977,6 +989,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _lbTrackId = trackId;
       _lbLoading = true;
     });
+    await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
     final res = await ApiService.getLeaderboard(trackId);
     if (!mounted) return;
     setState(() {
@@ -1076,13 +1089,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   void _startTrack(TrackConfig cfg) {
     _uiSound.playClick();
-    if (cfg.id.startsWith('weekly') && (_authToken == null || _authToken!.isEmpty)) {
+    if (!cfg.id.startsWith('daily_') && (_authToken == null || _authToken!.isEmpty)) {
       _showRegisterPromptSheet(
-        title: 'حساب کاربری برای چالش هفته',
-        subtitle: 'برای شرکت در چالش هفته و ثبت رسمی رکورد در جدول قهرمانی، یک حساب رایگان با ایمیل بسازید یا وارد شوید.',
+        title: 'حساب کاربری برای این پیست',
+        subtitle: 'چالش روزانه برای همه آزاد است؛ برای شرکت در سایر پیست‌ها و ثبت رسمی رکوردها، یک حساب رایگان بسازید یا وارد شوید.',
       );
       return;
     }
+    if (_isLaunchingRace) return;
+    _isLaunchingRace = true;
     bool finishedThisRun = false;
     final car = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     final trail = kTrailSkins.firstWhere((t) => t.id == _selectedTrailId, orElse: () => kTrailSkins.first);
@@ -1132,6 +1147,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         },
       ),
     ).then((_) async {
+      _isLaunchingRace = false;
       _loadDailyTop();
       if (finishedThisRun && (_authToken == null || _authToken!.isEmpty) && !_promptedAuthAfterRace && mounted) {
         _promptedAuthAfterRace = true;
@@ -2302,7 +2318,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (isFirst) ...[
+                      if (!cfg.id.startsWith('daily_') && (_authToken == null || _authToken!.isEmpty)) ...[
+                        _trackTopPill('نیاز به حساب', const Color(0xFFA855F7), icon: Icons.lock_outline_rounded),
+                        const SizedBox(width: 4),
+                      ] else if (isFirst) ...[
                         _trackTopPill('نفر اول', const Color(0xFFA855F7), icon: Icons.emoji_events_rounded),
                         const SizedBox(width: 4),
                       ],
@@ -2508,7 +2527,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _trackTopPill(envLabel, envCol),
-                        if (isFirst) ...[
+                        if (!cfg.id.startsWith('daily_') && (_authToken == null || _authToken!.isEmpty)) ...[
+                          const SizedBox(width: 4),
+                          _trackTopPill('نیاز به حساب', const Color(0xFFA855F7), icon: Icons.lock_outline_rounded),
+                        ] else if (isFirst) ...[
                           const SizedBox(width: 4),
                           _trackTopPill('نفر اول', const Color(0xFFA855F7), icon: Icons.emoji_events_rounded),
                         ],
