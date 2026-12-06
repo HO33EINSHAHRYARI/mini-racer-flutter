@@ -68,16 +68,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF080512),
+        backgroundColor: const Color(0xFF090412),
         body: Container(
           decoration: const BoxDecoration(
             gradient: RadialGradient(
-              center: Alignment(0, -0.18),
-              radius: 1.05,
+              center: Alignment(0, -0.20),
+              radius: 1.08,
               colors: [
-                Color(0xFF211044),
-                Color(0xFF100822),
-                Color(0xFF07040F),
+                Color(0xFF34125E),
+                Color(0xFF190933),
+                Color(0xFF090412),
               ],
             ),
           ),
@@ -98,26 +98,36 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 172,
-                              height: 172,
+                              width: 182,
+                              height: 182,
+                              padding: const EdgeInsets.all(2.2),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(38),
+                                borderRadius: BorderRadius.circular(40),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [Color(0xCCFBBF24), Color(0x99EC4899), Color(0xAA7C3AED)],
+                                ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.35 + 0.20 * p),
-                                    blurRadius: 36,
-                                    spreadRadius: 2,
+                                    color: const Color(0xFFF59E0B).withValues(alpha: 0.28 + 0.18 * p),
+                                    blurRadius: 34,
+                                    spreadRadius: 1,
                                   ),
                                   const BoxShadow(
-                                    color: Color(0x5538BDF8),
-                                    blurRadius: 24,
-                                    offset: Offset(-6, -4),
+                                    color: Color(0x66A855F7),
+                                    blurRadius: 28,
+                                    offset: Offset(0, 8),
                                   ),
                                 ],
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(38),
-                                child: Image.asset('assets/images/app_logo.jpg', fit: BoxFit.cover, filterQuality: FilterQuality.high),
+                                child: Image.asset(
+                                  'assets/images/app_logo.jpg',
+                                  fit: BoxFit.cover,
+                                  filterQuality: FilterQuality.high,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 22),
@@ -128,21 +138,22 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                     text: 'APEX ',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 28,
+                                      fontSize: 29,
                                       fontWeight: FontWeight.w900,
                                       fontStyle: FontStyle.italic,
                                       letterSpacing: 1.4,
+                                      shadows: [Shadow(color: Colors.black54, blurRadius: 8)],
                                     ),
                                   ),
                                   TextSpan(
                                     text: 'RUSH',
                                     style: TextStyle(
-                                      color: Color(0xFFC084FC),
-                                      fontSize: 28,
+                                      color: Color(0xFFFBBF24),
+                                      fontSize: 29,
                                       fontWeight: FontWeight.w900,
                                       fontStyle: FontStyle.italic,
                                       letterSpacing: 1.4,
-                                      shadows: [Shadow(color: Color(0x99A855F7), blurRadius: 14)],
+                                      shadows: [Shadow(color: Color(0x99F59E0B), blurRadius: 16)],
                                     ),
                                   ),
                                 ],
@@ -152,7 +163,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             const Text(
                               'مسابقه بده • رکورد بزن • پیشرفت کن',
                               style: TextStyle(
-                                color: Color(0xFFA5B4FC),
+                                color: Color(0xFFE9D5FF),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -163,7 +174,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     ),
                     const Spacer(flex: 3),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(34, 0, 34, 32),
+                      padding: const EdgeInsets.fromLTRB(34, 0, 34, 34),
                       child: Column(
                         children: [
                           Row(
@@ -172,7 +183,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                               Text(
                                 _statusLabel(p),
                                 style: const TextStyle(
-                                  color: Color(0xFFCBD5E1),
+                                  color: Color(0xFFE2E8F0),
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -182,8 +193,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                 child: Text(
                                   '$pct%',
                                   style: const TextStyle(
-                                    color: Color(0xFFC084FC),
-                                    fontSize: 12,
+                                    color: Color(0xFFFBBF24),
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w900,
                                     fontFeatures: [FontFeature.tabularFigures()],
                                   ),
@@ -193,26 +204,28 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           ),
                           const SizedBox(height: 9),
                           Container(
-                            height: 8,
+                            height: 10,
                             width: double.infinity,
-                            padding: const EdgeInsets.all(1.5),
+                            padding: const EdgeInsets.all(2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF160E2B),
+                              color: const Color(0xFF140B29),
                               borderRadius: BorderRadius.circular(99),
-                              border: Border.all(color: const Color(0x44A855F7)),
+                              border: Border.all(color: const Color(0x55A855F7)),
+                              boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 8, offset: Offset(0, 2))],
                             ),
                             child: Align(
                               alignment: Alignment.centerRight,
                               child: FractionallySizedBox(
-                                widthFactor: p.clamp(0.04, 1.0),
+                                widthFactor: p.clamp(0.05, 1.0),
                                 child: Container(
                                   decoration: BoxDecoration(
                                     gradient: const LinearGradient(
-                                      colors: [Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFFE879F9)],
+                                      colors: [Color(0xFFFBBF24), Color(0xFFF97316), Color(0xFFEC4899), Color(0xFFA855F7)],
                                     ),
                                     borderRadius: BorderRadius.circular(99),
                                     boxShadow: const [
-                                      BoxShadow(color: Color(0x99A855F7), blurRadius: 10),
+                                      BoxShadow(color: Color(0x88F59E0B), blurRadius: 10),
+                                      BoxShadow(color: Color(0x66A855F7), blurRadius: 10),
                                     ],
                                   ),
                                 ),
