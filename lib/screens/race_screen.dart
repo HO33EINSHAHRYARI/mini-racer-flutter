@@ -93,7 +93,26 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   Future<void> _loadGhost() async {
     final res = await ApiService.getLeaderboard(widget.config.id);
     if (mounted && res.topGhost != null) {
-      setState(() => activeGhost = res.topGhost);
+      var g = res.topGhost!;
+      if (g.frames.isNotEmpty) {
+        final sp = track.pts[0];
+        final f0 = g.frames.first;
+        if (f0.length >= 3) {
+          final dx = f0[1] - sp.x;
+          final dy = f0[2] - sp.y;
+          // Ignore legacy ghosts recorded before the start/finish line was relocated.
+          if (dx * dx + dy * dy > 180 * 180) {
+            g = GhostData(
+              player: g.player,
+              timeMs: g.timeMs,
+              car: g.car,
+              avatarId: g.avatarId,
+              frames: const [],
+            );
+          }
+        }
+      }
+      setState(() => activeGhost = g);
     }
   }
 
