@@ -4028,60 +4028,125 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   const SizedBox(height: 12),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF4C1D95), Color(0xFF28124D), Color(0xFF150A2B)],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0xAAE879F9), width: 1.6),
+                      borderRadius: BorderRadius.circular(26),
                       boxShadow: const [
-                        BoxShadow(color: Color(0x55E879F9), blurRadius: 22, offset: Offset(0, 6)),
-                        BoxShadow(color: Colors.black54, blurRadius: 16, offset: Offset(0, 8)),
+                        BoxShadow(color: Color(0x66E879F9), blurRadius: 26, offset: Offset(0, 6)),
+                        BoxShadow(color: Color(0x44FBBF24), blurRadius: 18, offset: Offset(0, -2)),
+                        BoxShadow(color: Colors.black87, blurRadius: 18, offset: Offset(0, 10)),
                       ],
                     ),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0x33E879F9),
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: const Color(0x88E879F9)),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(26),
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topRight,
+                                end: Alignment.bottomLeft,
+                                colors: [Color(0xFF4C1D95), Color(0xFF26104E), Color(0xFF120826)],
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4.5),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
+                                    borderRadius: BorderRadius.circular(99),
+                                    boxShadow: const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 12)],
+                                  ),
+                                  child: const Text('👑 نسخه ویژه قهرمانان • PREMIUM', style: TextStyle(color: Color(0xFF2E1065), fontSize: 10, fontWeight: FontWeight.w900)),
+                                ),
+                                const SizedBox(height: 12),
+                                Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Container(
+                                      width: 82,
+                                      height: 82,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: RadialGradient(
+                                          colors: [
+                                            const Color(0xFFE879F9).withValues(alpha: 0.45),
+                                            const Color(0xFFFBBF24).withValues(alpha: 0.18),
+                                            Colors.transparent,
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: 62,
+                                      height: 62,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF7C3AED)],
+                                        ),
+                                        border: Border.all(color: Colors.white70, width: 2),
+                                        boxShadow: const [
+                                          BoxShadow(color: Color(0xAAE879F9), blurRadius: 20),
+                                          BoxShadow(color: Color(0x88FBBF24), blurRadius: 14),
+                                        ],
+                                      ),
+                                      child: const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 34),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'حساب پریمیوم Apex Rush',
+                                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, shadows: [Shadow(color: Color(0xAAE879F9), blurRadius: 12)]),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _isPremium
+                                      ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
+                                      : 'با یک خرید، تمام ماشین‌های افسانه‌ای و امتیازات ویژه را برای همیشه باز کن',
+                                  style: TextStyle(color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFF5D0FE), fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.4),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
                           ),
-                          child: const Text('APEX RUSH • PREMIUM PASS', style: TextStyle(color: Color(0xFFF5D0FE), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          width: 58,
-                          height: 58,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(colors: [Color(0xFFF0ABFC), Color(0xFFA855F7), Color(0xFF6D28D9)]),
-                            border: Border.all(color: Colors.white54, width: 1.8),
-                            boxShadow: const [
-                              BoxShadow(color: Color(0xAAE879F9), blurRadius: 24),
-                              BoxShadow(color: Color(0x6622D3EE), blurRadius: 12),
-                            ],
+                          // Top glossy specular highlight
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 28,
+                            child: IgnorePointer(
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Color(0x36FFFFFF), Colors.transparent],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          child: const Icon(Icons.verified_rounded, color: Colors.white, size: 30),
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'حساب پریمیوم Apex Rush',
-                          style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _isPremium
-                              ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
-                              : 'ارتقای دائمی اکانت • پرداخت امن کافه‌بازار',
-                          style: TextStyle(color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFE9D5FF), fontSize: 12, fontWeight: FontWeight.w700),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                          // Holographic gradient border
+                          const Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                painter: _GradientBorderPainter(
+                                  radius: 26,
+                                  strokeWidth: 1.8,
+                                  colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFFBBF24)],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
