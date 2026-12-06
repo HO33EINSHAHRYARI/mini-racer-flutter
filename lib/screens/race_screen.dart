@@ -473,15 +473,23 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w600),
           ),
           actions: [
-            TextButton(
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFFFB7185),
+                side: const BorderSide(color: Color(0x88FB7185), width: 1.2),
+                backgroundColor: const Color(0x18FB7185),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('خروج', style: TextStyle(color: Color(0xFFFB7185), fontWeight: FontWeight.w800)),
+              child: const Text('خروج', style: TextStyle(fontWeight: FontWeight.w800)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF7C3AED),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               ),
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('ادامه مسابقه', style: TextStyle(fontWeight: FontWeight.w900)),
@@ -1012,46 +1020,29 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                     final lightHi = goFlash ? const Color(0xFFA7F3D0) : const Color(0xFFFCA5A5);
                                     final lightDark = goFlash ? const Color(0xFF065F46) : const Color(0xFF7F1D1D);
                                     return Container(
-                                      width: 24,
+                                      width: 28,
+                                      height: 28,
                                       margin: const EdgeInsets.symmetric(horizontal: 4),
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.all(3),
                                       decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
                                         color: const Color(0xFF07040E),
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(color: const Color(0x28FFFFFF), width: 0.8),
+                                        border: Border.all(color: const Color(0x28FFFFFF), width: 0.9),
                                       ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          // Top housing lens (dimmed)
-                                          Container(
-                                            width: 14,
-                                            height: 14,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              gradient: RadialGradient(colors: [Color(0xFF28203E), Color(0xFF120C20)]),
-                                            ),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: on
+                                              ? RadialGradient(colors: [lightHi, lightCol, lightDark])
+                                              : const RadialGradient(colors: [Color(0xFF241C38), Color(0xFF100A1C)]),
+                                          border: Border.all(
+                                            color: on ? lightHi.withValues(alpha: 0.9) : const Color(0x28FFFFFF),
+                                            width: 1.0,
                                           ),
-                                          const SizedBox(height: 5),
-                                          // Active LED pod
-                                          Container(
-                                            width: 17,
-                                            height: 17,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              gradient: on
-                                                  ? RadialGradient(colors: [lightHi, lightCol, lightDark])
-                                                  : const RadialGradient(colors: [Color(0xFF241C38), Color(0xFF100A1C)]),
-                                              border: Border.all(
-                                                color: on ? lightHi.withValues(alpha: 0.9) : const Color(0x28FFFFFF),
-                                                width: 1.0,
-                                              ),
-                                              boxShadow: on
-                                                  ? [BoxShadow(color: lightCol.withValues(alpha: 0.85), blurRadius: 14, spreadRadius: 1)]
-                                                  : null,
-                                            ),
-                                          ),
-                                        ],
+                                          boxShadow: on
+                                              ? [BoxShadow(color: lightCol.withValues(alpha: 0.85), blurRadius: 14, spreadRadius: 1)]
+                                              : null,
+                                        ),
                                       ),
                                     );
                                   }),
