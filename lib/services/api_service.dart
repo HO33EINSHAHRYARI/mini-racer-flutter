@@ -186,8 +186,8 @@ class ApiService {
   static const String _base = 'https://arefazad.ir/mini-racer/api.php';
   static final Map<String, ({LeaderboardResponse res, DateTime at})> _lbCache = {};
   static final Map<String, Future<LeaderboardResponse>> _inflightLb = {};
-  static final Map<String, ({({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds}) res, DateTime at})> _profileCache = {};
-  static final Map<String, Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds})>> _inflightProfile = {};
+  static final Map<String, ({({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds, String? avatarPhoto}) res, DateTime at})> _profileCache = {};
+  static final Map<String, Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds, String? avatarPhoto})>> _inflightProfile = {};
   static Future<Map<String, TrackTopSummary>?>? _inflightTops;
   static ({Map<String, TrackTopSummary> data, DateTime at})? _topsCache;
 
@@ -334,7 +334,7 @@ class ApiService {
     return future;
   }
 
-  static Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds})> getPlayerProfile(
+  static Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds, String? avatarPhoto})> getPlayerProfile(
     String player, {
     bool forceRefresh = false,
   }) async {
@@ -364,13 +364,14 @@ class ApiService {
               firsts: (p['firsts'] as num?)?.toInt() ?? 0,
               seconds: (p['seconds'] as num?)?.toInt() ?? 0,
               thirds: (p['thirds'] as num?)?.toInt() ?? 0,
+              avatarPhoto: p['avatar_photo']?.toString(),
             );
             _profileCache[key] = (res: out, at: DateTime.now());
             return out;
           }
         }
       } catch (_) {}
-      return (ok: false, driverTier: null, totalMedals: 0, tracksCount: 0, firsts: 0, seconds: 0, thirds: 0);
+      return (ok: false, driverTier: null, totalMedals: 0, tracksCount: 0, firsts: 0, seconds: 0, thirds: 0, avatarPhoto: null);
     }();
     _inflightProfile[key] = future;
     try {
@@ -576,7 +577,7 @@ class ApiService {
     }
   }
 
-  static Future<List<HangoutItem>?> getHangoutFeed() async {
+  static Future<({List<HangoutItem> items, Map<String, String> avatars})?> getHangoutFeed() async {
     try {
       final ts = DateTime.now().millisecondsSinceEpoch;
       final uri = Uri.parse('$_base?action=get_hangout&_=$ts');
@@ -585,7 +586,21 @@ class ApiService {
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] != true) return null;
       final items = (json['items'] as List?) ?? const [];
-      return items.whereType<Map<String, dynamic>>().map(HangoutItem.fromJson).toList();
+      final rawAvatars = json['avatars'];
+      final avatars = <String, String>{};
+      if (rawAvatars is Map) {
+        rawAvatars.forEach((k, v) {
+          final key = k.toString().trim().toLowerCase();
+          final val = v?.toString() ?? '';
+          if (key.isNotEmpty && val.isNotEmpty) {
+            avatars[key] = val;
+          }
+        });
+      }
+      return (
+        items: items.whereType<Map<String, dynamic>>().map(HangoutItem.fromJson).toList(),
+        avatars: avatars,
+      );
     } catch (_) {
       return null;
     }

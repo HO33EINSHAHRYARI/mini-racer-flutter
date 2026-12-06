@@ -49,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _lbLoading = false;
   bool _lbError = false;
   List<HangoutItem> _hangoutItems = [];
+  Map<String, String> _hangoutAvatars = {};
   bool _hangoutLoading = false;
   bool _hangoutError = false;
   bool _hangoutSending = false;
@@ -2980,12 +2981,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _hangoutError = false;
       });
     }
-    final items = await ApiService.getHangoutFeed();
+    final res = await ApiService.getHangoutFeed();
     if (!mounted) return;
     setState(() {
       _hangoutLoading = false;
-      if (items != null) {
-        _hangoutItems = items;
+      if (res != null) {
+        _hangoutItems = res.items;
+        _hangoutAvatars = res.avatars;
         _hangoutError = false;
       } else if (!silent) {
         _hangoutError = true;
@@ -3321,6 +3323,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               final firsts = isMe ? _trackBestRanks.values.where((r) => r == 1).length : (stats?.firsts ?? 0);
               final seconds = isMe ? _trackBestRanks.values.where((r) => r == 2).length : (stats?.seconds ?? 0);
               final thirds = isMe ? _trackBestRanks.values.where((r) => r == 3).length : (stats?.thirds ?? 0);
+              final photoB64 = stats?.avatarPhoto ?? _hangoutAvatars[item.player.trim().toLowerCase()];
               final tierCol = _kDriverTiers.firstWhere((t) => t.title == tierTitle, orElse: () => _kDriverTiers.first).color;
               final loadingStats = !isMe && snap.connectionState == ConnectionState.waiting;
 
@@ -3331,7 +3334,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      _avatarCircle(av, 54, borderColor: tierCol, allowCustomPhoto: isMe),
+                      _avatarCircle(av, 54, borderColor: tierCol, allowCustomPhoto: isMe, photoBase64: photoB64),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -3708,7 +3711,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           const SizedBox(width: 7),
                                           GestureDetector(
                                             onTap: () => _openHangoutPlayerProfile(item),
-                                            child: _avatarCircle(_avatarFor(item.player, item.avatarId), 30, borderColor: tierCol),
+                                            child: _avatarCircle(
+                                              _avatarFor(item.player, item.avatarId),
+                                              30,
+                                              borderColor: tierCol,
+                                              photoBase64: _hangoutAvatars[item.player.trim().toLowerCase()],
+                                            ),
                                           ),
                                         ],
                                       ),
