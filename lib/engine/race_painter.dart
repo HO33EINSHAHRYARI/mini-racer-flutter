@@ -715,8 +715,10 @@ void drawOpenWheelCar(
       textDirection: TextDirection.ltr,
     )..layout();
     iconTp.paint(canvas, Offset(avCenter.dx - iconTp.width / 2, avCenter.dy - iconTp.height / 2));
+    iconTp.dispose();
 
     tp.paint(canvas, Offset(avCenter.dx + 12, y + cy - tp.height / 2));
+    tp.dispose();
   }
 }
 
@@ -724,6 +726,14 @@ class RacePainter extends CustomPainter {
   static final Expando<Path> _redCurbCache = Expando<Path>('redCurbPath');
   static final Expando<({ui.Picture picture, bool hasShader})> _staticTrackCache =
       Expando<({ui.Picture picture, bool hasShader})>('staticTrackPicture');
+
+  static void disposeStaticCache(BuiltTrack track) {
+    final prev = _staticTrackCache[track];
+    if (prev != null) {
+      prev.picture.dispose();
+      _staticTrackCache[track] = null;
+    }
+  }
 
   static Path _getRedCurbPath(BuiltTrack track, Path centerline) {
     final cached = _redCurbCache[track];
@@ -798,6 +808,7 @@ class RacePainter extends CustomPainter {
     final hasShader = _asphaltShaderCache[env] != null;
     var staticEntry = _staticTrackCache[track];
     if (staticEntry == null || (!staticEntry.hasShader && hasShader)) {
+      staticEntry?.picture.dispose();
       final recorder = ui.PictureRecorder();
       final recCanvas = Canvas(recorder);
       _drawStaticTrack(recCanvas, env);
@@ -1067,7 +1078,24 @@ class RacePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant RacePainter oldDelegate) => true;
+  bool shouldRepaint(covariant RacePainter oldDelegate) =>
+      track != oldDelegate.track ||
+      carX != oldDelegate.carX ||
+      carY != oldDelegate.carY ||
+      carAngle != oldDelegate.carAngle ||
+      carSpeed != oldDelegate.carSpeed ||
+      wheelAngle != oldDelegate.wheelAngle ||
+      camX != oldDelegate.camX ||
+      camY != oldDelegate.camY ||
+      camShake != oldDelegate.camShake ||
+      skin != oldDelegate.skin ||
+      skidSegments.length != oldDelegate.skidSegments.length ||
+      particles.length != oldDelegate.particles.length ||
+      activeGhost != oldDelegate.activeGhost ||
+      raceElapsedSec != oldDelegate.raceElapsedSec ||
+      isRacing != oldDelegate.isRacing ||
+      entryZoom != oldDelegate.entryZoom ||
+      isBraking != oldDelegate.isBraking;
 }
 
 class TrackPreviewPainter extends CustomPainter {
@@ -1244,5 +1272,11 @@ class MinimapPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant MinimapPainter oldDelegate) => true;
+  bool shouldRepaint(covariant MinimapPainter oldDelegate) =>
+      track != oldDelegate.track ||
+      carX != oldDelegate.carX ||
+      carY != oldDelegate.carY ||
+      carAngle != oldDelegate.carAngle ||
+      activeGhost != oldDelegate.activeGhost ||
+      raceElapsedSec != oldDelegate.raceElapsedSec;
 }

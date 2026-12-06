@@ -50,7 +50,7 @@ class GhostData {
     final rawFrames = (j['frames'] as List?) ?? [];
     final parsed = rawFrames
         .whereType<List>()
-        .where((f) => f.length >= 4)
+        .where((f) => f.length >= 4 && f[0] is num && f[1] is num && f[2] is num && f[3] is num)
         .map((f) => [
               (f[0] as num).toDouble(),
               (f[1] as num).toDouble(),
@@ -580,11 +580,18 @@ class ApiService {
         if (kDebugMode) debugPrint('submitScore HTTP ${res.statusCode}: ${res.body}');
         final isBan = res.statusCode == 403 &&
             (res.body.contains('device_banned') || res.body.contains('account_banned'));
-        final transient = !isBan && (res.statusCode >= 500 || res.statusCode == 403 || res.statusCode == 429);
+        final transient = !isBan &&
+            (res.statusCode >= 500 || res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 429);
         if (!transient && queueOnFailure) {
           await _removeOfflineScore(trackId, timeMs);
         }
-        return (ok: false, rank: null, roundRank: null, total: null, error: isBan ? 'banned' : 'HTTP ${res.statusCode}');
+        return (
+          ok: false,
+          rank: null,
+          roundRank: null,
+          total: null,
+          error: isBan ? 'banned' : (res.statusCode == 401 ? 'unauthorized' : 'HTTP ${res.statusCode}'),
+        );
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) {
@@ -650,23 +657,33 @@ class ApiService {
     _topsCache = null;
   }
 
+  static bool _syncingPendingScores = false;
+
   static Future<bool> syncPendingScores({String? token, String? playerName}) async {
+    if (_syncingPendingScores) return false;
+    _syncingPendingScores = true;
     try {
       final hasToken = token != null && token.trim().isNotEmpty;
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString('mr_pending_scores');
       if (raw == null || raw.isEmpty) return false;
-      final Map<String, dynamic> pending = jsonDecode(raw) as Map<String, dynamic>;
-      if (pending.isEmpty) return false;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic> || decoded.isEmpty) return false;
 
       bool anySynced = false;
-      final keys = pending.keys.toList();
-      for (final trackId in keys) {
-        final item = pending[trackId];
+      final resolvedTimes = <String, int?>{};
+      for (final trackId in decoded.keys.toList()) {
+        final item = decoded[trackId];
         if (item is! Map<String, dynamic>) {
-          pending.remove(trackId);
+          resolvedTimes[trackId] = null;
           continue;
         }
+        final rawTime = item['time_ms'];
+        if (rawTime is! num) {
+          resolvedTimes[trackId] = null;
+          continue;
+        }
+        final timeMs = rawTime.toInt();
         final itemToken = item['token']?.toString().trim() ?? '';
         if (!hasToken && itemToken.isEmpty) {
           continue;
@@ -674,12 +691,13 @@ class ApiService {
         final ghostRaw = (item['ghost'] as List?) ?? const [];
         final ghost = ghostRaw
             .whereType<List>()
+            .where((f) => f.every((e) => e is num))
             .map((f) => f.map((e) => (e as num).toDouble()).toList())
             .toList();
         final res = await submitScore(
           trackId: trackId,
           player: (playerName != null && playerName.isNotEmpty) ? playerName : (item['player'] ?? 'راننده').toString(),
-          timeMs: (item['time_ms'] as num).toInt(),
+          timeMs: timeMs,
           car: (item['car'] ?? 'crimson').toString(),
           ghost: ghost,
           avatarId: item['avatar_id']?.toString(),
@@ -688,14 +706,38 @@ class ApiService {
           queueOnFailure: false,
         );
         if (res.ok) {
-          pending.remove(trackId);
+          resolvedTimes[trackId] = timeMs;
           anySynced = true;
+        } else if (res.error != null &&
+            res.error != 'unauthorized' &&
+            !res.error!.startsWith('HTTP 5') &&
+            res.error != 'HTTP 429' &&
+            res.error != 'HTTP 403') {
+          // Permanently rejected/banned: remove so it doesn't retry forever
+          resolvedTimes[trackId] = timeMs;
         }
       }
-      await prefs.setString('mr_pending_scores', jsonEncode(pending));
+
+      if (resolvedTimes.isNotEmpty) {
+        final latestRaw = prefs.getString('mr_pending_scores');
+        final latestMap = (latestRaw != null && latestRaw.isNotEmpty)
+            ? Map<String, dynamic>.from(jsonDecode(latestRaw) as Map)
+            : <String, dynamic>{};
+        for (final e in resolvedTimes.entries) {
+          final cur = latestMap[e.key];
+          if (e.value == null) {
+            latestMap.remove(e.key);
+          } else if (cur is Map && (cur['time_ms'] as num?)?.toInt() == e.value) {
+            latestMap.remove(e.key);
+          }
+        }
+        await prefs.setString('mr_pending_scores', jsonEncode(latestMap));
+      }
       return anySynced;
     } catch (_) {
       return false;
+    } finally {
+      _syncingPendingScores = false;
     }
   }
 
@@ -739,23 +781,25 @@ class ApiService {
         }
       }
       if (missing.isNotEmpty) {
-        final need = missing.map(Uri.encodeComponent).join(',');
-        final avUri = Uri.parse('$_base?action=get_hangout&need_avatars=$need&_=${ts + 1}');
-        final avRes = await http.get(avUri).timeout(const Duration(seconds: 8));
-        if (avRes.statusCode == 200) {
-          final avJson = jsonDecode(avRes.body) as Map<String, dynamic>;
-          final rawAvatars = avJson['avatars'];
-          if (rawAvatars is Map) {
-            rawAvatars.forEach((k, v) {
-              final key = k.toString().trim().toLowerCase();
-              final val = v?.toString() ?? '';
-              final h = serverHashes[key] ?? '';
-              if (key.isNotEmpty && val.isNotEmpty && h.isNotEmpty) {
-                _hangoutAvatarsCache[key] = (hash: h, data: val);
-              }
-            });
+        try {
+          final need = missing.map(Uri.encodeComponent).join(',');
+          final avUri = Uri.parse('$_base?action=get_hangout&need_avatars=$need&_=${ts + 1}');
+          final avRes = await http.get(avUri).timeout(const Duration(seconds: 8));
+          if (avRes.statusCode == 200) {
+            final avJson = jsonDecode(avRes.body) as Map<String, dynamic>;
+            final rawAvatars = avJson['avatars'];
+            if (rawAvatars is Map) {
+              rawAvatars.forEach((k, v) {
+                final key = k.toString().trim().toLowerCase();
+                final val = v?.toString() ?? '';
+                final h = serverHashes[key] ?? '';
+                if (key.isNotEmpty && val.isNotEmpty && h.isNotEmpty) {
+                  _hangoutAvatarsCache[key] = (hash: h, data: val);
+                }
+              });
+            }
           }
-        }
+        } catch (_) {}
       }
 
       final outAvatars = <String, String>{

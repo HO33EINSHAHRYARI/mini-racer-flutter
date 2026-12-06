@@ -36,6 +36,11 @@ class MainActivity : FlutterFragmentActivity() {
             return
         }
 
+        try {
+            paymentConnection?.disconnect()
+        } catch (_: Throwable) {}
+        paymentConnection = null
+
         var completed = false
         paymentConnection = pay.connect {
             connectionSucceed {
@@ -158,11 +163,18 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }
                     "queryPurchased" -> {
+                        var replied = false
+                        fun replyOnce(payload: Map<String, Any?>) {
+                            runOnUiThread {
+                                if (!replied) {
+                                    replied = true
+                                    result.success(payload)
+                                }
+                            }
+                        }
                         ensureBazaarConnected { ok, err ->
                             if (!ok || payment == null) {
-                                runOnUiThread {
-                                    result.success(mapOf("ok" to false, "message" to (err ?: "خطا در اتصال به کافه‌بازار"), "skus" to emptyList<String>()))
-                                }
+                                replyOnce(mapOf("ok" to false, "message" to (err ?: "خطا در اتصال به کافه‌بازار"), "skus" to emptyList<String>()))
                                 return@ensureBazaarConnected
                             }
                             payment!!.getPurchasedProducts {
@@ -177,14 +189,10 @@ class MainActivity : FlutterFragmentActivity() {
                                             "originalJson" to it.originalJson
                                         )
                                     }
-                                    runOnUiThread {
-                                        result.success(mapOf("ok" to true, "skus" to skus, "purchases" to details))
-                                    }
+                                    replyOnce(mapOf("ok" to true, "skus" to skus, "purchases" to details))
                                 }
                                 queryFailed { t ->
-                                    runOnUiThread {
-                                        result.success(mapOf("ok" to false, "message" to (t.message ?: "بررسی خریدها ناموفق بود"), "skus" to emptyList<String>()))
-                                    }
+                                    replyOnce(mapOf("ok" to false, "message" to (t.message ?: "بررسی خریدها ناموفق بود"), "skus" to emptyList<String>()))
                                 }
                             }
                         }

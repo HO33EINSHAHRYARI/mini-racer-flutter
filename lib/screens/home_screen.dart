@@ -621,20 +621,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               );
             }
             if (!mounted) return;
-            setSheetState(() {
-              loading = false;
-              feedback = res.message;
-              feedbackOk = res.ok;
-              if (res.ok && mode == 2) {
-                mode = 3;
-              } else if (res.ok && mode == 3) {
-                mode = 0;
-                passCtrl.clear();
-              }
-            });
+            if (ctx.mounted) {
+              setSheetState(() {
+                loading = false;
+                feedback = res.message;
+                feedbackOk = res.ok;
+                if (res.ok && mode == 2) {
+                  mode = 3;
+                } else if (res.ok && mode == 3) {
+                  mode = 0;
+                  passCtrl.clear();
+                }
+              });
+            }
             if (res.ok && res.user != null) {
               final u = res.user!;
               final localToSync = Map<String, int>.from(_bestTimes);
+              final validCar = kCarSkins.firstWhere(
+                (c) => c.id == u.selectedCar && (!c.isPremiumOnly || u.isPremium),
+                orElse: () => kCarSkins.first,
+              );
               setState(() {
                 _authToken = u.token;
                 _authEmail = u.email;
@@ -642,23 +648,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 _playerName = u.username;
                 _selectedAvatarId = u.avatarId;
                 _avatarPhotoB64 = u.avatarPhoto;
-                _selectedCarId = u.selectedCar;
+                _selectedCarId = validCar.id;
                 _syncGarageController();
                 _selectedTrailId = u.selectedTrail;
-                _medals.addAll(u.medals);
+                for (final e in u.medals.entries) {
+                  final prev = _medals[e.key] ?? 0;
+                  if (e.value > prev) _medals[e.key] = e.value;
+                }
                 for (final e in u.bestTimes.entries) {
                   final prev = _bestTimes[e.key];
                   if (prev == null || e.value < prev) _bestTimes[e.key] = e.value;
                 }
               });
               await _savePrefs();
-              if (!_isPremium) {
-                final syncedPrem = await ApiService.syncPendingPurchase(token: u.token);
-                if (syncedPrem && mounted) {
-                  setState(() => _isPremium = true);
-                  await _savePrefs();
-                }
-              }
               if (localToSync.isNotEmpty) {
                 final prefs = await SharedPreferences.getInstance();
                 for (final entry in localToSync.entries) {
@@ -668,6 +670,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     try {
                       ghost = (jsonDecode(rawGhost) as List)
                           .whereType<List>()
+                          .where((f) => f.every((n) => n is num))
                           .map((f) => f.map((n) => (n as num).toDouble()).toList())
                           .toList();
                     } catch (_) {}
@@ -676,7 +679,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     trackId: entry.key,
                     player: u.username,
                     timeMs: entry.value,
-                    car: u.selectedCar,
+                    car: validCar.id,
                     ghost: ghost,
                     avatarId: u.avatarId,
                     token: u.token,
@@ -976,7 +979,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      emailCtrl.dispose();
+      passCtrl.dispose();
+      userCtrl.dispose();
+      codeCtrl.dispose();
+    });
   }
 
   void _openProfileSheet() {
@@ -1253,6 +1261,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       k.startsWith('mr_guest_ghost_') ||
                                       k == 'mr_best_rank' ||
                                       k == 'mr_pending_scores' ||
+                                      k == 'mr_pending_bazaar_purchase' ||
                                       k == 'mr_token' ||
                                       k == 'mr_email' ||
                                       k == 'mr_is_premium' ||
@@ -1284,7 +1293,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     ..add(newGuestName);
                                 });
                                 _syncGarageController();
-                                setSheetState(() {});
+                                if (ctx.mounted) setSheetState(() {});
                                 await _savePrefs(syncRemote: false);
                                 _loadDailyTop(forceRefresh: true);
                               } else {
@@ -1351,7 +1360,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       _avatarImagePath = picked.path;
                                       _avatarPhotoB64 = base64Encode(bytes);
                                     });
-                                    setSheetState(() {});
+                                    if (ctx.mounted) setSheetState(() {});
                                     _savePrefs();
                                   }
                                 } catch (_) {}
@@ -1792,8 +1801,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _lbError = false;
     });
     await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
+    if (!mounted || _lbTrackId != trackId) return;
     final res = await ApiService.getLeaderboard(trackId);
-    if (!mounted) return;
+    if (!mounted || _lbTrackId != trackId) return;
     setState(() {
       _lbEntries = res.entries;
       _lbError = !res.ok;
@@ -1927,7 +1937,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               if (medals > prevM) _medals[cfg.id] = medals;
             });
             _savePrefs();
-            _loadDailyTop(forceRefresh: true);
           },
           onRank: (rank) {
             setState(() {
@@ -1936,6 +1945,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               if (_bestRank == null || rank < _bestRank!) _bestRank = rank;
             });
             _savePrefs(syncRemote: false);
+            _loadDailyTop(forceRefresh: true);
           },
         ),
         transitionsBuilder: (_, anim, _, child) {
@@ -3569,6 +3579,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _hangoutLoading = false;
       if (res != null) {
         if (sinceId > 0) {
+          final pendingOptimistic = _hangoutItems.where((old) => old.id < 0).toList();
           final merged = <int, HangoutItem>{
             for (final old in _hangoutItems)
               if (old.id > 0) old.id: old,
@@ -3578,7 +3589,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           }
           final sorted = merged.values.toList()
             ..sort((a, b) => b.id.compareTo(a.id));
-          _hangoutItems = sorted.length > 50 ? sorted.sublist(0, 50) : sorted;
+          final trimmed = sorted.length > 50 ? sorted.sublist(0, 50) : sorted;
+          _hangoutItems = [...pendingOptimistic, ...trimmed];
           _hangoutAvatars = {..._hangoutAvatars, ...res.avatars};
         } else {
           _hangoutItems = res.items;
@@ -3618,10 +3630,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     msgCode: 0,
                     message: cleanText,
                     replyTo: x.replyTo,
+                    replyToId: x.replyToId,
+                    replySnippet: x.replySnippet,
                     meta: x.meta,
                     ts: x.ts,
                     driverTier: x.driverTier,
                     avatarId: x.avatarId,
+                    isPremium: x.isPremium,
                     isEdited: true,
                   )
                 : x)
@@ -3636,7 +3651,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       if (!mounted) return;
       setState(() => _hangoutSending = false);
       if (ok) {
-        _loadHangoutFeed(silent: true);
+        _loadHangoutFeed(silent: true, incremental: false);
       } else {
         setState(() => _hangoutItems = oldItems);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -4164,7 +4179,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
       ),
-    );
+    ).whenComplete(reasonCtrl.dispose);
   }
 
   String _formatHangoutTime(int ts) {
@@ -5820,7 +5835,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               GestureDetector(
                 onTap: () {
                   _uiSound.playClick();
-                  _loadHangoutFeed();
+                  _loadHangoutFeed(incremental: false);
                 },
                 child: Container(
                   width: 34,
@@ -5877,14 +5892,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 }
                                 if (!_hangoutLoading && n is ScrollUpdateNotification && n.dragDetails != null && n.metrics.pixels <= -48) {
                                   _uiSound.playClick();
-                                  _loadHangoutFeed();
+                                  _loadHangoutFeed(incremental: false);
                                 }
                                 return false;
                               },
                               child: RefreshIndicator(
                                 color: const Color(0xFFC084FC),
                                 backgroundColor: const Color(0xFF1A102E),
-                                onRefresh: _loadHangoutFeed,
+                                onRefresh: () => _loadHangoutFeed(incremental: false),
                                 child: ListView.builder(
                                   controller: _hangoutScrollCtrl,
                                   reverse: true,
@@ -6606,12 +6621,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       );
     }
     _garageAnimating = true;
-    await _garagePageCtrl.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-    );
-    _garageAnimating = false;
+    try {
+      await _garagePageCtrl.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      );
+    } finally {
+      _garageAnimating = false;
+    }
   }
 
   Widget _buildGarageTab() {

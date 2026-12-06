@@ -41,7 +41,7 @@ class RaceScreen extends StatefulWidget {
   State<RaceScreen> createState() => _RaceScreenState();
 }
 
-class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMixin {
+class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late BuiltTrack track;
   late Ticker _ticker;
   final SoundService _sound = SoundService();
@@ -60,7 +60,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   double countdownTimer = 2.4;
   int lastBeepSec = 4;
   double raceElapsedMs = 0;
-  final Set<int> checkpoints = {};
+  int _nextSector = 1;
+  int _runGen = 0;
   final List<SkidSegment> skidSegments = [];
   final List<RaceParticle> particles = [];
   final List<List<double>> recordedGhost = [];
@@ -82,6 +83,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _sessionBestMs = widget.personalBestMs;
     _sound.init().then((_) => _sound.startMusic());
@@ -92,14 +94,28 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _ticker = createTicker(_onTick)..start();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      leftHeld = false;
+      rightHeld = false;
+      _sound.stopEngine();
+      if (racePhase == 'racing' && !_paused && mounted) {
+        setState(() => _paused = true);
+      }
+    }
+  }
+
   Future<void> _loadGhost() async {
+    final gen = _runGen;
     final res = await ApiService.getLeaderboard(widget.config.id);
-    if (mounted && res.topGhost != null) {
+    if (mounted && gen == _runGen && res.topGhost != null) {
       setState(() => activeGhost = res.topGhost);
     }
   }
 
   void _resetRace() {
+    _runGen++;
     _sound.stopEngine();
     final sp = track.pts[0];
     carX = sp.x;
@@ -124,7 +140,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     particles.clear();
     recordedGhost.clear();
     lastGhostSampleMs = -100;
-    checkpoints.clear();
+    _nextSector = 1;
     raceElapsedMs = 0;
     racePhase = 'countdown';
     countdownTimer = 2.4;
@@ -236,7 +252,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         carVx -= vDotN * nx * 1.15;
         carVy -= vDotN * ny * 1.15;
       }
-      carSpeed = max(190.0, carSpeed * 0.92);
+      carSpeed = max(55.0, carSpeed * 0.85);
       if (!wasTouchingWall && wallHitCooldown <= 0) {
         wallHitCooldown = 0.55;
         camShake = min(6.0, camShake + 3.5);
@@ -330,7 +346,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       if (p.life <= 0) particles.removeAt(i);
     }
 
-    if (raceElapsedMs - lastGhostSampleMs >= 40 && recordedGhost.length < 900) {
+    if (raceElapsedMs - lastGhostSampleMs >= 40 && recordedGhost.length < 1500) {
       lastGhostSampleMs = raceElapsedMs;
       recordedGhost.add([
         double.parse((raceElapsedMs / 1000).toStringAsFixed(3)),
@@ -342,8 +358,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final n = track.pts.length;
     final sector = ((near.idx / n) * 4).floor();
-    if (sector >= 1 && sector <= 3) checkpoints.add(sector);
-    if (prevIdx > n * 0.85 && near.idx < n * 0.15 && checkpoints.length >= 3) {
+    if (sector == _nextSector) {
+      _nextSector++;
+    }
+    if (prevIdx > n * 0.85 && near.idx < n * 0.15 && _nextSector >= 4) {
       _finishRace();
     }
 
@@ -358,12 +376,22 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _finishRace() async {
+    final gen = _runGen;
     racePhase = 'finished';
     leftHeld = false;
     rightHeld = false;
     HapticFeedback.mediumImpact();
     _sound.stopEngine();
     _sound.playFinish();
+
+    if (raceElapsedMs > lastGhostSampleMs && recordedGhost.length < 1500) {
+      recordedGhost.add([
+        double.parse((raceElapsedMs / 1000).toStringAsFixed(3)),
+        double.parse(carX.toStringAsFixed(1)),
+        double.parse(carY.toStringAsFixed(1)),
+        double.parse(carAngle.toStringAsFixed(3)),
+      ]);
+    }
 
     final finalMs = raceElapsedMs.round();
     final hadPrevPersonal = _sessionBestMs != null;
@@ -395,7 +423,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           await prefs.setString('mr_guest_ghost_${widget.config.id}', jsonEncode(recordedGhost));
         } catch (_) {}
       }
-      if (mounted) {
+      if (mounted && gen == _runGen) {
         setState(() {
           _submittingRank = false;
           _thisRunRank = estRunRank;
@@ -420,7 +448,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       token: widget.authToken,
       aliases: widget.aliases,
     );
-    if (mounted) {
+    if (mounted && gen == _runGen) {
       if (res.ok && res.rank != null) {
         widget.onRank?.call(res.rank!);
         if (res.rank == 1 && beatPersonal && !isNewRecord) {
@@ -428,6 +456,20 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           _spawnConfetti();
           HapticFeedback.heavyImpact();
         }
+      }
+      final String? errMsg;
+      if (res.ok && res.rank != null) {
+        errMsg = null;
+      } else if (res.error == 'banned') {
+        errMsg = 'حساب یا دستگاه شما مسدود است؛ رکورد ثبت نشد';
+      } else if (res.error != null &&
+          res.error != 'unauthorized' &&
+          !res.error!.startsWith('HTTP 5') &&
+          res.error != 'HTTP 429' &&
+          res.error != 'HTTP 403') {
+        errMsg = 'رکورد توسط سرور تأیید نشد (${res.error})';
+      } else {
+        errMsg = 'رکورد ذخیره شد (همگام‌سازی خودکار با اینترنت)';
       }
       setState(() {
         _submittingRank = false;
@@ -440,9 +482,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             _thisRunRank = res.roundRank ?? _thisRunRank ?? res.rank;
           }
         }
-        finishRankMsg = res.ok && res.rank != null
-            ? null
-            : 'رکورد ذخیره شد (همگام‌سازی خودکار با اینترنت)';
+        finishRankMsg = errMsg;
       });
     }
   }
@@ -474,6 +514,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    _runGen++;
+    WidgetsBinding.instance.removeObserver(this);
+    RacePainter.disposeStaticCache(track);
     _ticker.dispose();
     _sound.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -1952,6 +1995,7 @@ class _SpeedometerGaugePainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy + 11));
+    tp.dispose();
   }
 
   @override
@@ -1994,7 +2038,8 @@ class _ConfettiPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) =>
+      pieces.isNotEmpty || oldDelegate.pieces.isNotEmpty;
 }
 
 class _FinishTrophyHeaderPainter extends CustomPainter {
