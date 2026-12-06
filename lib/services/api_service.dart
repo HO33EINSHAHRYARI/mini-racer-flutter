@@ -141,6 +141,8 @@ class HangoutItem {
   final int msgCode;
   final String? message;
   final String? replyTo;
+  final int? replyToId;
+  final String? replySnippet;
   final String? meta;
   final int ts;
   final String driverTier;
@@ -154,6 +156,8 @@ class HangoutItem {
     required this.msgCode,
     this.message,
     this.replyTo,
+    this.replyToId,
+    this.replySnippet,
     required this.meta,
     required this.ts,
     required this.driverTier,
@@ -168,6 +172,8 @@ class HangoutItem {
         msgCode: (j['msg_code'] as num?)?.toInt() ?? 0,
         message: j['message']?.toString(),
         replyTo: j['reply_to']?.toString(),
+        replyToId: (j['reply_to_id'] as num?)?.toInt(),
+        replySnippet: j['reply_snippet']?.toString(),
         meta: j['meta']?.toString(),
         ts: (j['ts'] as num?)?.toInt() ?? 0,
         driverTier: (j['driver_tier'] ?? 'راننده پیست').toString(),
@@ -590,6 +596,8 @@ class ApiService {
     int msgCode = 0,
     String? message,
     String? replyTo,
+    int? replyToId,
+    String? replySnippet,
   }) async {
     try {
       final uri = Uri.parse('$_base?action=post_hangout');
@@ -602,6 +610,8 @@ class ApiService {
               'msg_code': msgCode,
               if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
               if (replyTo != null && replyTo.trim().isNotEmpty) 'reply_to': replyTo.trim(),
+              if (replyToId != null && replyToId > 0) 'reply_to_id': replyToId,
+              if (replySnippet != null && replySnippet.trim().isNotEmpty) 'reply_snippet': replySnippet.trim(),
             }),
           )
           .timeout(const Duration(seconds: 8));
