@@ -4156,8 +4156,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                   const SizedBox(height: 8),
                   SizedBox(
-                    height: 112,
+                    height: 126,
                     child: ListView.separated(
+                      clipBehavior: Clip.none,
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
                       scrollDirection: Axis.horizontal,
                       itemCount: premCars.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 9),
