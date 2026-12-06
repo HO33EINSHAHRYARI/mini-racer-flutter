@@ -182,6 +182,66 @@ class HangoutItem {
       );
 }
 
+class AppRemoteConfig {
+  final int minVersionCode;
+  final int latestVersionCode;
+  final String latestVersionName;
+  final String updateUrl;
+  final String updateMessage;
+  final String telegramChannel;
+  final String telegramGroup;
+  final String supportTelegram;
+
+  const AppRemoteConfig({
+    this.minVersionCode = 1,
+    this.latestVersionCode = 1,
+    this.latestVersionName = '1.0.0',
+    this.updateUrl = 'https://arefazad.ir/mini-racer/',
+    this.updateMessage = 'نسخه جدید Apex Rush منتشر شد!',
+    this.telegramChannel = 'https://t.me/Ho33einXD',
+    this.telegramGroup = 'https://t.me/Ho33einXD',
+    this.supportTelegram = 'https://t.me/Ho33einXD',
+  });
+
+  factory AppRemoteConfig.fromJson(Map<String, dynamic> j) => AppRemoteConfig(
+        minVersionCode: (j['min_version_code'] as num?)?.toInt() ?? 1,
+        latestVersionCode: (j['latest_version_code'] as num?)?.toInt() ?? 1,
+        latestVersionName: (j['latest_version_name'] ?? '1.0.0').toString(),
+        updateUrl: (j['update_url'] ?? 'https://arefazad.ir/mini-racer/').toString(),
+        updateMessage: (j['update_message'] ?? 'نسخه جدید Apex Rush منتشر شد!').toString(),
+        telegramChannel: (j['telegram_channel'] ?? 'https://t.me/Ho33einXD').toString(),
+        telegramGroup: (j['telegram_group'] ?? 'https://t.me/Ho33einXD').toString(),
+        supportTelegram: (j['support_telegram'] ?? 'https://t.me/Ho33einXD').toString(),
+      );
+}
+
+class AppAnnouncement {
+  final int id;
+  final String title;
+  final String body;
+  final String badge;
+  final bool isPinned;
+  final int ts;
+
+  const AppAnnouncement({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.badge,
+    required this.isPinned,
+    required this.ts,
+  });
+
+  factory AppAnnouncement.fromJson(Map<String, dynamic> j) => AppAnnouncement(
+        id: (j['id'] as num?)?.toInt() ?? 0,
+        title: (j['title'] ?? '').toString(),
+        body: (j['body'] ?? '').toString(),
+        badge: (j['badge'] ?? 'خبر').toString(),
+        isPinned: (j['is_pinned'] == true) || (j['is_pinned'] == 1) || (j['is_pinned']?.toString() == '1'),
+        ts: (j['ts'] as num?)?.toInt() ?? 0,
+      );
+}
+
 class ApiService {
   static const String _base = 'https://arefazad.ir/mini-racer/api.php';
   static final Map<String, ({LeaderboardResponse res, DateTime at})> _lbCache = {};
@@ -694,6 +754,26 @@ class ApiService {
       return json['ok'] == true;
     } catch (_) {
       return false;
+    }
+  }
+
+  static Future<({AppRemoteConfig config, List<AppAnnouncement> announcements})?> getAppConfig() async {
+    try {
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final uri = Uri.parse('$_base?action=get_app_config&_=$ts');
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return null;
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      if (json['ok'] != true) return null;
+      final cfgRaw = json['config'];
+      final cfg = cfgRaw is Map<String, dynamic> ? AppRemoteConfig.fromJson(cfgRaw) : const AppRemoteConfig();
+      final list = ((json['announcements'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(AppAnnouncement.fromJson)
+          .toList();
+      return (config: cfg, announcements: list);
+    } catch (_) {
+      return null;
     }
   }
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'dart:ui';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,7 +59,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   ({int id, String player, String snippet})? _replyToTarget;
   HangoutItem? _editingHangoutItem;
   int? _highlightedHangoutId;
+  AppRemoteConfig _appConfig = const AppRemoteConfig();
+  List<AppAnnouncement> _announcements = const [];
+  bool _hasUnreadAnnouncements = false;
+  bool _promptedOptionalUpdate = false;
   final TextEditingController _nameCtrl = TextEditingController();
+
+  static const int _kAppVersionCode = 1;
+  static const String _kAppVersionName = '1.0.0';
+  static const MethodChannel _kLinkChannel = MethodChannel('ir.arefazad.mini_racer/links');
   final TextEditingController _hangoutCtrl = TextEditingController();
   final FocusNode _hangoutFocus = FocusNode();
   final ScrollController _hangoutScrollCtrl = ScrollController();
@@ -92,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _uiSound.init();
     _lbTrackId = getDailyConfig(0).id;
     _loadPrefs();
+    _loadAppConfig();
   }
 
   @override
@@ -1777,55 +1787,75 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       GestureDetector(
                         onTap: () {
                           _uiSound.playClick();
-                          _openProfileSheet();
+                          _openNewsHubSheet();
                         },
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFF4C1D95),
-                          boxShadow: [
-                            BoxShadow(color: Color(0x99A855F7), blurRadius: 20, offset: Offset(0, 5)),
-                            BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
-                            BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
-                          ],
-                        ),
-                        padding: const EdgeInsets.only(bottom: 4.5),
-                        child: Container(
-                          width: 41,
-                          height: 41,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0xFF53288E), Color(0xFF2E1752), Color(0xFF150B29)],
-                            ),
-                            border: Border.all(color: const Color(0xCCF3E8FF), width: 1.45),
-                          ),
-                            child: ClipOval(
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Positioned(
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    height: 17,
-                                    child: Container(
-                                      decoration: const BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [Color(0x3DFFFFFF), Colors.transparent],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const Icon(Icons.settings_rounded, color: Colors.white, size: 20, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF4C1D95),
+                                boxShadow: [
+                                  BoxShadow(color: Color(0x99A855F7), blurRadius: 20, offset: Offset(0, 5)),
+                                  BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
+                                  BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
                                 ],
                               ),
+                              padding: const EdgeInsets.only(bottom: 4.5),
+                              child: Container(
+                                width: 41,
+                                height: 41,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Color(0xFF53288E), Color(0xFF2E1752), Color(0xFF150B29)],
+                                  ),
+                                  border: Border.all(color: const Color(0xCCF3E8FF), width: 1.45),
+                                ),
+                                child: ClipOval(
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Positioned(
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                        height: 17,
+                                        child: Container(
+                                          decoration: const BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [Color(0x3DFFFFFF), Colors.transparent],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const Icon(Icons.notifications_rounded, color: Colors.white, size: 20, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                            if (_hasUnreadAnnouncements || _kAppVersionCode < _appConfig.latestVersionCode)
+                              Positioned(
+                                top: -1,
+                                right: -1,
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFB7185),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: const Color(0xFF0A0812), width: 1.8),
+                                    boxShadow: const [BoxShadow(color: Color(0xAAFB7185), blurRadius: 8)],
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ],
@@ -3511,6 +3541,375 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               );
             },
           ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _loadAppConfig() async {
+    final res = await ApiService.getAppConfig();
+    if (!mounted || res == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    final lastSeenId = prefs.getInt('mr_last_seen_ann_id') ?? 0;
+    final maxId = res.announcements.isEmpty
+        ? 0
+        : res.announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
+    setState(() {
+      _appConfig = res.config;
+      _announcements = res.announcements;
+      _hasUnreadAnnouncements = maxId > lastSeenId;
+    });
+    if (_kAppVersionCode < res.config.minVersionCode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showUpdateDialog(force: true);
+      });
+    } else if (_kAppVersionCode < res.config.latestVersionCode && !_promptedOptionalUpdate) {
+      _promptedOptionalUpdate = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showUpdateDialog(force: false);
+      });
+    }
+  }
+
+  Future<void> _openExternalUrl(String url) async {
+    try {
+      final ok = await _kLinkChannel.invokeMethod<bool>('openUrl', {'url': url}) ?? false;
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('باز کردن لینک ممکن نشد: $url'), backgroundColor: const Color(0xFF4C1D95)),
+        );
+      }
+    } catch (_) {}
+  }
+
+  void _showUpdateDialog({required bool force}) {
+    final cfg = _appConfig;
+    showDialog(
+      context: context,
+      barrierDismissible: !force,
+      builder: (ctx) => PopScope(
+        canPop: !force,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            backgroundColor: const Color(0xFF1A102E),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+              side: BorderSide(color: force ? const Color(0xCCFBBF24) : const Color(0x88C084FC), width: 1.3),
+            ),
+            title: Row(
+              children: [
+                Icon(
+                  force ? Icons.system_update_rounded : Icons.new_releases_rounded,
+                  color: force ? const Color(0xFFFBBF24) : const Color(0xFFC084FC),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    force ? 'بروزرسانی اجباری' : 'نسخه جدید منتشر شد!',
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                  ),
+                ),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0x33A855F7),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0x55C084FC)),
+                  ),
+                  child: Text(
+                    'نسخه جدید: v${cfg.latestVersionName}  •  نسخه فعلی: v$_kAppVersionName',
+                    style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 11, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  cfg.updateMessage,
+                  style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.45),
+                ),
+              ],
+            ),
+            actions: [
+              if (!force)
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('بعداً', style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w700)),
+                ),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: force ? const Color(0xFFF59E0B) : const Color(0xFF7C3AED),
+                  foregroundColor: force ? const Color(0xFF1A102E) : Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () => _openExternalUrl(cfg.updateUrl),
+                icon: const Icon(Icons.download_rounded, size: 18),
+                label: const Text('دانلود نسخه جدید', style: TextStyle(fontWeight: FontWeight.w900)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openNewsHubSheet() async {
+    if (_announcements.isNotEmpty) {
+      final maxId = _announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('mr_last_seen_ann_id', maxId);
+      if (mounted) setState(() => _hasUnreadAnnouncements = false);
+    } else {
+      unawaited(_loadAppConfig());
+    }
+    if (!mounted) return;
+    final cfg = _appConfig;
+    final hasUpdate = _kAppVersionCode < cfg.latestVersionCode;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.82),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.of(ctx).padding.bottom + 18),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF21143B), Color(0xFF100A1E)],
+            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0x66160E29),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0x55A855F7)),
+                    ),
+                    child: const Icon(Icons.notifications_active_rounded, color: Color(0xFFC084FC), size: 20),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('اخبار و ارتباط با ما', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                        Text('اطلاعیه‌های مدیر، تلگرام و بروزرسانی', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0x66160E29),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0x44A855F7)),
+                    ),
+                    child: const Text('v$_kAppVersionName', style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 11, fontWeight: FontWeight.w900)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Update Status Card
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0x66160E29),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: hasUpdate ? const Color(0x88FBBF24) : const Color(0x4434D399)),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              hasUpdate ? Icons.system_update_rounded : Icons.check_circle_rounded,
+                              color: hasUpdate ? const Color(0xFFFBBF24) : const Color(0xFF34D399),
+                              size: 20,
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Text(
+                                hasUpdate
+                                    ? 'نسخه جدید v${cfg.latestVersionName} آماده دانلود است!'
+                                    : 'شما از آخرین نسخه بازی استفاده می‌کنید',
+                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                            if (hasUpdate)
+                              GestureDetector(
+                                onTap: () => _openExternalUrl(cfg.updateUrl),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Text('دانلود', style: TextStyle(color: Color(0xFF1A102E), fontSize: 11, fontWeight: FontWeight.w900)),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text('اطلاعیه‌های مدیر', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 8),
+                      if (_announcements.isEmpty)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                          decoration: BoxDecoration(
+                            color: const Color(0x66160E29),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0x44A855F7)),
+                          ),
+                          child: const Text(
+                            'هنوز اطلاعیه جدیدی ثبت نشده است.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.w700),
+                          ),
+                        )
+                      else
+                        for (final ann in _announcements)
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0x66160E29),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: ann.isPinned ? const Color(0x77FBBF24) : const Color(0x44A855F7)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    if (ann.isPinned) ...[
+                                      const Icon(Icons.push_pin_rounded, color: Color(0xFFFBBF24), size: 13),
+                                      const SizedBox(width: 4),
+                                    ],
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0x33A855F7),
+                                        borderRadius: BorderRadius.circular(99),
+                                        border: Border.all(color: const Color(0x55C084FC)),
+                                      ),
+                                      child: Text(ann.badge, style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.5, fontWeight: FontWeight.w900)),
+                                    ),
+                                    const Spacer(),
+                                    Text(_formatHangoutTime(ann.ts), style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.w600)),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(ann.title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
+                                const SizedBox(height: 4),
+                                Text(ann.body, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.8, fontWeight: FontWeight.w600, height: 1.4)),
+                              ],
+                            ),
+                          ),
+                      const SizedBox(height: 10),
+                      const Text('کانال، گروه و پشتیبانی', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 8),
+                      _socialLinkTile(
+                        icon: Icons.campaign_rounded,
+                        color: const Color(0xFF38BDF8),
+                        title: 'کانال تلگرام Apex Rush',
+                        subtitle: '@Ho33einXD • اخبار و مسابقات',
+                        onTap: () => _openExternalUrl(cfg.telegramChannel),
+                      ),
+                      const SizedBox(height: 8),
+                      _socialLinkTile(
+                        icon: Icons.groups_rounded,
+                        color: const Color(0xFFA855F7),
+                        title: 'گروه راننده‌ها',
+                        subtitle: '@Ho33einXD • کل‌کل و گفتگو',
+                        onTap: () => _openExternalUrl(cfg.telegramGroup),
+                      ),
+                      const SizedBox(height: 8),
+                      _socialLinkTile(
+                        icon: Icons.support_agent_rounded,
+                        color: const Color(0xFF34D399),
+                        title: 'پشتیبانی و گزارش باگ',
+                        subtitle: '@Ho33einXD • ارتباط مستقیم با مدیر',
+                        onTap: () => _openExternalUrl(cfg.supportTelegram),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _socialLinkTile({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: () {
+        _uiSound.playClick();
+        onTap();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0x66160E29),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0x44A855F7)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: color.withValues(alpha: 0.45)),
+              ),
+              child: Icon(icon, color: color, size: 19),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w900)),
+                  Text(subtitle, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.2, fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+            const Icon(Icons.open_in_new_rounded, color: Color(0xFFC4B5FD), size: 17),
+          ],
         ),
       ),
     );
