@@ -163,11 +163,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         }
         _bestRank = prefs.getInt('mr_best_rank');
         _nameCtrl.text = _playerName;
+        final validTrackIds = <String>{
+          ...kCampaignStages.map((s) => s.id),
+          ...kAlwaysOnModes.map((m) => m.id),
+          getWeeklyConfig().id,
+          for (int d = 0; d <= 6; d++) getDailyConfig(d).id,
+        };
         for (final key in prefs.getKeys()) {
           if (key.startsWith('mr_md_')) {
             final id = key.substring(6);
             final md = prefs.getInt(key);
-            if (md != null && md > 0) _medals[id] = md;
+            if (md != null && md > 0 && (validTrackIds.contains(id) || id.startsWith('daily_') || id.startsWith('weekly_'))) {
+              _medals[id] = md;
+            }
           }
         }
         for (final st in kCampaignStages) {
@@ -615,6 +623,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   await prefs.remove('mr_guest_ghost_${entry.key}');
                 }
               }
+              _myAliases
+                ..clear()
+                ..add(u.username);
+              await _savePrefs();
               _loadDailyTop(forceRefresh: localToSync.isNotEmpty);
               if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
               if (ctx.mounted) Navigator.pop(ctx);
@@ -934,14 +946,49 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           const SizedBox(width: 8),
                           GestureDetector(
-                            onTap: () {
+                            onTap: () async {
                               if (_authToken != null) {
+                                final newGuestName = 'راننده_${100 + Random().nextInt(899)}';
+                                final prefs = await SharedPreferences.getInstance();
+                                for (final k in prefs.getKeys().toList()) {
+                                  if (k.startsWith('mr_bt_') ||
+                                      k.startsWith('mr_md_') ||
+                                      k.startsWith('mr_rk_') ||
+                                      k.startsWith('mr_guest_ghost_') ||
+                                      k == 'mr_best_rank' ||
+                                      k == 'mr_pending_scores' ||
+                                      k == 'mr_token' ||
+                                      k == 'mr_email' ||
+                                      k == 'mr_avatar_path' ||
+                                      k == 'mr_avatar_photo' ||
+                                      k == 'mr_aliases') {
+                                    await prefs.remove(k);
+                                  }
+                                }
+                                ApiService.clearUserCaches();
+                                if (!mounted) return;
                                 setState(() {
                                   _authToken = null;
                                   _authEmail = null;
+                                  _playerName = newGuestName;
+                                  _nameCtrl.text = newGuestName;
+                                  _bestTimes.clear();
+                                  _medals.clear();
+                                  _trackBestRanks.clear();
+                                  _bestRank = null;
+                                  _avatarPhotoB64 = null;
+                                  _avatarImagePath = null;
+                                  _selectedAvatarId = 'helmet';
+                                  _selectedCarId = kCarSkins.first.id;
+                                  _selectedTrailId = 'smoke';
+                                  _myAliases
+                                    ..clear()
+                                    ..add(newGuestName);
                                 });
+                                _syncGarageController();
                                 setSheetState(() {});
-                                _savePrefs();
+                                await _savePrefs(syncRemote: false);
+                                _loadDailyTop(forceRefresh: true);
                               } else {
                                 Navigator.pop(ctx);
                                 _openAuthSheet();

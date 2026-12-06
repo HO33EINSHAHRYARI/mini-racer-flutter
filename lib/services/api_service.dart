@@ -533,8 +533,15 @@ class ApiService {
     } catch (_) {}
   }
 
+  static void clearUserCaches() {
+    _lbCache.clear();
+    _profileCache.clear();
+    _topsCache = null;
+  }
+
   static Future<bool> syncPendingScores({String? token, String? playerName}) async {
     try {
+      final hasToken = token != null && token.trim().isNotEmpty;
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString('mr_pending_scores');
       if (raw == null || raw.isEmpty) return false;
@@ -547,6 +554,10 @@ class ApiService {
         final item = pending[trackId];
         if (item is! Map<String, dynamic>) {
           pending.remove(trackId);
+          continue;
+        }
+        final itemToken = item['token']?.toString().trim() ?? '';
+        if (!hasToken && itemToken.isEmpty) {
           continue;
         }
         final ghostRaw = (item['ghost'] as List?) ?? const [];
