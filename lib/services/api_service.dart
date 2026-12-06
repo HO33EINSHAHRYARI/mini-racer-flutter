@@ -284,6 +284,30 @@ class ApiService {
     return future;
   }
 
+  static Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds})> getPlayerProfile(String player) async {
+    try {
+      final uri = Uri.parse('$_base?action=get_player_profile&player=${Uri.encodeComponent(player)}');
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) {
+        return (ok: false, driverTier: null, totalMedals: 0, tracksCount: 0, firsts: 0, seconds: 0, thirds: 0);
+      }
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      final p = json['profile'];
+      if (json['ok'] == true && p is Map<String, dynamic>) {
+        return (
+          ok: true,
+          driverTier: p['driver_tier']?.toString(),
+          totalMedals: (p['total_medals'] as num?)?.toInt() ?? 0,
+          tracksCount: (p['tracks_count'] as num?)?.toInt() ?? 0,
+          firsts: (p['firsts'] as num?)?.toInt() ?? 0,
+          seconds: (p['seconds'] as num?)?.toInt() ?? 0,
+          thirds: (p['thirds'] as num?)?.toInt() ?? 0,
+        );
+      }
+    } catch (_) {}
+    return (ok: false, driverTier: null, totalMedals: 0, tracksCount: 0, firsts: 0, seconds: 0, thirds: 0);
+  }
+
   static int? estimateRunRank(String trackId, int timeMs) {
     final cached = _lbCache[trackId];
     if (cached == null || !cached.res.ok || cached.res.entries.isEmpty) return null;
