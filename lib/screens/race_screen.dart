@@ -415,7 +415,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           if (beatPersonal) {
             _thisRunRank = res.rank;
           } else {
-            _thisRunRank ??= res.rank;
+            _thisRunRank = res.roundRank ?? _thisRunRank ?? res.rank;
           }
         }
         finishRankMsg = res.ok && res.rank != null

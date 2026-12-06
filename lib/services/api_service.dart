@@ -336,7 +336,7 @@ class ApiService {
     return future;
   }
 
-  static Future<({bool ok, int? rank, int? total, String? error})> submitScore({
+  static Future<({bool ok, int? rank, int? roundRank, int? total, String? error})> submitScore({
     required String trackId,
     required String player,
     required int timeMs,
@@ -376,7 +376,7 @@ class ApiService {
         if (!transient && queueOnFailure) {
           await _removeOfflineScore(trackId, timeMs);
         }
-        return (ok: false, rank: null, total: null, error: 'HTTP ${res.statusCode}');
+        return (ok: false, rank: null, roundRank: null, total: null, error: 'HTTP ${res.statusCode}');
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) {
@@ -388,6 +388,7 @@ class ApiService {
         return (
           ok: true,
           rank: (json['rank'] as num?)?.toInt(),
+          roundRank: (json['round_rank'] as num?)?.toInt(),
           total: (json['total'] as num?)?.toInt(),
           error: null,
         );
@@ -396,10 +397,10 @@ class ApiService {
       if (queueOnFailure) {
         await _removeOfflineScore(trackId, timeMs);
       }
-      return (ok: false, rank: null, total: null, error: json['error']?.toString() ?? 'server_rejected');
+      return (ok: false, rank: null, roundRank: null, total: null, error: json['error']?.toString() ?? 'server_rejected');
     } catch (e) {
       debugPrint('submitScore exception: $e');
-      return (ok: false, rank: null, total: null, error: null);
+      return (ok: false, rank: null, roundRank: null, total: null, error: null);
     }
   }
 
