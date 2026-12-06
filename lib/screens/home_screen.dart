@@ -3088,9 +3088,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final envLabel = currentTrack.env == 'dirt' ? 'نئون بنفش' : (currentTrack.env == 'track' ? 'پیست' : 'خیابانی');
     final myIdx = _lbEntries.indexWhere((e) => _isMe(e.player));
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
-      children: [
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(14, 8, 14, (!_lbLoading && _lbEntries.length > 3) ? 0 : 24),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              children: [
         // Header: Glassmorphic Track Picker + Refresh Button
         Row(
           children: [
@@ -3494,169 +3498,147 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
 
-                  // Rank 4+ Glassmorphic Rows
-                  ..._lbEntries.skip(3).toList().asMap().entries.map((entry) {
-                    final i = entry.key + 3;
-                    final r = entry.value;
-                    final isMe = _isMe(r.player);
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          if (isMe)
-                            const BoxShadow(color: Color(0x38A855F7), blurRadius: 14, offset: Offset(0, 3)),
-                          const BoxShadow(color: Color(0x44000000), blurRadius: 8, offset: Offset(0, 3)),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: isMe
-                                    ? const [Color(0x664C1D95), Color(0x441E1038)]
-                                    : const [Color(0x4424193E), Color(0x30120B22)],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: CustomPaint(
-                                    painter: _GradientBorderPainter(
-                                      radius: 16,
-                                      strokeWidth: isMe ? 1.45 : 1.0,
-                                      colors: isMe
-                                          ? const [
-                                              Color(0xCCF3E8FF),
-                                              Color(0xFFA855F7),
-                                              Color(0x666D28D9),
-                                              Color(0xAAC084FC),
-                                            ]
-                                          : const [
-                                              Color(0x55E9D5FF),
-                                              Color(0x28A78BFA),
-                                              Color(0x184C1D95),
-                                              Color(0x38A78BFA),
-                                            ],
-                                    ),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 30,
-                                        height: 30,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: isMe
-                                                ? const [Color(0x55A855F7), Color(0x336D28D9)]
-                                                : const [Color(0x22FFFFFF), Color(0x0DFFFFFF)],
-                                          ),
-                                          borderRadius: BorderRadius.circular(9),
-                                          border: Border.all(color: isMe ? const Color(0x99C084FC) : const Color(0x28FFFFFF)),
-                                        ),
-                                        child: Text(
-                                          '#${i + 1}',
-                                          style: TextStyle(
-                                            color: isMe ? const Color(0xFFE9D5FF) : const Color(0xFFA1A1AA),
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 11.5,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 9),
-                                      _avatarCircle(
-                                        _avatarFor(r.player, r.avatarId),
-                                        34,
-                                        borderColor: isMe ? const Color(0xFFA855F7) : const Color(0x44FFFFFF),
-                                        allowCustomPhoto: isMe,
-                                        photoBase64: r.avatarPhoto,
-                                      ),
-                                      const SizedBox(width: 9),
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            Flexible(
-                                              child: Text(
-                                                isMe ? _playerName : r.player,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  color: isMe ? const Color(0xFFE9D5FF) : Colors.white,
-                                                  fontWeight: FontWeight.w800,
-                                                  fontSize: 13,
-                                                ),
-                                              ),
-                                            ),
-                                            if (isMe) ...[
-                                              const SizedBox(width: 6),
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                                decoration: BoxDecoration(
-                                                  color: const Color(0x33A855F7),
-                                                  borderRadius: BorderRadius.circular(6),
-                                                  border: Border.all(color: const Color(0x66C084FC)),
-                                                ),
-                                                child: const Text(
-                                                  'شما',
-                                                  style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.5, fontWeight: FontWeight.w900),
-                                                ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0x2034D399),
-                                          borderRadius: BorderRadius.circular(9),
-                                          border: Border.all(color: const Color(0x4434D399)),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(Icons.timer_outlined, color: Color(0xFF34D399), size: 12),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              formatTime(r.timeMs),
-                                              style: const TextStyle(
-                                                color: Color(0xFF34D399),
-                                                fontWeight: FontWeight.w900,
-                                                fontSize: 12,
-                                                fontFeatures: [FontFeature.tabularFigures()],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
                 ],
               ),
             ],
           ),
+              ],
+            ),
+          ),
+        ),
+        if (!_lbLoading && _lbEntries.length > 3)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+            sliver: SliverList.builder(
+              itemCount: _lbEntries.length - 3,
+              itemBuilder: (_, idx) => _buildLeaderboardRow(idx + 3, _lbEntries[idx + 3]),
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _buildLeaderboardRow(int i, LeaderboardEntry r) {
+    final isMe = _isMe(r.player);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isMe
+              ? const [Color(0x704C1D95), Color(0x551E1038)]
+              : const [Color(0x5524193E), Color(0x40120B22)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isMe ? const Color(0xCCA855F7) : const Color(0x38A78BFA),
+          width: isMe ? 1.4 : 1.0,
+        ),
+        boxShadow: [
+          if (isMe)
+            const BoxShadow(color: Color(0x38A855F7), blurRadius: 12, offset: Offset(0, 3)),
+          const BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: isMe
+                      ? const [Color(0x55A855F7), Color(0x336D28D9)]
+                      : const [Color(0x22FFFFFF), Color(0x0DFFFFFF)],
+                ),
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: isMe ? const Color(0x99C084FC) : const Color(0x28FFFFFF)),
+              ),
+              child: Text(
+                '#${i + 1}',
+                style: TextStyle(
+                  color: isMe ? const Color(0xFFE9D5FF) : const Color(0xFFA1A1AA),
+                  fontWeight: FontWeight.w900,
+                  fontSize: 11.5,
+                ),
+              ),
+            ),
+            const SizedBox(width: 9),
+            _avatarCircle(
+              _avatarFor(r.player, r.avatarId),
+              34,
+              borderColor: isMe ? const Color(0xFFA855F7) : const Color(0x44FFFFFF),
+              allowCustomPhoto: isMe,
+              photoBase64: r.avatarPhoto,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      isMe ? _playerName : r.player,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isMe ? const Color(0xFFE9D5FF) : Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  if (isMe) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0x33A855F7),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0x66C084FC)),
+                      ),
+                      child: const Text(
+                        'شما',
+                        style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.5, fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0x2034D399),
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: const Color(0x4434D399)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.timer_outlined, color: Color(0xFF34D399), size: 12),
+                  const SizedBox(width: 4),
+                  Text(
+                    formatTime(r.timeMs),
+                    style: const TextStyle(
+                      color: Color(0xFF34D399),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
   void _openTrackPickerSheet(List<TrackConfig> tracks) {
@@ -3901,41 +3883,43 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                             Container(
-                              width: isFirst ? 23 : 20,
-                              height: isFirst ? 23 : 20,
+                              padding: EdgeInsets.symmetric(horizontal: isFirst ? 8 : 7, vertical: 2.5),
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFF140C24),
+                                borderRadius: BorderRadius.circular(99),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color.lerp(color, const Color(0xFF1D1233), 0.72)!,
+                                    const Color(0xFF110A20),
+                                  ],
+                                ),
+                                border: Border.all(color: color.withValues(alpha: isFirst ? 0.85 : 0.65), width: 1.15),
                                 boxShadow: [
-                                  BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 8, offset: const Offset(0, 2)),
+                                  BoxShadow(color: color.withValues(alpha: isFirst ? 0.45 : 0.25), blurRadius: 8, offset: const Offset(0, 2)),
                                   const BoxShadow(color: Colors.black87, blurRadius: 4, offset: Offset(0, 2)),
                                 ],
                               ),
-                              padding: const EdgeInsets.all(2),
-                              child: Container(
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Color.lerp(color, Colors.white, 0.45)!,
-                                      color,
-                                      Color.lerp(color, Colors.black, 0.35)!,
-                                    ],
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isFirst ? Icons.workspace_premium_rounded : Icons.military_tech_rounded,
+                                    size: isFirst ? 12.5 : 11.5,
+                                    color: color,
                                   ),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 0.8),
-                                ),
-                                child: Text(
-                                  '$rank',
-                                  style: TextStyle(
-                                    color: const Color(0xFF140C24),
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: isFirst ? 11 : 10,
-                                    height: 1.0,
+                                  const SizedBox(width: 2.5),
+                                  Text(
+                                    '$rank',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: isFirst ? 10.5 : 9.5,
+                                      height: 1.0,
+                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ],
