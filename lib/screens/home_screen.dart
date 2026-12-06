@@ -3866,25 +3866,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color.lerp(color, const Color(0xFF1A102B), 0.68)!,
-                                const Color(0xFF0E0818),
-                              ],
-                            ),
+                            color: const Color(0x55120B22),
                             borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: color.withValues(alpha: isFirst ? 0.85 : 0.62), width: 1.15),
-                            boxShadow: [
-                              BoxShadow(
-                                color: color.withValues(alpha: isFirst ? 0.42 : 0.24),
-                                blurRadius: isFirst ? 10 : 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            border: Border.all(color: color.withValues(alpha: isFirst ? 0.45 : 0.30), width: 0.8),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -3892,23 +3878,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             children: [
                               Icon(
                                 isFirst ? Icons.emoji_events_rounded : Icons.military_tech_rounded,
-                                size: isFirst ? 14 : 12.5,
-                                color: color,
+                                size: isFirst ? 12.5 : 11.5,
+                                color: color.withValues(alpha: 0.90),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 3.5),
                               Directionality(
                                 textDirection: TextDirection.ltr,
                                 child: Text.rich(
                                   TextSpan(
                                     style: TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: isFirst ? 12 : 11,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: isFirst ? 11 : 10,
                                       height: 1.05,
                                       fontFeatures: const [FontFeature.tabularFigures()],
                                     ),
                                     children: [
-                                      TextSpan(text: '#', style: TextStyle(color: color.withValues(alpha: 0.78), fontSize: isFirst ? 10.5 : 9.5)),
-                                      TextSpan(text: '$rank', style: const TextStyle(color: Colors.white)),
+                                      TextSpan(text: '#', style: TextStyle(color: color.withValues(alpha: 0.65), fontSize: isFirst ? 9.5 : 9)),
+                                      TextSpan(text: '$rank', style: TextStyle(color: Colors.white.withValues(alpha: 0.92))),
                                     ],
                                   ),
                                 ),
