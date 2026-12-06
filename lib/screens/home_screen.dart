@@ -1654,11 +1654,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       text: const TextSpan(
                         children: [
                           TextSpan(
-                            text: 'Mini ',
+                            text: 'Apex ',
                             style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic),
                           ),
                           TextSpan(
-                            text: 'Racer',
+                            text: 'Rush',
                             style: TextStyle(color: Color(0xFFC084FC), fontSize: 28, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic),
                           ),
                         ],
