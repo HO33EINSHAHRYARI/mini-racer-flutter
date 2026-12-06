@@ -215,20 +215,220 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   int get _totalMedals => _medals.values.fold(0, (a, b) => a + b);
 
-  ({String title, Color color, double progress}) _driverTier(int medals) {
-    if (medals >= 60) {
-      return (title: 'اوج سرعت', color: const Color(0xFFFBBF24), progress: 1.0);
+  static const List<({String title, int minMedals, Color color, String desc})> _kDriverTiers = [
+    (title: 'دنده یک', minMedals: 0, color: Color(0xFFCBD5E1), desc: 'شروع مسیر در دنیای سرعت'),
+    (title: 'توربوسوار', minMedals: 6, color: Color(0xFFA78BFA), desc: 'راننده مسلط به ریتم و شتاب'),
+    (title: 'شکارچی پیچ', minMedals: 15, color: Color(0xFFC084FC), desc: 'متخصص عبور از پیچ‌های تند با دریفت'),
+    (title: 'شبح شب', minMedals: 30, color: Color(0xFFE879F9), desc: 'رقیب سرسخت در صدر جدول آنلاین'),
+    (title: 'اوج سرعت', minMedals: 60, color: Color(0xFFFBBF24), desc: 'بالاترین سطح افتخار و تسلط در Apex Rush'),
+  ];
+
+  ({String title, Color color, double progress, int index, String? nextTitle, int? remainingToNext}) _driverTier(int medals) {
+    int curIdx = 0;
+    for (int i = 0; i < _kDriverTiers.length; i++) {
+      if (medals >= _kDriverTiers[i].minMedals) curIdx = i;
     }
-    if (medals >= 30) {
-      return (title: 'شبح شب', color: const Color(0xFFE879F9), progress: ((medals - 30) / 30.0).clamp(0.08, 1.0));
+    final cur = _kDriverTiers[curIdx];
+    if (curIdx == _kDriverTiers.length - 1) {
+      return (title: cur.title, color: cur.color, progress: 1.0, index: curIdx, nextTitle: null, remainingToNext: null);
     }
-    if (medals >= 15) {
-      return (title: 'شکارچی پیچ', color: const Color(0xFFC084FC), progress: ((medals - 15) / 15.0).clamp(0.08, 1.0));
-    }
-    if (medals >= 6) {
-      return (title: 'توربوسوار', color: const Color(0xFFA78BFA), progress: ((medals - 6) / 9.0).clamp(0.08, 1.0));
-    }
-    return (title: 'دنده یک', color: const Color(0xFFCBD5E1), progress: (medals / 6.0).clamp(0.10, 1.0));
+    final next = _kDriverTiers[curIdx + 1];
+    final span = (next.minMedals - cur.minMedals).clamp(1, 999);
+    final prog = ((medals - cur.minMedals) / span).clamp(0.10, 1.0);
+    return (
+      title: cur.title,
+      color: cur.color,
+      progress: prog,
+      index: curIdx,
+      nextTitle: next.title,
+      remainingToNext: (next.minMedals - medals).clamp(0, 999),
+    );
+  }
+
+  void _openTiersSheet() {
+    final meds = _totalMedals;
+    final cur = _driverTier(meds);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.80),
+          padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 20),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF21143B), Color(0xFF100A1E)],
+            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: cur.color.withValues(alpha: 0.16),
+                      border: Border.all(color: cur.color.withValues(alpha: 0.75), width: 1.3),
+                    ),
+                    child: Icon(Icons.military_tech_rounded, color: cur.color, size: 22),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'سطح فعلی: ${cur.title}',
+                          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
+                        ),
+                        Text(
+                          cur.nextTitle != null
+                              ? '$meds مدال کسب‌شده  •  ${cur.remainingToNext} مدال تا «${cur.nextTitle}»'
+                              : '$meds مدال کسب‌شده  •  بالاترین سطح افتخار!',
+                          style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: _kDriverTiers.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (_, i) {
+                    final t = _kDriverTiers[i];
+                    final passed = i < cur.index;
+                    final isCurrent = i == cur.index;
+                    final nextMin = i + 1 < _kDriverTiers.length ? _kDriverTiers[i + 1].minMedals : t.minMedals;
+                    final stepProg = isCurrent
+                        ? (i == _kDriverTiers.length - 1
+                            ? 1.0
+                            : ((meds - t.minMedals) / (nextMin - t.minMedals)).clamp(0.05, 1.0))
+                        : (passed ? 1.0 : 0.0);
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: isCurrent
+                              ? [t.color.withValues(alpha: 0.22), const Color(0xFF150D26)]
+                              : (passed
+                                  ? [const Color(0x3310B981), const Color(0xFF120B22)]
+                                  : [const Color(0x441E1535), const Color(0x440D0818)]),
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isCurrent
+                              ? t.color.withValues(alpha: 0.85)
+                              : (passed ? const Color(0x5534D399) : const Color(0x28FFFFFF)),
+                          width: isCurrent ? 1.4 : 1.0,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                passed
+                                    ? Icons.check_circle_rounded
+                                    : (isCurrent ? Icons.bolt_rounded : Icons.lock_outline_rounded),
+                                color: passed
+                                    ? const Color(0xFF34D399)
+                                    : (isCurrent ? t.color : const Color(0xFF64748B)),
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  t.title,
+                                  style: TextStyle(
+                                    color: passed || isCurrent ? Colors.white : const Color(0xFF94A3B8),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                decoration: BoxDecoration(
+                                  color: passed
+                                      ? const Color(0x2234D399)
+                                      : (isCurrent ? t.color.withValues(alpha: 0.18) : const Color(0x18FFFFFF)),
+                                  borderRadius: BorderRadius.circular(99),
+                                  border: Border.all(
+                                    color: passed
+                                        ? const Color(0x6634D399)
+                                        : (isCurrent ? t.color.withValues(alpha: 0.65) : const Color(0x22FFFFFF)),
+                                  ),
+                                ),
+                                child: Text(
+                                  passed
+                                      ? 'رد شده'
+                                      : (isCurrent ? 'سطح فعلی' : '${t.minMedals} مدال'),
+                                  style: TextStyle(
+                                    color: passed
+                                        ? const Color(0xFF34D399)
+                                        : (isCurrent ? t.color : const Color(0xFF94A3B8)),
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            t.desc,
+                            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.w600),
+                          ),
+                          if (isCurrent) ...[
+                            const SizedBox(height: 7),
+                            Container(
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: const Color(0x55000000),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: FractionallySizedBox(
+                                alignment: Alignment.centerRight,
+                                widthFactor: stepProg,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: t.color,
+                                    borderRadius: BorderRadius.circular(99),
+                                    boxShadow: [BoxShadow(color: t.color.withValues(alpha: 0.65), blurRadius: 5)],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   bool _isMe(String player) => player == _playerName || _myAliases.contains(player);
@@ -839,6 +1039,55 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     const SizedBox(width: 8),
                     _podiumStatBox('سوم', _trackBestRanks.values.where((r) => r == 3).length, const Color(0xFFFB923C), '🥉'),
                   ],
+                ),
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: () {
+                    _uiSound.playClick();
+                    Navigator.pop(ctx);
+                    _openTiersSheet();
+                  },
+                  child: Builder(
+                    builder: (_) {
+                      final tier = _driverTier(_totalMedals);
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [tier.color.withValues(alpha: 0.18), const Color(0xFF150E26)],
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: tier.color.withValues(alpha: 0.55), width: 1.1),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.military_tech_rounded, color: tier.color, size: 22),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'سطح فعلی: ${tier.title}',
+                                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                                  ),
+                                  Text(
+                                    tier.nextTitle != null
+                                        ? '${tier.remainingToNext} مدال تا «${tier.nextTitle}» • مشاهده همه سطوح'
+                                        : 'بالاترین سطح افتخار • مشاهده همه سطوح',
+                                    style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 10, fontWeight: FontWeight.w700),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_left_rounded, color: Color(0xFFD8B4FE), size: 20),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Row(
