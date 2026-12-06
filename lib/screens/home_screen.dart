@@ -1224,8 +1224,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         borderRadius: BorderRadius.circular(99),
                         color: const Color(0xFF4C1D95),
                         boxShadow: const [
-                          BoxShadow(color: Color(0x77A855F7), blurRadius: 16, offset: Offset(0, 4)),
-                          BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+                          BoxShadow(color: Color(0x99A855F7), blurRadius: 20, offset: Offset(0, 5)),
+                          BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
+                          BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
                         ],
                       ),
                       padding: const EdgeInsets.only(bottom: 4.5),
@@ -1235,10 +1236,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0xFF3F2E6B), Color(0xFF261A48), Color(0xFF160E2B)],
+                            colors: [Color(0xFF53288E), Color(0xFF2E1752), Color(0xFF150B29)],
                           ),
                           borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: const Color(0xCCE9D5FF), width: 1.4),
+                          border: Border.all(color: const Color(0xCCF3E8FF), width: 1.45),
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(99),
@@ -1368,24 +1369,25 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: Color(0xFF4C1D95),
-                            boxShadow: [
-                              BoxShadow(color: Color(0x77A855F7), blurRadius: 16, offset: Offset(0, 4)),
-                              BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
-                            ],
-                          ),
-                          padding: const EdgeInsets.only(bottom: 4.5),
-                          child: Container(
-                            width: 41,
-                            height: 41,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0xFF3F2E6B), Color(0xFF261A48), Color(0xFF160E2B)],
-                              ),
-                              border: Border.all(color: const Color(0xCCE9D5FF), width: 1.4),
+                          boxShadow: [
+                            BoxShadow(color: Color(0x99A855F7), blurRadius: 20, offset: Offset(0, 5)),
+                            BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
+                            BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
+                          ],
+                        ),
+                        padding: const EdgeInsets.only(bottom: 4.5),
+                        child: Container(
+                          width: 41,
+                          height: 41,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFF53288E), Color(0xFF2E1752), Color(0xFF150B29)],
                             ),
+                            border: Border.all(color: const Color(0xCCF3E8FF), width: 1.45),
+                          ),
                             child: ClipOval(
                               child: Stack(
                                 alignment: Alignment.center,
@@ -1500,17 +1502,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
-              color: active ? const Color(0xFF4C1D95) : const Color(0xFF0E0A18),
+              color: active ? const Color(0xFF4C1D95) : const Color(0xFF160E28),
               boxShadow: active
                   ? const [
-                      BoxShadow(color: Color(0x77A855F7), blurRadius: 16, offset: Offset(0, 3)),
-                      BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 4)),
+                      BoxShadow(color: Color(0x99A855F7), blurRadius: 20, offset: Offset(0, 4)),
+                      BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
+                      BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
                     ]
                   : const [
-                      BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                      BoxShadow(color: Color(0x337C3AED), blurRadius: 10, offset: Offset(0, 3)),
+                      BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
                     ],
             ),
-            padding: EdgeInsets.only(bottom: active ? 4.5 : 3),
+            padding: EdgeInsets.only(bottom: active ? 4.5 : 3.5),
             child: Container(
               height: 49,
               decoration: BoxDecoration(
@@ -1518,17 +1522,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ? const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFFC084FC), Color(0xFF8B5CF6), Color(0xFF5B21B6)],
+                        colors: [Color(0xFFC084FC), Color(0xFF9333EA), Color(0xFF5B21B6)],
                       )
                     : const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF261E3D), Color(0xFF151024)],
+                        colors: [Color(0xFF352259), Color(0xFF1E1338), Color(0xFF110A22)],
                       ),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: active ? const Color(0xCCE9D5FF) : const Color(0x4DA78BFA),
-                  width: active ? 1.4 : 1.1,
+                  color: active ? const Color(0xCCF3E8FF) : const Color(0x66A78BFA),
+                  width: active ? 1.45 : 1.15,
                 ),
               ),
               child: ClipRRect(
@@ -1703,8 +1707,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         borderRadius: BorderRadius.circular(16),
                         color: const Color(0xFF3B0764),
                         boxShadow: const [
-                          BoxShadow(color: Color(0xAA9333EA), blurRadius: 24, offset: Offset(0, 8)),
-                          BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+                          BoxShadow(color: Color(0xCCA855F7), blurRadius: 26, offset: Offset(0, 6)),
+                          BoxShadow(color: Color(0x66C084FC), blurRadius: 12, offset: Offset(0, 2)),
+                          BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
                         ],
                       ),
                       padding: const EdgeInsets.only(bottom: 5),
@@ -1714,10 +1719,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0xFFA855F7), Color(0xFF7C3AED), Color(0xFF5B21B6)],
+                            colors: [Color(0xFFC084FC), Color(0xFF9333EA), Color(0xFF5B21B6)],
                           ),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0x99E9D5FF), width: 1.3),
+                          border: Border.all(color: const Color(0xCCF3E8FF), width: 1.45),
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(13),
@@ -4264,8 +4269,8 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
   Widget build(BuildContext context) {
     final done = widget.playedToday;
     const bevelColor = Color(0xFF4C1D95);
-    const borderColor = Color(0xCCD8B4FE);
-    const glowColor = Color(0x77A855F7);
+    const borderColor = Color(0xCCF3E8FF);
+    const glowColor = Color(0x99A855F7);
     final accentColor = done ? const Color(0xFF34D399) : const Color(0xFFFBBF24);
     final progress = (_remaining.inSeconds / 86400.0).clamp(0.0, 1.0);
     final h = _remaining.inHours.toString().padLeft(2, '0');
@@ -4279,8 +4284,9 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
           borderRadius: BorderRadius.circular(99),
           color: bevelColor,
           boxShadow: const [
-            BoxShadow(color: glowColor, blurRadius: 16, offset: Offset(0, 4)),
-            BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+            BoxShadow(color: glowColor, blurRadius: 20, offset: Offset(0, 5)),
+            BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
+            BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
           ],
         ),
         padding: const EdgeInsets.only(bottom: 4.5),
@@ -4290,10 +4296,10 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF3F2E6B), Color(0xFF261A48), Color(0xFF160E2B)],
+              colors: [Color(0xFF53288E), Color(0xFF2E1752), Color(0xFF150B29)],
             ),
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: borderColor, width: 1.4),
+            border: Border.all(color: borderColor, width: 1.45),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(99),
