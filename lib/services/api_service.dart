@@ -699,39 +699,66 @@ class ApiService {
     }
   }
 
-  static Map<String, String> _hangoutAvatarsCache = {};
-  static DateTime? _hangoutAvatarsAt;
+  static final Map<String, ({String hash, String data})> _hangoutAvatarsCache = {};
 
   static Future<({List<HangoutItem> items, Map<String, String> avatars})?> getHangoutFeed() async {
     try {
       final ts = DateTime.now().millisecondsSinceEpoch;
-      final skipAv = _hangoutAvatarsAt != null &&
-          DateTime.now().difference(_hangoutAvatarsAt!) < const Duration(seconds: 60);
-      final uri = Uri.parse('$_base?action=get_hangout${skipAv ? '&skip_avatars=1' : ''}&_=$ts');
+      final uri = Uri.parse('$_base?action=get_hangout&skip_avatars=1&_=$ts');
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return null;
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] != true) return null;
-      final items = (json['items'] as List?) ?? const [];
-      if (!skipAv) {
-        final rawAvatars = json['avatars'];
-        final avatars = <String, String>{};
-        if (rawAvatars is Map) {
-          rawAvatars.forEach((k, v) {
-            final key = k.toString().trim().toLowerCase();
-            final val = v?.toString() ?? '';
-            if (key.isNotEmpty && val.isNotEmpty) {
-              avatars[key] = val;
-            }
-          });
-        }
-        _hangoutAvatarsCache = avatars;
-        _hangoutAvatarsAt = DateTime.now();
+      final items = ((json['items'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(HangoutItem.fromJson)
+          .toList();
+
+      final rawHashes = json['avatar_hashes'];
+      final serverHashes = <String, String>{};
+      if (rawHashes is Map) {
+        rawHashes.forEach((k, v) {
+          final key = k.toString().trim().toLowerCase();
+          final h = v?.toString().trim() ?? '';
+          if (key.isNotEmpty && h.isNotEmpty) serverHashes[key] = h;
+        });
       }
-      return (
-        items: items.whereType<Map<String, dynamic>>().map(HangoutItem.fromJson).toList(),
-        avatars: _hangoutAvatarsCache,
-      );
+
+      // Remove avatars whose photo was deleted on server
+      _hangoutAvatarsCache.removeWhere((k, _) => !serverHashes.containsKey(k));
+
+      // Fetch ONLY players whose avatar hash is new or changed
+      final missing = <String>[];
+      for (final e in serverHashes.entries) {
+        final cached = _hangoutAvatarsCache[e.key];
+        if (cached == null || cached.hash != e.value) {
+          missing.add(e.key);
+        }
+      }
+      if (missing.isNotEmpty) {
+        final need = missing.map(Uri.encodeComponent).join(',');
+        final avUri = Uri.parse('$_base?action=get_hangout&need_avatars=$need&_=${ts + 1}');
+        final avRes = await http.get(avUri).timeout(const Duration(seconds: 8));
+        if (avRes.statusCode == 200) {
+          final avJson = jsonDecode(avRes.body) as Map<String, dynamic>;
+          final rawAvatars = avJson['avatars'];
+          if (rawAvatars is Map) {
+            rawAvatars.forEach((k, v) {
+              final key = k.toString().trim().toLowerCase();
+              final val = v?.toString() ?? '';
+              final h = serverHashes[key] ?? '';
+              if (key.isNotEmpty && val.isNotEmpty && h.isNotEmpty) {
+                _hangoutAvatarsCache[key] = (hash: h, data: val);
+              }
+            });
+          }
+        }
+      }
+
+      final outAvatars = <String, String>{
+        for (final e in _hangoutAvatarsCache.entries) e.key: e.value.data,
+      };
+      return (items: items, avatars: outAvatars);
     } catch (_) {
       return null;
     }
