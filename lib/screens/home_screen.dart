@@ -70,6 +70,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
+  void _syncGarageController() {
+    final carIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId);
+    final target = carIdx >= 0 ? carIdx : 0;
+    if (_garagePageCtrl.hasClients) {
+      _garagePageCtrl.jumpToPage(target);
+    } else {
+      _garagePageCtrl.dispose();
+      _garagePageCtrl = PageController(initialPage: target, viewportFraction: 0.78);
+    }
+  }
+
   Future<void> _loadPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -84,15 +95,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _selectedCarId = (savedCar != null && kCarSkins.any((c) => c.id == savedCar))
             ? savedCar
             : kCarSkins.first.id;
-        final carIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId);
-        if (carIdx >= 0) {
-          if (_garagePageCtrl.hasClients) {
-            _garagePageCtrl.jumpToPage(carIdx);
-          } else {
-            _garagePageCtrl.dispose();
-            _garagePageCtrl = PageController(initialPage: carIdx, viewportFraction: 0.78);
-          }
-        }
+        _syncGarageController();
         _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
         _selectedAvatarId = prefs.getString('mr_avatar') ?? 'helmet';
         _avatarImagePath = prefs.getString('mr_avatar_path');
@@ -301,6 +304,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 _selectedAvatarId = u.avatarId;
                 _avatarPhotoB64 = u.avatarPhoto;
                 _selectedCarId = u.selectedCar;
+                _syncGarageController();
                 _selectedTrailId = u.selectedTrail;
                 _medals.addAll(u.medals);
                 for (final e in u.bestTimes.entries) {
@@ -814,6 +818,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                         onPressed: () {
                           Navigator.pop(ctx);
+                          _syncGarageController();
                           setState(() => _tabIndex = 2);
                         },
                         icon: const Icon(Icons.directions_car_rounded, size: 17, color: Color(0xFFA78BFA)),
@@ -1317,97 +1322,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
 
-                  // Medals Pill + Settings Gear (Pro 3D Arcade Bevel)
+                  // Settings Gear (Pro 3D Arcade Bevel)
                   Row(
                     children: [
-                      GestureDetector(
-                        onTap: () {
-                          _uiSound.playClick();
-                          setState(() => _tabIndex = 1);
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(99),
-                            color: const Color(0xFF92400E),
-                            boxShadow: const [
-                              BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
-                            ],
-                          ),
-                          padding: const EdgeInsets.only(bottom: 4.5),
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0xFF473052), Color(0xFF281A36), Color(0xFF170E22)],
-                              ),
-                              borderRadius: BorderRadius.circular(99),
-                              border: Border.all(color: const Color(0xCCFDE68A), width: 1.4),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(99),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Positioned(
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    height: 17,
-                                    child: Container(
-                                      decoration: const BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [Color(0x3DFFFFFF), Colors.transparent],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(Icons.stars_rounded, color: Color(0xFFFBBF24), size: 19),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          '$_totalMedals',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 13.5,
-                                            fontFeatures: [FontFeature.tabularFigures()],
-                                            shadows: [Shadow(color: Colors.black54, blurRadius: 3)],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 7),
-                                        Container(
-                                          width: 20,
-                                          height: 20,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            gradient: const LinearGradient(
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
-                                              colors: [Color(0xFFA855F7), Color(0xFF6D28D9)],
-                                            ),
-                                            border: Border.all(color: const Color(0xCCE9D5FF), width: 1),
-                                            boxShadow: const [BoxShadow(color: Color(0x887C3AED), blurRadius: 6)],
-                                          ),
-                                          child: const Icon(Icons.add_rounded, size: 14, color: Colors.white),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () {
                           _uiSound.playClick();
@@ -1540,6 +1457,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: GestureDetector(
         onTap: () {
           _uiSound.playClick();
+          if (idx == 2) _syncGarageController();
           setState(() => _tabIndex = idx);
           if (idx == 3) _loadLeaderboard(_lbTrackId);
         },
@@ -1864,6 +1782,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   subtitle: 'ماشین‌های شما',
                   onTap: () {
                     _uiSound.playClick();
+                    _syncGarageController();
                     setState(() => _tabIndex = 2);
                   },
                 ),
@@ -2485,7 +2404,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
           itemBuilder: (_, i) {
             final st = kCampaignStages[i];
-            final unlocked = i == 0 || (_medals[kCampaignStages[i - 1].id] ?? 0) >= 1;
+            const unlocked = true;
             final built = buildTrack(st);
             return _stageCard(st, built, _bestTimes[st.id], unlocked);
           },
