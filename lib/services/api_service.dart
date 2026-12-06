@@ -198,8 +198,8 @@ class AppRemoteConfig {
     this.latestVersionName = '1.0.0',
     this.updateUrl = 'https://arefazad.ir/mini-racer/',
     this.updateMessage = 'نسخه جدید Apex Rush منتشر شد!',
-    this.telegramChannel = 'https://t.me/Ho33einXD',
-    this.telegramGroup = 'https://t.me/Ho33einXD',
+    this.telegramChannel = '',
+    this.telegramGroup = '',
     this.supportTelegram = 'https://t.me/Ho33einXD',
   });
 
@@ -209,8 +209,8 @@ class AppRemoteConfig {
         latestVersionName: (j['latest_version_name'] ?? '1.0.0').toString(),
         updateUrl: (j['update_url'] ?? 'https://arefazad.ir/mini-racer/').toString(),
         updateMessage: (j['update_message'] ?? 'نسخه جدید Apex Rush منتشر شد!').toString(),
-        telegramChannel: (j['telegram_channel'] ?? 'https://t.me/Ho33einXD').toString(),
-        telegramGroup: (j['telegram_group'] ?? 'https://t.me/Ho33einXD').toString(),
+        telegramChannel: (j['telegram_channel'] ?? '').toString(),
+        telegramGroup: (j['telegram_group'] ?? '').toString(),
         supportTelegram: (j['support_telegram'] ?? 'https://t.me/Ho33einXD').toString(),
       );
 }
