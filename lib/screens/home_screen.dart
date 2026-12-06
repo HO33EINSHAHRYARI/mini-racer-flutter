@@ -3452,6 +3452,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
+  bool get _isAdmin =>
+      (_authToken?.isNotEmpty ?? false) &&
+      (_authEmail?.trim().toLowerCase() == 'ho33einshahryari@gmail.com') &&
+      (_playerName.trim().toLowerCase() == 'ho33ein17');
+
   void _openHangoutMessageActions(HangoutItem item, bool isMe, String bodyText) {
     if (item.kind != 'chat') return;
     _uiSound.playClick();
@@ -3511,6 +3516,167 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   },
                 ),
               ],
+              if (_isAdmin && !isMe) ...[
+                const Divider(color: Color(0x33C084FC), height: 18),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 4),
+                  child: Text('🛡️ ابزار مدیریت ادمین', style: TextStyle(color: Color(0xFFFBBF24), fontSize: 11.5, fontWeight: FontWeight.w800)),
+                ),
+                if (item.id > 0)
+                  ListTile(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    leading: const Icon(Icons.delete_sweep_rounded, color: Color(0xFFFB7185)),
+                    title: const Text('حذف پیام کاربر (ادمین)', style: TextStyle(color: Color(0xFFFB7185), fontWeight: FontWeight.w800, fontSize: 13.5)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _adminDeleteHangout(item);
+                    },
+                  ),
+                ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  leading: const Icon(Icons.timer_off_rounded, color: Color(0xFFFBBF24)),
+                  title: Text('محرومیت از چت (${item.player})', style: const TextStyle(color: Color(0xFFFDE68A), fontWeight: FontWeight.w800, fontSize: 13.5)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showAdminModerationDialog(targetPlayer: item.player, isDeviceBan: false);
+                  },
+                ),
+                ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  leading: const Icon(Icons.phonelink_lock_rounded, color: Color(0xFFEF4444)),
+                  title: Text('بن ریشه‌ای دستگاه (${item.player})', style: const TextStyle(color: Color(0xFFFCA5A5), fontWeight: FontWeight.w800, fontSize: 13.5)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showAdminModerationDialog(targetPlayer: item.player, isDeviceBan: true);
+                  },
+                ),
+                ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  leading: const Icon(Icons.lock_open_rounded, color: Color(0xFF34D399)),
+                  title: Text('رفع محرومیت (${item.player})', style: const TextStyle(color: Color(0xFF6EE7B7), fontWeight: FontWeight.w800, fontSize: 13.5)),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final res = await ApiService.adminUnbanUser(token: _authToken ?? '', targetPlayer: item.player);
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(res.message), backgroundColor: res.ok ? const Color(0xFF065F46) : const Color(0xFF9F1239)),
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _adminDeleteHangout(HangoutItem item) async {
+    final oldItems = List<HangoutItem>.from(_hangoutItems);
+    setState(() => _hangoutItems.removeWhere((x) => x.id == item.id));
+    final res = await ApiService.adminDeleteHangout(token: _authToken ?? '', id: item.id);
+    if (!mounted) return;
+    if (!res.ok) setState(() => _hangoutItems = oldItems);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(res.message), backgroundColor: res.ok ? const Color(0xFF4C1D95) : const Color(0xFF9F1239)),
+    );
+  }
+
+  void _showAdminModerationDialog({required String targetPlayer, required bool isDeviceBan}) {
+    int selectedHours = 24;
+    final reasonCtrl = TextEditingController(text: isDeviceBan ? 'نقض قوانین پاتوق / تقلب' : 'فحاشی و بی‌احترامی در پاتوق');
+    const durations = <(int hours, String label)>[
+      (1, '۱ ساعت'),
+      (6, '۶ ساعت'),
+      (24, '۲۴ ساعت'),
+      (72, '۳ روز'),
+      (168, '۷ روز'),
+      (0, '⛔ دائمی'),
+    ];
+    const reasons = ['فحاشی و بی‌احترامی در پاتوق', 'اسپم و تبلیغات', 'تقلب در ثبت رکورد'];
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            backgroundColor: const Color(0xFF150D26),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide(color: isDeviceBan ? const Color(0xFFEF4444) : const Color(0xFFFBBF24), width: 1.5),
+            ),
+            title: Text(
+              isDeviceBan ? 'بن ریشه‌ای دستگاه: $targetPlayer' : 'محرومیت از چت: $targetPlayer',
+              style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('مدت محرومیت:', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: durations.map((d) {
+                      final active = selectedHours == d.$1;
+                      return ChoiceChip(
+                        label: Text(d.$2, style: TextStyle(color: active ? Colors.white : const Color(0xFFDDD6FE), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                        selected: active,
+                        selectedColor: isDeviceBan ? const Color(0xFFB91C1C) : const Color(0xFF7C3AED),
+                        backgroundColor: const Color(0xFF0B0814),
+                        onSelected: (_) => setDlgState(() => selectedHours = d.$1),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('دلیل:', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: reasons.map((r) => ActionChip(
+                      label: Text(r, style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11)),
+                      backgroundColor: const Color(0xFF1F1438),
+                      onPressed: () => setDlgState(() => reasonCtrl.text = r),
+                    )).toList(),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: reasonCtrl,
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: const Color(0xFF0B0814),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                      hintText: 'دلیل محرومیت...',
+                      hintStyle: const TextStyle(color: Color(0xFF64748B)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف', style: TextStyle(color: Colors.white70))),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isDeviceBan ? const Color(0xFFDC2626) : const Color(0xFF7C3AED),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () async {
+                  final reason = reasonCtrl.text.trim().isEmpty ? 'نقض قوانین' : reasonCtrl.text.trim();
+                  Navigator.pop(ctx);
+                  final res = isDeviceBan
+                      ? await ApiService.adminBanDevice(token: _authToken ?? '', targetPlayer: targetPlayer, durationHours: selectedHours, reason: reason)
+                      : await ApiService.adminBanUser(token: _authToken ?? '', targetPlayer: targetPlayer, durationHours: selectedHours, reason: reason);
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(res.message), backgroundColor: res.ok ? const Color(0xFF4C1D95) : const Color(0xFF9F1239)),
+                  );
+                },
+                child: const Text('اعمال محرومیت', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+              ),
             ],
           ),
         ),

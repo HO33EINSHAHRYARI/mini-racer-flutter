@@ -834,4 +834,56 @@ class ApiService {
       return null;
     }
   }
+
+  static Future<({bool ok, String message})> _postAdminAction(String action, Map<String, dynamic> payload) async {
+    try {
+      final uri = Uri.parse('$_base?action=$action');
+      final res = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(payload),
+          )
+          .timeout(const Duration(seconds: 8));
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      return (ok: json['ok'] == true, message: (json['message'] ?? 'خطا در عملیات').toString());
+    } catch (_) {
+      return (ok: false, message: 'خطا در ارتباط با سرور');
+    }
+  }
+
+  static Future<({bool ok, String message})> adminDeleteHangout({required String token, required int id}) =>
+      _postAdminAction('admin_delete_hangout', {'token': token, 'id': id});
+
+  static Future<({bool ok, String message})> adminBanUser({
+    required String token,
+    required String targetPlayer,
+    required int durationHours,
+    required String reason,
+  }) =>
+      _postAdminAction('admin_ban_user', {
+        'token': token,
+        'target_player': targetPlayer,
+        'duration_hours': durationHours,
+        'reason': reason,
+      });
+
+  static Future<({bool ok, String message})> adminBanDevice({
+    required String token,
+    required String targetPlayer,
+    required int durationHours,
+    required String reason,
+  }) =>
+      _postAdminAction('admin_ban_device', {
+        'token': token,
+        'target_player': targetPlayer,
+        'duration_hours': durationHours,
+        'reason': reason,
+      });
+
+  static Future<({bool ok, String message})> adminUnbanUser({
+    required String token,
+    required String targetPlayer,
+  }) =>
+      _postAdminAction('admin_unban_user', {'token': token, 'target_player': targetPlayer});
 }
