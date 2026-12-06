@@ -2629,31 +2629,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             children: [
               Row(
                 children: [
-                  AnimatedBuilder(
-                    animation: _bgCtrl,
-                    builder: (_, _) {
-                      final pulse = 0.5 + 0.5 * sin(_bgCtrl.value * 2 * pi);
-                      return CustomPaint(
-                        size: const Size(24, 22),
-                        painter: _GarageSpeedIconPainter(pulse: pulse),
-                      );
-                    },
+                  const CustomPaint(
+                    size: Size(20, 18),
+                    painter: _GarageSpeedIconPainter(),
                   ),
                   const SizedBox(width: 8),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'نمایشگاه خودرو',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14, height: 1.1),
-                      ),
-                      SizedBox(height: 1),
-                      Text(
-                        'انتخاب خودروی مسابقه',
-                        style: TextStyle(color: Color(0x99C4B5FD), fontWeight: FontWeight.w700, fontSize: 9.5, height: 1.1),
-                      ),
-                    ],
+                  const Text(
+                    'نمایشگاه خودرو',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14),
                   ),
                 ],
               ),
@@ -4089,28 +4072,19 @@ class _GradientBorderPainter extends CustomPainter {
 }
 
 class _GarageSpeedIconPainter extends CustomPainter {
-  final double pulse;
-  const _GarageSpeedIconPainter({required this.pulse});
+  const _GarageSpeedIconPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    void drawSlash(double x0, double width, double topY, double botY, Color c1, Color c2, double glowAlpha) {
+    void drawBar(double x0, double w, double topY, double botY, Color c1, Color c2) {
+      const slant = 4.0;
       final path = Path()
-        ..moveTo(x0 + 5.5, topY)
-        ..lineTo(x0 + 5.5 + width, topY)
-        ..lineTo(x0 + width, botY)
+        ..moveTo(x0 + slant, topY)
+        ..lineTo(x0 + slant + w, topY)
+        ..lineTo(x0 + w, botY)
         ..lineTo(x0, botY)
         ..close();
 
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = const Color(0xFFA855F7).withValues(alpha: glowAlpha)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-      );
       canvas.drawPath(
         path,
         Paint()
@@ -4118,42 +4092,16 @@ class _GarageSpeedIconPainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [c1, c2],
-          ).createShader(Rect.fromLTWH(x0, topY, width + 6, botY - topY)),
+          ).createShader(Rect.fromLTWH(x0, topY, w + slant, botY - topY)),
       );
     }
 
-    // Primary bright neon slash + secondary deep violet slash + micro speed accent
-    drawSlash(
-      w * 0.44,
-      4.8,
-      h * 0.08,
-      h * 0.92,
-      const Color(0xFFF5D0FE),
-      const Color(0xFFA855F7),
-      0.45 + pulse * 0.35,
-    );
-    drawSlash(
-      w * 0.18,
-      4.0,
-      h * 0.22,
-      h * 0.92,
-      const Color(0xFFC084FC),
-      const Color(0xFF7C3AED),
-      0.28 + pulse * 0.22,
-    );
-    drawSlash(
-      w * 0.02,
-      2.4,
-      h * 0.46,
-      h * 0.92,
-      const Color(0x99A78BFA),
-      const Color(0x666D28D9),
-      0.15,
-    );
+    drawBar(1.5, 4.4, 4.0, 16.0, const Color(0xFFC084FC), const Color(0xFF7C3AED));
+    drawBar(9.0, 4.8, 1.5, 16.0, const Color(0xFFF5D0FE), const Color(0xFFA855F7));
   }
 
   @override
-  bool shouldRepaint(covariant _GarageSpeedIconPainter oldDelegate) => oldDelegate.pulse != pulse;
+  bool shouldRepaint(covariant _GarageSpeedIconPainter oldDelegate) => false;
 }
 
 class _DailyChallengePill extends StatefulWidget {
