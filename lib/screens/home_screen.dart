@@ -3221,7 +3221,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       if (cleanText.isNotEmpty) _hangoutCtrl.text = cleanText;
       if (res.error == 'device_banned' || res.error == 'account_banned') {
         _showBanCountdownDialog(
-          message: res.message ?? 'دسترسی شما به دلیل نقض قوانین مسدود شده است.',
+          message: res.message ?? 'شما به دلیل نقض قوانین از چت محروم شده‌اید.',
           remainingSeconds: res.remainingSeconds ?? 0,
           isDeviceBan: res.error == 'device_banned',
         );
@@ -3290,7 +3290,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      isDeviceBan ? 'مسدودیت دستگاه' : 'جریمه و مسدودیت موقت',
+                      isDeviceBan ? 'محرومیت دستگاه از چت' : 'شما از چت محروم شده‌اید',
                       style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
                     ),
                   ),
@@ -3316,7 +3316,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     child: Column(
                       children: [
                         Text(
-                          remainingSeconds > 0 ? 'زمان باقی‌مانده تا آزادسازی' : 'نوع مسدودیت',
+                          remainingSeconds > 0 ? 'زمان باقی‌مانده تا رفع محرومیت' : 'نوع محرومیت',
                           style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11.5, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 6),
