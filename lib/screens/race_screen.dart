@@ -702,24 +702,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                         ],
                       ),
                       const SizedBox(width: 5),
-                      Container(
+                      _hudGlassBox(
                         width: 88,
                         height: 38,
+                        radius: 12,
                         padding: const EdgeInsets.symmetric(horizontal: 5),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0xDD27144A), Color(0xE6100820)],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xAAA855F7), width: 1.2),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x447C3AED), blurRadius: 10),
-                            BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3)),
-                          ],
-                        ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -768,35 +755,27 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       ),
                       const SizedBox(width: 5),
                       Expanded(
-                        child: Container(
+                        child: _hudGlassBox(
                           height: 38,
+                          radius: 12,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0xD9231342), Color(0xE0100820)],
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0x77A78BFA), width: 1.15),
-                            boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
-                          ),
-                          child: Directionality(
-                            textDirection: TextDirection.rtl,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.route_rounded, color: Color(0xFFC084FC), size: 12),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    widget.config.title,
-                                    maxLines: 1,
-                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
-                                  ),
-                                ],
+                          child: Center(
+                            child: Directionality(
+                              textDirection: TextDirection.rtl,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.route_rounded, color: Color(0xFFC084FC), size: 12),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      widget.config.title,
+                                      maxLines: 1,
+                                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -809,15 +788,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     final playerProg = track.pts.isEmpty ? 0.0 : (nearestIdx / track.pts.length).clamp(0.0, 1.0);
                     final ghostMs = activeGhost?.timeMs;
                     final ghostProg = (ghostMs != null && ghostMs > 0) ? (raceElapsedMs / ghostMs).clamp(0.0, 1.0) : null;
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xCC1E1038), Color(0xCC0F081D)],
-                        ),
-                        borderRadius: BorderRadius.circular(11),
-                        border: Border.all(color: const Color(0x55A78BFA), width: 0.9),
-                      ),
+                    return _hudGlassBox(
+                      radius: 12,
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                       child: Row(
                         children: [
                           Text(
@@ -913,22 +886,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Container(
+                          _hudGlassBox(
                             width: 96,
                             height: 96,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const RadialGradient(
-                                colors: [Color(0xDD221242), Color(0xE80D071A)],
+                            isCircle: true,
+                            child: SizedBox.expand(
+                              child: CustomPaint(
+                                painter: _SpeedometerGaugePainter(speed: carSpeed, gear: gear, kmh: kmh),
                               ),
-                              border: Border.all(color: const Color(0x88A855F7), width: 1.6),
-                              boxShadow: const [
-                                BoxShadow(color: Color(0x447C3AED), blurRadius: 16),
-                                BoxShadow(color: Colors.black54, blurRadius: 12),
-                              ],
-                            ),
-                            child: CustomPaint(
-                              painter: _SpeedometerGaugePainter(speed: carSpeed, gear: gear, kmh: kmh),
                             ),
                           ),
                           if (drifting) ...[
@@ -947,31 +912,21 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           ],
                         ],
                       ),
-                      Container(
+                      _hudGlassBox(
                         width: 96,
                         height: 96,
+                        radius: 20,
                         padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xDD231244), Color(0xE60D071B)],
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0x88A78BFA), width: 1.4),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x337C3AED), blurRadius: 14),
-                            BoxShadow(color: Colors.black54, blurRadius: 12),
-                          ],
-                        ),
-                        child: CustomPaint(
-                          painter: MinimapPainter(
-                            track: track,
-                            carX: carX,
-                            carY: carY,
-                            carAngle: carAngle,
-                            activeGhost: activeGhost,
-                            raceElapsedSec: raceElapsedMs / 1000.0,
+                        child: SizedBox.expand(
+                          child: CustomPaint(
+                            painter: MinimapPainter(
+                              track: track,
+                              carX: carX,
+                              carY: carY,
+                              carAngle: carAngle,
+                              activeGhost: activeGhost,
+                              raceElapsedSec: raceElapsedMs / 1000.0,
+                            ),
                           ),
                         ),
                       ),
@@ -1711,6 +1666,88 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         ),
       ],
     ),
+    );
+  }
+
+  Widget _hudGlassBox({
+    double? width,
+    double? height,
+    EdgeInsetsGeometry? padding,
+    double radius = 12,
+    bool isCircle = false,
+    required Widget child,
+  }) {
+    const accent = Color(0xFFA855F7);
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: isCircle ? null : BorderRadius.circular(radius),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.42),
+            blurRadius: 14,
+            offset: const Offset(0, 2),
+          ),
+          const BoxShadow(color: Color(0x88000000), blurRadius: 8, offset: Offset(0, 4)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(isCircle ? 999 : radius),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xE83B1D6E), Color(0xEE140B29)],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: isCircle ? 10 : 2,
+              right: isCircle ? 10 : 2,
+              height: isCircle ? 34 : ((height ?? 38) * 0.48),
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(isCircle ? 99 : radius)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.24),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _HudBtnBorderPainter(
+                    radius: isCircle ? 999 : radius,
+                    accent: const Color(0xFFC084FC),
+                  ),
+                ),
+              ),
+            ),
+            if (padding != null)
+              Padding(padding: padding, child: child)
+            else
+              child,
+          ],
+        ),
+      ),
     );
   }
 
