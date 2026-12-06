@@ -2311,12 +2311,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _quickActionCard(
-                  icon: Icons.emoji_events_rounded,
-                  iconColor: const Color(0xFFFBBF24),
-                  title: 'چالش هفتگی',
-                  subtitle: 'رقابت هفته',
-                  onTap: () => _startTrack(getWeeklyConfig()),
+                child: StreamBuilder<int>(
+                  stream: Stream.periodic(const Duration(seconds: 30), (i) => i),
+                  builder: (_, _) => _quickActionCard(
+                    icon: Icons.emoji_events_rounded,
+                    iconColor: const Color(0xFFFBBF24),
+                    title: 'چالش هفتگی',
+                    subtitle: _weeklyRemainingLabel(),
+                    onTap: () => _startTrack(getWeeklyConfig()),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -2514,6 +2517,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
       ),
     );
+  }
+
+  String _weeklyRemainingLabel() {
+    final now = DateTime.now();
+    final weekIdx = now.difference(DateTime(2026, 1, 1)).inDays ~/ 7;
+    final nextReset = DateTime(2026, 1, 1).add(Duration(days: (weekIdx + 1) * 7));
+    final diff = nextReset.difference(now);
+    if (diff.isNegative) return 'در حال نوسازی...';
+    final days = diff.inDays;
+    final hours = diff.inHours % 24;
+    final mins = diff.inMinutes % 60;
+    if (days > 0) return '⏳ $days روز و $hours ساعت';
+    if (hours > 0) return '⏳ $hours ساعت و $mins دقیقه';
+    if (mins > 0) return '⏳ $mins دقیقه مانده';
+    return '⏳ کمتر از ۱ دقیقه';
   }
 
   Widget _quickActionCard({
