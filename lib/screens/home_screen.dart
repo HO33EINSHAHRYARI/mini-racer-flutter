@@ -56,7 +56,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   ({int id, String player, String snippet})? _replyToTarget;
   HangoutItem? _editingHangoutItem;
   int? _highlightedHangoutId;
-  Timer? _hangoutPollTimer;
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _hangoutCtrl = TextEditingController();
   final FocusNode _hangoutFocus = FocusNode();
@@ -103,7 +102,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _hangoutCtrl.dispose();
     _hangoutFocus.dispose();
     _hangoutScrollCtrl.dispose();
-    _hangoutPollTimer?.cancel();
     super.dispose();
   }
 
@@ -113,13 +111,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ApiService.syncPendingScores(token: _authToken, playerName: _playerName).then((synced) {
         if (synced && mounted) _loadDailyTop(forceRefresh: true);
       });
-      if (_tabIndex == 1) {
-        _loadHangoutFeed(silent: true);
-        _startHangoutPolling();
-      }
-    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.hidden) {
-      _hangoutPollTimer?.cancel();
-      _hangoutPollTimer = null;
     }
   }
 
@@ -1851,13 +1842,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           _uiSound.playClick();
           if (idx == 2) _syncGarageController();
           setState(() => _tabIndex = idx);
-          if (idx == 1) {
-            _loadHangoutFeed();
-            _startHangoutPolling();
-          } else {
-            _hangoutPollTimer?.cancel();
-            _hangoutPollTimer = null;
-          }
+          if (idx == 1) _loadHangoutFeed();
           if (idx == 3) _loadLeaderboard(_lbTrackId);
         },
         child: AnimatedContainer(
@@ -2985,18 +2970,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         },
       ),
     ).whenComplete(pageCtrl.dispose);
-  }
-
-  void _startHangoutPolling() {
-    _hangoutPollTimer?.cancel();
-    _hangoutPollTimer = Timer.periodic(const Duration(seconds: 7), (_) {
-      if (!mounted || _tabIndex != 1) {
-        _hangoutPollTimer?.cancel();
-        _hangoutPollTimer = null;
-        return;
-      }
-      _loadHangoutFeed(silent: true);
-    });
   }
 
   Future<void> _loadHangoutFeed({bool silent = false}) async {
