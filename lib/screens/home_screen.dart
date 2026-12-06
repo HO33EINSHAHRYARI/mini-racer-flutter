@@ -2333,7 +2333,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   icon: Icons.flag_rounded,
                   iconColor: const Color(0xFFA855F7),
                   title: 'مراحل کمپین',
-                  subtitle: '${kCampaignStages.length} پیست مرحله‌ای',
+                  subtitle: '${kCampaignStages.length} پیست مسابقه‌ای',
                   subtitleIcon: Icons.route_rounded,
                   onTap: _openCampaignSheet,
                 ),
