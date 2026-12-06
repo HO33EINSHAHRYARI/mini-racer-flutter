@@ -709,6 +709,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           }
 
           final titles = ['ورود به حساب', 'ساخت حساب جدید', 'فراموشی رمز عبور', 'ثبت رمز عبور جدید'];
+          final subtitles = [
+            'رکوردها و حساب پریمیوم خود را بازیابی کنید',
+            'حساب بسازید تا پیشرفت و خریدهایتان همیشه محفوظ بماند',
+            'کد ۶ رقمی بازیابی به ایمیل شما ارسال می‌شود',
+            'کد دریافت‌شده و رمز عبور جدید را وارد کنید',
+          ];
           return Directionality(
             textDirection: TextDirection.rtl,
             child: Padding(
@@ -716,110 +722,215 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
                 child: Container(
-                  padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 24),
                   decoration: const BoxDecoration(
-                    color: Color(0xFF141122),
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                    border: Border(top: BorderSide(color: Color(0x66A78BFA), width: 1.2)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF1F0C3B), Color(0xFF0E071B), Color(0xFF07040F)],
+                    ),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                    border: Border(top: BorderSide(color: Color(0xAAF0ABFC), width: 1.8)),
+                    boxShadow: [BoxShadow(color: Color(0x55A855F7), blurRadius: 28, offset: Offset(0, -4))],
                   ),
-                  child: SingleChildScrollView(
-                    child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 14),
-                        decoration: BoxDecoration(color: const Color(0xFF3F3F46), borderRadius: BorderRadius.circular(99)),
-                      ),
-                    ),
-                    Text(titles[mode], style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 12),
-                    if (mode == 1) ...[
-                      field(userCtrl, 'نام کاربری (نمایش در جدول)', Icons.person_rounded),
-                      const SizedBox(height: 10),
-                    ],
-                    field(emailCtrl, 'ایمیل (example@gmail.com)', Icons.email_rounded, kb: TextInputType.emailAddress),
-                    if (mode == 3) ...[
-                      const SizedBox(height: 10),
-                      field(codeCtrl, 'کد ۶ رقمی ارسال‌شده به ایمیل', Icons.pin_rounded, kb: TextInputType.number),
-                    ],
-                    if (mode != 2) ...[
-                      const SizedBox(height: 10),
-                      field(passCtrl, mode == 3 ? 'رمز عبور جدید (حداقل ۶ کاراکتر)' : 'رمز عبور', Icons.lock_rounded, obscure: true),
-                    ],
-                    if (feedback != null) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: (feedbackOk ? const Color(0xFF34D399) : const Color(0xFFEF4444)).withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          feedback!,
-                          style: TextStyle(color: feedbackOk ? const Color(0xFF34D399) : const Color(0xFFFCA5A5), fontSize: 11.5, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    GestureDetector(
-                      onTap: loading ? null : submit,
-                      child: Container(
-                        height: 48,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF7C3AED)]),
-                          borderRadius: BorderRadius.circular(14),
-                          border: const Border(bottom: BorderSide(color: Color(0xFF4C1D95), width: 3.5)),
-                          boxShadow: const [BoxShadow(color: Color(0x667C3AED), blurRadius: 16, offset: Offset(0, 4))],
-                        ),
-                        child: loading
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                            : Text(
-                                mode == 0
-                                    ? 'ورود'
-                                    : (mode == 1 ? 'ثبت‌نام و ذخیره حساب' : (mode == 2 ? 'ارسال کد بازیابی' : 'تغییر رمز عبور')),
-                                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
+                  child: SafeArea(
+                    top: false,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: Container(
+                              width: 44,
+                              height: 4,
+                              margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99)),
+                            ),
+                          ),
+                          // Holographic Hero Header Card
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              boxShadow: const [
+                                BoxShadow(color: Color(0x44E879F9), blurRadius: 20, offset: Offset(0, 4)),
+                                BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(22),
+                              child: Stack(
+                                children: [
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topRight,
+                                        end: Alignment.bottomLeft,
+                                        colors: [Color(0xFF4C1D95), Color(0xFF26104E), Color(0xFF120826)],
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 46,
+                                          height: 46,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: const LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF7C3AED)],
+                                            ),
+                                            border: Border.all(color: Colors.white70, width: 1.6),
+                                            boxShadow: const [BoxShadow(color: Color(0xAAE879F9), blurRadius: 14)],
+                                          ),
+                                          child: Icon(
+                                            mode == 1
+                                                ? Icons.person_add_alt_1_rounded
+                                                : (mode >= 2 ? Icons.vpn_key_rounded : Icons.lock_open_rounded),
+                                            color: Colors.white,
+                                            size: 22,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              ShaderMask(
+                                                shaderCallback: (bounds) => const LinearGradient(
+                                                  colors: [Color(0xFFFDE047), Colors.white, Color(0xFFE9D5FF)],
+                                                ).createShader(bounds),
+                                                child: Text(
+                                                  titles[mode],
+                                                  style: const TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w900),
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                subtitles[mode],
+                                                style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 10.5, fontWeight: FontWeight.w700),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: CustomPaint(
+                                        painter: _GradientBorderPainter(
+                                          radius: 22,
+                                          strokeWidth: 1.5,
+                                          colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          if (mode == 1) ...[
+                            field(userCtrl, 'نام کاربری (نمایش در جدول)', Icons.person_rounded),
+                            const SizedBox(height: 10),
+                          ],
+                          field(emailCtrl, 'ایمیل (example@gmail.com)', Icons.email_rounded, kb: TextInputType.emailAddress),
+                          if (mode == 3) ...[
+                            const SizedBox(height: 10),
+                            field(codeCtrl, 'کد ۶ رقمی ارسال‌شده به ایمیل', Icons.pin_rounded, kb: TextInputType.number),
+                          ],
+                          if (mode != 2) ...[
+                            const SizedBox(height: 10),
+                            field(passCtrl, mode == 3 ? 'رمز عبور جدید (حداقل ۶ کاراکتر)' : 'رمز عبور', Icons.lock_rounded, obscure: true),
+                          ],
+                          if (feedback != null) ...[
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: (feedbackOk ? const Color(0xFF34D399) : const Color(0xFFEF4444)).withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: (feedbackOk ? const Color(0xFF34D399) : const Color(0xFFEF4444)).withValues(alpha: 0.5)),
+                              ),
+                              child: Text(
+                                feedback!,
+                                style: TextStyle(color: feedbackOk ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5), fontSize: 11.5, fontWeight: FontWeight.w700),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 14),
+                          GestureDetector(
+                            onTap: loading ? null : submit,
+                            child: Container(
+                              padding: const EdgeInsets.only(bottom: 5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF4C1D95),
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: const [
+                                  BoxShadow(color: Color(0x77E879F9), blurRadius: 18, offset: Offset(0, 4)),
+                                  BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+                                ],
+                              ),
+                              child: Container(
+                                height: 48,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(colors: [Color(0xFFE879F9), Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: const Color(0x99FFFFFF), width: 1.1),
+                                ),
+                                child: loading
+                                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                                    : Text(
+                                        mode == 0
+                                            ? 'ورود به حساب'
+                                            : (mode == 1 ? 'ثبت‌نام و ذخیره حساب' : (mode == 2 ? 'ارسال کد بازیابی' : 'تغییر رمز عبور')),
+                                        style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w900),
+                                      ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TextButton(
+                                onPressed: () => setSheetState(() {
+                                  mode = mode == 1 ? 0 : 1;
+                                  feedback = null;
+                                }),
+                                child: Text(
+                                  mode == 1 ? 'حساب دارید؟ ورود' : 'حساب ندارید؟ ثبت‌نام',
+                                  style: const TextStyle(color: Color(0xFFF0ABFC), fontSize: 12, fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                              if (mode == 0)
+                                TextButton(
+                                  onPressed: () => setSheetState(() {
+                                    mode = 2;
+                                    feedback = null;
+                                  }),
+                                  child: const Text('فراموشی رمز عبور؟', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
+                                )
+                              else if (mode >= 2)
+                                TextButton(
+                                  onPressed: () => setSheetState(() {
+                                    mode = 0;
+                                    feedback = null;
+                                  }),
+                                  child: const Text('بازگشت به ورود', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TextButton(
-                          onPressed: () => setSheetState(() {
-                            mode = mode == 1 ? 0 : 1;
-                            feedback = null;
-                          }),
-                          child: Text(
-                            mode == 1 ? 'حساب دارید؟ ورود' : 'حساب ندارید؟ ثبت‌نام',
-                            style: const TextStyle(color: Color(0xFFC084FC), fontSize: 12, fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                        if (mode == 0)
-                          TextButton(
-                            onPressed: () => setSheetState(() {
-                              mode = 2;
-                              feedback = null;
-                            }),
-                            child: const Text('فراموشی رمز عبور؟', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.w700)),
-                          )
-                        else if (mode >= 2)
-                          TextButton(
-                            onPressed: () => setSheetState(() {
-                              mode = 0;
-                              feedback = null;
-                            }),
-                            child: const Text('بازگشت به ورود', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.w700)),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
                   ),
                 ),
               ),
@@ -847,46 +958,101 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
                 child: Container(
-                  padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 24),
                   decoration: const BoxDecoration(
-                    color: Color(0xFF141418),
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                    border: Border(top: BorderSide(color: Color(0x44FFFFFF), width: 1)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF1F0C3B), Color(0xFF0E071B), Color(0xFF07040F)],
+                    ),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                    border: Border(top: BorderSide(color: Color(0xAAF0ABFC), width: 1.8)),
+                    boxShadow: [BoxShadow(color: Color(0x55A855F7), blurRadius: 28, offset: Offset(0, -4))],
                   ),
-                  child: SingleChildScrollView(
-                    child: Column(
+                  child: SafeArea(
+                    top: false,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                      child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Center(
                       child: Container(
-                        width: 40,
+                        width: 44,
                         height: 4,
-                        margin: const EdgeInsets.only(bottom: 14),
-                        decoration: BoxDecoration(color: const Color(0xFF3F3F46), borderRadius: BorderRadius.circular(99)),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99)),
                       ),
                     ),
-                    Row(
-                      children: [
-                        _avatarCircle(curAv, 46, borderColor: const Color(0xAAA78BFA), allowCustomPhoto: true),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('پروفایل راننده', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-                              Text(
-                                _authEmail != null ? _authEmail! : 'ماشین فعلی: ${curCar.name}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 11.5, fontWeight: FontWeight.w700),
+                    // Holographic Hero Profile Card
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x44E879F9), blurRadius: 20, offset: Offset(0, 4)),
+                          BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(22),
+                        child: Stack(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                  colors: [Color(0xFF4C1D95), Color(0xFF26104E), Color(0xFF120826)],
+                                ),
                               ),
-                            ],
-                          ),
+                              child: Row(
+                                children: [
+                                  _avatarCircle(curAv, 48, borderColor: const Color(0xFFF0ABFC), allowCustomPhoto: true),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Text('پروفایل راننده', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
+                                            if (_isPremium) ...[
+                                              const SizedBox(width: 6),
+                                              const Icon(Icons.verified_rounded, color: Color(0xFFE879F9), size: 17),
+                                            ],
+                                          ],
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          _authEmail != null ? _authEmail! : 'ماشین فعلی: ${curCar.name}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 11.2, fontWeight: FontWeight.w700),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Positioned.fill(
+                              child: IgnorePointer(
+                                child: CustomPaint(
+                                  painter: _GradientBorderPainter(
+                                    radius: 22,
+                                    strokeWidth: 1.5,
+                                    colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
@@ -1295,8 +1461,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
               ),
-            ),
-          );
+                ),
+              ),
+            );
         },
       ),
     );
@@ -4831,8 +4998,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                           ),
                       const SizedBox(height: 14),
-                      const Text('اطلاعیه‌های مدیر', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 8),
+                      _neonSectionHeader('اطلاعیه‌های مدیر'),
+                      const SizedBox(height: 10),
                       if (_announcements.isEmpty)
                         ClipRRect(
                           borderRadius: BorderRadius.circular(16),
@@ -4932,9 +5099,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                           ),
+                      const SizedBox(height: 12),
+                      _neonSectionHeader('ارتباط و پشتیبانی'),
                       const SizedBox(height: 10),
-                      const Text('ارتباط و پشتیبانی', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 8),
                       if (cfg.telegramChannel.trim().isNotEmpty) ...[
                         _socialLinkTile(
                           icon: Icons.campaign_rounded,
@@ -5148,6 +5315,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
       ),
+    );
+  }
+
+  Widget _neonSectionHeader(String title) {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 1.5,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.transparent, Color(0xFFE879F9), Color(0xFFFDE047)],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: Color(0xFFF5D0FE),
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              shadows: [Shadow(color: Color(0x88E879F9), blurRadius: 8)],
+            ),
+          ),
+        ),
+        Expanded(
+          child: Container(
+            height: 1.5,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFFFDE047), Color(0xFFE879F9), Colors.transparent],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
