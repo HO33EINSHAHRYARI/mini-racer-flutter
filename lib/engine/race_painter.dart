@@ -163,6 +163,20 @@ void drawOpenWheelCar(
 
   final sprite = carSpriteCache[skin.id];
   if (sprite != null) {
+    if (skin.id == 'f1_obsidian' || skin.id == 'f1_galaxy') {
+      final p = 0.5 + 0.5 * sin(animPhase * 2 * pi);
+      final glowCol = skin.id == 'f1_galaxy'
+          ? HSVColor.fromAHSV(1.0, (240 + animPhase * 150) % 360, 0.9, 1.0).toColor()
+          : Color.lerp(const Color(0xFFFBBF24), const Color(0xFFA855F7), p)!;
+      final glowRect = Rect.fromCenter(center: Offset.zero, width: 66 + p * 6, height: 42 + p * 4);
+      canvas.drawOval(
+        glowRect,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [glowCol.withValues(alpha: (0.48 + 0.16 * p) * alpha), glowCol.withValues(alpha: 0.0)],
+          ).createShader(glowRect),
+      );
+    }
     // Sleek dual afterburner exhaust plumes when at high speed
     if (flameIntensity > 0.12) {
       final fLen = 10.0 + flameIntensity * 16.0;
