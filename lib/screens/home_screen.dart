@@ -2301,12 +2301,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: Row(
             children: [
               Expanded(
-                child: _quickActionCard(
-                  icon: Icons.calendar_month_rounded,
-                  iconColor: const Color(0xFF818CF8),
-                  title: 'چالش روزانه',
-                  subtitle: 'پیست امروز',
-                  onTap: () => _startTrack(todayCfg),
+                child: StreamBuilder<int>(
+                  stream: Stream.periodic(const Duration(seconds: 30), (i) => i),
+                  builder: (_, _) => _quickActionCard(
+                    icon: Icons.calendar_month_rounded,
+                    iconColor: const Color(0xFF818CF8),
+                    title: 'چالش روزانه',
+                    subtitle: _dailyRemainingLabel(),
+                    subtitleIcon: Icons.timer_outlined,
+                    onTap: () => _startTrack(todayCfg),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -2318,6 +2322,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     iconColor: const Color(0xFFFBBF24),
                     title: 'چالش هفتگی',
                     subtitle: _weeklyRemainingLabel(),
+                    subtitleIcon: Icons.timer_outlined,
                     onTap: () => _startTrack(getWeeklyConfig()),
                   ),
                 ),
@@ -2519,19 +2524,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  String _weeklyRemainingLabel() {
-    final now = DateTime.now();
-    final weekIdx = now.difference(DateTime(2026, 1, 1)).inDays ~/ 7;
-    final nextReset = DateTime(2026, 1, 1).add(Duration(days: (weekIdx + 1) * 7));
-    final diff = nextReset.difference(now);
+  String _formatRemainingDuration(Duration diff) {
     if (diff.isNegative) return 'در حال نوسازی...';
     final days = diff.inDays;
     final hours = diff.inHours % 24;
     final mins = diff.inMinutes % 60;
-    if (days > 0) return '⏳ $days روز و $hours ساعت';
-    if (hours > 0) return '⏳ $hours ساعت و $mins دقیقه';
-    if (mins > 0) return '⏳ $mins دقیقه مانده';
-    return '⏳ کمتر از ۱ دقیقه';
+    if (days > 0) return '$days روز و $hours ساعت';
+    if (hours > 0) return '$hours ساعت و $mins دقیقه';
+    if (mins > 0) return '$mins دقیقه مانده';
+    return 'کمتر از ۱ دقیقه';
+  }
+
+  String _dailyRemainingLabel() {
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    return _formatRemainingDuration(nextMidnight.difference(now));
+  }
+
+  String _weeklyRemainingLabel() {
+    final now = DateTime.now();
+    final weekIdx = now.difference(DateTime(2026, 1, 1)).inDays ~/ 7;
+    final nextReset = DateTime(2026, 1, 1).add(Duration(days: (weekIdx + 1) * 7));
+    return _formatRemainingDuration(nextReset.difference(now));
   }
 
   Widget _quickActionCard({
@@ -2539,6 +2553,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     required Color iconColor,
     required String title,
     required String subtitle,
+    IconData? subtitleIcon,
     String? badge,
     required VoidCallback onTap,
   }) {
@@ -2691,12 +2706,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9.5, fontWeight: FontWeight.w700),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (subtitleIcon != null) ...[
+                              Icon(subtitleIcon, size: 11.5, color: iconColor.withValues(alpha: 0.9)),
+                              const SizedBox(width: 3),
+                            ],
+                            Flexible(
+                              child: Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9.5, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
