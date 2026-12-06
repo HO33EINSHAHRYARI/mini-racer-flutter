@@ -3224,15 +3224,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           content: Text(
             res.error == 'cooldown'
                 ? 'هر ۵ ثانیه یک پیام می‌توانید بفرستید'
-                : res.error == 'device_banned'
-                    ? 'این دستگاه به دلیل نقض قوانین مسدود شده است'
-                    : res.error == 'account_banned'
-                        ? 'حساب کاربری شما مسدود شده است'
-                        : res.error == 'unauthorized'
-                            ? 'نشست شما منقضی شده؛ یک بار خارج و دوباره وارد حساب شوید'
-                            : 'ارسال پیام ناموفق بود (${res.error ?? "خطا"})',
+                : (res.error == 'device_banned' || res.error == 'account_banned')
+                    ? (res.message ?? 'دسترسی شما به دلیل نقض قوانین مسدود شده است')
+                    : res.error == 'unauthorized'
+                        ? 'نشست شما منقضی شده؛ یک بار خارج و دوباره وارد حساب شوید'
+                        : 'ارسال پیام ناموفق بود (${res.error ?? "خطا"})',
           ),
-          duration: const Duration(seconds: 3),
+          duration: const Duration(seconds: 4),
           backgroundColor: res.error == 'cooldown' ? const Color(0xFF4C1D95) : const Color(0xFF9F1239),
         ),
       );
