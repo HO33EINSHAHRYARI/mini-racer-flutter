@@ -4834,58 +4834,102 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       const Text('اطلاعیه‌های مدیر', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
                       if (_announcements.isEmpty)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-                          decoration: BoxDecoration(
-                            color: const Color(0x66160E29),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0x44A855F7)),
-                          ),
-                          child: const Text(
-                            'هنوز اطلاعیه جدیدی ثبت نشده است.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.w700),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Stack(
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topRight,
+                                    end: Alignment.bottomLeft,
+                                    colors: [Color(0xFF2B1055), Color(0xFF15082A)],
+                                  ),
+                                ),
+                                child: const Text(
+                                  'هنوز اطلاعیه جدیدی ثبت نشده است.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 12, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              const Positioned.fill(
+                                child: IgnorePointer(
+                                  child: CustomPaint(
+                                    painter: _GradientBorderPainter(
+                                      radius: 16,
+                                      strokeWidth: 1.3,
+                                      colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         )
                       else
                         for (final ann in _announcements)
-                          Container(
-                            width: double.infinity,
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0x66160E29),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: ann.isPinned ? const Color(0x77FBBF24) : const Color(0x44A855F7)),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    if (ann.isPinned) ...[
-                                      const Icon(Icons.push_pin_rounded, color: Color(0xFFFBBF24), size: 13),
-                                      const SizedBox(width: 4),
-                                    ],
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0x33A855F7),
-                                        borderRadius: BorderRadius.circular(99),
-                                        border: Border.all(color: const Color(0x55C084FC)),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: Stack(
+                                children: [
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topRight,
+                                        end: Alignment.bottomLeft,
+                                        colors: [Color(0xFF2E1259), Color(0xFF16092B)],
                                       ),
-                                      child: Text(ann.badge, style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.5, fontWeight: FontWeight.w900)),
                                     ),
-                                    const Spacer(),
-                                    Text(_formatHangoutTime(ann.ts), style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.w600)),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                Text(ann.title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
-                                const SizedBox(height: 4),
-                                Text(ann.body, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.8, fontWeight: FontWeight.w600, height: 1.4)),
-                              ],
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            if (ann.isPinned) ...[
+                                              const Icon(Icons.push_pin_rounded, color: Color(0xFFFBBF24), size: 13),
+                                              const SizedBox(width: 4),
+                                            ],
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0x33A855F7),
+                                                borderRadius: BorderRadius.circular(99),
+                                                border: Border.all(color: const Color(0x55C084FC)),
+                                              ),
+                                              child: Text(ann.badge, style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.5, fontWeight: FontWeight.w900)),
+                                            ),
+                                            const Spacer(),
+                                            Text(_formatHangoutTime(ann.ts), style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.w600)),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(ann.title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
+                                        const SizedBox(height: 4),
+                                        Text(ann.body, style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.8, fontWeight: FontWeight.w600, height: 1.4)),
+                                      ],
+                                    ),
+                                  ),
+                                  Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: CustomPaint(
+                                        painter: _GradientBorderPainter(
+                                          radius: 16,
+                                          strokeWidth: 1.35,
+                                          colors: ann.isPinned
+                                              ? const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFE879F9), Color(0xFFFDE047)]
+                                              : const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                       const SizedBox(height: 10),
