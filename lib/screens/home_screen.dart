@@ -4066,76 +4066,74 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 12, 16, 14),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
+                            padding: const EdgeInsets.fromLTRB(12, 18, 18, 18),
+                            child: Row(
+                              textDirection: TextDirection.ltr,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4.5),
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
-                                    borderRadius: BorderRadius.circular(99),
-                                    boxShadow: const [BoxShadow(color: Color(0x88FBBF24), blurRadius: 12)],
-                                  ),
-                                  child: const Text('👑 نسخه ویژه قهرمانان • PREMIUM', style: TextStyle(color: Color(0xFF2E1065), fontSize: 10, fontWeight: FontWeight.w900)),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  textDirection: TextDirection.ltr,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    const Expanded(flex: 44, child: SizedBox(height: 112)),
-                                    Expanded(
-                                      flex: 56,
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          const Text(
-                                            'حساب پریمیوم',
-                                            textAlign: TextAlign.right,
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 19,
-                                              fontWeight: FontWeight.w900,
-                                              height: 1.15,
-                                              shadows: [Shadow(color: Color(0xCCE879F9), blurRadius: 14)],
-                                            ),
-                                          ),
-                                          ShaderMask(
-                                            shaderCallback: (bounds) => const LinearGradient(
-                                              colors: [Color(0xFFFDE047), Color(0xFFF5D0FE), Color(0xFF67E8F9)],
-                                            ).createShader(bounds),
-                                            child: const Text(
-                                              'Apex Rush',
-                                              textAlign: TextAlign.right,
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 21,
-                                                fontWeight: FontWeight.w900,
-                                                letterSpacing: 0.4,
-                                                height: 1.15,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            _isPremium
-                                                ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
-                                                : 'با یک خرید، تمام ماشین‌های افسانه‌ای و امتیازات ویژه را برای همیشه باز کن!',
-                                            style: TextStyle(
-                                              color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFF5D0FE),
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w700,
-                                              height: 1.45,
-                                              shadows: const [Shadow(color: Colors.black87, blurRadius: 8)],
-                                            ),
-                                            textAlign: TextAlign.right,
-                                          ),
-                                        ],
+                                const Expanded(flex: 42, child: SizedBox(height: 122)),
+                                Expanded(
+                                  flex: 58,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Text(
+                                        'حساب پریمیوم',
+                                        textAlign: TextAlign.right,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w900,
+                                          height: 1.15,
+                                          shadows: [Shadow(color: Color(0xCCE879F9), blurRadius: 14)],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(height: 2),
+                                      ShaderMask(
+                                        shaderCallback: (bounds) => const LinearGradient(
+                                          colors: [Color(0xFFFDE047), Color(0xFFF5D0FE), Color(0xFF67E8F9)],
+                                        ).createShader(bounds),
+                                        child: const Text(
+                                          'Apex Rush',
+                                          textAlign: TextAlign.right,
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: 0.5,
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 7),
+                                      Container(
+                                        width: 56,
+                                        height: 2,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(2),
+                                          gradient: const LinearGradient(
+                                            colors: [Colors.transparent, Color(0xFFE879F9), Color(0xFFFDE047)],
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 7),
+                                      Text(
+                                        _isPremium
+                                            ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
+                                            : 'با یک خرید، تمام ماشین‌های افسانه‌ای و امتیازات ویژه را برای همیشه باز کن!',
+                                        style: TextStyle(
+                                          color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFF5D0FE),
+                                          fontSize: 10.8,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.55,
+                                          shadows: const [Shadow(color: Colors.black87, blurRadius: 8)],
+                                        ),
+                                        textAlign: TextAlign.right,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
