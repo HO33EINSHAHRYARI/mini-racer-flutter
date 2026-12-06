@@ -2268,7 +2268,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final topEntry = _trackTopEntries[cfg.id];
     final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
     final cardAccent = envCol;
-    final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
+    final lipCol = Color.lerp(cardAccent, const Color(0xFF0A0812), 0.56)!;
     final imgAsset = cfg.id.startsWith('weekly')
         ? 'assets/images/track_weekly.jpg'
         : (cfg.id == 'drift_arena'
@@ -2281,15 +2281,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           borderRadius: BorderRadius.circular(20),
           color: lipCol,
           boxShadow: [
-            BoxShadow(color: cardAccent.withValues(alpha: isFirst ? 0.34 : 0.24), blurRadius: 16, offset: const Offset(0, 4)),
-            const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+            BoxShadow(color: cardAccent.withValues(alpha: 0.36), blurRadius: 20, offset: const Offset(0, 5)),
+            BoxShadow(color: cardAccent.withValues(alpha: 0.20), blurRadius: 10, offset: const Offset(0, 2)),
+            const BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
           ],
         ),
         padding: const EdgeInsets.only(bottom: 5),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: cardAccent.withValues(alpha: isFirst ? 0.88 : 0.56), width: isFirst ? 1.6 : 1.35),
+            border: Border.all(color: cardAccent.withValues(alpha: 0.78), width: 1.45),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16.5),
@@ -2311,7 +2312,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x550B0814), Color(0x220B0814), Color(0xF50B0814)],
+                        colors: [Color(0x662D1654), Color(0x2E180B30), Color(0xF50B0814)],
                         stops: [0.0, 0.38, 1.0],
                       ),
                     ),
@@ -2328,7 +2329,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x33FFFFFF), Colors.transparent],
+                        colors: [Color(0x45E9D5FF), Colors.transparent],
                       ),
                     ),
                   ),
@@ -2477,7 +2478,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
     final cardAccent = envCol;
     final envLabel = cfg.env == 'dirt' ? 'نئون بنفش' : (cfg.env == 'track' ? 'پیست' : 'خیابانی');
-    final lipCol = Color.lerp(cardAccent, const Color(0xFF090710), 0.76)!;
+    final lipCol = Color.lerp(cardAccent, const Color(0xFF0A0812), 0.56)!;
     const streetImgs = ['assets/images/camp_street_rain.jpg', 'assets/images/track_neon.jpg', 'assets/images/track_gp.jpg'];
     const dirtImgs = ['assets/images/track_drift.jpg', 'assets/images/hero_car.jpg'];
     const trackImgs = ['assets/images/track_weekly.jpg', 'assets/images/track_gp.jpg', 'assets/images/track_neon.jpg'];
@@ -2492,17 +2493,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             borderRadius: BorderRadius.circular(19),
             color: unlocked ? lipCol : const Color(0xFF141418),
             boxShadow: [
-              if (unlocked) BoxShadow(color: cardAccent.withValues(alpha: isFirst ? 0.30 : 0.18), blurRadius: 14, offset: const Offset(0, 4)),
-              const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 5)),
+              if (unlocked) ...[
+                BoxShadow(color: cardAccent.withValues(alpha: 0.36), blurRadius: 20, offset: const Offset(0, 5)),
+                BoxShadow(color: cardAccent.withValues(alpha: 0.20), blurRadius: 10, offset: const Offset(0, 2)),
+              ],
+              const BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
             ],
           ),
-          padding: const EdgeInsets.only(bottom: 4.5),
+          padding: const EdgeInsets.only(bottom: 5),
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: unlocked ? cardAccent.withValues(alpha: isFirst ? 0.85 : 0.50) : const Color(0xFF2C2C2E),
-                width: isFirst ? 1.6 : 1.2,
+                color: unlocked ? cardAccent.withValues(alpha: 0.78) : const Color(0xFF2C2C2E),
+                width: 1.45,
               ),
             ),
             child: ClipRRect(
@@ -2518,7 +2522,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x660B0814), Color(0x330B0814), Color(0xF20B0814)],
+                          colors: [Color(0x662D1654), Color(0x30180B30), Color(0xF20B0814)],
                           stops: [0.0, 0.42, 1.0],
                         ),
                       ),
@@ -2528,13 +2532,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: 20,
+                    height: 22,
                     child: Container(
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x28FFFFFF), Colors.transparent],
+                          colors: [Color(0x45E9D5FF), Colors.transparent],
                         ),
                       ),
                     ),
