@@ -5071,6 +5071,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           )
         else
           Stack(
+            clipBehavior: Clip.none,
             children: [
               Positioned(
                 top: 8,
