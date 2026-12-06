@@ -1771,40 +1771,59 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
 
-            // Matching Midnight-Plum 3D Bottom Navigation Dock (hidden while keyboard is open)
-            if (MediaQuery.viewInsetsOf(context).bottom == 0)
-              Container(
-                padding: EdgeInsets.only(
-                  top: 10,
-                  left: 12,
-                  right: 12,
-                  bottom: MediaQuery.of(context).padding.bottom + 8,
-                ),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFA1F1736), Color(0xFF0A0714)],
+            // Matching Midnight-Plum 3D Bottom Navigation Dock (glides away smoothly when keyboard is open)
+            Builder(
+              builder: (context) {
+                final kbOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+                return ClipRect(
+                  child: AnimatedAlign(
+                    alignment: Alignment.topCenter,
+                    heightFactor: kbOpen ? 0.0 : 1.0,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: AnimatedOpacity(
+                      opacity: kbOpen ? 0.0 : 1.0,
+                      duration: const Duration(milliseconds: 160),
+                      child: IgnorePointer(
+                        ignoring: kbOpen,
+                        child: Container(
+                          padding: EdgeInsets.only(
+                            top: 10,
+                            left: 12,
+                            right: 12,
+                            bottom: MediaQuery.of(context).padding.bottom + 8,
+                          ),
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFA1F1736), Color(0xFF0A0714)],
+                            ),
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                            border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
+                            boxShadow: [
+                              BoxShadow(color: Color(0x4A7C3AED), blurRadius: 24, offset: Offset(0, -5)),
+                              BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, -2)),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
+                              const SizedBox(width: 7),
+                              _navTab(1, Icons.forum_rounded, 'پاتوق'),
+                              const SizedBox(width: 7),
+                              _navTab(2, Icons.directions_car_rounded, 'گاراژ'),
+                              const SizedBox(width: 7),
+                              _navTab(3, Icons.emoji_events_rounded, 'رکوردها'),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                  border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
-                  boxShadow: [
-                    BoxShadow(color: Color(0x4A7C3AED), blurRadius: 24, offset: Offset(0, -5)),
-                    BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, -2)),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
-                    const SizedBox(width: 7),
-                    _navTab(1, Icons.forum_rounded, 'پاتوق'),
-                    const SizedBox(width: 7),
-                    _navTab(2, Icons.directions_car_rounded, 'گاراژ'),
-                    const SizedBox(width: 7),
-                    _navTab(3, Icons.emoji_events_rounded, 'رکوردها'),
-                  ],
-                ),
-              ),
+                );
+              },
+            ),
           ],
         ),
           ],
