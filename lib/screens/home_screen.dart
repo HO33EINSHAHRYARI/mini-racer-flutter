@@ -1794,7 +1794,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   iconColor: const Color(0xFF818CF8),
                   title: 'چالش روزانه',
                   subtitle: 'پیست امروز',
-                  badge: '1',
                   onTap: () => _startTrack(todayCfg),
                 ),
               ),
