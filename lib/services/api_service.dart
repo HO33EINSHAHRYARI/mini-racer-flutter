@@ -703,7 +703,7 @@ class ApiService {
     }
   }
 
-  static Future<({bool ok, String? error, String? message})> postHangoutMessage({
+  static Future<({bool ok, String? error, String? message, int? remainingSeconds})> postHangoutMessage({
     required String player,
     required String token,
     int msgCode = 0,
@@ -734,16 +734,26 @@ class ApiService {
       if (res.statusCode != 200) {
         try {
           final j = jsonDecode(res.body) as Map<String, dynamic>;
-          return (ok: false, error: j['error']?.toString() ?? 'HTTP ${res.statusCode}', message: j['message']?.toString());
+          return (
+            ok: false,
+            error: j['error']?.toString() ?? 'HTTP ${res.statusCode}',
+            message: j['message']?.toString(),
+            remainingSeconds: (j['remaining_seconds'] as num?)?.toInt(),
+          );
         } catch (_) {
-          return (ok: false, error: 'HTTP ${res.statusCode}', message: null);
+          return (ok: false, error: 'HTTP ${res.statusCode}', message: null, remainingSeconds: null);
         }
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
-      if (json['ok'] == true) return (ok: true, error: null, message: null);
-      return (ok: false, error: json['error']?.toString() ?? 'error', message: json['message']?.toString());
+      if (json['ok'] == true) return (ok: true, error: null, message: null, remainingSeconds: null);
+      return (
+        ok: false,
+        error: json['error']?.toString() ?? 'error',
+        message: json['message']?.toString(),
+        remainingSeconds: (json['remaining_seconds'] as num?)?.toInt(),
+      );
     } catch (_) {
-      return (ok: false, error: 'network', message: null);
+      return (ok: false, error: 'network', message: null, remainingSeconds: null);
     }
   }
 

@@ -3219,22 +3219,136 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     } else {
       setState(() => _hangoutItems.removeWhere((x) => x.id == optimistic.id));
       if (cleanText.isNotEmpty) _hangoutCtrl.text = cleanText;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            res.error == 'cooldown'
-                ? 'هر ۵ ثانیه یک پیام می‌توانید بفرستید'
-                : (res.error == 'device_banned' || res.error == 'account_banned')
-                    ? (res.message ?? 'دسترسی شما به دلیل نقض قوانین مسدود شده است')
-                    : res.error == 'unauthorized'
-                        ? 'نشست شما منقضی شده؛ یک بار خارج و دوباره وارد حساب شوید'
-                        : 'ارسال پیام ناموفق بود (${res.error ?? "خطا"})',
+      if (res.error == 'device_banned' || res.error == 'account_banned') {
+        _showBanCountdownDialog(
+          message: res.message ?? 'دسترسی شما به دلیل نقض قوانین مسدود شده است.',
+          remainingSeconds: res.remainingSeconds ?? 0,
+          isDeviceBan: res.error == 'device_banned',
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              res.error == 'cooldown'
+                  ? 'هر ۵ ثانیه یک پیام می‌توانید بفرستید'
+                  : res.error == 'unauthorized'
+                      ? 'نشست شما منقضی شده؛ یک بار خارج و دوباره وارد حساب شوید'
+                      : 'ارسال پیام ناموفق بود (${res.error ?? "خطا"})',
+            ),
+            duration: const Duration(seconds: 3),
+            backgroundColor: res.error == 'cooldown' ? const Color(0xFF4C1D95) : const Color(0xFF9F1239),
           ),
-          duration: const Duration(seconds: 4),
-          backgroundColor: res.error == 'cooldown' ? const Color(0xFF4C1D95) : const Color(0xFF9F1239),
-        ),
-      );
+        );
+      }
     }
+  }
+
+  void _showBanCountdownDialog({
+    required String message,
+    required int remainingSeconds,
+    required bool isDeviceBan,
+  }) {
+    int rem = remainingSeconds;
+    Timer? ticker;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) {
+          ticker ??= (rem > 0
+              ? Timer.periodic(const Duration(seconds: 1), (t) {
+                  if (!ctx.mounted) {
+                    t.cancel();
+                    return;
+                  }
+                  if (rem > 0) {
+                    setDlgState(() => rem--);
+                  } else {
+                    t.cancel();
+                  }
+                })
+              : null);
+          String fmt(int s) {
+            if (s <= 0) return '00:00:00';
+            final d = s ~/ 86400;
+            final h = ((s % 86400) ~/ 3600).toString().padLeft(2, '0');
+            final m = ((s % 3600) ~/ 60).toString().padLeft(2, '0');
+            final sec = (s % 60).toString().padLeft(2, '0');
+            return d > 0 ? '$d روز  $h:$m:$sec' : '$h:$m:$sec';
+          }
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: AlertDialog(
+              backgroundColor: const Color(0xFF150D26),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+                side: const BorderSide(color: Color(0xFFF59E0B), width: 1.5),
+              ),
+              title: Row(
+                children: [
+                  Icon(isDeviceBan ? Icons.phonelink_lock_rounded : Icons.timer_off_rounded,
+                      color: const Color(0xFFFBBF24)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isDeviceBan ? 'مسدودیت دستگاه' : 'جریمه و مسدودیت موقت',
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    message,
+                    style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 13, height: 1.6),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0B0814),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.45)),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          remainingSeconds > 0 ? 'زمان باقی‌مانده تا آزادسازی' : 'نوع مسدودیت',
+                          style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11.5, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          remainingSeconds > 0 ? fmt(rem) : '⛔ دائمی',
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                            color: Color(0xFFFBBF24),
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    ticker?.cancel();
+                    Navigator.of(ctx).pop();
+                  },
+                  child: const Text('متوجه شدم', style: TextStyle(color: Color(0xFFA855F7), fontWeight: FontWeight.w800)),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    ).whenComplete(() => ticker?.cancel());
   }
 
   String _hangoutBodyText(HangoutItem item) {
