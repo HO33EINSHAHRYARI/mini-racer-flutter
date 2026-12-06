@@ -4632,14 +4632,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     duration: const Duration(milliseconds: 260),
                                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
                                     decoration: BoxDecoration(
-                                      gradient: isMe
-                                          ? const LinearGradient(
+                                      gradient: (item.isPremium || (isMe && _isPremium))
+                                          ? LinearGradient(
                                               begin: Alignment.topRight,
                                               end: Alignment.bottomLeft,
-                                              colors: [Color(0xAA6D28D9), Color(0x883B0764)],
+                                              colors: isMe
+                                                  ? const [Color(0xAA78350F), Color(0xBB4C1D95), Color(0xCC240F42)]
+                                                  : const [Color(0x99422006), Color(0xAA231442), Color(0xBB150B29)],
                                             )
-                                          : null,
-                                      color: isMe ? null : const Color(0x8818102C),
+                                          : isMe
+                                              ? const LinearGradient(
+                                                  begin: Alignment.topRight,
+                                                  end: Alignment.bottomLeft,
+                                                  colors: [Color(0xAA6D28D9), Color(0x883B0764)],
+                                                )
+                                              : null,
+                                      color: (isMe || item.isPremium || (isMe && _isPremium)) ? null : const Color(0x8818102C),
                                       borderRadius: BorderRadius.only(
                                         topLeft: const Radius.circular(18),
                                         topRight: const Radius.circular(18),
@@ -4648,18 +4656,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       ),
                                       border: Border.all(
                                         color: isHighlighted
-                                            ? const Color(0xFFFBBF24)
+                                            ? const Color(0xFFFDE047)
                                             : (item.isPremium || (isMe && _isPremium))
-                                                ? const Color(0xAAFBBF24)
+                                                ? const Color(0xCCFBBF24)
                                                 : isReplyToMe
                                                     ? const Color(0x99FBBF24)
                                                     : (isMe ? const Color(0x66C084FC) : const Color(0x30A855F7)),
-                                        width: isHighlighted ? 1.8 : ((item.isPremium || (isMe && _isPremium) || isReplyToMe) ? 1.3 : 0.9),
+                                        width: isHighlighted ? 2.0 : ((item.isPremium || (isMe && _isPremium)) ? 1.55 : (isReplyToMe ? 1.2 : 0.9)),
                                       ),
                                       boxShadow: isHighlighted
                                           ? const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 16)]
                                           : (item.isPremium || (isMe && _isPremium))
-                                              ? const [BoxShadow(color: Color(0x33FBBF24), blurRadius: 12)]
+                                              ? const [
+                                                  BoxShadow(color: Color(0x55FBBF24), blurRadius: 16, spreadRadius: 0.5),
+                                                  BoxShadow(color: Color(0x33A855F7), blurRadius: 10),
+                                                ]
                                               : isReplyToMe
                                                   ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
                                                   : null,
@@ -4685,29 +4696,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                   ),
                                                   if (item.isPremium) ...[
                                                     const SizedBox(width: 4),
-                                                    Container(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                                                      decoration: BoxDecoration(
-                                                        gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
-                                                        borderRadius: BorderRadius.circular(6),
-                                                      ),
-                                                      child: const Text('👑 پریمیوم', style: TextStyle(color: Color(0xFF2E1065), fontSize: 8.5, fontWeight: FontWeight.w900)),
-                                                    ),
-                                                  ],
-                                                  if (isDailyKing) ...[
-                                                    const SizedBox(width: 4),
                                                     Tooltip(
-                                                      message: 'رکورددار چالش روزانه',
+                                                      message: 'حساب پریمیوم',
                                                       child: Container(
                                                         padding: const EdgeInsets.all(1.5),
                                                         decoration: const BoxDecoration(
                                                           shape: BoxShape.circle,
-                                                          boxShadow: [BoxShadow(color: Color(0x88A855F7), blurRadius: 8)],
+                                                          boxShadow: [BoxShadow(color: Color(0x99FBBF24), blurRadius: 9)],
                                                         ),
                                                         child: const Icon(
                                                           Icons.verified_rounded,
-                                                          color: Color(0xFFC084FC),
-                                                          size: 14,
+                                                          color: Color(0xFFFDE047),
+                                                          size: 14.5,
                                                         ),
                                                       ),
                                                     ),
@@ -6382,14 +6382,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   ),
                                 ),
                                 if (e.isPremium || (isMe && _isPremium)) ...[
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 5),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
-                                      borderRadius: BorderRadius.circular(6),
+                                    padding: const EdgeInsets.all(1.5),
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      boxShadow: [BoxShadow(color: Color(0x88FBBF24), blurRadius: 8)],
                                     ),
-                                    child: const Text('👑 پریمیوم', style: TextStyle(color: Color(0xFF2E1065), fontSize: 9, fontWeight: FontWeight.w900)),
+                                    child: const Icon(Icons.verified_rounded, color: Color(0xFFFDE047), size: 15.5),
                                   ),
                                 ],
                                 if (isMe) ...[
