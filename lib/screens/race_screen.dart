@@ -639,7 +639,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                         children: [
                           _hudIconBtn(
                             Icons.menu_rounded,
-                            () => Navigator.pop(context),
+                            () => racePhase == 'racing' ? _confirmExitRace() : Navigator.pop(context),
                           ),
                           const SizedBox(width: 4),
                           _hudIconBtn(

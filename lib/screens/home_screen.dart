@@ -2279,7 +2279,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ? 'assets/images/track_weekly.jpg'
         : (cfg.id == 'drift_arena'
             ? 'assets/images/track_drift.jpg'
-            : (cfg.id == 'always_gp' ? 'assets/images/track_gp.jpg' : 'assets/images/track_neon.jpg'));
+            : (cfg.id == 'always_gp'
+                ? 'assets/images/track_gp.jpg'
+                : (cfg.id == 'always_turbo' ? 'assets/images/track_turbo.jpg' : 'assets/images/track_neon.jpg')));
     return GestureDetector(
       onTap: () => _startTrack(cfg),
       child: Container(
