@@ -165,15 +165,19 @@ void drawOpenWheelCar(
   if (sprite != null) {
     if (skin.id == 'f1_obsidian' || skin.id == 'f1_galaxy') {
       final p = 0.5 + 0.5 * sin(animPhase * 2 * pi);
-      final glowCol = skin.id == 'f1_galaxy'
-          ? HSVColor.fromAHSV(1.0, (240 + animPhase * 150) % 360, 0.9, 1.0).toColor()
-          : Color.lerp(const Color(0xFFFBBF24), const Color(0xFFA855F7), p)!;
-      final glowRect = Rect.fromCenter(center: Offset.zero, width: 66 + p * 6, height: 42 + p * 4);
+      final rgb1 = HSVColor.fromAHSV(1.0, (animPhase * 360) % 360, 0.92, 1.0).toColor();
+      final rgb2 = HSVColor.fromAHSV(1.0, ((animPhase * 360) + 120) % 360, 0.92, 1.0).toColor();
+      final glowRect = Rect.fromCenter(center: Offset.zero, width: 74 + p * 8, height: 48 + p * 5);
       canvas.drawOval(
         glowRect,
         Paint()
           ..shader = RadialGradient(
-            colors: [glowCol.withValues(alpha: (0.48 + 0.16 * p) * alpha), glowCol.withValues(alpha: 0.0)],
+            colors: [
+              rgb1.withValues(alpha: (0.62 + 0.16 * p) * alpha),
+              rgb2.withValues(alpha: (0.34 + 0.12 * p) * alpha),
+              rgb2.withValues(alpha: 0.0),
+            ],
+            stops: const [0.0, 0.55, 1.0],
           ).createShader(glowRect),
       );
     }

@@ -100,8 +100,8 @@ const List<CarSkin> kCarSkins = [
   CarSkin(id: 'cyber_phantom', name: 'هایپر نئون بنفش', color: Color(0xFF9333EA), stripe: Color(0xFF38BDF8), style: 'gt', spriteSlug: 'cyber-phantom', topScale: 1.06, isoScale: 1.50, reqMedals: 0, isPremiumOnly: true, desc: 'هایپرکار سایبری با نورپردازی نئون بنفش و آبی.'),
   CarSkin(id: 'azure_viper', name: 'هایپر وایپر آبی', color: Color(0xFF0284C7), stripe: Color(0xFFEF4444), style: 'gt', spriteSlug: 'azure-viper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, isPremiumOnly: true, desc: 'هایپرکار آیرودینامیک با باله مسابقه‌ای و چراغ‌های لیزری.'),
   CarSkin(id: 'f1_crimson', name: 'فرمولا آتشین', color: Color(0xFFEF4444), stripe: Color(0xFFFBBF24), style: 'gt', spriteSlug: 'crimson-hyper', topScale: 1.06, isoScale: 1.50, reqMedals: 0, isPremiumOnly: true, desc: 'هایپرکار آتشین با نورپردازی قرمز و طلایی گداخته.'),
-  CarSkin(id: 'f1_obsidian', name: 'فرمولا ابسیدین طلایی', color: Color(0xFF1E1B2E), stripe: Color(0xFFFBBF24), style: 'gt', spriteSlug: 'f1-obsidian', topScale: 1.08, reqMedals: 0, isPremiumOnly: true, desc: 'خودرو انحصاری پریمیوم با بدنه ابسیدین و رینگ طلایی.'),
-  CarSkin(id: 'f1_galaxy', name: 'فرمولا کهکشانی', color: Color(0xFF7C3AED), stripe: Color(0xFF22D3EE), style: 'gt', spriteSlug: 'f1-galaxy', topScale: 1.08, reqMedals: 0, isPremiumOnly: true, desc: 'خودرو انحصاری پریمیوم با رنگ‌آمیزی نئونی کهکشانی.'),
+  CarSkin(id: 'f1_obsidian', name: 'فرمولا ابسیدین طلایی', color: Color(0xFF1E1B2E), stripe: Color(0xFFFBBF24), style: 'gt', spriteSlug: 'f1-obsidian', topScale: 1.06, reqMedals: 0, isPremiumOnly: true, desc: 'خودرو انحصاری پریمیوم با بدنه ابسیدین و رینگ طلایی.'),
+  CarSkin(id: 'f1_galaxy', name: 'فرمولا کهکشانی', color: Color(0xFF7C3AED), stripe: Color(0xFF22D3EE), style: 'gt', spriteSlug: 'f1-galaxy', topScale: 1.06, reqMedals: 0, isPremiumOnly: true, desc: 'خودرو انحصاری پریمیوم با رنگ‌آمیزی نئونی کهکشانی.'),
 ];
 
 const List<TrailSkin> kTrailSkins = [
