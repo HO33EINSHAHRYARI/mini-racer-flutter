@@ -71,6 +71,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   int? _finishOnlineRank;
   int? _finishOnlineTotal;
   bool isNewRecord = false;
+  bool _beatPersonalThisRun = false;
   int? _sessionBestMs;
   int? _finishDeltaMs;
   final List<_ConfettiPiece> _confetti = [];
@@ -132,6 +133,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _finishOnlineRank = null;
     _finishOnlineTotal = null;
     isNewRecord = false;
+    _beatPersonalThisRun = false;
     _finishDeltaMs = null;
     _confetti.clear();
     _loadGhost();
@@ -363,6 +365,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     final refMs = _sessionBestMs ?? activeGhost?.timeMs;
     _finishDeltaMs = refMs != null ? (finalMs - refMs) : null;
     final beatPersonal = _sessionBestMs == null || finalMs < _sessionBestMs!;
+    _beatPersonalThisRun = beatPersonal;
     if (beatPersonal) {
       _sessionBestMs = finalMs;
     }
@@ -1432,19 +1435,23 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                         crossAxisAlignment: CrossAxisAlignment.start,
                                                         mainAxisSize: MainAxisSize.min,
                                                         children: [
-                                                          const Text(
-                                                            'رتبه آنلاین شما',
-                                                            style: TextStyle(
+                                                          Text(
+                                                            _beatPersonalThisRun
+                                                                ? 'رتبه آنلاین شما'
+                                                                : (_finishOnlineRank == 1 ? 'همچنان صدرنشین جدول' : 'بهترین رتبه ثبت‌شده'),
+                                                            style: const TextStyle(
                                                               color: Color(0xFFC4B5FD),
                                                               fontSize: 9.8,
                                                               fontWeight: FontWeight.w800,
                                                             ),
                                                           ),
                                                           Text(
-                                                            'از $_finishOnlineTotal راننده',
+                                                            _beatPersonalThisRun
+                                                                ? 'از $_finishOnlineTotal راننده'
+                                                                : 'رکورد قبلی حفظ شد • از $_finishOnlineTotal راننده',
                                                             style: const TextStyle(
                                                               color: Colors.white,
-                                                              fontSize: 11.5,
+                                                              fontSize: 11,
                                                               fontWeight: FontWeight.w800,
                                                             ),
                                                           ),
