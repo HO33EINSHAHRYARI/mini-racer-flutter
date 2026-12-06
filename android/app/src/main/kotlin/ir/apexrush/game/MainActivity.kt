@@ -1,4 +1,4 @@
-package ir.arefazad.mini_racer
+package ir.apexrush.game
 
 import android.content.Intent
 import android.net.Uri
