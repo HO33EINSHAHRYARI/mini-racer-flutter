@@ -4024,34 +4024,65 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(width: 44, height: 4.5, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+                  Container(width: 46, height: 4.5, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
                   const SizedBox(height: 12),
                   Container(
-                    width: 58,
-                    height: 58,
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(colors: [Color(0xFFE879F9), Color(0xFF7C3AED)]),
-                      border: Border.all(color: Colors.white38, width: 1.5),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF4C1D95), Color(0xFF28124D), Color(0xFF150A2B)],
+                      ),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: const Color(0xAAE879F9), width: 1.6),
                       boxShadow: const [
-                        BoxShadow(color: Color(0x99E879F9), blurRadius: 22),
-                        BoxShadow(color: Color(0x667C3AED), blurRadius: 12),
+                        BoxShadow(color: Color(0x55E879F9), blurRadius: 22, offset: Offset(0, 6)),
+                        BoxShadow(color: Colors.black54, blurRadius: 16, offset: Offset(0, 8)),
                       ],
                     ),
-                    child: const Icon(Icons.verified_rounded, color: Colors.white, size: 30),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'حساب پریمیوم دائمی Apex Rush',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _isPremium
-                        ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
-                        : 'یک‌بار خرید برای همیشه • پرداخت امن کافه‌بازار',
-                    style: TextStyle(color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFE9D5FF), fontSize: 12, fontWeight: FontWeight.w700),
-                    textAlign: TextAlign.center,
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0x33E879F9),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: const Color(0x88E879F9)),
+                          ),
+                          child: const Text('APEX RUSH • PREMIUM PASS', style: TextStyle(color: Color(0xFFF5D0FE), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          width: 58,
+                          height: 58,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(colors: [Color(0xFFF0ABFC), Color(0xFFA855F7), Color(0xFF6D28D9)]),
+                            border: Border.all(color: Colors.white54, width: 1.8),
+                            boxShadow: const [
+                              BoxShadow(color: Color(0xAAE879F9), blurRadius: 24),
+                              BoxShadow(color: Color(0x6622D3EE), blurRadius: 12),
+                            ],
+                          ),
+                          child: const Icon(Icons.verified_rounded, color: Colors.white, size: 30),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'حساب پریمیوم Apex Rush',
+                          style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _isPremium
+                              ? 'حساب پریمیوم شما فعال است و به همه امکانات دسترسی دارید!'
+                              : 'ارتقای دائمی اکانت • پرداخت امن کافه‌بازار',
+                          style: TextStyle(color: _isPremium ? const Color(0xFF34D399) : const Color(0xFFE9D5FF), fontSize: 12, fontWeight: FontWeight.w700),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 14),
                   Align(
@@ -4168,24 +4199,39 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0E091A),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0x44E879F9)),
-                    ),
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('🏎️ دسترسی همیشگی به ۵ خودروی ویژه (با بدنه متحرک در پیست)', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-                        SizedBox(height: 6),
-                        Text('💜 تیک و کادر بنفش نئونی در پاتوق و جدول رده‌بندی', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-                        SizedBox(height: 6),
-                        Text('⚡ ارسال پیام پاتوق با محدودیت ۲ ثانیه به جای ۵ ثانیه', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
+                  Row(
+                    children: [
+                      for (final p in const [
+                        ('🏎️', '۵ خودروی ویژه', 'با نور RGB'),
+                        ('💜', 'تیک و کادر بنفش', 'پاتوق و جدول'),
+                        ('⚡', 'چت سریع‌تر', 'هر ۲ ثانیه'),
+                      ])
+                        Expanded(
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFF28164B), Color(0xFF130B24)],
+                              ),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: const Color(0x55E879F9)),
+                              boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 8, offset: Offset(0, 4))],
+                            ),
+                            child: Column(
+                              children: [
+                                Text(p.$1, style: const TextStyle(fontSize: 18)),
+                                const SizedBox(height: 4),
+                                Text(p.$2, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)),
+                                const SizedBox(height: 2),
+                                Text(p.$3, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.w700)),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 if (feedback != null) ...[
                   const SizedBox(height: 12),
@@ -4202,40 +4248,52 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ],
                 const SizedBox(height: 16),
                 if (!_isPremium) ...[
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF59E0B),
-                        foregroundColor: const Color(0xFF1E1038),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  GestureDetector(
+                    onTap: busy
+                        ? null
+                        : () async {
+                            setSheet(() {
+                              busy = true;
+                              feedback = null;
+                            });
+                            final res = await ApiService.purchasePremium(
+                              token: _authToken ?? '',
+                              payload: _playerName,
+                            );
+                            if (!ctx.mounted) return;
+                            if (res.ok && res.isPremium) {
+                              setState(() => _isPremium = true);
+                              await _savePrefs();
+                            }
+                            setSheet(() {
+                              busy = false;
+                              feedbackOk = res.ok;
+                              feedback = res.message;
+                            });
+                          },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.only(bottom: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4C1D95),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x88E879F9), blurRadius: 20, offset: Offset(0, 5)),
+                          BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 7)),
+                        ],
                       ),
-                      onPressed: busy
-                          ? null
-                          : () async {
-                              setSheet(() {
-                                busy = true;
-                                feedback = null;
-                              });
-                              final res = await ApiService.purchasePremium(
-                                token: _authToken ?? '',
-                                payload: _playerName,
-                              );
-                              if (!ctx.mounted) return;
-                              if (res.ok && res.isPremium) {
-                                setState(() => _isPremium = true);
-                                await _savePrefs();
-                              }
-                              setSheet(() {
-                                busy = false;
-                                feedbackOk = res.ok;
-                                feedback = res.message;
-                              });
-                            },
-                      child: busy
-                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1E1038)))
-                          : const Text('خرید از کافه‌بازار • ۱۴۹,۰۰۰ تومان', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900)),
+                      child: Container(
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFE879F9), Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xAAFFFFFF), width: 1.2),
+                        ),
+                        child: busy
+                            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                            : const Text('👑 خرید پریمیوم از کافه‌بازار • ۱۴۹,۰۰۰ تومان', style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w900)),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
