@@ -65,17 +65,82 @@ TrackPoint _catmullRom(TrackPoint p0, TrackPoint p1, TrackPoint p2, TrackPoint p
   );
 }
 
+const Map<String, List<(double, double)>> _realCircuitLayouts = {
+  // Marina Bay (Singapore): city street 90-degree corners + waterfront sweeper
+  'stage_1': [
+    (-0.85, -0.35), (-0.30, -0.55), (0.30, -0.55), (0.85, -0.40),
+    (1.05, 0.05), (0.75, 0.30), (0.90, 0.72), (0.35, 0.85),
+    (0.05, 0.48), (-0.32, 0.80), (-0.88, 0.65), (-0.70, 0.20),
+    (-1.05, -0.05),
+  ],
+  // Grand Prix (Monaco): tight Sainte Devote, Grand Hotel hairpin, waterfront tunnel, Rascasse
+  'stage_2': [
+    (-0.95, 0.15), (-0.68, -0.45), (-0.25, -0.68), (0.18, -0.42),
+    (0.55, -0.78), (0.98, -0.52), (0.75, -0.10), (1.05, 0.32),
+    (0.55, 0.68), (0.12, 0.42), (-0.22, 0.72), (-0.65, 0.55),
+    (-0.48, 0.18),
+  ],
+  // Le Mans (Circuit de la Sarthe): Dunlop Esses, long Mulsanne straight, Arnage, Porsche curves
+  'stage_3': [
+    (-1.05, -0.45), (-0.55, -0.75), (0.15, -0.82), (0.95, -0.70),
+    (1.15, -0.20), (0.95, 0.45), (0.45, 0.78), (0.05, 0.50),
+    (-0.28, 0.75), (-0.75, 0.55), (-0.98, 0.15),
+  ],
+  // Nurburgring: jagged technical northern loop + Karussell + long Dottinger Hohe straight
+  'stage_4': [
+    (-1.05, 0.40), (-1.15, -0.20), (-0.75, -0.68), (-0.35, -0.45),
+    (0.05, -0.85), (0.55, -0.70), (0.40, -0.25), (0.95, -0.35),
+    (1.12, 0.20), (0.72, 0.68), (0.15, 0.48), (-0.35, 0.80),
+    (-0.82, 0.62),
+  ],
+  // Suzuka: Turn 1, famous S-curves, Degner, Hairpin, Spoon, fast 130R
+  'stage_5': [
+    (-0.95, -0.30), (-0.55, -0.68), (-0.25, -0.35), (0.05, -0.72),
+    (0.35, -0.38), (0.78, -0.68), (1.10, -0.25), (0.85, 0.25),
+    (0.95, 0.72), (0.35, 0.80), (-0.05, 0.35), (-0.55, 0.72),
+    (-1.02, 0.35),
+  ],
+  // Interlagos: Senna S, Reta Oposta back straight, technical infield, Juncao uphill
+  'stage_7': [
+    (-0.95, -0.45), (-0.42, -0.72), (-0.18, -0.40), (0.35, -0.78),
+    (0.98, -0.50), (1.05, 0.12), (0.55, 0.42), (0.75, 0.78),
+    (0.18, 0.75), (-0.12, 0.35), (-0.52, 0.68), (-0.98, 0.30),
+  ],
+  // Monza (Temple of Speed): long straights + chicanes + Lesmo + Parabolica
+  'stage_8': [
+    (-1.05, -0.55), (-0.35, -0.68), (0.35, -0.68), (0.98, -0.52),
+    (1.10, -0.05), (0.78, 0.32), (0.92, 0.72), (0.25, 0.78),
+    (-0.35, 0.62), (-0.88, 0.72), (-1.12, 0.20),
+  ],
+  // Silverstone: Abbey, Wellington straight, Copse, Maggotts-Becketts-Chapel S-curves, Hangar straight
+  'stage_9': [
+    (-1.02, -0.25), (-0.75, -0.68), (-0.25, -0.55), (0.15, -0.82),
+    (0.65, -0.62), (0.45, -0.20), (0.98, -0.15), (1.08, 0.38),
+    (0.58, 0.78), (0.10, 0.52), (-0.32, 0.80), (-0.82, 0.58),
+    (-0.68, 0.15),
+  ],
+};
+
 BuiltTrack buildTrack(TrackConfig cfg) {
   final rng = mulberry32(cfg.seed);
-  const numCtrl = 14;
-  const baseR = 920.0;
+  final customLayout = _realCircuitLayouts[cfg.id];
   final ctrl = <TrackPoint>[];
-  for (int i = 0; i < numCtrl; i++) {
-    final ang = (i / numCtrl) * pi * 2;
-    final wobble = 1 + (rng() - 0.5) * 2 * cfg.complexity + sin(ang * 3 + rng() * 2) * (cfg.complexity * 0.45);
-    final r = baseR * wobble.clamp(0.55, 1.42);
-    ctrl.add(TrackPoint(cos(ang) * r * 1.22, sin(ang) * r * 0.88));
+  if (customLayout != null) {
+    const scale = 1120.0;
+    for (final pt in customLayout) {
+      ctrl.add(TrackPoint(pt.$1 * scale, pt.$2 * scale));
+    }
+  } else {
+    const numCtrl = 14;
+    const baseR = 920.0;
+    for (int i = 0; i < numCtrl; i++) {
+      final ang = (i / numCtrl) * pi * 2;
+      final wobble = 1 + (rng() - 0.5) * 2 * cfg.complexity + sin(ang * 3 + rng() * 2) * (cfg.complexity * 0.45);
+      final r = baseR * wobble.clamp(0.55, 1.42);
+      ctrl.add(TrackPoint(cos(ang) * r * 1.22, sin(ang) * r * 0.88));
+    }
   }
+  final numCtrl = ctrl.length;
 
   const samplesPerSeg = 26;
   final pts = <TrackPoint>[];

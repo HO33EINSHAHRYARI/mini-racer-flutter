@@ -115,14 +115,14 @@ const List<TrailSkin> kTrailSkins = [
 ];
 
 const List<TrackConfig> kCampaignStages = [
-  TrackConfig(id: 'stage_1', title: 'بلوار نئون', env: 'street', seed: 1011, complexity: 0.22, roadWidth: 156),
-  TrackConfig(id: 'stage_2', title: 'تقاطع مرکزی', env: 'street', seed: 2044, complexity: 0.30, roadWidth: 148),
-  TrackConfig(id: 'stage_3', title: 'تور شبانه شهر', env: 'street', seed: 3099, complexity: 0.38, roadWidth: 142),
-  TrackConfig(id: 'stage_4', title: 'دره نئون', env: 'dirt', seed: 4120, complexity: 0.26, roadWidth: 158),
-  TrackConfig(id: 'stage_5', title: 'باران شبانه', env: 'dirt', seed: 5288, complexity: 0.34, roadWidth: 150),
-  TrackConfig(id: 'stage_7', title: 'پیست آئورا', env: 'track', seed: 7415, complexity: 0.30, roadWidth: 152),
-  TrackConfig(id: 'stage_8', title: 'گرندپری سرعت', env: 'track', seed: 8532, complexity: 0.39, roadWidth: 144),
-  TrackConfig(id: 'stage_9', title: 'فینال قهرمانان', env: 'track', seed: 9677, complexity: 0.47, roadWidth: 138),
+  TrackConfig(id: 'stage_1', title: 'مارینا', env: 'street', seed: 1011, complexity: 0.28, roadWidth: 154),
+  TrackConfig(id: 'stage_2', title: 'گرندپری', env: 'street', seed: 2044, complexity: 0.34, roadWidth: 148),
+  TrackConfig(id: 'stage_3', title: 'لومان', env: 'street', seed: 3099, complexity: 0.32, roadWidth: 146),
+  TrackConfig(id: 'stage_4', title: 'نوربرگ‌رینگ', env: 'dirt', seed: 4120, complexity: 0.42, roadWidth: 152),
+  TrackConfig(id: 'stage_5', title: 'سوزوکا', env: 'dirt', seed: 5288, complexity: 0.40, roadWidth: 148),
+  TrackConfig(id: 'stage_7', title: 'اینترلاگوس', env: 'track', seed: 7415, complexity: 0.36, roadWidth: 150),
+  TrackConfig(id: 'stage_8', title: 'مونزا', env: 'track', seed: 8532, complexity: 0.30, roadWidth: 152),
+  TrackConfig(id: 'stage_9', title: 'سیلورستون', env: 'track', seed: 9677, complexity: 0.42, roadWidth: 144),
 ];
 
 double Function() mulberry32(int seed) {
