@@ -4244,7 +4244,7 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'چالش روز',
+                            done ? 'چالش بعدی' : 'پایان چالش',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.92),
                               fontWeight: FontWeight.w800,
