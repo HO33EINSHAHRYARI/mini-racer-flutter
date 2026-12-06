@@ -3388,13 +3388,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     const Icon(Icons.wifi_off_rounded, color: Color(0xFFFB7185), size: 38),
                     const SizedBox(height: 10),
                     const Text(
-                      'خطا در اتصال به سرور',
+                      'اتصال اینترنت برقرار نیست',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5),
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
+                      'لطفاً اینترنت خود را بررسی کنید و در صورت فعال بودن ابزار تغییر آی‌پی یا پروکسی، آن را خاموش کرده و دوباره تلاش کنید.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w600, fontSize: 11.5),
                     ),
