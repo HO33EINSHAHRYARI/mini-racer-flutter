@@ -54,6 +54,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   bool leftHeld = false, rightHeld = false;
   String racePhase = 'countdown'; // countdown | racing | finished
+  bool _paused = false;
   double countdownTimer = 2.4;
   int lastBeepSec = 4;
   double raceElapsedMs = 0;
@@ -139,6 +140,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         ? 0.016
         : ((elapsed - _lastTick).inMicroseconds / 1000000.0).clamp(0.001, 0.05);
     _lastTick = elapsed;
+    if (_paused) return;
 
     if (racePhase == 'countdown') {
       countdownTimer -= dt;
@@ -440,6 +442,63 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
+  Future<void> _confirmExitRace() async {
+    if (_paused || racePhase != 'racing') return;
+    setState(() {
+      _paused = true;
+      leftHeld = false;
+      rightHeld = false;
+    });
+    _sound.stopEngine();
+    final shouldExit = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: const Color(0xFF1A102E),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Color(0x88A855F7), width: 1.3),
+          ),
+          title: const Row(
+            children: [
+              Icon(Icons.pause_circle_rounded, color: Color(0xFFC084FC), size: 24),
+              SizedBox(width: 8),
+              Text('خروج از مسابقه؟', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+            ],
+          ),
+          content: const Text(
+            'با خروج از مسابقه، رکورد این دور ثبت نمی‌شود.',
+            style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('خروج', style: TextStyle(color: Color(0xFFFB7185), fontWeight: FontWeight.w800)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF7C3AED),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('ادامه مسابقه', style: TextStyle(fontWeight: FontWeight.w900)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (shouldExit == true) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _paused = false);
+      if (racePhase == 'racing') _sound.startEngine();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final kmh = (carSpeed * 0.36).round();
@@ -457,7 +516,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         ? 1.0 + 0.34 * Curves.easeOutCubic.transform((countdownTimer / 2.4).clamp(0.0, 1.0))
         : 1.0;
     final braking = racePhase == 'countdown' || drifting || wallHitCooldown > 0.25;
-    return Scaffold(
+    return PopScope(
+      canPop: racePhase != 'racing',
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmExitRace();
+      },
+      child: Scaffold(
       backgroundColor: const Color(0xFF080B12),
       body: Stack(
         children: [
@@ -864,6 +928,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             _buildFinishModal(context),
         ],
       ),
+    ),
     );
   }
 

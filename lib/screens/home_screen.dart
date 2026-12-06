@@ -47,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   String _lbTrackId = '';
   List<LeaderboardEntry> _lbEntries = [];
   bool _lbLoading = false;
+  bool _lbError = false;
   final TextEditingController _nameCtrl = TextEditingController();
 
   @override
@@ -988,12 +989,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     setState(() {
       _lbTrackId = trackId;
       _lbLoading = true;
+      _lbError = false;
     });
     await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
     final res = await ApiService.getLeaderboard(trackId);
     if (!mounted) return;
     setState(() {
       _lbEntries = res.entries;
+      _lbError = !res.ok;
       _lbLoading = false;
     });
   }
@@ -1347,6 +1350,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         onTap: () {
                           _uiSound.playClick();
                           _startTrack(getDailyConfig(0));
+                        },
+                        onDayChanged: () {
+                          if (!mounted) return;
+                          setState(() => _lbTrackId = getDailyConfig(0).id);
+                          _loadDailyTop(forceRefresh: true);
+                          if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
                         },
                       ),
                       const SizedBox(width: 8),
@@ -3358,6 +3367,57 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
         if (_lbLoading)
           const Center(child: Padding(padding: EdgeInsets.all(36), child: CircularProgressIndicator(color: Color(0xFFA855F7))))
+        else if (_lbError && _lbEntries.isEmpty)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0x482B1E4A), Color(0x33120B22)],
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: const Color(0x55FB7185), width: 1.2),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(Icons.wifi_off_rounded, color: Color(0xFFFB7185), size: 38),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'خطا در اتصال به سرور',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w600, fontSize: 11.5),
+                    ),
+                    const SizedBox(height: 14),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF7C3AED),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                      ),
+                      onPressed: () {
+                        _uiSound.playClick();
+                        _loadLeaderboard(_lbTrackId);
+                      },
+                      icon: const Icon(Icons.refresh_rounded, size: 17),
+                      label: const Text('تلاش مجدد', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
         else if (_lbEntries.isEmpty)
           ClipRRect(
             borderRadius: BorderRadius.circular(22),
@@ -4133,10 +4193,12 @@ class _GradientBorderPainter extends CustomPainter {
 class _DailyChallengePill extends StatefulWidget {
   final bool playedToday;
   final VoidCallback onTap;
+  final VoidCallback? onDayChanged;
 
   const _DailyChallengePill({
     required this.playedToday,
     required this.onTap,
+    this.onDayChanged,
   });
 
   @override
@@ -4146,13 +4208,20 @@ class _DailyChallengePill extends StatefulWidget {
 class _DailyChallengePillState extends State<_DailyChallengePill> {
   Timer? _timer;
   late Duration _remaining;
+  late int _lastDay;
 
   @override
   void initState() {
     super.initState();
+    _lastDay = DateTime.now().day;
     _remaining = _calcRemaining();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      final now = DateTime.now();
+      if (now.day != _lastDay) {
+        _lastDay = now.day;
+        widget.onDayChanged?.call();
+      }
       setState(() => _remaining = _calcRemaining());
     });
   }
