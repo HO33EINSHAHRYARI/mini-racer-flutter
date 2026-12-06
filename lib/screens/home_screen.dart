@@ -4176,7 +4176,7 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
                       const SizedBox(width: 6),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Row(
                             mainAxisSize: MainAxisSize.min,
