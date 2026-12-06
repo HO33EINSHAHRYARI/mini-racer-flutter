@@ -3147,6 +3147,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     const envCol = Color(0xFFA855F7);
     final envLabel = currentTrack.env == 'dirt' ? 'نئون بنفش' : (currentTrack.env == 'track' ? 'پیست' : 'خیابانی');
     final myIdx = _lbEntries.indexWhere((e) => _isMe(e.player));
+    final int? myRank = myIdx != -1 ? (myIdx + 1) : _trackBestRanks[currentTrack.id];
+    final int? myTimeMs = myIdx != -1 ? _lbEntries[myIdx].timeMs : _bestTimes[currentTrack.id];
+    final int top100Count = _lbEntries.length.clamp(0, 100);
 
     return CustomScrollView(
       slivers: [
@@ -3531,8 +3534,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
 
-                  // My Current Rank Pill (if user is on this leaderboard)
-                  if (myIdx != -1)
+                  // My Current Rank Pill (works for Top 100 and also ranks > 100 like #760)
+                  if (myRank != null && myTimeMs != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: ClipRRect(
@@ -3569,16 +3572,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   child: Row(
                                     children: [
                                       Icon(
-                                        myIdx == 0 ? Icons.workspace_premium_rounded : Icons.speed_rounded,
-                                        color: myIdx == 0 ? const Color(0xFFFBBF24) : const Color(0xFFD8B4FE),
+                                        myRank == 1 ? Icons.workspace_premium_rounded : Icons.speed_rounded,
+                                        color: myRank == 1 ? const Color(0xFFFBBF24) : const Color(0xFFD8B4FE),
                                         size: 19,
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          myIdx == 0
+                                          myRank == 1
                                               ? 'شما صدرنشین این پیست هستید!'
-                                              : 'رتبه فعلی شما در این پیست: #${myIdx + 1}',
+                                              : 'رتبه فعلی شما در این پیست: #$myRank',
                                           style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800),
                                         ),
                                       ),
@@ -3590,7 +3593,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           border: Border.all(color: const Color(0x5534D399)),
                                         ),
                                         child: Text(
-                                          formatTime(_lbEntries[myIdx].timeMs),
+                                          formatTime(myTimeMs),
                                           style: const TextStyle(
                                             color: Color(0xFF34D399),
                                             fontWeight: FontWeight.w900,
@@ -3617,11 +3620,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        if (!_lbLoading && _lbEntries.length > 3)
+        if (!_lbLoading && top100Count > 3)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
             sliver: SliverList.builder(
-              itemCount: _lbEntries.length - 3,
+              itemCount: top100Count - 3,
               itemBuilder: (_, idx) => _buildLeaderboardRow(idx + 3, _lbEntries[idx + 3]),
             ),
           ),
@@ -3657,8 +3660,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: Row(
           children: [
             Container(
-              width: 30,
-              height: 30,
+              constraints: const BoxConstraints(minWidth: 34, minHeight: 30),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
