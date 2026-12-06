@@ -1734,10 +1734,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     CustomPaint(
-                                      size: Size(26, 26),
-                                      painter: _StartFlagPainter(),
+                                      size: Size(28, 28),
+                                      painter: _StartFlagPainter(flip: true),
                                     ),
-                                    SizedBox(width: 9),
+                                    SizedBox(width: 10),
                                     Text(
                                       'شروع مسابقه',
                                       style: TextStyle(
@@ -1747,12 +1747,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                         shadows: [Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2))],
                                       ),
                                     ),
-                                    SizedBox(width: 7),
-                                    Icon(
-                                      Icons.chevron_left_rounded,
-                                      color: Color(0xFFE9D5FF),
-                                      size: 23,
-                                      shadows: [Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2))],
+                                    SizedBox(width: 10),
+                                    CustomPaint(
+                                      size: Size(28, 28),
+                                      painter: _StartFlagPainter(flip: false),
                                     ),
                                   ],
                                 ),
@@ -4076,39 +4074,50 @@ class _GradientBorderPainter extends CustomPainter {
 }
 
 class _StartFlagPainter extends CustomPainter {
-  const _StartFlagPainter();
+  final bool flip;
+  const _StartFlagPainter({this.flip = false});
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.translate(size.width * 0.24, size.height * 0.86);
-    canvas.rotate(-0.16);
+    canvas.translate(flip ? size.width * 0.78 : size.width * 0.22, size.height * 0.88);
+    canvas.rotate(flip ? 0.24 : -0.24);
+    if (flip) canvas.scale(-1, 1);
+
+    // Subtle golden glow behind finial
+    canvas.drawCircle(
+      const Offset(0, -22.5),
+      4.5,
+      Paint()
+        ..color = const Color(0x55FBBF24)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
 
     // Metallic flagpole + golden finial
     canvas.drawLine(
       const Offset(0, 2),
-      const Offset(0, -21),
+      const Offset(0, -21.5),
       Paint()
         ..color = const Color(0xFFE2E8F0)
-        ..strokeWidth = 2.0
+        ..strokeWidth = 2.1
         ..strokeCap = StrokeCap.round,
     );
     canvas.drawCircle(
-      const Offset(0, -22),
-      2.2,
+      const Offset(0, -22.5),
+      2.3,
       Paint()..color = const Color(0xFFFBBF24),
     );
 
     // Waving 5x3 checkered flag grid (matches finish modal flag)
     const cols = 5;
     const rows = 3;
-    const cw = 3.5;
-    const ch = 3.4;
+    const cw = 3.7;
+    const ch = 3.6;
     for (int r = 0; r < rows; r++) {
       for (int c = 0; c < cols; c++) {
-        final wave = sin(c * 0.85) * 1.1;
-        final x = 1.4 + c * cw;
-        final y = -20.2 + r * ch + wave;
+        final wave = sin(c * 0.85) * 1.15;
+        final x = 1.5 + c * cw;
+        final y = -20.8 + r * ch + wave;
         final isWhite = (r + c) % 2 == 0;
         canvas.drawRect(
           Rect.fromLTWH(x, y, cw + 0.25, ch + 0.25),
@@ -4120,7 +4129,7 @@ class _StartFlagPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _StartFlagPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _StartFlagPainter oldDelegate) => oldDelegate.flip != flip;
 }
 
 class _DailyChallengePill extends StatefulWidget {
