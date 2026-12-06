@@ -34,6 +34,7 @@ class CarSkin {
   final double topScale;
   final double isoScale;
   final int reqMedals;
+  final bool isPremiumOnly;
   final String desc;
 
   String? get topAsset => spriteSlug != null ? 'assets/cars/top/${spriteSlug}_top.png' : null;
@@ -53,6 +54,7 @@ class CarSkin {
     this.topScale = 1.0,
     this.isoScale = 1.55,
     required this.reqMedals,
+    this.isPremiumOnly = false,
     required this.desc,
   });
 }
@@ -62,12 +64,14 @@ class TrailSkin {
   final String name;
   final Color color;
   final int reqMedals;
+  final bool isPremiumOnly;
 
   const TrailSkin({
     required this.id,
     required this.name,
     required this.color,
     required this.reqMedals,
+    this.isPremiumOnly = false,
   });
 }
 
@@ -97,6 +101,8 @@ const List<CarSkin> kCarSkins = [
   CarSkin(id: 'f1_cobalt', name: 'فرمولا کبالت', color: Color(0xFF3B82F6), stripe: Color(0xFFBAE6FD), style: 'gt', isoSlug: 'f1-cobalt', reqMedals: 0, desc: 'فرمولای آبی کبالت با کنترل دقیق در پیچ‌ها.'),
   CarSkin(id: 'f1_emerald', name: 'فرمولا ونوم', color: Color(0xFF10B981), stripe: Color(0xFFECFDF5), style: 'gt', isoSlug: 'f1-emerald', reqMedals: 0, desc: 'فرمولای سبز با پاسخ سریع فرمان.'),
   CarSkin(id: 'f1_gold', name: 'فرمولا تاج طلا', color: Color(0xFFFBBF24), stripe: Colors.white, style: 'gt', isoSlug: 'f1-gold', reqMedals: 0, desc: 'فرمولای طلایی قهرمانان.'),
+  CarSkin(id: 'f1_obsidian', name: 'فرمولا ابسیدین طلایی', color: Color(0xFF1E1B2E), stripe: Color(0xFFFBBF24), style: 'gt', isoSlug: 'f1-obsidian', reqMedals: 0, isPremiumOnly: true, desc: 'خودرو انحصاری پریمیوم با بدنه ابسیدین و رینگ طلایی.'),
+  CarSkin(id: 'f1_galaxy', name: 'فرمولا کهکشانی', color: Color(0xFF7C3AED), stripe: Color(0xFF22D3EE), style: 'gt', isoSlug: 'f1-galaxy', reqMedals: 0, isPremiumOnly: true, desc: 'خودرو انحصاری پریمیوم با رنگ‌آمیزی نئونی کهکشانی.'),
 ];
 
 const List<TrailSkin> kTrailSkins = [
@@ -106,6 +112,7 @@ const List<TrailSkin> kTrailSkins = [
   TrailSkin(id: 'emerald', name: 'رد نئون سبز', color: Color(0xAD34D399), reqMedals: 0),
   TrailSkin(id: 'violet', name: 'پلاسمای بنفش', color: Color(0xADC084FC), reqMedals: 0),
   TrailSkin(id: 'gold', name: 'گرد طلا', color: Color(0xBFFBBF24), reqMedals: 0),
+  TrailSkin(id: 'premium_plasma', name: 'هاله سلطنتی پریمیوم', color: Color(0xD9FDE047), reqMedals: 0, isPremiumOnly: true),
 ];
 
 const List<TrackConfig> kCampaignStages = [

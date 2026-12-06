@@ -10,6 +10,7 @@ class LeaderboardEntry {
   final String car;
   final String? avatarId;
   final String? avatarPhoto;
+  final bool isPremium;
 
   LeaderboardEntry({
     required this.player,
@@ -17,6 +18,7 @@ class LeaderboardEntry {
     required this.car,
     this.avatarId,
     this.avatarPhoto,
+    this.isPremium = false,
   });
 
   factory LeaderboardEntry.fromJson(Map<String, dynamic> j) => LeaderboardEntry(
@@ -25,6 +27,7 @@ class LeaderboardEntry {
         car: (j['car'] ?? 'crimson').toString(),
         avatarId: j['avatar_id']?.toString(),
         avatarPhoto: j['avatar_photo']?.toString(),
+        isPremium: (j['is_premium'] == true) || (j['is_premium'] == 1) || (j['is_premium']?.toString() == '1'),
       );
 }
 
@@ -152,6 +155,7 @@ class HangoutItem {
   final String driverTier;
   final String avatarId;
   final bool isEdited;
+  final bool isPremium;
 
   HangoutItem({
     required this.id,
@@ -167,6 +171,7 @@ class HangoutItem {
     required this.driverTier,
     required this.avatarId,
     this.isEdited = false,
+    this.isPremium = false,
   });
 
   factory HangoutItem.fromJson(Map<String, dynamic> j) => HangoutItem(
@@ -183,6 +188,7 @@ class HangoutItem {
         driverTier: (j['driver_tier'] ?? 'راننده پیست').toString(),
         avatarId: (j['avatar_id'] ?? 'helmet').toString(),
         isEdited: (j['is_edited'] == true) || (j['is_edited'] == 1) || (j['is_edited']?.toString() == '1'),
+        isPremium: (j['is_premium'] == true) || (j['is_premium'] == 1) || (j['is_premium']?.toString() == '1'),
       );
 }
 

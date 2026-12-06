@@ -3208,8 +3208,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
 
     final now = DateTime.now();
-    if (_lastHangoutPostAt != null && now.difference(_lastHangoutPostAt!).inSeconds < 5) {
-      final rem = 5 - now.difference(_lastHangoutPostAt!).inSeconds;
+    final cooldownSec = _isPremium ? 2 : 5;
+    if (_lastHangoutPostAt != null && now.difference(_lastHangoutPostAt!).inSeconds < cooldownSec) {
+      final rem = cooldownSec - now.difference(_lastHangoutPostAt!).inSeconds;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('لطفاً $rem ثانیه صبر کنید'),
@@ -4645,16 +4646,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       border: Border.all(
                                         color: isHighlighted
                                             ? const Color(0xFFFBBF24)
-                                            : isReplyToMe
-                                                ? const Color(0x99FBBF24)
-                                                : (isMe ? const Color(0x66C084FC) : const Color(0x30A855F7)),
-                                        width: isHighlighted ? 1.8 : (isReplyToMe ? 1.2 : 0.9),
+                                            : (item.isPremium || (isMe && _isPremium))
+                                                ? const Color(0xAAFBBF24)
+                                                : isReplyToMe
+                                                    ? const Color(0x99FBBF24)
+                                                    : (isMe ? const Color(0x66C084FC) : const Color(0x30A855F7)),
+                                        width: isHighlighted ? 1.8 : ((item.isPremium || (isMe && _isPremium) || isReplyToMe) ? 1.3 : 0.9),
                                       ),
                                       boxShadow: isHighlighted
                                           ? const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 16)]
-                                          : isReplyToMe
-                                              ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
-                                              : null,
+                                          : (item.isPremium || (isMe && _isPremium))
+                                              ? const [BoxShadow(color: Color(0x33FBBF24), blurRadius: 12)]
+                                              : isReplyToMe
+                                                  ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
+                                                  : null,
                                     ),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -4669,8 +4674,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                 children: [
                                                   Text(
                                                     item.player,
-                                                    style: TextStyle(color: tierCol, fontSize: 11.5, fontWeight: FontWeight.w900),
+                                                    style: TextStyle(
+                                                      color: item.isPremium ? const Color(0xFFFDE047) : tierCol,
+                                                      fontSize: 11.5,
+                                                      fontWeight: FontWeight.w900,
+                                                    ),
                                                   ),
+                                                  if (item.isPremium) ...[
+                                                    const SizedBox(width: 4),
+                                                    Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                                      decoration: BoxDecoration(
+                                                        gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
+                                                        borderRadius: BorderRadius.circular(6),
+                                                      ),
+                                                      child: const Text('👑 پریمیوم', style: TextStyle(color: Color(0xFF2E1065), fontSize: 8.5, fontWeight: FontWeight.w900)),
+                                                    ),
+                                                  ],
                                                   if (isDailyKing) ...[
                                                     const SizedBox(width: 4),
                                                     Tooltip(
@@ -5222,8 +5242,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (index < 0 || index >= kCarSkins.length) return;
     final sk = kCarSkins[index];
     _uiSound.playClick();
-    setState(() => _selectedCarId = sk.id);
-    _savePrefs();
+    if ((!sk.isPremiumOnly || _isPremium) && _totalMedals >= sk.reqMedals) {
+      setState(() => _selectedCarId = sk.id);
+      _savePrefs();
+    }
     _garageAnimating = true;
     await _garagePageCtrl.animateToPage(
       index,
@@ -5299,7 +5321,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             onPageChanged: (i) {
               if (_garageAnimating) return;
               final sk = kCarSkins[i];
-              if (meds >= sk.reqMedals && _selectedCarId != sk.id) {
+              final canUse = (!sk.isPremiumOnly || _isPremium) && meds >= sk.reqMedals;
+              if (canUse && _selectedCarId != sk.id) {
                 _uiSound.playClick();
                 setState(() => _selectedCarId = sk.id);
                 _savePrefs();
@@ -5307,14 +5330,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             },
             itemBuilder: (_, i) {
               final sk = kCarSkins[i];
-              final unlocked = meds >= sk.reqMedals;
+              final unlocked = (!sk.isPremiumOnly || _isPremium) && meds >= sk.reqMedals;
               final selected = _selectedCarId == sk.id;
               final isHyper = sk.id == 'cyber_phantom' || sk.id == 'azure_viper' || sk.id.startsWith('f1_');
-              final speedVal = sk.id == 'cyber_phantom' || sk.id == 'f1_gold'
+              final speedVal = sk.id == 'cyber_phantom' || sk.id == 'f1_gold' || sk.id == 'f1_obsidian' || sk.id == 'f1_galaxy'
                   ? 0.96
                   : (sk.id == 'azure_viper' || sk.id == 'f1_crimson' ? 0.92 : 0.85);
-              final ctrlVal = sk.id == 'f1_cobalt' || sk.id == 'azure_viper' ? 0.95 : 0.88;
-              final driftVal = sk.id == 'f1_violet' || sk.id == 'f1_amber' ? 0.96 : 0.87;
+              final ctrlVal = sk.id == 'f1_cobalt' || sk.id == 'azure_viper' || sk.id == 'f1_obsidian' ? 0.95 : 0.88;
+              final driftVal = sk.id == 'f1_violet' || sk.id == 'f1_amber' || sk.id == 'f1_galaxy' ? 0.96 : 0.87;
 
               return AnimatedBuilder(
                 animation: _garagePageCtrl,
@@ -5463,6 +5486,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               SizedBox(width: 3),
                                               Text('فعال', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
                                             ],
+                                          ),
+                                        )
+                                      else if (sk.isPremiumOnly && !_isPremium)
+                                        GestureDetector(
+                                          onTap: _openPremiumModal,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
+                                              borderRadius: BorderRadius.circular(99),
+                                              boxShadow: const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 10)],
+                                            ),
+                                            child: const Text('👑 مخصوص پریمیوم', style: TextStyle(color: Color(0xFF2E1065), fontSize: 9.5, fontWeight: FontWeight.w900)),
                                           ),
                                         ),
                                     ],
@@ -6299,6 +6335,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
                                   ),
                                 ),
+                                if (e.isPremium || (isMe && _isPremium)) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text('👑 پریمیوم', style: TextStyle(color: Color(0xFF2E1065), fontSize: 9, fontWeight: FontWeight.w900)),
+                                  ),
+                                ],
                                 if (isMe) ...[
                                   const SizedBox(width: 6),
                                   Container(
