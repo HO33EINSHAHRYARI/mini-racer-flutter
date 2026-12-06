@@ -143,7 +143,8 @@ class MainActivity : FlutterFragmentActivity() {
                                             "sku" to info.productId,
                                             "purchaseToken" to info.purchaseToken,
                                             "orderId" to info.orderId,
-                                            "dataSignature" to info.dataSignature
+                                            "dataSignature" to info.dataSignature,
+                                            "originalJson" to info.originalJson
                                         )
                                     )
                                 }
@@ -172,7 +173,8 @@ class MainActivity : FlutterFragmentActivity() {
                                             "sku" to it.productId,
                                             "purchaseToken" to it.purchaseToken,
                                             "orderId" to it.orderId,
-                                            "dataSignature" to it.dataSignature
+                                            "dataSignature" to it.dataSignature,
+                                            "originalJson" to it.originalJson
                                         )
                                     }
                                     runOnUiThread {

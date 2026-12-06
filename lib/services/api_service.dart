@@ -947,6 +947,7 @@ class ApiService {
       'purchase_token': (receipt['purchaseToken'] ?? receipt['purchase_token'] ?? '').toString(),
       'order_id': (receipt['orderId'] ?? receipt['order_id'] ?? '').toString(),
       'data_signature': (receipt['dataSignature'] ?? receipt['data_signature'] ?? '').toString(),
+      'original_json': (receipt['originalJson'] ?? receipt['original_json'] ?? '').toString(),
     });
     final prefs = await SharedPreferences.getInstance();
     if (res.ok) {
@@ -960,6 +961,7 @@ class ApiService {
         'purchaseToken': (receipt['purchaseToken'] ?? receipt['purchase_token'] ?? '').toString(),
         'orderId': (receipt['orderId'] ?? receipt['order_id'] ?? '').toString(),
         'dataSignature': (receipt['dataSignature'] ?? receipt['data_signature'] ?? '').toString(),
+        'originalJson': (receipt['originalJson'] ?? receipt['original_json'] ?? '').toString(),
       }),
     );
     return false;
