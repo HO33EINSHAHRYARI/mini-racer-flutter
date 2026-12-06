@@ -1310,10 +1310,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text('آواتار پروفایل (یا انتخاب از گالری)', style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 11.5, fontWeight: FontWeight.w800)),
+                    _neonSectionHeader('آواتار پروفایل (یا انتخاب از گالری)'),
                     const SizedBox(height: 8),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                    _holoCard(
+                      radius: 16,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(kDriverAvatars.length + 1, (idx) {
@@ -1386,30 +1387,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                 const SizedBox(height: 16),
-                const Text('نام راننده (فقط حروف انگلیسی و عدد)', style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 11.5, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
+                _neonSectionHeader('نام راننده (فقط حروف انگلیسی و عدد)'),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
-                      child: Container(
-                        height: 44,
+                      child: _holoCard(
+                        radius: 14,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF120824),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0x66C084FC)),
-                        ),
-                        child: TextField(
-                          controller: _nameCtrl,
-                          maxLength: 16,
-                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
-                          textAlignVertical: TextAlignVertical.center,
-                          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
-                          decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            counterText: '',
-                            hintText: 'مثلاً Racer123',
-                            hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                        child: SizedBox(
+                          height: 44,
+                          child: TextField(
+                            controller: _nameCtrl,
+                            maxLength: 16,
+                            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
+                            textAlignVertical: TextAlignVertical.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                            decoration: const InputDecoration(
+                              border: InputBorder.none,
+                              counterText: '',
+                              hintText: 'مثلاً Racer123',
+                              hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                            ),
                           ),
                         ),
                       ),
@@ -1466,17 +1465,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: Builder(
                     builder: (_) {
                       final tier = _driverTier(_totalMedals);
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [tier.color.withValues(alpha: 0.18), const Color(0xFF150E26)],
-                          ),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: tier.color.withValues(alpha: 0.55), width: 1.1),
-                        ),
+                      return _holoCard(
+                        radius: 16,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                        borderColors: [const Color(0xFFFDE047), tier.color, const Color(0xFF22D3EE), const Color(0xFFA855F7)],
                         child: Row(
                           children: [
                             Icon(Icons.military_tech_rounded, color: tier.color, size: 22),
@@ -1493,12 +1485,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     tier.nextTitle != null
                                         ? '${tier.remainingToNext} مدال تا «${tier.nextTitle}» • مشاهده همه سطوح'
                                         : 'بالاترین سطح افتخار • مشاهده همه سطوح',
-                                    style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 10, fontWeight: FontWeight.w700),
+                                    style: const TextStyle(color: Color(0xFFD8B4FE), fontSize: 10, fontWeight: FontWeight.w700),
                                   ),
                                 ],
                               ),
                             ),
-                            const Icon(Icons.chevron_left_rounded, color: Color(0xFFD8B4FE), size: 20),
+                            const Icon(Icons.chevron_left_rounded, color: Color(0xFFE9D5FF), size: 20),
                           ],
                         ),
                       );
@@ -1515,20 +1507,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           _syncGarageController();
                           setState(() => _tabIndex = 2);
                         },
-                        child: Container(
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [Color(0xFF2B1055), Color(0xFF15082A)]),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0x77C084FC)),
-                          ),
+                        child: _holoCard(
+                          radius: 14,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          borderColors: const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(Icons.directions_car_rounded, size: 17, color: Color(0xFFE879F9)),
                               SizedBox(width: 6),
-                              Text('تغییر ماشین', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                              Text('تغییر ماشین', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900)),
                             ],
                           ),
                         ),
@@ -1542,20 +1530,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           setState(() => _tabIndex = 3);
                           _loadLeaderboard(_lbTrackId);
                         },
-                        child: Container(
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [Color(0xFF2B1055), Color(0xFF15082A)]),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0x77FDE047)),
-                          ),
+                        child: _holoCard(
+                          radius: 14,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          borderColors: const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFE879F9), Color(0xFFFDE047)],
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(Icons.emoji_events_rounded, size: 17, color: Color(0xFFFDE047)),
                               SizedBox(width: 6),
-                              Text('جدول رکوردها', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                              Text('جدول رکوردها', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900)),
                             ],
                           ),
                         ),
@@ -1576,6 +1560,44 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Widget _holoCard({
+    double radius = 14,
+    EdgeInsetsGeometry? padding,
+    List<Color> borderColors = const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+    required Widget child,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Stack(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: padding,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [Color(0xFF2B1055), Color(0xFF15082A)],
+              ),
+            ),
+            child: child,
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _GradientBorderPainter(
+                  radius: radius,
+                  strokeWidth: 1.3,
+                  colors: borderColors,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _profileStatBox(
     String label,
     String value,
@@ -1583,16 +1605,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     IconData icon, {
     Color bgColor = const Color(0xFF1A1A1F),
     Color borderColor = const Color(0xFF2C2C2E),
-    double radius = 12,
+    double radius = 14,
   }) {
     return Expanded(
-      child: Container(
+      child: _holoCard(
+        radius: radius,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: borderColor),
-        ),
+        borderColors: [const Color(0xFFFDE047), color, const Color(0xFF22D3EE), const Color(0xFFA855F7)],
         child: Row(
           children: [
             Icon(icon, color: color, size: 18),
@@ -1601,7 +1620,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700)),
+                  Text(label, style: const TextStyle(color: Color(0xFFD8B4FE), fontSize: 10, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(
                     value,
@@ -1625,16 +1644,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     String emoji, {
     Color? bgColor,
     Color? borderColor,
-    double radius = 12,
+    double radius = 14,
   }) {
     return Expanded(
-      child: Container(
+      child: _holoCard(
+        radius: radius,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-        decoration: BoxDecoration(
-          color: bgColor ?? color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: borderColor ?? color.withValues(alpha: 0.35)),
-        ),
+        borderColors: [const Color(0xFFFDE047), color, const Color(0xFFE879F9), const Color(0xFFA855F7)],
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
