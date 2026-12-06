@@ -2216,13 +2216,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final level = complexity >= 0.42 ? 3 : (complexity >= 0.34 ? 2 : 1);
     final label = level == 3 ? 'سخت' : (level == 2 ? 'متوسط' : 'آسان');
     final col = level == 3
-        ? const Color(0xFF9333EA)
-        : (level == 2 ? const Color(0xFFA78BFA) : const Color(0xFFC4B5FD));
+        ? const Color(0xFF7C3AED)
+        : (level == 2 ? const Color(0xFF9333EA) : const Color(0xFFA855F7));
     return _trackTopPill(label, col);
   }
 
   Widget _suggestedTrackCard(TrackConfig cfg, BuiltTrack built, int? bestMs) {
-    final envCol = cfg.env == 'dirt' ? const Color(0xFFA78BFA) : (cfg.env == 'track' ? const Color(0xFF8B5CF6) : const Color(0xFFC4B5FD));
+    const envCol = Color(0xFFA855F7);
     final topEntry = _trackTopEntries[cfg.id];
     final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
     final cardAccent = envCol;
@@ -2303,7 +2303,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (isFirst) ...[
-                        _trackTopPill('نفر اول', const Color(0xFFD8B4FE), icon: Icons.emoji_events_rounded),
+                        _trackTopPill('نفر اول', const Color(0xFFA855F7), icon: Icons.emoji_events_rounded),
                         const SizedBox(width: 4),
                       ],
                       _difficultyBadge(cfg.complexity),
@@ -2427,7 +2427,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _stageCard(TrackConfig cfg, BuiltTrack built, int? bestMs, bool unlocked) {
-    final envCol = cfg.env == 'dirt' ? const Color(0xFFA78BFA) : (cfg.env == 'track' ? const Color(0xFF8B5CF6) : const Color(0xFFC4B5FD));
+    const envCol = Color(0xFFA855F7);
     final topEntry = _trackTopEntries[cfg.id];
     final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
     final cardAccent = envCol;
@@ -2510,7 +2510,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         _trackTopPill(envLabel, envCol),
                         if (isFirst) ...[
                           const SizedBox(width: 4),
-                          _trackTopPill('نفر اول', const Color(0xFFD8B4FE), icon: Icons.emoji_events_rounded),
+                          _trackTopPill('نفر اول', const Color(0xFFA855F7), icon: Icons.emoji_events_rounded),
                         ],
                       ],
                     ),
