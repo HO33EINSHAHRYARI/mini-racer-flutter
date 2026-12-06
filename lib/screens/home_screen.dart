@@ -1341,9 +1341,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 try {
                                   final picked = await ImagePicker().pickImage(
                                     source: ImageSource.gallery,
-                                    maxWidth: 160,
-                                    maxHeight: 160,
-                                    imageQuality: 72,
+                                    maxWidth: 128,
+                                    maxHeight: 128,
+                                    imageQuality: 65,
                                   );
                                   if (picked != null && mounted) {
                                     final bytes = await File(picked.path).readAsBytes();
@@ -1747,6 +1747,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _loadDailyTop({bool forceRefresh = false}) async {
+    if (forceRefresh) {
+      await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
+    }
     final todayId = getDailyConfig(0).id;
     final allTrackIds = _allHomeTrackIds(todayId);
 
@@ -3546,7 +3549,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     ).whenComplete(pageCtrl.dispose);
   }
 
-  Future<void> _loadHangoutFeed({bool silent = false}) async {
+  Future<void> _loadHangoutFeed({bool silent = false, bool incremental = true}) async {
     if (_hangoutLoading) return;
     if (!silent) {
       setState(() {
@@ -3554,13 +3557,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _hangoutError = false;
       });
     }
-    final res = await ApiService.getHangoutFeed();
+    int sinceId = 0;
+    if (incremental && _hangoutItems.isNotEmpty) {
+      for (final item in _hangoutItems) {
+        if (item.id > sinceId) sinceId = item.id;
+      }
+    }
+    final res = await ApiService.getHangoutFeed(sinceId: sinceId);
     if (!mounted) return;
     setState(() {
       _hangoutLoading = false;
       if (res != null) {
-        _hangoutItems = res.items;
-        _hangoutAvatars = res.avatars;
+        if (sinceId > 0) {
+          final merged = <int, HangoutItem>{
+            for (final old in _hangoutItems)
+              if (old.id > 0) old.id: old,
+          };
+          for (final item in res.items) {
+            merged[item.id] = item;
+          }
+          final sorted = merged.values.toList()
+            ..sort((a, b) => b.id.compareTo(a.id));
+          _hangoutItems = sorted.length > 50 ? sorted.sublist(0, 50) : sorted;
+          _hangoutAvatars = {..._hangoutAvatars, ...res.avatars};
+        } else {
+          _hangoutItems = res.items;
+          _hangoutAvatars = res.avatars;
+        }
         _hangoutError = false;
       } else if (!silent) {
         _hangoutError = true;

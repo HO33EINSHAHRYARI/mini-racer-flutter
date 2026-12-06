@@ -701,10 +701,11 @@ class ApiService {
 
   static final Map<String, ({String hash, String data})> _hangoutAvatarsCache = {};
 
-  static Future<({List<HangoutItem> items, Map<String, String> avatars})?> getHangoutFeed() async {
+  static Future<({List<HangoutItem> items, Map<String, String> avatars})?> getHangoutFeed({int sinceId = 0}) async {
     try {
       final ts = DateTime.now().millisecondsSinceEpoch;
-      final uri = Uri.parse('$_base?action=get_hangout&skip_avatars=1&_=$ts');
+      final sinceParam = sinceId > 0 ? '&since_id=$sinceId' : '';
+      final uri = Uri.parse('$_base?action=get_hangout&skip_avatars=1$sinceParam&_=$ts');
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return null;
       final json = jsonDecode(res.body) as Map<String, dynamic>;
@@ -724,8 +725,10 @@ class ApiService {
         });
       }
 
-      // Remove avatars whose photo was deleted on server
-      _hangoutAvatarsCache.removeWhere((k, _) => !serverHashes.containsKey(k));
+      // Remove avatars whose photo was deleted on server (only on full fetch)
+      if (sinceId <= 0) {
+        _hangoutAvatarsCache.removeWhere((k, _) => !serverHashes.containsKey(k));
+      }
 
       // Fetch ONLY players whose avatar hash is new or changed
       final missing = <String>[];

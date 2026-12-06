@@ -722,6 +722,8 @@ void drawOpenWheelCar(
 
 class RacePainter extends CustomPainter {
   static final Expando<Path> _redCurbCache = Expando<Path>('redCurbPath');
+  static final Expando<({ui.Picture picture, bool hasShader})> _staticTrackCache =
+      Expando<({ui.Picture picture, bool hasShader})>('staticTrackPicture');
 
   static Path _getRedCurbPath(BuiltTrack track, Path centerline) {
     final cached = _redCurbCache[track];
@@ -792,6 +794,86 @@ class RacePainter extends CustomPainter {
     canvas.scale(camScale, camScale);
     canvas.translate(-camX, -camY);
 
+    _ensureAsphaltShader(env);
+    final hasShader = _asphaltShaderCache[env] != null;
+    var staticEntry = _staticTrackCache[track];
+    if (staticEntry == null || (!staticEntry.hasShader && hasShader)) {
+      final recorder = ui.PictureRecorder();
+      final recCanvas = Canvas(recorder);
+      _drawStaticTrack(recCanvas, env);
+      final pic = recorder.endRecording();
+      staticEntry = (picture: pic, hasShader: hasShader);
+      _staticTrackCache[track] = staticEntry;
+    }
+    canvas.drawPicture(staticEntry.picture);
+
+    // Ribbon Skid / Neon Drift Trails
+    final skidPaint = Paint()
+      ..strokeWidth = 3.8
+      ..strokeCap = StrokeCap.round;
+    for (final sm in skidSegments) {
+      skidPaint.color = sm.color.withValues(alpha: sm.alpha);
+      canvas.drawLine(Offset(sm.x1, sm.y1), Offset(sm.x2, sm.y2), skidPaint);
+    }
+
+    // Particles (Ultra-soft shapeless misty smoke over black skid marks + crisp sparks)
+    for (final p in particles) {
+      final t = (p.life / p.maxLife).clamp(0.0, 1.0);
+      if (p.isSmoke) {
+        final fadeIn = ((1.0 - t) / 0.14).clamp(0.0, 1.0);
+        final op = (t * 0.37 * fadeIn).clamp(0.0, 0.37);
+        final rect = Rect.fromCircle(center: Offset(p.x, p.y), radius: p.size);
+        canvas.drawCircle(
+          Offset(p.x, p.y),
+          p.size,
+          Paint()
+            ..shader = RadialGradient(
+              colors: [
+                p.color.withValues(alpha: op),
+                p.color.withValues(alpha: op * 0.52),
+                p.color.withValues(alpha: op * 0.13),
+                Colors.transparent,
+              ],
+              stops: const [0.0, 0.27, 0.62, 1.0],
+            ).createShader(rect),
+        );
+      } else {
+        canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withValues(alpha: t * 0.88));
+      }
+    }
+
+    // Ghost Car (#1 Server Record) — visible on starting grid during countdown too
+    if (activeGhost != null && activeGhost!.frames.length >= 2) {
+      final gp = _sampleGhost(activeGhost!, raceElapsedSec);
+      if (gp != null) {
+        final gSkin = kCarSkins.firstWhere((s) => s.id == activeGhost!.car, orElse: () => kCarSkins[1]);
+        drawOpenWheelCar(canvas, gp.x, gp.y, gp.a, gSkin, 0, alpha: 0.44, label: activeGhost!.player);
+      }
+    }
+
+    // Player Car
+    final flame = (isRacing && carSpeed > 440)
+        ? ((carSpeed - 440) / 160).clamp(0.0, 1.0) * (0.72 + 0.28 * sin(raceElapsedSec * 36))
+        : 0.0;
+    drawOpenWheelCar(
+      canvas,
+      carX,
+      carY,
+      carAngle,
+      skin,
+      wheelAngle,
+      flameIntensity: flame,
+      headlights: false,
+      braking: isBraking,
+      animPhase: (raceElapsedSec * 0.45) % 1.0,
+    );
+
+    canvas.restore();
+  }
+
+  /// Renders static track geometry, curbs, start line, lamps, and tire stacks
+  /// once into a [ui.Picture] so per-frame painting only replays the cache.
+  void _drawStaticTrack(Canvas canvas, String env) {
     final pts = track.pts;
     final path = Path()..moveTo(pts[0].x, pts[0].y);
     for (int i = 1; i < pts.length; i++) {
@@ -860,7 +942,6 @@ class RacePainter extends CustomPainter {
     );
 
     // Asphalt / Dirt Road Surface with procedural aggregate grain shader
-    _ensureAsphaltShader(env);
     final roadShader = _asphaltShaderCache[env];
     final roadPaint = Paint()
       ..style = PaintingStyle.stroke
@@ -934,15 +1015,6 @@ class RacePainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(sqW + 0.5, startY, 1.5, usableW), trimPaint);
     canvas.restore();
 
-    // Ribbon Skid / Neon Drift Trails
-    final skidPaint = Paint()
-      ..strokeWidth = 3.8
-      ..strokeCap = StrokeCap.round;
-    for (final sm in skidSegments) {
-      skidPaint.color = sm.color.withValues(alpha: sm.alpha);
-      canvas.drawLine(Offset(sm.x1, sm.y1), Offset(sm.x2, sm.y2), skidPaint);
-    }
-
     // Trackside Lamp Glows & Tire Stacks
     final tireOffset = track.config.roadWidth / 2 + 24;
     for (int i = 0; i < pts.length; i += 24) {
@@ -950,7 +1022,6 @@ class RacePainter extends CustomPainter {
       final side = (i ~/ 24) % 2 == 0 ? 1.0 : -1.0;
       final lx = p.x + p.nx * (tireOffset + 14) * side;
       final ly = p.y + p.ny * (tireOffset + 14) * side;
-      // Neon purple glow for rainy drift, warm amber otherwise
       final lampGlow = env == 'dirt' ? const Color(0x48A855F7) : const Color(0x44FBBF24);
       final lampGlowEnd = env == 'dirt' ? const Color(0x00A855F7) : const Color(0x00FBBF24);
       final lampBulb = env == 'dirt' ? const Color(0xFFE9D5FF) : const Color(0xFFFDE047);
@@ -964,7 +1035,6 @@ class RacePainter extends CustomPainter {
       );
       canvas.drawCircle(Offset(lx, ly), 4.5, Paint()..color = lampBulb);
 
-      // 3-tire stack near curve
       for (int t = -1; t <= 1; t++) {
         final tx = p.x + p.nx * tireOffset * (-side) + p.tx * t * 11;
         final ty = p.y + p.ny * tireOffset * (-side) + p.ty * t * 11;
@@ -973,60 +1043,6 @@ class RacePainter extends CustomPainter {
         canvas.drawCircle(Offset(tx, ty), 2.8, Paint()..color = const Color(0xFF090D16));
       }
     }
-
-    // Particles (Ultra-soft shapeless misty smoke over black skid marks + crisp sparks)
-    for (final p in particles) {
-      final t = (p.life / p.maxLife).clamp(0.0, 1.0);
-      if (p.isSmoke) {
-        final fadeIn = ((1.0 - t) / 0.14).clamp(0.0, 1.0);
-        final op = (t * 0.37 * fadeIn).clamp(0.0, 0.37);
-        final rect = Rect.fromCircle(center: Offset(p.x, p.y), radius: p.size);
-        canvas.drawCircle(
-          Offset(p.x, p.y),
-          p.size,
-          Paint()
-            ..shader = RadialGradient(
-              colors: [
-                p.color.withValues(alpha: op),
-                p.color.withValues(alpha: op * 0.52),
-                p.color.withValues(alpha: op * 0.13),
-                Colors.transparent,
-              ],
-              stops: const [0.0, 0.27, 0.62, 1.0],
-            ).createShader(rect),
-        );
-      } else {
-        canvas.drawCircle(Offset(p.x, p.y), p.size, Paint()..color = p.color.withValues(alpha: t * 0.88));
-      }
-    }
-
-    // Ghost Car (#1 Server Record) — visible on starting grid during countdown too
-    if (activeGhost != null && activeGhost!.frames.length >= 2) {
-      final gp = _sampleGhost(activeGhost!, raceElapsedSec);
-      if (gp != null) {
-        final gSkin = kCarSkins.firstWhere((s) => s.id == activeGhost!.car, orElse: () => kCarSkins[1]);
-        drawOpenWheelCar(canvas, gp.x, gp.y, gp.a, gSkin, 0, alpha: 0.44, label: activeGhost!.player);
-      }
-    }
-
-    // Player Car
-    final flame = (isRacing && carSpeed > 440)
-        ? ((carSpeed - 440) / 160).clamp(0.0, 1.0) * (0.72 + 0.28 * sin(raceElapsedSec * 36))
-        : 0.0;
-    drawOpenWheelCar(
-      canvas,
-      carX,
-      carY,
-      carAngle,
-      skin,
-      wheelAngle,
-      flameIntensity: flame,
-      headlights: false,
-      braking: isBraking,
-      animPhase: (raceElapsedSec * 0.45) % 1.0,
-    );
-
-    canvas.restore();
   }
 
   ({double x, double y, double a})? _sampleGhost(GhostData g, double timeSec) {
