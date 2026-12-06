@@ -29,7 +29,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _isLaunchingRace = false;
   final SoundService _uiSound = SoundService();
   int _tabIndex = 0; // 0: Daily, 1: Hangout, 2: Garage, 3: Leaderboard
-  String _playerName = 'راننده_${100 + Random().nextInt(899)}';
+  String _playerName = 'Racer${100 + Random().nextInt(899)}';
   String _selectedCarId = 'cyber_phantom';
   String _selectedTrailId = 'smoke';
   String _selectedAvatarId = 'helmet';
@@ -577,10 +577,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 aliases: _myAliases.toList(),
               );
             } else if (mode == 1) {
+              final cleanUser = userCtrl.text.trim();
+              if (!RegExp(r'^[a-zA-Z0-9]{3,16}$').hasMatch(cleanUser)) {
+                setSheetState(() {
+                  loading = false;
+                  feedback = 'نام کاربری باید فقط ترکیبی از حروف انگلیسی و عدد (۳ تا ۱۶ کاراکتر) باشد.';
+                  feedbackOk = false;
+                });
+                return;
+              }
               res = await ApiService.register(
                 email: emailCtrl.text,
                 password: passCtrl.text,
-                username: userCtrl.text,
+                username: cleanUser,
                 avatarId: _selectedAvatarId,
                 selectedCar: _selectedCarId,
                 selectedTrail: _selectedTrailId,
@@ -677,29 +686,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             }
           }
 
-          Widget field(TextEditingController c, String hint, IconData ic, {bool obscure = false, TextInputType? kb}) {
+          Widget field(
+            TextEditingController c,
+            String hint,
+            IconData ic, {
+            bool obscure = false,
+            TextInputType? kb,
+            List<TextInputFormatter>? formatters,
+          }) {
             return Container(
               height: 46,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0D0B14),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0x44A78BFA)),
+                color: const Color(0xFF120824),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0x66C084FC)),
               ),
               child: Row(
                 children: [
-                  Icon(ic, color: const Color(0xFFA78BFA), size: 18),
+                  Icon(ic, color: const Color(0xFFE879F9), size: 18),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
                       controller: c,
                       obscureText: obscure,
                       keyboardType: kb,
+                      inputFormatters: formatters,
                       style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         hintText: hint,
-                        hintStyle: const TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+                        hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5),
                       ),
                     ),
                   ),
@@ -836,7 +853,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           const SizedBox(height: 14),
                           if (mode == 1) ...[
-                            field(userCtrl, 'نام کاربری (نمایش در جدول)', Icons.person_rounded),
+                            field(
+                              userCtrl,
+                              'نام کاربری (فقط حروف انگلیسی و عدد)',
+                              Icons.person_rounded,
+                              formatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
+                            ),
                             const SizedBox(height: 10),
                           ],
                           field(emailCtrl, 'ایمیل (example@gmail.com)', Icons.email_rounded, kb: TextInputType.emailAddress),
@@ -898,7 +920,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           const SizedBox(height: 10),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: mode == 0 ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
                             children: [
                               TextButton(
                                 onPressed: () => setSheetState(() {
@@ -1063,27 +1085,49 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               setSheetState(() {});
                               _savePrefs(syncRemote: false);
                             },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                              decoration: BoxDecoration(
-                                color: SoundService.sfxEnabled ? const Color(0x2834D399) : const Color(0xFF1A162B),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: SoundService.sfxEnabled ? const Color(0x7734D399) : const Color(0x33FFFFFF),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Stack(
                                 children: [
-                                  Icon(
-                                    SoundService.sfxEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                                    size: 16,
-                                    color: SoundService.sfxEnabled ? const Color(0xFF34D399) : Colors.white54,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topRight,
+                                        end: Alignment.bottomLeft,
+                                        colors: SoundService.sfxEnabled
+                                            ? const [Color(0xFF2E1259), Color(0xFF15082A)]
+                                            : const [Color(0xFF1D0D36), Color(0xFF10071F)],
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          SoundService.sfxEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                                          size: 16,
+                                          color: SoundService.sfxEnabled ? const Color(0xFFFDE047) : Colors.white54,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          SoundService.sfxEnabled ? 'افکت صوتی: روشن' : 'افکت صوتی: خاموش',
+                                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    SoundService.sfxEnabled ? 'افکت صوتی: روشن' : 'افکت صوتی: خاموش',
-                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                                  Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: CustomPaint(
+                                        painter: _GradientBorderPainter(
+                                          radius: 14,
+                                          strokeWidth: 1.25,
+                                          colors: SoundService.sfxEnabled
+                                              ? const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)]
+                                              : const [Color(0x44A855F7), Color(0x44C084FC), Color(0x447C3AED), Color(0x44A855F7)],
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1099,27 +1143,49 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               setSheetState(() {});
                               _savePrefs(syncRemote: false);
                             },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                              decoration: BoxDecoration(
-                                color: SoundService.musicEnabled ? const Color(0x28A855F7) : const Color(0xFF1A162B),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: SoundService.musicEnabled ? const Color(0x77A855F7) : const Color(0x33FFFFFF),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Stack(
                                 children: [
-                                  Icon(
-                                    SoundService.musicEnabled ? Icons.music_note_rounded : Icons.music_off_rounded,
-                                    size: 16,
-                                    color: SoundService.musicEnabled ? const Color(0xFFC084FC) : Colors.white54,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topRight,
+                                        end: Alignment.bottomLeft,
+                                        colors: SoundService.musicEnabled
+                                            ? const [Color(0xFF2E1259), Color(0xFF15082A)]
+                                            : const [Color(0xFF1D0D36), Color(0xFF10071F)],
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          SoundService.musicEnabled ? Icons.music_note_rounded : Icons.music_off_rounded,
+                                          size: 16,
+                                          color: SoundService.musicEnabled ? const Color(0xFFE879F9) : Colors.white54,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          SoundService.musicEnabled ? 'موزیک: روشن' : 'موزیک: خاموش',
+                                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    SoundService.musicEnabled ? 'موزیک: روشن' : 'موزیک: خاموش',
-                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                                  Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: CustomPaint(
+                                        painter: _GradientBorderPainter(
+                                          radius: 14,
+                                          strokeWidth: 1.25,
+                                          colors: SoundService.musicEnabled
+                                              ? const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)]
+                                              : const [Color(0x44A855F7), Color(0x44C084FC), Color(0x447C3AED), Color(0x44A855F7)],
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1129,36 +1195,40 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1A162B),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: _authToken != null ? const Color(0x6634D399) : const Color(0x55A78BFA),
-                        ),
-                      ),
-                      child: Row(
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Stack(
                         children: [
-                          Icon(
-                            _authToken != null ? Icons.verified_user_rounded : Icons.mail_lock_rounded,
-                            color: _authToken != null ? const Color(0xFF34D399) : const Color(0xFFC084FC),
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              _authToken != null
-                                  ? 'حساب کاربری متصل است و رکوردها ذخیره می‌شوند'
-                                  : 'برای ذخیره رکوردها و پروفایل وارد شوید',
-                              style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w700),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topRight,
+                                end: Alignment.bottomLeft,
+                                colors: [Color(0xFF2B1055), Color(0xFF15082A)],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: () async {
-                              if (_authToken != null) {
-                                final newGuestName = 'راننده_${100 + Random().nextInt(899)}';
+                            child: Row(
+                              children: [
+                                Icon(
+                                  _authToken != null ? Icons.verified_user_rounded : Icons.mail_lock_rounded,
+                                  color: _authToken != null ? const Color(0xFF34D399) : const Color(0xFFFDE047),
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    _authToken != null
+                                        ? 'حساب کاربری متصل است و رکوردها ذخیره می‌شوند'
+                                        : 'برای ذخیره رکوردها و پروفایل وارد شوید',
+                                    style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 11, fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                GestureDetector(
+                                  onTap: () async {
+                                    if (_authToken != null) {
+                                      final newGuestName = 'Racer${100 + Random().nextInt(899)}';
                                 final prefs = await SharedPreferences.getInstance();
                                 for (final k in prefs.getKeys().toList()) {
                                   if (k.startsWith('mr_bt_') ||
@@ -1225,8 +1295,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ],
                       ),
                     ),
+                          const Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                painter: _GradientBorderPainter(
+                                  radius: 16,
+                                  strokeWidth: 1.3,
+                                  colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 14),
-                    const Text('آواتار پروفایل (یا انتخاب از گالری)', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    const Text('آواتار پروفایل (یا انتخاب از گالری)', style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 11.5, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 8),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1302,7 +1386,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                 const SizedBox(height: 16),
-                const Text('نام راننده در جدول رکوردها', style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                const Text('نام راننده (فقط حروف انگلیسی و عدد)', style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 11.5, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -1311,40 +1395,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         height: 44,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0D0D0D),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF2C2C2E)),
+                          color: const Color(0xFF120824),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0x66C084FC)),
                         ),
                         child: TextField(
                           controller: _nameCtrl,
                           maxLength: 16,
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
                           textAlignVertical: TextAlignVertical.center,
                           style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
                           decoration: const InputDecoration(
                             border: InputBorder.none,
                             counterText: '',
-                            hintText: 'نام راننده را وارد کنید',
-                            hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
+                            hintText: 'مثلاً Racer123',
+                            hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    SizedBox(
-                      height: 44,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF7C3AED),
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    GestureDetector(
+                      onTap: () {
+                        final v = _nameCtrl.text.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').trim();
+                        setState(() => _playerName = v.length >= 3 ? v : 'Racer${100 + Random().nextInt(899)}');
+                        _nameCtrl.text = _playerName;
+                        _savePrefs();
+                        Navigator.pop(ctx);
+                      },
+                      child: Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFE879F9), Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0x88FFFFFF), width: 1),
+                          boxShadow: const [BoxShadow(color: Color(0x55A855F7), blurRadius: 10)],
                         ),
-                        onPressed: () {
-                          final v = _nameCtrl.text.trim();
-                          setState(() => _playerName = v.isEmpty ? 'راننده' : v);
-                          _savePrefs();
-                          Navigator.pop(ctx);
-                        },
-                        child: const Text('ذخیره', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                        child: const Text('ذخیره', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
                       ),
                     ),
                   ],
@@ -1420,38 +1509,56 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Color(0xFF2C2C2E)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                        ),
-                        onPressed: () {
+                      child: GestureDetector(
+                        onTap: () {
                           Navigator.pop(ctx);
                           _syncGarageController();
                           setState(() => _tabIndex = 2);
                         },
-                        icon: const Icon(Icons.directions_car_rounded, size: 17, color: Color(0xFFA78BFA)),
-                        label: const Text('تغییر ماشین', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                        child: Container(
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0xFF2B1055), Color(0xFF15082A)]),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0x77C084FC)),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.directions_car_rounded, size: 17, color: Color(0xFFE879F9)),
+                              SizedBox(width: 6),
+                              Text('تغییر ماشین', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Color(0xFF2C2C2E)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                        ),
-                        onPressed: () {
+                      child: GestureDetector(
+                        onTap: () {
                           Navigator.pop(ctx);
                           setState(() => _tabIndex = 3);
                           _loadLeaderboard(_lbTrackId);
                         },
-                        icon: const Icon(Icons.emoji_events_rounded, size: 17, color: Color(0xFFFBBF24)),
-                        label: const Text('جدول رکوردها', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                        child: Container(
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0xFF2B1055), Color(0xFF15082A)]),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0x77FDE047)),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.emoji_events_rounded, size: 17, color: Color(0xFFFDE047)),
+                              SizedBox(width: 6),
+                              Text('جدول رکوردها', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -5320,12 +5427,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _neonSectionHeader(String title) {
     return Row(
+      textDirection: TextDirection.ltr,
       children: [
         Expanded(
           child: Container(
             height: 1.5,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
                 colors: [Colors.transparent, Color(0xFFE879F9), Color(0xFFFDE047)],
               ),
             ),
@@ -5348,7 +5458,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             height: 1.5,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFFFDE047), Color(0xFFE879F9), Colors.transparent],
+                begin: Alignment.centerRight,
+                end: Alignment.centerLeft,
+                colors: [Colors.transparent, Color(0xFFE879F9), Color(0xFFFDE047)],
               ),
             ),
           ),
