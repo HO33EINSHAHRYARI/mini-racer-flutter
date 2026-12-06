@@ -53,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _hangoutLoading = false;
   bool _hangoutError = false;
   bool _hangoutSending = false;
+  bool _hangoutShowScrollDown = false;
   DateTime? _lastHangoutPostAt;
   ({int id, String player, String snippet})? _replyToTarget;
   HangoutItem? _editingHangoutItem;
@@ -3004,6 +3005,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _sendHangoutMessage({int msgCode = 0, String? text}) async {
+    if (_authToken == null || _authToken!.isEmpty) {
+      _openAuthSheet(initialMode: 1);
+      return;
+    }
     if (_hangoutSending) return;
     final cleanText = text?.trim() ?? '';
     if (cleanText.isEmpty && msgCode <= 0) return;
@@ -3508,58 +3513,67 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
         Expanded(
-          child: _hangoutLoading && _hangoutItems.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFFA855F7)))
-              : _hangoutError && _hangoutItems.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.wifi_off_rounded, color: Color(0xFF94A3B8), size: 34),
-                          const SizedBox(height: 8),
-                          const Text('اتصال به پاتوق برقرار نشد', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 10),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF7C3AED), foregroundColor: Colors.white),
-                            onPressed: _loadHangoutFeed,
-                            child: const Text('تلاش مجدد'),
-                          ),
-                        ],
-                      ),
-                    )
-                  : _hangoutItems.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'هنوز پیامی ثبت نشده! اولین پیام رو بفرست 🏁',
-                            style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5, fontWeight: FontWeight.w700),
+          child: Stack(
+            children: [
+              _hangoutLoading && _hangoutItems.isEmpty
+                  ? const Center(child: CircularProgressIndicator(color: Color(0xFFA855F7)))
+                  : _hangoutError && _hangoutItems.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.wifi_off_rounded, color: Color(0xFF94A3B8), size: 34),
+                              const SizedBox(height: 8),
+                              const Text('اتصال به پاتوق برقرار نشد', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 10),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF7C3AED), foregroundColor: Colors.white),
+                                onPressed: _loadHangoutFeed,
+                                child: const Text('تلاش مجدد'),
+                              ),
+                            ],
                           ),
                         )
-                      : NotificationListener<ScrollNotification>(
-                          onNotification: (n) {
-                            if (!_hangoutLoading && n is ScrollUpdateNotification && n.dragDetails != null && n.metrics.pixels <= -48) {
-                              _uiSound.playClick();
-                              _loadHangoutFeed();
-                            }
-                            return false;
-                          },
-                          child: RefreshIndicator(
-                            color: const Color(0xFFC084FC),
-                            backgroundColor: const Color(0xFF1A102E),
-                            onRefresh: _loadHangoutFeed,
-                            child: ListView.builder(
-                            controller: _hangoutScrollCtrl,
-                            reverse: true,
-                            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                            itemCount: _hangoutItems.length,
-                            itemBuilder: (_, i) {
-                              final item = _hangoutItems[i];
-                              final itemKey = item.id > 0 ? _hangoutItemKeys.putIfAbsent(item.id, () => GlobalKey()) : null;
-                              final isHighlighted = item.id > 0 && _highlightedHangoutId == item.id;
-                              final isMe = _isMe(item.player);
-                              final tierCol = _kDriverTiers
-                                  .firstWhere((t) => t.title == item.driverTier, orElse: () => _kDriverTiers.first)
-                                  .color;
+                      : _hangoutItems.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'هنوز پیامی ثبت نشده! اولین پیام رو بفرست 🏁',
+                                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5, fontWeight: FontWeight.w700),
+                              ),
+                            )
+                          : NotificationListener<ScrollNotification>(
+                              onNotification: (n) {
+                                final showDown = n.metrics.pixels > 160;
+                                if (showDown != _hangoutShowScrollDown) {
+                                  setState(() => _hangoutShowScrollDown = showDown);
+                                }
+                                if (!_hangoutLoading && n is ScrollUpdateNotification && n.dragDetails != null && n.metrics.pixels <= -48) {
+                                  _uiSound.playClick();
+                                  _loadHangoutFeed();
+                                }
+                                return false;
+                              },
+                              child: RefreshIndicator(
+                                color: const Color(0xFFC084FC),
+                                backgroundColor: const Color(0xFF1A102E),
+                                onRefresh: _loadHangoutFeed,
+                                child: ListView.builder(
+                                  controller: _hangoutScrollCtrl,
+                                  reverse: true,
+                                  physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                                  itemCount: _hangoutItems.length,
+                                  itemBuilder: (_, i) {
+                                    final item = _hangoutItems[i];
+                                    final itemKey = item.id > 0 ? _hangoutItemKeys.putIfAbsent(item.id, () => GlobalKey()) : null;
+                                    final isHighlighted = item.id > 0 && _highlightedHangoutId == item.id;
+                                    final isMe = _isMe(item.player);
+                                    final isReplyToMe = !isMe && item.replyTo != null && _isMe(item.replyTo!);
+                                    final isDailyKing = _dailyTopEntry != null &&
+                                        _dailyTopEntry!.player.trim().toLowerCase() == item.player.trim().toLowerCase();
+                                    final tierCol = _kDriverTiers
+                                        .firstWhere((t) => t.title == item.driverTier, orElse: () => _kDriverTiers.first)
+                                        .color;
                               if (item.kind == 'record') {
                                 final parts = (item.meta ?? '').split('|');
                                 final trackId = parts.isNotEmpty ? parts[0] : '';
@@ -3652,12 +3666,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       border: Border.all(
                                         color: isHighlighted
                                             ? const Color(0xFFFBBF24)
-                                            : (isMe ? const Color(0x66C084FC) : const Color(0x30A855F7)),
-                                        width: isHighlighted ? 1.8 : 0.9,
+                                            : isReplyToMe
+                                                ? const Color(0x99FBBF24)
+                                                : (isMe ? const Color(0x66C084FC) : const Color(0x30A855F7)),
+                                        width: isHighlighted ? 1.8 : (isReplyToMe ? 1.2 : 0.9),
                                       ),
                                       boxShadow: isHighlighted
                                           ? const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 16)]
-                                          : null,
+                                          : isReplyToMe
+                                              ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
+                                              : null,
                                     ),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -3670,6 +3688,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
+                                                  if (isDailyKing) ...[
+                                                    const Text('👑', style: TextStyle(fontSize: 11)),
+                                                    const SizedBox(width: 4),
+                                                  ],
                                                   Text(
                                                     item.player,
                                                     style: TextStyle(color: tierCol, fontSize: 11.5, fontWeight: FontWeight.w900),
@@ -3690,19 +3712,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               margin: const EdgeInsets.only(bottom: 5),
                                               padding: const EdgeInsets.fromLTRB(8, 3.5, 8, 3.5),
                                               decoration: BoxDecoration(
-                                                color: const Color(0x20FFFFFF),
+                                                color: isReplyToMe ? const Color(0x22FBBF24) : const Color(0x20FFFFFF),
                                                 borderRadius: BorderRadius.circular(8),
-                                                border: const Border(right: BorderSide(color: Color(0xFFC084FC), width: 2.2)),
+                                                border: Border(
+                                                  right: BorderSide(
+                                                    color: isReplyToMe ? const Color(0xFFFBBF24) : const Color(0xFFC084FC),
+                                                    width: 2.2,
+                                                  ),
+                                                ),
                                               ),
                                               child: Column(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   Text(
-                                                    item.replyTo!,
+                                                    isReplyToMe ? 'پاسخ به شما' : item.replyTo!,
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
-                                                    style: const TextStyle(color: Color(0xFFD8B4FE), fontSize: 9.5, fontWeight: FontWeight.w900, height: 1.15),
+                                                    style: TextStyle(
+                                                      color: isReplyToMe ? const Color(0xFFFDE68A) : const Color(0xFFD8B4FE),
+                                                      fontSize: 9.5,
+                                                      fontWeight: FontWeight.w900,
+                                                      height: 1.15,
+                                                    ),
                                                   ),
                                                   if (replyPreview != null && replyPreview.isNotEmpty) ...[
                                                     const SizedBox(height: 1),
@@ -3776,10 +3808,70 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                         ),
                       ),
+              if (_hangoutShowScrollDown)
+                Positioned(
+                  left: 14,
+                  bottom: 12,
+                  child: GestureDetector(
+                    onTap: () {
+                      _uiSound.playClick();
+                      if (_hangoutScrollCtrl.hasClients) {
+                        _hangoutScrollCtrl.animateTo(
+                          0,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutCubic,
+                        );
+                      }
+                    },
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xEE4C1D95), Color(0xEE241347)]),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0x99C084FC), width: 1.1),
+                        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 3))],
+                      ),
+                      child: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 22),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: Column(
+          child: (_authToken == null || _authToken!.isEmpty)
+              ? GestureDetector(
+                  onTap: () {
+                    _uiSound.playClick();
+                    _openAuthSheet(initialMode: 1);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xEE261844), Color(0xEE140C26)],
+                      ),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: const Color(0x66A855F7)),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.lock_outline_rounded, color: Color(0xFFC084FC), size: 17),
+                        SizedBox(width: 8),
+                        Text(
+                          'برای ارسال پیام در پاتوق ثبت‌نام یا وارد شوید',
+                          style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 12, fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (_editingHangoutItem != null)
