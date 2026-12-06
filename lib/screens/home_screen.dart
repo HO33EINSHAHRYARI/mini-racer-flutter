@@ -4150,22 +4150,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text('پیش‌نمایش ۵ خودروی انحصاری پریمیوم:', style: TextStyle(color: const Color(0xFFF0ABFC).withValues(alpha: 0.9), fontSize: 11.5, fontWeight: FontWeight.w800)),
+                  const Center(
+                    child: Text(
+                      'پیش‌نمایش ۵ خودروی انحصاری پریمیوم',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFFF0ABFC), fontSize: 12, fontWeight: FontWeight.w900),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       const gap = 8.0;
                       final cardW = ((constraints.maxWidth - gap * 2) / 3).floorToDouble();
+                      const cardH = 108.0;
                       return Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(
-                            height: 122,
+                            width: cardW * 3 + gap * 2,
+                            height: cardH + 14,
                             child: ListView.separated(
                               clipBehavior: Clip.none,
-                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              padding: const EdgeInsets.symmetric(vertical: 7),
                               scrollDirection: Axis.horizontal,
                               itemCount: premCars.length,
                               separatorBuilder: (_, _) => const SizedBox(width: gap),
@@ -4174,6 +4180,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 final isAnim = c.id == 'f1_obsidian' || c.id == 'f1_galaxy';
                                 return Container(
                                   width: cardW,
+                                  height: cardH,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
                                     boxShadow: [
@@ -4249,43 +4256,48 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                           ),
                           const SizedBox(height: 10),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              for (int i = 0; i < 3; i++) ...[
-                                if (i > 0) const SizedBox(width: gap),
-                                Builder(
-                                  builder: (_) {
-                                    final p = const [
-                                      ('🏎️', '۵ خودروی ویژه', 'با نور RGB', false),
-                                      ('', 'تیک و کادر بنفش', 'پاتوق و جدول', true),
-                                      ('⚡', 'چت سریع‌تر', 'هر ۲ ثانیه', false),
-                                    ][i];
-                                    return Container(
-                                      width: cardW,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        boxShadow: const [
-                                          BoxShadow(color: Color(0x33E879F9), blurRadius: 12, offset: Offset(0, 3)),
-                                          BoxShadow(color: Colors.black54, blurRadius: 9, offset: Offset(0, 4)),
-                                        ],
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(20),
-                                        child: Stack(
-                                          children: [
-                                            Container(
-                                              width: cardW,
-                                              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
-                                              decoration: const BoxDecoration(
-                                                gradient: LinearGradient(
-                                                  begin: Alignment.topRight,
-                                                  end: Alignment.bottomLeft,
-                                                  colors: [Color(0xFF3B1578), Color(0xFF1E0C3D), Color(0xFF100722)],
+                          SizedBox(
+                            width: cardW * 3 + gap * 2,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (int i = 0; i < 3; i++) ...[
+                                  if (i > 0) const SizedBox(width: gap),
+                                  Builder(
+                                    builder: (_) {
+                                      final p = const [
+                                        ('🏎️', '۵ خودروی ویژه', 'با نور RGB', false),
+                                        ('', 'تیک و کادر بنفش', 'پاتوق و جدول', true),
+                                        ('⚡', 'چت سریع‌تر', 'هر ۲ ثانیه', false),
+                                      ][i];
+                                      return Container(
+                                        width: cardW,
+                                        height: cardH,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(20),
+                                          boxShadow: const [
+                                            BoxShadow(color: Color(0x33E879F9), blurRadius: 12, offset: Offset(0, 3)),
+                                            BoxShadow(color: Colors.black54, blurRadius: 9, offset: Offset(0, 4)),
+                                          ],
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(20),
+                                          child: Stack(
+                                            children: [
+                                              Container(
+                                                width: cardW,
+                                                height: cardH,
+                                                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                                                decoration: const BoxDecoration(
+                                                  gradient: LinearGradient(
+                                                    begin: Alignment.topRight,
+                                                    end: Alignment.bottomLeft,
+                                                    colors: [Color(0xFF3B1578), Color(0xFF1E0C3D), Color(0xFF100722)],
+                                                  ),
                                                 ),
-                                              ),
-                                              child: Column(
-                                                children: [
+                                                child: Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
                                                   if (p.$4)
                                                     Container(
                                                       padding: const EdgeInsets.all(2),
@@ -4340,6 +4352,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 ),
                               ],
                             ],
+                          ),
                           ),
                         ],
                       );
