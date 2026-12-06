@@ -4087,72 +4087,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   const SizedBox(height: 14),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: Text('پیش‌نمایش کادر و تیک بنفش شما در پاتوق:', style: TextStyle(color: const Color(0xFFF0ABFC).withValues(alpha: 0.92), fontSize: 11.5, fontWeight: FontWeight.w800)),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      _avatarCircle(
-                        kDriverAvatars.firstWhere((a) => a.id == _selectedAvatarId, orElse: () => kDriverAvatars.first),
-                        38,
-                        borderColor: const Color(0xFFE879F9),
-                        allowCustomPhoto: true,
-                        photoBase64: _avatarPhotoB64,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topRight,
-                              end: Alignment.bottomLeft,
-                              colors: [Color(0xCC6D28D9), Color(0xCC3B0764), Color(0xDD170B2E)],
-                            ),
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(20),
-                              topRight: Radius.circular(20),
-                              bottomLeft: Radius.circular(20),
-                              bottomRight: Radius.circular(6),
-                            ),
-                            border: Border.all(color: const Color(0xFFE879F9), width: 1.7),
-                            boxShadow: const [
-                              BoxShadow(color: Color(0x66E879F9), blurRadius: 18, offset: Offset(0, 3)),
-                              BoxShadow(color: Color(0x4422D3EE), blurRadius: 12),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(_playerName, style: const TextStyle(color: Color(0xFFF5D0FE), fontSize: 12.5, fontWeight: FontWeight.w900)),
-                                  const SizedBox(width: 4),
-                                  Container(
-                                    padding: const EdgeInsets.all(1.5),
-                                    decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      boxShadow: [BoxShadow(color: Color(0xCCE879F9), blurRadius: 12)],
-                                    ),
-                                    child: const Icon(Icons.verified_rounded, color: Color(0xFFE879F9), size: 15.5),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text('• ${_driverTier(_totalMedals).title}', style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 10, fontWeight: FontWeight.w700)),
-                                ],
-                              ),
-                              const SizedBox(height: 5),
-                              const Text('سلام بچه‌ها! بریم برای رکورد جدید 🏁⚡', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Align(
-                    alignment: Alignment.centerRight,
                     child: Text('پیش‌نمایش ۵ خودروی انحصاری پریمیوم:', style: TextStyle(color: const Color(0xFFF0ABFC).withValues(alpha: 0.9), fontSize: 11.5, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(height: 8),
@@ -4202,9 +4136,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   Row(
                     children: [
                       for (final p in const [
-                        ('🏎️', '۵ خودروی ویژه', 'با نور RGB'),
-                        ('💜', 'تیک و کادر بنفش', 'پاتوق و جدول'),
-                        ('⚡', 'چت سریع‌تر', 'هر ۲ ثانیه'),
+                        ('🏎️', '۵ خودروی ویژه', 'با نور RGB', false),
+                        ('', 'تیک و کادر بنفش', 'پاتوق و جدول', true),
+                        ('⚡', 'چت سریع‌تر', 'هر ۲ ثانیه', false),
                       ])
                         Expanded(
                           child: Container(
@@ -4222,7 +4156,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                             child: Column(
                               children: [
-                                Text(p.$1, style: const TextStyle(fontSize: 18)),
+                                if (p.$4)
+                                  Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      boxShadow: [BoxShadow(color: Color(0xAAE879F9), blurRadius: 10)],
+                                    ),
+                                    child: const Icon(Icons.verified_rounded, color: Color(0xFFE879F9), size: 22),
+                                  )
+                                else
+                                  Text(p.$1, style: const TextStyle(fontSize: 18)),
                                 const SizedBox(height: 4),
                                 Text(p.$2, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)),
                                 const SizedBox(height: 2),
