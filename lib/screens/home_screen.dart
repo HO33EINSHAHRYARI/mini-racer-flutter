@@ -2772,71 +2772,176 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   void _openCampaignSheet() {
     _uiSound.playClick();
+    final pageCtrl = PageController(viewportFraction: 0.76);
+    int curIdx = 0;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Container(
-          height: MediaQuery.of(ctx).size.height * 0.84,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF21143B), Color(0xFF100A1E)],
-            ),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
-          ),
-          child: Column(
-            children: [
-              const SizedBox(height: 10),
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.flag_rounded, color: Color(0xFFC084FC), size: 20),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'مراحل کمپین',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        final pool = [...kAlwaysOnModes, ...kCampaignStages];
-                        _startTrack(pool[Random().nextInt(pool.length)]);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0x66160E29),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0x55A855F7)),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.shuffle_rounded, color: Color(0xFFD8B4FE), size: 15),
-                            SizedBox(width: 5),
-                            Text('پیست تصادفی', style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 11, fontWeight: FontWeight.w800)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final st = kCampaignStages[curIdx];
+          final idxStr = (curIdx + 1).toString().padLeft(2, '0');
+          final totalStr = kCampaignStages.length.toString().padLeft(2, '0');
+
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: Container(
+              height: MediaQuery.of(ctx).size.height * 0.58,
+              padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).padding.bottom + 14),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF21143B), Color(0xFF100A1E)],
                 ),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
               ),
-              Expanded(child: _buildCampaignTab()),
-            ],
-          ),
-        ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.flag_rounded, color: Color(0xFFC084FC), size: 20),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'مراحل کمپین',
+                          style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(width: 10),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text.rich(
+                            TextSpan(
+                              style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+                              children: [
+                                TextSpan(
+                                  text: idxStr,
+                                  style: const TextStyle(color: Color(0xFFC084FC), fontSize: 15, fontWeight: FontWeight.w900),
+                                ),
+                                TextSpan(
+                                  text: ' / $totalStr',
+                                  style: const TextStyle(color: Color(0x77C4B5FD), fontSize: 11, fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            final pool = [...kAlwaysOnModes, ...kCampaignStages];
+                            _startTrack(pool[Random().nextInt(pool.length)]);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0x66160E29),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0x55A855F7)),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.shuffle_rounded, color: Color(0xFFD8B4FE), size: 15),
+                                SizedBox(width: 5),
+                                Text('پیست تصادفی', style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 11, fontWeight: FontWeight.w800)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: PageView.builder(
+                      controller: pageCtrl,
+                      itemCount: kCampaignStages.length,
+                      physics: const BouncingScrollPhysics(),
+                      onPageChanged: (i) {
+                        _uiSound.playClick();
+                        setSheetState(() => curIdx = i);
+                      },
+                      itemBuilder: (_, i) {
+                        final stage = kCampaignStages[i];
+                        final built = buildTrack(stage);
+                        return AnimatedBuilder(
+                          animation: pageCtrl,
+                          builder: (context, child) {
+                            double pageOffset = (i - curIdx).toDouble();
+                            if (pageCtrl.position.haveDimensions) {
+                              pageOffset = (pageCtrl.page ?? curIdx.toDouble()) - i;
+                            }
+                            final dist = pageOffset.abs().clamp(0.0, 1.0);
+                            final scale = 1.0 - dist * 0.12;
+                            final opacity = 1.0 - dist * 0.42;
+                            return Transform.scale(
+                              scale: scale,
+                              child: Opacity(opacity: opacity, child: child),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                            child: _stageCard(stage, built, _bestTimes[stage.id], true),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(kCampaignStages.length, (i) {
+                      final active = i == curIdx;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: active ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: active ? const Color(0xFFC084FC) : const Color(0x44C4B5FD),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF7C3AED),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _startTrack(st);
+                        },
+                        icon: const Icon(Icons.sports_score_rounded, size: 19),
+                        label: Text(
+                          'شروع «${st.title}»',
+                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
-    );
+    ).whenComplete(pageCtrl.dispose);
   }
 
   Future<void> _loadHangoutFeed() async {
@@ -3274,32 +3379,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCampaignTab() {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      children: [
-        GridView.builder(
-          padding: EdgeInsets.zero,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: kCampaignStages.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.12,
-          ),
-          itemBuilder: (_, i) {
-            final st = kCampaignStages[i];
-            const unlocked = true;
-            final built = buildTrack(st);
-            return _stageCard(st, built, _bestTimes[st.id], unlocked);
-          },
         ),
       ],
     );
