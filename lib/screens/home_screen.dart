@@ -1905,7 +1905,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           ),
                                         ),
                                       ),
-                                      const Icon(Icons.notifications_rounded, color: Colors.white, size: 20, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                                      const Icon(Icons.info_outline_rounded, color: Colors.white, size: 20, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
                                     ],
                                   ),
                                 ),
@@ -4657,7 +4657,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: const Color(0x55A855F7)),
                     ),
-                    child: const Icon(Icons.notifications_active_rounded, color: Color(0xFFC084FC), size: 20),
+                    child: const Icon(Icons.info_outline_rounded, color: Color(0xFFC084FC), size: 20),
                   ),
                   const SizedBox(width: 10),
                   const Expanded(
@@ -4814,8 +4814,165 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         subtitle: '@Ho33einXD • ارتباط مستقیم با مدیر',
                         onTap: () => _openExternalUrl(cfg.supportTelegram),
                       ),
+                      const SizedBox(height: 8),
+                      _socialLinkTile(
+                        icon: Icons.gavel_rounded,
+                        color: const Color(0xFFFBBF24),
+                        title: 'قوانین، مقررات و حریم خصوصی',
+                        subtitle: 'مقررات مسابقه، چت پاتوق و امنیت حساب Apex Rush',
+                        onTap: _openRulesSheet,
+                      ),
                     ],
                   ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openRulesSheet() {
+    const rules = [
+      ('۱- احترام متقابل در پاتوق', 'ارسال هرگونه پیام توهین‌آمیز، فحاشی، تمسخر سایر راننده‌ها یا محتوای خلاف اخلاق و قوانین رسمی کشور ممنوع است.'),
+      ('۲- حریم شخصی کاربران', 'ایجاد مزاحمت برای دیگران و انتشار شماره تماس، آی‌دی شخصی پیام‌رسان‌ها یا اطلاعات خصوصی افراد در چت پاتوق مجاز نیست.'),
+      ('۳- ممنوعیت تبلیغات و اسپم', 'هرگونه تبلیغات کانال، ربات، فروش اکانت یا ارسال پیام‌های تکراری و تحریک‌آمیز (اسپم) بدون هماهنگی با مدیریت ممنوع است.'),
+      ('۴- رقابت سالم و ضدتقلب', 'استفاده از ابزار تقلب، دستکاری رکوردها، ساخت اکانت‌های متعدد برای دستکاری جدول رتبه‌بندی یا جعل هویت کاربران و مدیران منجر به مسدودسازی دائمی دستگاه می‌شود.'),
+      ('۵- حفظ فضای دوستانه بازی', 'ارسال محتوای سیاسی، تفرقه‌افکنانه یا بحث‌های تنش‌زا که فضای دوستانه مسابقه و پاتوق را برهم بزند مطلقاً ممنوع است.'),
+      ('۶- محدودیت در صورت تخلف', 'مدیریت Apex Rush این حق را دارد در صورت نقض قوانین، با تذکر یا بدون تذکر قبلی، دسترسی حساب یا دستگاه را به‌صورت موقت یا دائمی محدود کند.'),
+    ];
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF1F1138), Color(0xFF0B0714)],
+            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: Color(0x88FBBF24), width: 1.5)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0x66160E29),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0x66FBBF24)),
+                    ),
+                    child: const Icon(Icons.gavel_rounded, color: Color(0xFFFBBF24), size: 20),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('قوانین و حریم خصوصی Apex Rush', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
+                        Text('مقررات رقابت عادلانه و چت پاتوق', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0x22FBBF24),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0x55FBBF24)),
+                        ),
+                        child: const Text(
+                          'شما مسئول تمام فعالیت‌ها، رکوردها و پیام‌هایی هستید که در بازی Apex Rush و بخش پاتوق ثبت می‌کنید. استفاده از بازی به معنای پذیرش قوانین زیر است:',
+                          style: TextStyle(color: Color(0xFFFEF3C7), fontSize: 11.8, fontWeight: FontWeight.w700, height: 1.5),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      for (final r in rules)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0x66160E29),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0x44A855F7)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(r.$1, style: const TextStyle(color: Color(0xFFFDE047), fontSize: 12.2, fontWeight: FontWeight.w900)),
+                              const SizedBox(height: 4),
+                              Text(r.$2, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5, fontWeight: FontWeight.w600, height: 1.45)),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(13),
+                        decoration: BoxDecoration(
+                          color: const Color(0x2234D399),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0x6634D399)),
+                        ),
+                        child: const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.verified_user_rounded, color: Color(0xFF34D399), size: 17),
+                                SizedBox(width: 6),
+                                Text('حریم خصوصی و امنیت حساب', style: TextStyle(color: Color(0xFF6EE7B7), fontSize: 13, fontWeight: FontWeight.w900)),
+                              ],
+                            ),
+                            SizedBox(height: 6),
+                            Text(
+                              '• به‌جز آدرس ایمیل (جهت ورود، بازیابی اکانت و حفظ خرید پریمیوم) و شناسه فنی دستگاه برای جلوگیری از تقلب، هیچ اطلاعات محرمانه‌ای از شما دریافت نمی‌شود.\n'
+                              '• پرداخت‌های حساب پریمیوم به‌طور کامل از طریق درگاه رسمی کافه‌بازار انجام می‌شود و اطلاعات بانکی شما در سرورهای Apex Rush ذخیره نمی‌گردد.\n'
+                              '• داده‌های کاربران به‌صورت امن نگهداری شده، برای تبلیغات استفاده نمی‌شود و در اختیار هیچ شخص یا سازمانی قرار نخواهد گرفت.',
+                              style: TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.4, fontWeight: FontWeight.w600, height: 1.55),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF7C3AED),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('متوجه شدم', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900)),
                 ),
               ),
             ],
