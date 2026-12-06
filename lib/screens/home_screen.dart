@@ -3515,11 +3515,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5, fontWeight: FontWeight.w700),
                           ),
                         )
-                      : RefreshIndicator(
-                          color: const Color(0xFFC084FC),
-                          backgroundColor: const Color(0xFF1A102E),
-                          onRefresh: _loadHangoutFeed,
-                          child: ListView.builder(
+                      : NotificationListener<ScrollNotification>(
+                          onNotification: (n) {
+                            if (!_hangoutLoading && n is ScrollUpdateNotification && n.dragDetails != null && n.metrics.pixels <= -48) {
+                              _uiSound.playClick();
+                              _loadHangoutFeed();
+                            }
+                            return false;
+                          },
+                          child: RefreshIndicator(
+                            color: const Color(0xFFC084FC),
+                            backgroundColor: const Color(0xFF1A102E),
+                            onRefresh: _loadHangoutFeed,
+                            child: ListView.builder(
                             controller: _hangoutScrollCtrl,
                             reverse: true,
                             physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
@@ -3724,6 +3732,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             },
                           ),
                         ),
+                      ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
