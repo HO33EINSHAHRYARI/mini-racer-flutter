@@ -4179,10 +4179,11 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
   @override
   Widget build(BuildContext context) {
     final done = widget.playedToday;
-    final bevelColor = done ? const Color(0xFF065F46) : const Color(0xFF1E40AF);
-    final borderColor = done ? const Color(0xCC6EE7B7) : const Color(0xCC7DD3FC);
-    final glowColor = done ? const Color(0x6610B981) : const Color(0x6638BDF8);
-    final iconColor = done ? const Color(0xFF34D399) : const Color(0xFF38BDF8);
+    const bevelColor = Color(0xFF4C1D95);
+    const borderColor = Color(0xCCD8B4FE);
+    const glowColor = Color(0x77A855F7);
+    final iconColor = done ? const Color(0xFF34D399) : const Color(0xFFFBBF24);
+    final timerColor = done ? const Color(0xFF6EE7B7) : const Color(0xFFE9D5FF);
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -4190,21 +4191,19 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(99),
           color: bevelColor,
-          boxShadow: [
-            BoxShadow(color: glowColor, blurRadius: 14, offset: const Offset(0, 4)),
-            const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+          boxShadow: const [
+            BoxShadow(color: glowColor, blurRadius: 16, offset: Offset(0, 4)),
+            BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
           ],
         ),
         padding: const EdgeInsets.only(bottom: 4.5),
         child: Container(
           height: 41,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: done
-                  ? const [Color(0xFF1A473A), Color(0xFF102E27), Color(0xFF091B17)]
-                  : const [Color(0xFF233966), Color(0xFF162244), Color(0xFF0D142B)],
+              colors: [Color(0xFF3F2E6B), Color(0xFF261A48), Color(0xFF160E2B)],
             ),
             borderRadius: BorderRadius.circular(99),
             border: Border.all(color: borderColor, width: 1.4),
@@ -4256,7 +4255,7 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
                           Text(
                             _formatRemaining(_remaining),
                             style: TextStyle(
-                              color: iconColor,
+                              color: timerColor,
                               fontWeight: FontWeight.w900,
                               fontSize: 11,
                               height: 1.1,
