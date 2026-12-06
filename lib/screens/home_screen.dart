@@ -3843,19 +3843,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
-                // Subtle F1-style watermark rank number in card background
+                // Subtle F1-style English ordinal watermark in card background
                 Positioned(
-                  top: -8,
+                  top: 4,
                   right: 8,
                   child: IgnorePointer(
-                    child: Text(
-                      '$rank',
-                      style: TextStyle(
-                        color: color.withValues(alpha: isFirst ? 0.16 : 0.11),
-                        fontSize: isFirst ? 56 : 46,
-                        fontWeight: FontWeight.w900,
-                        height: 1.0,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        rank == 1 ? '1ST' : (rank == 2 ? '2ND' : '3RD'),
+                        style: TextStyle(
+                          color: color.withValues(alpha: isFirst ? 0.14 : 0.10),
+                          fontSize: isFirst ? 32 : 26,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1.2,
+                          height: 1.0,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ),
@@ -3897,24 +3901,40 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                             ),
                             Container(
-                              width: isFirst ? 21 : 18,
-                              height: isFirst ? 21 : 18,
-                              alignment: Alignment.center,
+                              width: isFirst ? 23 : 20,
+                              height: isFirst ? 23 : 20,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: color,
-                                border: Border.all(color: const Color(0xFF140C24), width: 2),
+                                color: const Color(0xFF140C24),
                                 boxShadow: [
-                                  BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 6),
+                                  BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 8, offset: const Offset(0, 2)),
+                                  const BoxShadow(color: Colors.black87, blurRadius: 4, offset: Offset(0, 2)),
                                 ],
                               ),
-                              child: Text(
-                                '$rank',
-                                style: TextStyle(
-                                  color: const Color(0xFF120B22),
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: isFirst ? 10.5 : 9.5,
-                                  height: 1.0,
+                              padding: const EdgeInsets.all(2),
+                              child: Container(
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color.lerp(color, Colors.white, 0.45)!,
+                                      color,
+                                      Color.lerp(color, Colors.black, 0.35)!,
+                                    ],
+                                  ),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 0.8),
+                                ),
+                                child: Text(
+                                  '$rank',
+                                  style: TextStyle(
+                                    color: const Color(0xFF140C24),
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: isFirst ? 11 : 10,
+                                    height: 1.0,
+                                  ),
                                 ),
                               ),
                             ),
