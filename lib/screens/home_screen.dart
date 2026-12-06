@@ -4632,100 +4632,204 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: Container(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.82),
-          padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.of(ctx).padding.bottom + 18),
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.84),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF21143B), Color(0xFF100A1E)],
+              colors: [Color(0xFF1F0C3B), Color(0xFF0E071B), Color(0xFF07040F)],
             ),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: Color(0xAAF0ABFC), width: 1.8)),
+            boxShadow: [BoxShadow(color: Color(0x55A855F7), blurRadius: 28, offset: Offset(0, -4))],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
-              const SizedBox(height: 14),
-              Row(
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+                  const SizedBox(height: 12),
+                  // Holographic Hero Header Card (matching Premium Modal)
                   Container(
-                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0x66160E29),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0x55A855F7)),
-                    ),
-                    child: const Icon(Icons.info_outline_rounded, color: Color(0xFFC084FC), size: 20),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('اخبار و ارتباط با ما', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
-                        Text('اطلاعیه‌های مدیر، تلگرام و بروزرسانی', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x55E879F9), blurRadius: 24, offset: Offset(0, 4)),
+                        BoxShadow(color: Color(0x33FBBF24), blurRadius: 14, offset: Offset(0, -2)),
+                        BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 8)),
                       ],
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0x66160E29),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0x44A855F7)),
-                    ),
-                    child: const Text('v$_kAppVersionName', style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 11, fontWeight: FontWeight.w900)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Flexible(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Update Status Card
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: const Color(0x66160E29),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: hasUpdate ? const Color(0x88FBBF24) : const Color(0x4434D399)),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              hasUpdate ? Icons.system_update_rounded : Icons.check_circle_rounded,
-                              color: hasUpdate ? const Color(0xFFFBBF24) : const Color(0xFF34D399),
-                              size: 20,
-                            ),
-                            const SizedBox(width: 9),
-                            Expanded(
-                              child: Text(
-                                hasUpdate
-                                    ? 'نسخه جدید v${cfg.latestVersionName} آماده دانلود است!'
-                                    : 'شما از آخرین نسخه بازی استفاده می‌کنید',
-                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topRight,
+                                end: Alignment.bottomLeft,
+                                colors: [Color(0xFF4C1D95), Color(0xFF26104E), Color(0xFF120826)],
                               ),
                             ),
-                            if (hasUpdate)
-                              GestureDetector(
-                                onTap: () => _openExternalUrl(cfg.updateUrl),
-                                child: Container(
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF7C3AED)],
+                                    ),
+                                    border: Border.all(color: Colors.white70, width: 1.6),
+                                    boxShadow: const [
+                                      BoxShadow(color: Color(0xAAE879F9), blurRadius: 14),
+                                      BoxShadow(color: Color(0x66FBBF24), blurRadius: 10),
+                                    ],
+                                  ),
+                                  child: const Icon(Icons.info_outline_rounded, color: Colors.white, size: 24),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      ShaderMask(
+                                        shaderCallback: (bounds) => const LinearGradient(
+                                          colors: [Color(0xFFFDE047), Colors.white, Color(0xFFE9D5FF)],
+                                        ).createShader(bounds),
+                                        child: const Text(
+                                          'مرکز اخبار و ارتباط با ما',
+                                          style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      const Text(
+                                        'اطلاعیه‌های رسمی، پشتیبانی و قوانین Apex Rush',
+                                        style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 10.5, fontWeight: FontWeight.w700),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
-                                    borderRadius: BorderRadius.circular(10),
+                                    gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
+                                    borderRadius: BorderRadius.circular(99),
+                                    boxShadow: const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 10)],
                                   ),
-                                  child: const Text('دانلود', style: TextStyle(color: Color(0xFF1A102E), fontSize: 11, fontWeight: FontWeight.w900)),
+                                  child: const Text('v$_kAppVersionName', style: TextStyle(color: Color(0xFF2E1065), fontSize: 10.5, fontWeight: FontWeight.w900)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 20,
+                            child: IgnorePointer(
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Color(0x30FFFFFF), Colors.transparent],
+                                  ),
                                 ),
                               ),
-                          ],
-                        ),
+                            ),
+                          ),
+                          const Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                painter: _GradientBorderPainter(
+                                  radius: 24,
+                                  strokeWidth: 1.6,
+                                  colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Update Status Card
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Stack(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topRight,
+                                      end: Alignment.bottomLeft,
+                                      colors: [Color(0xFF2E1259), Color(0xFF170A2E)],
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        hasUpdate ? Icons.system_update_rounded : Icons.check_circle_rounded,
+                                        color: hasUpdate ? const Color(0xFFFBBF24) : const Color(0xFF34D399),
+                                        size: 21,
+                                      ),
+                                      const SizedBox(width: 9),
+                                      Expanded(
+                                        child: Text(
+                                          hasUpdate
+                                              ? 'نسخه جدید v${cfg.latestVersionName} آماده دانلود است!'
+                                              : 'شما از آخرین نسخه بازی استفاده می‌کنید',
+                                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                                        ),
+                                      ),
+                                      if (hasUpdate)
+                                        GestureDetector(
+                                          onTap: () => _openExternalUrl(cfg.updateUrl),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                            child: const Text('دانلود', style: TextStyle(color: Color(0xFF1A102E), fontSize: 11, fontWeight: FontWeight.w900)),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                Positioned.fill(
+                                  child: IgnorePointer(
+                                    child: CustomPaint(
+                                      painter: _GradientBorderPainter(
+                                        radius: 16,
+                                        strokeWidth: 1.3,
+                                        colors: hasUpdate
+                                            ? const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFE879F9)]
+                                            : const [Color(0xFF34D399), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                       const SizedBox(height: 14),
                       const Text('اطلاعیه‌های مدیر', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
@@ -4822,11 +4926,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         subtitle: 'مقررات مسابقه، چت پاتوق و امنیت حساب Apex Rush',
                         onTap: _openRulesSheet,
                       ),
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -4849,133 +4955,152 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: Container(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.80),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF1F1138), Color(0xFF0B0714)],
+              colors: [Color(0xFF1F0C3B), Color(0xFF0E071B), Color(0xFF07040F)],
             ),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Color(0x88FBBF24), width: 1.5)),
+            border: Border(top: BorderSide(color: Color(0xAAFDE047), width: 1.6)),
+            boxShadow: [BoxShadow(color: Color(0x55A855F7), blurRadius: 28, offset: Offset(0, -4))],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
-              const SizedBox(height: 14),
-              Row(
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0x66160E29),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0x66FBBF24)),
-                    ),
-                    child: const Icon(Icons.gavel_rounded, color: Color(0xFFFBBF24), size: 20),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('قوانین و حریم خصوصی Apex Rush', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
-                        Text('مقررات رقابت عادلانه و چت پاتوق', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Flexible(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+                  const SizedBox(height: 12),
+                  Row(
                     children: [
                       Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(9),
                         decoration: BoxDecoration(
-                          color: const Color(0x22FBBF24),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0x55FBBF24)),
+                          gradient: const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)]),
+                          borderRadius: BorderRadius.circular(13),
+                          boxShadow: const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 12)],
                         ),
-                        child: const Text(
-                          'شما مسئول تمام فعالیت‌ها، رکوردها و پیام‌هایی هستید که در بازی Apex Rush و بخش پاتوق ثبت می‌کنید. استفاده از بازی به معنای پذیرش قوانین زیر است:',
-                          style: TextStyle(color: Color(0xFFFEF3C7), fontSize: 11.8, fontWeight: FontWeight.w700, height: 1.5),
-                        ),
+                        child: const Icon(Icons.gavel_rounded, color: Color(0xFF2E1065), size: 20),
                       ),
-                      const SizedBox(height: 12),
-                      for (final r in rules)
-                        Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0x66160E29),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0x44A855F7)),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(r.$1, style: const TextStyle(color: Color(0xFFFDE047), fontSize: 12.2, fontWeight: FontWeight.w900)),
-                              const SizedBox(height: 4),
-                              Text(r.$2, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5, fontWeight: FontWeight.w600, height: 1.45)),
-                            ],
-                          ),
-                        ),
-                      const SizedBox(height: 6),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(13),
-                        decoration: BoxDecoration(
-                          color: const Color(0x2234D399),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0x6634D399)),
-                        ),
-                        child: const Column(
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Icon(Icons.verified_user_rounded, color: Color(0xFF34D399), size: 17),
-                                SizedBox(width: 6),
-                                Text('حریم خصوصی و امنیت حساب', style: TextStyle(color: Color(0xFF6EE7B7), fontSize: 13, fontWeight: FontWeight.w900)),
-                              ],
-                            ),
-                            SizedBox(height: 6),
-                            Text(
-                              '• به‌جز آدرس ایمیل (جهت ورود، بازیابی اکانت و حفظ خرید پریمیوم) و شناسه فنی دستگاه برای جلوگیری از تقلب، هیچ اطلاعات محرمانه‌ای از شما دریافت نمی‌شود.\n'
-                              '• پرداخت‌های حساب پریمیوم به‌طور کامل از طریق درگاه رسمی کافه‌بازار انجام می‌شود و اطلاعات بانکی شما در سرورهای Apex Rush ذخیره نمی‌گردد.\n'
-                              '• داده‌های کاربران به‌صورت امن نگهداری شده، برای تبلیغات استفاده نمی‌شود و در اختیار هیچ شخص یا سازمانی قرار نخواهد گرفت.',
-                              style: TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.4, fontWeight: FontWeight.w600, height: 1.55),
-                            ),
+                            Text('قوانین و حریم خصوصی Apex Rush', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
+                            Text('مقررات رقابت عادلانه و چت پاتوق', style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 10.5, fontWeight: FontWeight.w700)),
                           ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 44,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7C3AED),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  const SizedBox(height: 12),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0x22FBBF24),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0x66FBBF24)),
+                            ),
+                            child: const Text(
+                              'شما مسئول تمام پیام‌ها و فعالیت‌های خود در چت پاتوق و مسابقات Apex Rush هستید. رعایت قوانین زیر برای حفظ فضای سالم و دوستانه الزامی است:',
+                              style: TextStyle(color: Color(0xFFFEF3C7), fontSize: 11.8, fontWeight: FontWeight.w700, height: 1.5),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          for (final r in rules)
+                            Container(
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                  colors: [Color(0xFF2B1055), Color(0xFF15082A)],
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: const Color(0x55C084FC)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(r.$1, style: const TextStyle(color: Color(0xFFFDE047), fontSize: 12.2, fontWeight: FontWeight.w900)),
+                                  const SizedBox(height: 4),
+                                  Text(r.$2, style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.5, fontWeight: FontWeight.w600, height: 1.45)),
+                                ],
+                              ),
+                            ),
+                          const SizedBox(height: 6),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(13),
+                            decoration: BoxDecoration(
+                              color: const Color(0x2234D399),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: const Color(0x6634D399)),
+                            ),
+                            child: const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.verified_user_rounded, color: Color(0xFF34D399), size: 17),
+                                    SizedBox(width: 6),
+                                    Text('حریم خصوصی و امنیت حساب', style: TextStyle(color: Color(0xFF6EE7B7), fontSize: 13, fontWeight: FontWeight.w900)),
+                                  ],
+                                ),
+                                SizedBox(height: 6),
+                                Text(
+                                  '• به‌جز آدرس ایمیل (جهت ورود، بازیابی اکانت و حفظ خرید پریمیوم) و شناسه فنی دستگاه برای جلوگیری از تقلب، هیچ اطلاعات محرمانه‌ای از شما دریافت نمی‌شود.\n'
+                                  '• پرداخت‌های حساب پریمیوم به‌طور کامل از طریق درگاه رسمی کافه‌بازار انجام می‌شود و اطلاعات بانکی شما در سرورهای Apex Rush ذخیره نمی‌گردد.\n'
+                                  '• داده‌های کاربران به‌صورت امن نگهداری شده، برای تبلیغات استفاده نمی‌شود و در اختیار هیچ شخص یا سازمانی قرار نخواهد گرفت.',
+                                  style: TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.4, fontWeight: FontWeight.w600, height: 1.55),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('متوجه شدم', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900)),
-                ),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(ctx),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.only(bottom: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4C1D95),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: const [BoxShadow(color: Color(0x66A855F7), blurRadius: 14, offset: Offset(0, 4))],
+                      ),
+                      child: Container(
+                        height: 46,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFE879F9), Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0x99FFFFFF), width: 1.1),
+                        ),
+                        child: const Text('متوجه شدم', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -4995,36 +5120,66 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         onTap();
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0x66160E29),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0x44A855F7)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: color.withValues(alpha: 0.45)),
-              ),
-              child: Icon(icon, color: color, size: 19),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w900)),
-                  Text(subtitle, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.2, fontWeight: FontWeight.w700)),
-                ],
-              ),
-            ),
-            const Icon(Icons.open_in_new_rounded, color: Color(0xFFC4B5FD), size: 17),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 3)),
+            const BoxShadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 4)),
           ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Stack(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [Color(0xFF2B1055), Color(0xFF15082A)],
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(color: color.withValues(alpha: 0.55)),
+                        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 10)],
+                      ),
+                      child: Icon(icon, color: color, size: 20),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w900)),
+                          Text(subtitle, style: const TextStyle(color: Color(0xFFD8B4FE), fontSize: 10.2, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.open_in_new_rounded, color: Color(0xFFE9D5FF), size: 17),
+                  ],
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _GradientBorderPainter(
+                      radius: 16,
+                      strokeWidth: 1.3,
+                      colors: [const Color(0xFFFDE047), color, const Color(0xFF22D3EE), const Color(0xFFA855F7)],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
