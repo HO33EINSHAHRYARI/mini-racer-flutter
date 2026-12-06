@@ -2010,7 +2010,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     String? badge,
     required VoidCallback onTap,
   }) {
-    final lipColor = Color.lerp(iconColor, const Color(0xFF0A0812), 0.72)!;
+    final lipColor = Color.lerp(iconColor, const Color(0xFF0A0812), 0.56)!;
+    final topGloss = Color.lerp(Colors.white, iconColor, 0.35)!.withValues(alpha: 0.28);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -2018,8 +2019,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           borderRadius: BorderRadius.circular(19),
           color: lipColor,
           boxShadow: [
-            BoxShadow(color: iconColor.withValues(alpha: 0.24), blurRadius: 16, offset: const Offset(0, 4)),
-            const BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+            BoxShadow(
+              color: iconColor.withValues(alpha: 0.38),
+              blurRadius: 22,
+              offset: const Offset(0, 5),
+            ),
+            BoxShadow(
+              color: iconColor.withValues(alpha: 0.22),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+            const BoxShadow(
+              color: Colors.black87,
+              blurRadius: 14,
+              offset: Offset(0, 7),
+            ),
           ],
         ),
         padding: const EdgeInsets.only(bottom: 5),
@@ -2029,13 +2043,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(const Color(0xFF231C3D), iconColor, 0.14)!,
-                const Color(0xFF151026),
+                Color.lerp(const Color(0xFF231C3D), iconColor, 0.25)!,
+                Color.lerp(const Color(0xFF171026), iconColor, 0.09)!,
                 const Color(0xFF0E0B1A),
               ],
             ),
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: iconColor.withValues(alpha: 0.58), width: 1.3),
+            border: Border.all(
+              color: iconColor.withValues(alpha: 0.78),
+              width: 1.45,
+            ),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
@@ -2048,11 +2065,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   right: 0,
                   height: 22,
                   child: Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x36FFFFFF), Colors.transparent],
+                        colors: [topGloss, Colors.transparent],
                       ),
                     ),
                   ),
@@ -2064,12 +2081,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   right: 0,
                   child: Center(
                     child: Container(
-                      width: 66,
-                      height: 44,
+                      width: 78,
+                      height: 52,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
-                          colors: [iconColor.withValues(alpha: 0.28), Colors.transparent],
+                          colors: [iconColor.withValues(alpha: 0.38), Colors.transparent],
                         ),
                       ),
                     ),
