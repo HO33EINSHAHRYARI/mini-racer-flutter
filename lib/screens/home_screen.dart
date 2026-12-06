@@ -1900,23 +1900,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
-        color: Color.lerp(accent, const Color(0xFF0A0812), 0.78),
-        boxShadow: const [
-          BoxShadow(color: Color(0x2AFBBF24), blurRadius: 10, offset: Offset(0, 3)),
-          BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 5)),
+        color: Color.lerp(accent, const Color(0xFF0A0812), 0.56),
+        boxShadow: [
+          BoxShadow(color: accent.withValues(alpha: 0.36), blurRadius: 18, offset: const Offset(0, 4)),
+          BoxShadow(color: accent.withValues(alpha: 0.20), blurRadius: 8, offset: const Offset(0, 2)),
+          const BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
         ],
       ),
-      padding: const EdgeInsets.only(bottom: 3.5),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 6, 7, 6),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xE0231B36), Color(0xE0130F21)],
+            colors: [
+              Color.lerp(const Color(0xE8231C3D), accent, 0.22)!,
+              Color.lerp(const Color(0xEA171026), accent, 0.08)!,
+              const Color(0xEB0E0B1A),
+            ],
           ),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0x77FBBF24), width: 1.1),
+          border: Border.all(color: accent.withValues(alpha: 0.78), width: 1.35),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1963,23 +1968,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
-        color: Color.lerp(color, const Color(0xFF0A0812), 0.78),
+        color: Color.lerp(color, const Color(0xFF0A0812), 0.56),
         boxShadow: [
-          BoxShadow(color: color.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 3)),
-          const BoxShadow(color: Colors.black87, blurRadius: 7, offset: Offset(0, 4)),
+          BoxShadow(color: color.withValues(alpha: 0.36), blurRadius: 18, offset: const Offset(0, 4)),
+          BoxShadow(color: color.withValues(alpha: 0.20), blurRadius: 8, offset: const Offset(0, 2)),
+          const BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
         ],
       ),
-      padding: const EdgeInsets.only(bottom: 3),
+      padding: const EdgeInsets.only(bottom: 3.5),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xE0231B36), Color(0xE0130F21)],
+            colors: [
+              Color.lerp(const Color(0xE8231C3D), color, 0.22)!,
+              Color.lerp(const Color(0xEA171026), color, 0.08)!,
+              const Color(0xEB0E0B1A),
+            ],
           ),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.48), width: 1.1),
+          border: Border.all(color: color.withValues(alpha: 0.78), width: 1.35),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
