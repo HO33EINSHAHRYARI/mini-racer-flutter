@@ -472,27 +472,44 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             'با خروج از مسابقه، رکورد این دور ثبت نمی‌شود.',
             style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w600),
           ),
+          actionsPadding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
           actions: [
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFFB7185),
-                side: const BorderSide(color: Color(0x88FB7185), width: 1.2),
-                backgroundColor: const Color(0x18FB7185),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              ),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('خروج', style: TextStyle(fontWeight: FontWeight.w800)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7C3AED),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              ),
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('ادامه مسابقه', style: TextStyle(fontWeight: FontWeight.w900)),
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 44,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFFFB7185),
+                        side: const BorderSide(color: Color(0x99FB7185), width: 1.25),
+                        backgroundColor: const Color(0x1EFB7185),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('خروج', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 44,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF7C3AED),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('ادامه مسابقه', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
