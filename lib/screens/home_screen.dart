@@ -53,7 +53,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _hangoutError = false;
   bool _hangoutSending = false;
   DateTime? _lastHangoutPostAt;
+  String? _replyToPlayer;
+  Timer? _hangoutPollTimer;
   final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _hangoutCtrl = TextEditingController();
+  final FocusNode _hangoutFocus = FocusNode();
 
   static const List<({int code, String emoji, String text})> _kHangoutPresets = [
     (code: 1, emoji: '🔥', text: 'رکوردتو زدم، ببینم چیکار می‌کنی!'),
@@ -92,6 +96,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _garagePageCtrl.dispose();
     _uiSound.dispose();
     _nameCtrl.dispose();
+    _hangoutCtrl.dispose();
+    _hangoutFocus.dispose();
+    _hangoutPollTimer?.cancel();
     super.dispose();
   }
 
@@ -1814,7 +1821,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           _uiSound.playClick();
           if (idx == 2) _syncGarageController();
           setState(() => _tabIndex = idx);
-          if (idx == 1) _loadHangoutFeed();
+          if (idx == 1) {
+            _loadHangoutFeed();
+            _startHangoutPolling();
+          } else {
+            _hangoutPollTimer?.cancel();
+            _hangoutPollTimer = null;
+          }
           if (idx == 3) _loadLeaderboard(_lbTrackId);
         },
         child: AnimatedContainer(
@@ -2944,26 +2957,43 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     ).whenComplete(pageCtrl.dispose);
   }
 
-  Future<void> _loadHangoutFeed() async {
-    if (_hangoutLoading) return;
-    setState(() {
-      _hangoutLoading = true;
-      _hangoutError = false;
+  void _startHangoutPolling() {
+    _hangoutPollTimer?.cancel();
+    _hangoutPollTimer = Timer.periodic(const Duration(seconds: 7), (_) {
+      if (!mounted || _tabIndex != 1) {
+        _hangoutPollTimer?.cancel();
+        _hangoutPollTimer = null;
+        return;
+      }
+      _loadHangoutFeed(silent: true);
     });
+  }
+
+  Future<void> _loadHangoutFeed({bool silent = false}) async {
+    if (_hangoutLoading) return;
+    if (!silent) {
+      setState(() {
+        _hangoutLoading = true;
+        _hangoutError = false;
+      });
+    }
     final items = await ApiService.getHangoutFeed();
     if (!mounted) return;
     setState(() {
       _hangoutLoading = false;
       if (items != null) {
         _hangoutItems = items;
-      } else {
+        _hangoutError = false;
+      } else if (!silent) {
         _hangoutError = true;
       }
     });
   }
 
-  Future<void> _sendHangoutQuickChat(int msgCode) async {
+  Future<void> _sendHangoutMessage({int msgCode = 0, String? text}) async {
     if (_hangoutSending) return;
+    final cleanText = text?.trim() ?? '';
+    if (cleanText.isEmpty && msgCode <= 0) return;
     final now = DateTime.now();
     if (_lastHangoutPostAt != null && now.difference(_lastHangoutPostAt!).inSeconds < 5) {
       final rem = 5 - now.difference(_lastHangoutPostAt!).inSeconds;
@@ -2978,12 +3008,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
     _uiSound.playClick();
     setState(() => _hangoutSending = true);
-    final res = await ApiService.postHangoutMessage(player: _playerName, msgCode: msgCode);
+    final res = await ApiService.postHangoutMessage(
+      player: _playerName,
+      msgCode: msgCode,
+      message: cleanText.isNotEmpty ? cleanText : null,
+      replyTo: _replyToPlayer,
+    );
     if (!mounted) return;
     setState(() => _hangoutSending = false);
     if (res.ok) {
       _lastHangoutPostAt = DateTime.now();
-      await _loadHangoutFeed();
+      if (cleanText.isNotEmpty) _hangoutCtrl.clear();
+      setState(() => _replyToPlayer = null);
+      await _loadHangoutFeed(silent: true);
     } else if (res.error == 'cooldown') {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -3158,12 +3195,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 child: const Icon(Icons.forum_rounded, color: Color(0xFFC084FC), size: 19),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('پاتوق راننده‌ها', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
-                    Text('کل‌کل سریع و خبرهای رکوردشکنی زنده', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                    Row(
+                      children: [
+                        const Text('پاتوق راننده‌ها', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
+                        const SizedBox(width: 7),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0x2834D399),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: const Color(0x6634D399)),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircleAvatar(radius: 3, backgroundColor: Color(0xFF34D399)),
+                              SizedBox(width: 4),
+                              Text('زنده', style: TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.w900)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Text('چت آزاد، کل‌کل سریع و خبرهای رکوردشکنی', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),
@@ -3218,7 +3276,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   : _hangoutItems.isEmpty
                       ? const Center(
                           child: Text(
-                            'هنوز پیامی ثبت نشده! اولین کل‌کل رو بفرست 🏁',
+                            'هنوز پیامی ثبت نشده! اولین پیام رو بفرست 🏁',
                             style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5, fontWeight: FontWeight.w700),
                           ),
                         )
@@ -3227,7 +3285,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           backgroundColor: const Color(0xFF1A102E),
                           onRefresh: _loadHangoutFeed,
                           child: ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                            reverse: true,
+                            padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
                             itemCount: _hangoutItems.length,
                             itemBuilder: (_, i) {
                               final item = _hangoutItems[i];
@@ -3244,7 +3303,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   onTap: () => _openHangoutPlayerProfile(item),
                                   child: Container(
                                     margin: const EdgeInsets.only(bottom: 8),
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [Color(0x44FBBF24), Color(0x337C3AED)],
@@ -3254,12 +3313,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     ),
                                     child: Row(
                                       children: [
-                                        const Text('🏆', style: TextStyle(fontSize: 18)),
+                                        const Text('🏆', style: TextStyle(fontSize: 17)),
                                         const SizedBox(width: 9),
                                         Expanded(
                                           child: Text(
                                             '${item.player} تاج «$trackName» را${timeStr.isNotEmpty ? ' با $timeStr' : ''} گرفت!',
-                                            style: const TextStyle(color: Color(0xFFFEF3C7), fontSize: 12, fontWeight: FontWeight.w800),
+                                            style: const TextStyle(color: Color(0xFFFEF3C7), fontSize: 11.8, fontWeight: FontWeight.w800),
                                           ),
                                         ),
                                         const SizedBox(width: 6),
@@ -3269,62 +3328,107 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   ),
                                 );
                               }
+
+                              final customMsg = item.message?.trim() ?? '';
                               final preset = _kHangoutPresets.firstWhere(
                                 (p) => p.code == item.msgCode,
                                 orElse: () => _kHangoutPresets.first,
                               );
-                              return GestureDetector(
-                                onTap: () => _openHangoutPlayerProfile(item),
-                                child: Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: isMe ? const Color(0x662B1650) : const Color(0x66160E29),
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: isMe ? const Color(0x88C084FC) : const Color(0x44A855F7)),
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      _avatarCircle(_avatarFor(item.player, item.avatarId), 34, borderColor: tierCol, allowCustomPhoto: isMe),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                    item.player,
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w900),
-                                                  ),
+                              final bodyText = customMsg.isNotEmpty ? customMsg : '${preset.emoji} ${preset.text}';
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Align(
+                                  alignment: isMe ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.84),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                                      decoration: BoxDecoration(
+                                        gradient: isMe
+                                            ? const LinearGradient(
+                                                begin: Alignment.topRight,
+                                                end: Alignment.bottomLeft,
+                                                colors: [Color(0x884C1D95), Color(0x6625144B)],
+                                              )
+                                            : null,
+                                        color: isMe ? null : const Color(0x77160E29),
+                                        borderRadius: BorderRadius.only(
+                                          topLeft: const Radius.circular(16),
+                                          topRight: const Radius.circular(16),
+                                          bottomLeft: Radius.circular(isMe ? 16 : 4),
+                                          bottomRight: Radius.circular(isMe ? 4 : 16),
+                                        ),
+                                        border: Border.all(color: isMe ? const Color(0x88C084FC) : const Color(0x44A855F7)),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              GestureDetector(
+                                                onTap: () => _openHangoutPlayerProfile(item),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    _avatarCircle(_avatarFor(item.player, item.avatarId), 26, borderColor: tierCol, allowCustomPhoto: isMe),
+                                                    const SizedBox(width: 7),
+                                                    Text(
+                                                      item.player,
+                                                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                                      decoration: BoxDecoration(
+                                                        color: tierCol.withValues(alpha: 0.16),
+                                                        borderRadius: BorderRadius.circular(99),
+                                                        border: Border.all(color: tierCol.withValues(alpha: 0.5), width: 0.8),
+                                                      ),
+                                                      child: Text(item.driverTier, style: TextStyle(color: tierCol, fontSize: 8.5, fontWeight: FontWeight.w900)),
+                                                    ),
+                                                  ],
                                                 ),
+                                              ),
+                                              const Spacer(),
+                                              Text(_formatHangoutTime(item.ts), style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.2, fontWeight: FontWeight.w600)),
+                                              if (!isMe) ...[
                                                 const SizedBox(width: 6),
-                                                Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                                  decoration: BoxDecoration(
-                                                    color: tierCol.withValues(alpha: 0.16),
-                                                    borderRadius: BorderRadius.circular(99),
-                                                    border: Border.all(color: tierCol.withValues(alpha: 0.5), width: 0.8),
-                                                  ),
-                                                  child: Text(item.driverTier, style: TextStyle(color: tierCol, fontSize: 8.8, fontWeight: FontWeight.w900)),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    _uiSound.playClick();
+                                                    setState(() => _replyToPlayer = item.player);
+                                                    _hangoutFocus.requestFocus();
+                                                  },
+                                                  child: const Icon(Icons.reply_rounded, color: Color(0xFFC4B5FD), size: 15),
                                                 ),
-                                                const Spacer(),
-                                                Text(_formatHangoutTime(item.ts), style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.w600)),
                                               ],
-                                            ),
+                                            ],
+                                          ),
+                                          if (item.replyTo != null && item.replyTo!.trim().isNotEmpty) ...[
                                             const SizedBox(height: 5),
-                                            Text(
-                                              '${preset.emoji} ${preset.text}',
-                                              style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12.2, fontWeight: FontWeight.w700),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0x33A855F7),
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(color: const Color(0x44C084FC)),
+                                              ),
+                                              child: Text(
+                                                '↩ در پاسخ به ${item.replyTo}',
+                                                style: const TextStyle(color: Color(0xFFD8B4FE), fontSize: 10, fontWeight: FontWeight.w700),
+                                              ),
                                             ),
                                           ],
-                                        ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            bodyText,
+                                            style: const TextStyle(color: Color(0xFFF1F5F9), fontSize: 12.6, fontWeight: FontWeight.w700, height: 1.35),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               );
@@ -3335,47 +3439,116 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
           decoration: const BoxDecoration(
-            color: Color(0xAA130C24),
+            color: Color(0xCC130C24),
             border: Border(top: BorderSide(color: Color(0x44A855F7))),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  const Text('ارسال کل‌کل سریع:', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 10.5, fontWeight: FontWeight.w800)),
-                  const Spacer(),
-                  if (_hangoutSending)
-                    const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: Color(0xFFC084FC))),
-                ],
-              ),
-              const SizedBox(height: 7),
+              if (_replyToPlayer != null)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0x447C3AED),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0x66C084FC)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.reply_rounded, color: Color(0xFFD8B4FE), size: 15),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'در حال پاسخ به $_replyToPlayer',
+                          style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 11, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => setState(() => _replyToPlayer = null),
+                        child: const Icon(Icons.close_rounded, color: Color(0xFFC4B5FD), size: 16),
+                      ),
+                    ],
+                  ),
+                ),
               SizedBox(
-                height: 36,
+                height: 31,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: _kHangoutPresets.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 7),
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
                   itemBuilder: (_, idx) {
                     final p = _kHangoutPresets[idx];
                     return GestureDetector(
-                      onTap: () => _sendHangoutQuickChat(p.code),
+                      onTap: () => _sendHangoutMessage(msgCode: p.code),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0x77231542),
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: const Color(0x55C084FC)),
+                          color: const Color(0x66231542),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: const Color(0x44C084FC)),
                         ),
                         child: Text(
                           '${p.emoji} ${p.text}',
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                          style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 10.5, fontWeight: FontWeight.w800),
                         ),
                       ),
                     );
                   },
                 ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0x881A102E),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0x55A855F7)),
+                      ),
+                      child: TextField(
+                        controller: _hangoutCtrl,
+                        focusNode: _hangoutFocus,
+                        maxLength: 160,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (val) => _sendHangoutMessage(text: val),
+                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                        decoration: const InputDecoration(
+                          hintText: 'پیام خودت را بنویس...',
+                          hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5),
+                          counterText: '',
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => _sendHangoutMessage(text: _hangoutCtrl.text),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFC084FC), Color(0xFF7C3AED)],
+                        ),
+                        borderRadius: BorderRadius.circular(13),
+                        boxShadow: const [BoxShadow(color: Color(0x66A855F7), blurRadius: 12, offset: Offset(0, 3))],
+                      ),
+                      child: Center(
+                        child: _hangoutSending
+                            ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Icon(Icons.send_rounded, color: Colors.white, size: 19),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

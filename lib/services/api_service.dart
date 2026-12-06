@@ -139,6 +139,8 @@ class HangoutItem {
   final String player;
   final String kind; // 'chat' or 'record'
   final int msgCode;
+  final String? message;
+  final String? replyTo;
   final String? meta;
   final int ts;
   final String driverTier;
@@ -149,6 +151,8 @@ class HangoutItem {
     required this.player,
     required this.kind,
     required this.msgCode,
+    this.message,
+    this.replyTo,
     required this.meta,
     required this.ts,
     required this.driverTier,
@@ -160,6 +164,8 @@ class HangoutItem {
         player: (j['player'] ?? 'راننده').toString(),
         kind: (j['kind'] ?? 'chat').toString(),
         msgCode: (j['msg_code'] as num?)?.toInt() ?? 0,
+        message: j['message']?.toString(),
+        replyTo: j['reply_to']?.toString(),
         meta: j['meta']?.toString(),
         ts: (j['ts'] as num?)?.toInt() ?? 0,
         driverTier: (j['driver_tier'] ?? 'راننده پیست').toString(),
@@ -578,7 +584,9 @@ class ApiService {
 
   static Future<({bool ok, String? error})> postHangoutMessage({
     required String player,
-    required int msgCode,
+    int msgCode = 0,
+    String? message,
+    String? replyTo,
   }) async {
     try {
       final uri = Uri.parse('$_base?action=post_hangout');
@@ -586,7 +594,12 @@ class ApiService {
           .post(
             uri,
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'player': player.trim(), 'msg_code': msgCode}),
+            body: jsonEncode({
+              'player': player.trim(),
+              'msg_code': msgCode,
+              if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
+              if (replyTo != null && replyTo.trim().isNotEmpty) 'reply_to': replyTo.trim(),
+            }),
           )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return (ok: false, error: 'network');
