@@ -3084,9 +3084,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     ];
     final currentTrack = options.firstWhere((t) => t.id == _lbTrackId, orElse: () => options.first);
     final builtTrack = buildTrack(currentTrack);
-    final envCol = currentTrack.env == 'dirt'
-        ? const Color(0xFFFBBF24)
-        : (currentTrack.env == 'track' ? const Color(0xFFFB7185) : const Color(0xFF38BDF8));
+    const envCol = Color(0xFFA855F7);
     final envLabel = currentTrack.env == 'dirt' ? 'نئون بنفش' : (currentTrack.env == 'track' ? 'پیست' : 'خیابانی');
     final myIdx = _lbEntries.indexWhere((e) => _isMe(e.player));
 
