@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,7 +32,7 @@ class MiniRacerApp extends StatelessWidget {
         ),
         textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Peyda'),
       ),
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }
