@@ -220,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     (title: 'توربوسوار', minMedals: 6, color: Color(0xFFA78BFA), desc: 'راننده مسلط به ریتم و شتاب'),
     (title: 'شکارچی پیچ', minMedals: 15, color: Color(0xFFC084FC), desc: 'متخصص عبور از پیچ‌های تند با دریفت'),
     (title: 'شبح شب', minMedals: 30, color: Color(0xFFE879F9), desc: 'رقیب سرسخت در صدر جدول آنلاین'),
-    (title: 'اوج سرعت', minMedals: 60, color: Color(0xFFFBBF24), desc: 'بالاترین سطح افتخار و تسلط در Apex Rush'),
+    (title: 'افسانه‌ای', minMedals: 60, color: Color(0xFFFBBF24), desc: 'بالاترین سطح افتخار و تسلط در Apex Rush'),
   ];
 
   ({String title, Color color, double progress, int index, String? nextTitle, int? remainingToNext}) _driverTier(int medals) {
