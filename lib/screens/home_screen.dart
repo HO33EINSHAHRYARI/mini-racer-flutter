@@ -3228,7 +3228,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ? 'این دستگاه به دلیل نقض قوانین مسدود شده است'
                     : res.error == 'account_banned'
                         ? 'حساب کاربری شما مسدود شده است'
-                        : 'ارسال پیام ناموفق بود',
+                        : res.error == 'unauthorized'
+                            ? 'نشست شما منقضی شده؛ یک بار خارج و دوباره وارد حساب شوید'
+                            : 'ارسال پیام ناموفق بود (${res.error ?? "خطا"})',
           ),
           duration: const Duration(seconds: 3),
           backgroundColor: res.error == 'cooldown' ? const Color(0xFF4C1D95) : const Color(0xFF9F1239),

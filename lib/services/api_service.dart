@@ -731,15 +731,14 @@ class ApiService {
             }),
           )
           .timeout(const Duration(seconds: 8));
-      if (res.statusCode == 403) {
+      if (res.statusCode != 200) {
         try {
           final j = jsonDecode(res.body) as Map<String, dynamic>;
-          return (ok: false, error: j['error']?.toString() ?? 'banned');
+          return (ok: false, error: j['error']?.toString() ?? 'HTTP ${res.statusCode}');
         } catch (_) {
-          return (ok: false, error: 'banned');
+          return (ok: false, error: 'HTTP ${res.statusCode}');
         }
       }
-      if (res.statusCode != 200) return (ok: false, error: 'network');
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] == true) return (ok: true, error: null);
       return (ok: false, error: json['error']?.toString() ?? 'error');
