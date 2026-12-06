@@ -4155,179 +4155,195 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     child: Text('پیش‌نمایش ۵ خودروی انحصاری پریمیوم:', style: TextStyle(color: const Color(0xFFF0ABFC).withValues(alpha: 0.9), fontSize: 11.5, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(height: 8),
-                  SizedBox(
-                    height: 126,
-                    child: ListView.separated(
-                      clipBehavior: Clip.none,
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: premCars.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 9),
-                      itemBuilder: (_, idx) {
-                        final c = premCars[idx];
-                        final isAnim = c.id == 'f1_obsidian' || c.id == 'f1_galaxy';
-                        return Container(
-                          width: 122,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(color: c.color.withValues(alpha: 0.28), blurRadius: 14, offset: const Offset(0, 4)),
-                              const BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 5)),
-                            ],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: Stack(
-                              children: [
-                                Container(
-                                  width: 122,
-                                  padding: const EdgeInsets.all(8),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      const gap = 8.0;
+                      final cardW = ((constraints.maxWidth - gap * 2) / 3).floorToDouble();
+                      return Column(
+                        children: [
+                          SizedBox(
+                            height: 122,
+                            child: ListView.separated(
+                              clipBehavior: Clip.none,
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              scrollDirection: Axis.horizontal,
+                              itemCount: premCars.length,
+                              separatorBuilder: (_, _) => const SizedBox(width: gap),
+                              itemBuilder: (_, idx) {
+                                final c = premCars[idx];
+                                final isAnim = c.id == 'f1_obsidian' || c.id == 'f1_galaxy';
+                                return Container(
+                                  width: cardW,
                                   decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topRight,
-                                      end: Alignment.bottomLeft,
-                                      colors: [c.color.withValues(alpha: 0.42), const Color(0xFF1D0E38), const Color(0xFF0E081B)],
-                                    ),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Expanded(
-                                        child: c.isoAsset != null
-                                            ? Image.asset(c.isoAsset!, fit: BoxFit.contain)
-                                            : Transform.rotate(
-                                                angle: -pi / 2,
-                                                child: CustomPaint(size: const Size(36, 56), painter: _SingleCarPainter(c, animPhase: 0.2)),
-                                              ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
-                                      if (isAnim)
-                                        const Text('✨ نور RGB', style: TextStyle(color: Color(0xFFFDE047), fontSize: 8.5, fontWeight: FontWeight.w900)),
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: [
+                                      BoxShadow(color: c.color.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4)),
+                                      const BoxShadow(color: Colors.black54, blurRadius: 9, offset: Offset(0, 4)),
                                     ],
                                   ),
-                                ),
-                                Positioned(
-                                  top: 0,
-                                  left: 0,
-                                  right: 0,
-                                  height: 18,
-                                  child: IgnorePointer(
-                                    child: Container(
-                                      decoration: const BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [Color(0x2EFFFFFF), Colors.transparent],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const Positioned.fill(
-                                  child: IgnorePointer(
-                                    child: CustomPaint(
-                                      painter: _GradientBorderPainter(
-                                        radius: 20,
-                                        strokeWidth: 1.45,
-                                        colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      for (final p in const [
-                        ('🏎️', '۵ خودروی ویژه', 'با نور RGB', false),
-                        ('', 'تیک و کادر بنفش', 'پاتوق و جدول', true),
-                        ('⚡', 'چت سریع‌تر', 'هر ۲ ثانیه', false),
-                      ])
-                        Expanded(
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 3.5),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              boxShadow: const [
-                                BoxShadow(color: Color(0x33E879F9), blurRadius: 12, offset: Offset(0, 3)),
-                                BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 5)),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(20),
-                              child: Stack(
-                                children: [
-                                  Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
-                                    decoration: const BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topRight,
-                                        end: Alignment.bottomLeft,
-                                        colors: [Color(0xFF3B1578), Color(0xFF1E0C3D), Color(0xFF100722)],
-                                      ),
-                                    ),
-                                    child: Column(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: Stack(
                                       children: [
-                                        if (p.$4)
-                                          Container(
-                                            padding: const EdgeInsets.all(2),
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              boxShadow: [BoxShadow(color: Color(0xAAE879F9), blurRadius: 10)],
+                                        Container(
+                                          width: cardW,
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topRight,
+                                              end: Alignment.bottomLeft,
+                                              colors: [c.color.withValues(alpha: 0.42), const Color(0xFF1D0E38), const Color(0xFF0E081B)],
                                             ),
-                                            child: const Icon(Icons.verified_rounded, color: Color(0xFFE879F9), size: 22),
-                                          )
-                                        else
-                                          Text(p.$1, style: const TextStyle(fontSize: 18)),
-                                        const SizedBox(height: 4),
-                                        Text(p.$2, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)),
-                                        const SizedBox(height: 2),
-                                        Text(p.$3, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.5, fontWeight: FontWeight.w700)),
+                                          ),
+                                          child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Expanded(
+                                                child: c.isoAsset != null
+                                                    ? Image.asset(c.isoAsset!, fit: BoxFit.contain)
+                                                    : Transform.rotate(
+                                                        angle: -pi / 2,
+                                                        child: CustomPaint(size: const Size(34, 52), painter: _SingleCarPainter(c, animPhase: 0.2)),
+                                                      ),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(c.name, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 9.8, fontWeight: FontWeight.w900)),
+                                              if (isAnim)
+                                                const Text('✨ نور RGB', style: TextStyle(color: Color(0xFFFDE047), fontSize: 8.5, fontWeight: FontWeight.w900)),
+                                            ],
+                                          ),
+                                        ),
+                                        Positioned(
+                                          top: 0,
+                                          left: 0,
+                                          right: 0,
+                                          height: 18,
+                                          child: IgnorePointer(
+                                            child: Container(
+                                              decoration: const BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  colors: [Color(0x2EFFFFFF), Colors.transparent],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const Positioned.fill(
+                                          child: IgnorePointer(
+                                            child: CustomPaint(
+                                              painter: _GradientBorderPainter(
+                                                radius: 20,
+                                                strokeWidth: 1.45,
+                                                colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
-                                  Positioned(
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    height: 16,
-                                    child: IgnorePointer(
-                                      child: Container(
-                                        decoration: const BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: [Color(0x2BFFFFFF), Colors.transparent],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const Positioned.fill(
-                                    child: IgnorePointer(
-                                      child: CustomPaint(
-                                        painter: _GradientBorderPainter(
-                                          radius: 20,
-                                          strokeWidth: 1.45,
-                                          colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                );
+                              },
                             ),
                           ),
-                        ),
-                    ],
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (int i = 0; i < 3; i++) ...[
+                                if (i > 0) const SizedBox(width: gap),
+                                Builder(
+                                  builder: (_) {
+                                    final p = const [
+                                      ('🏎️', '۵ خودروی ویژه', 'با نور RGB', false),
+                                      ('', 'تیک و کادر بنفش', 'پاتوق و جدول', true),
+                                      ('⚡', 'چت سریع‌تر', 'هر ۲ ثانیه', false),
+                                    ][i];
+                                    return Container(
+                                      width: cardW,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        boxShadow: const [
+                                          BoxShadow(color: Color(0x33E879F9), blurRadius: 12, offset: Offset(0, 3)),
+                                          BoxShadow(color: Colors.black54, blurRadius: 9, offset: Offset(0, 4)),
+                                        ],
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: Stack(
+                                          children: [
+                                            Container(
+                                              width: cardW,
+                                              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
+                                              decoration: const BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  begin: Alignment.topRight,
+                                                  end: Alignment.bottomLeft,
+                                                  colors: [Color(0xFF3B1578), Color(0xFF1E0C3D), Color(0xFF100722)],
+                                                ),
+                                              ),
+                                              child: Column(
+                                                children: [
+                                                  if (p.$4)
+                                                    Container(
+                                                      padding: const EdgeInsets.all(2),
+                                                      decoration: const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        boxShadow: [BoxShadow(color: Color(0xAAE879F9), blurRadius: 10)],
+                                                      ),
+                                                      child: const Icon(Icons.verified_rounded, color: Color(0xFFE879F9), size: 22),
+                                                    )
+                                                  else
+                                                    Text(p.$1, style: const TextStyle(fontSize: 18)),
+                                                  const SizedBox(height: 4),
+                                                  Text(p.$2, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
+                                                  const SizedBox(height: 2),
+                                                  Text(p.$3, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 9.2, fontWeight: FontWeight.w700)),
+                                                ],
+                                              ),
+                                            ),
+                                            Positioned(
+                                              top: 0,
+                                              left: 0,
+                                              right: 0,
+                                              height: 16,
+                                              child: IgnorePointer(
+                                                child: Container(
+                                                  decoration: const BoxDecoration(
+                                                    gradient: LinearGradient(
+                                                      begin: Alignment.topCenter,
+                                                      end: Alignment.bottomCenter,
+                                                      colors: [Color(0x2BFFFFFF), Colors.transparent],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            const Positioned.fill(
+                                              child: IgnorePointer(
+                                                child: CustomPaint(
+                                                  painter: _GradientBorderPainter(
+                                                    radius: 20,
+                                                    strokeWidth: 1.45,
+                                                    colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 if (feedback != null) ...[
                   const SizedBox(height: 12),
