@@ -4552,8 +4552,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     final isHighlighted = item.id > 0 && _highlightedHangoutId == item.id;
                                     final isMe = _isMe(item.player);
                                     final isReplyToMe = !isMe && item.replyTo != null && _isMe(item.replyTo!);
-                                    final isDailyKing = _dailyTopEntry != null &&
-                                        _dailyTopEntry!.player.trim().toLowerCase() == item.player.trim().toLowerCase();
                                     final tierCol = _kDriverTiers
                                         .firstWhere((t) => t.title == item.driverTier, orElse: () => _kDriverTiers.first)
                                         .color;
@@ -5597,6 +5595,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                   ),
                                                 ),
                                         ),
+                                        if (!unlocked && sk.isPremiumOnly)
+                                          Positioned(
+                                            bottom: 8,
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xDD120B22),
+                                                borderRadius: BorderRadius.circular(99),
+                                                border: Border.all(color: const Color(0xCCFBBF24), width: 1.3),
+                                                boxShadow: const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 14)],
+                                              ),
+                                              child: const Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.lock_rounded, color: Color(0xFFFDE047), size: 14),
+                                                  SizedBox(width: 5),
+                                                  Text(
+                                                    'قفل • نیاز به حساب پریمیوم',
+                                                    style: TextStyle(color: Color(0xFFFDE68A), fontSize: 10.5, fontWeight: FontWeight.w900),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   ),
