@@ -1608,7 +1608,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildDailyTab() {
     final todayCfg = getDailyConfig(0);
-    final modes = [getWeeklyConfig(), ...kAlwaysOnModes];
+    const modes = kAlwaysOnModes;
     final topTimeStr = _dailyTopEntry != null ? formatTime(_dailyTopEntry!.timeMs) : '--:--.--';
     final dailyRank = _trackBestRanks[todayCfg.id];
     final rankStr = dailyRank != null ? '#$dailyRank' : '#--';

@@ -209,6 +209,7 @@ const List<TrackConfig> kAlwaysOnModes = [
   TrackConfig(id: 'drift_arena', title: 'دریفت مارپیچ', env: 'dirt', seed: 7741, complexity: 0.48, roadWidth: 148),
   TrackConfig(id: 'always_gp', title: 'گرندپری کلاب', env: 'track', seed: 8821, complexity: 0.28, roadWidth: 162),
   TrackConfig(id: 'always_neon', title: 'شب‌های نئون', env: 'street', seed: 9913, complexity: 0.39, roadWidth: 144),
+  TrackConfig(id: 'always_turbo', title: 'بزرگراه توربو', env: 'street', seed: 6529, complexity: 0.34, roadWidth: 152),
 ];
 
 String formatTime(int ms) {
