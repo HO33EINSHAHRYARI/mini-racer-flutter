@@ -855,82 +855,198 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             ),
           ),
 
-          // F1 Countdown Overlay (Glassmorphic Neon Start Lights)
+          // F1 Countdown Overlay (Pro Glassmorphic Neon Start Gantry matching Finish Modal)
           if (racePhase == 'countdown')
-            Center(
+            _buildCountdownOverlay(),
+
+          // Finish Modal with Trophy/Flags header, Glassmorphic Neon Card & celebration confetti
+          if (racePhase == 'finished')
+            _buildFinishModal(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCountdownOverlay() {
+    final sec = lastBeepSec.clamp(1, 3);
+    final litCount = ((2.4 - countdownTimer) / 0.44).floor() + 1;
+    final goFlash = countdownTimer <= 0.22;
+    final subFrac = ((countdownTimer % 0.8) / 0.8).clamp(0.0, 1.0);
+    final numScale = 1.0 + 0.16 * Curves.easeOut.transform(subFrac);
+    final progress = (1.0 - (countdownTimer / 2.4)).clamp(0.0, 1.0);
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [
+                  BoxShadow(
+                    color: goFlash ? const Color(0x5534D399) : const Color(0x55A855F7),
+                    blurRadius: 34,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 4),
+                  ),
+                  const BoxShadow(color: Color(0x2AFBBF24), blurRadius: 24, offset: Offset(0, -6)),
+                  const BoxShadow(color: Color(0xB3000000), blurRadius: 28, offset: Offset(0, 14)),
+                ],
+              ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(26),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xDD27134A), Color(0xEC100820)],
+                        colors: [Color(0xDC231244), Color(0xEC100820)],
                       ),
                       borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: const Color(0x99C084FC), width: 1.5),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x557C3AED), blurRadius: 26),
-                        BoxShadow(color: Colors.black54, blurRadius: 20),
-                      ],
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                    child: Stack(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: const Color(0x33A855F7),
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: const Color(0x66C084FC)),
-                          ),
-                          child: const Text(
-                            'آماده‌باش',
-                            style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 10.5, fontWeight: FontWeight.w900),
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _FinishCardCheckeredPainter(isNewRecord: true),
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xAA090512),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0x44FFFFFF)),
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _FinishBorderPainter(radius: 26, isNewRecord: true),
                           ),
-                          child: Row(
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+                          child: Column(
                             mainAxisSize: MainAxisSize.min,
-                            children: List.generate(5, (i) {
-                              final litCount = ((2.4 - countdownTimer) / 0.45).floor() + 1;
-                              final on = i < litCount;
-                              return Container(
-                                width: 22,
-                                height: 22,
-                                margin: const EdgeInsets.symmetric(horizontal: 5),
+                            children: [
+                              // Pro 5-Pod F1 Start Gantry
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                 decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: on
-                                      ? const RadialGradient(colors: [Color(0xFFFCA5A5), Color(0xFFEF4444), Color(0xFF991B1B)])
-                                      : const RadialGradient(colors: [Color(0xFF28203E), Color(0xFF130E22)]),
-                                  border: Border.all(color: on ? const Color(0xFFFECACA) : const Color(0x33FFFFFF), width: 1.2),
-                                  boxShadow: on ? const [BoxShadow(color: Color(0xCCEF4444), blurRadius: 16, spreadRadius: 1)] : null,
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Color(0xFF1A122E), Color(0xFF0A0614)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: const Color(0x44C084FC), width: 1.1),
+                                  boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 4))],
                                 ),
-                              );
-                            }),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          '${lastBeepSec.clamp(1, 3)}',
-                          style: const TextStyle(
-                            fontSize: 48,
-                            fontWeight: FontWeight.w900,
-                            fontStyle: FontStyle.italic,
-                            color: Colors.white,
-                            height: 1.05,
-                            shadows: [Shadow(color: Color(0xAAA855F7), blurRadius: 16)],
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: List.generate(5, (i) {
+                                    final on = goFlash || i < litCount;
+                                    final lightCol = goFlash ? const Color(0xFF34D399) : const Color(0xFFEF4444);
+                                    final lightHi = goFlash ? const Color(0xFFA7F3D0) : const Color(0xFFFCA5A5);
+                                    final lightDark = goFlash ? const Color(0xFF065F46) : const Color(0xFF7F1D1D);
+                                    return Container(
+                                      width: 24,
+                                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF07040E),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(color: const Color(0x28FFFFFF), width: 0.8),
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          // Top housing lens (dimmed)
+                                          Container(
+                                            width: 14,
+                                            height: 14,
+                                            decoration: const BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              gradient: RadialGradient(colors: [Color(0xFF28203E), Color(0xFF120C20)]),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          // Active LED pod
+                                          Container(
+                                            width: 17,
+                                            height: 17,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              gradient: on
+                                                  ? RadialGradient(colors: [lightHi, lightCol, lightDark])
+                                                  : const RadialGradient(colors: [Color(0xFF241C38), Color(0xFF100A1C)]),
+                                              border: Border.all(
+                                                color: on ? lightHi.withValues(alpha: 0.9) : const Color(0x28FFFFFF),
+                                                width: 1.0,
+                                              ),
+                                              boxShadow: on
+                                                  ? [BoxShadow(color: lightCol.withValues(alpha: 0.85), blurRadius: 14, spreadRadius: 1)]
+                                                  : null,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              // Big Pop Countdown Digit
+                              Transform.scale(
+                                scale: numScale,
+                                child: Text(
+                                  goFlash ? 'GO!' : '$sec',
+                                  style: TextStyle(
+                                    fontSize: goFlash ? 42 : 52,
+                                    fontWeight: FontWeight.w900,
+                                    fontStyle: FontStyle.italic,
+                                    color: goFlash ? const Color(0xFF6EE7B7) : Colors.white,
+                                    height: 1.0,
+                                    shadows: [
+                                      Shadow(
+                                        color: goFlash ? const Color(0xCC10B981) : const Color(0xCCA855F7),
+                                        blurRadius: 18,
+                                      ),
+                                      const Shadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              // Launch Readiness Progress Bar
+                              SizedBox(
+                                width: 148,
+                                child: Container(
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0x44000000),
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: FractionallySizedBox(
+                                    alignment: Alignment.centerLeft,
+                                    widthFactor: progress,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: goFlash
+                                              ? const [Color(0xFF34D399), Color(0xFF6EE7B7)]
+                                              : const [Color(0xFFA855F7), Color(0xFFFBBF24)],
+                                        ),
+                                        borderRadius: BorderRadius.circular(99),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: goFlash ? const Color(0x9934D399) : const Color(0x99A855F7),
+                                            blurRadius: 6,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -939,11 +1055,37 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                 ),
               ),
             ),
-
-          // Finish Modal with Trophy/Flags header, Glassmorphic Neon Card & celebration confetti
-          if (racePhase == 'finished')
-            _buildFinishModal(context),
-        ],
+            // Overlapping Top Title Pill (matches Finish Modal track pill)
+            Positioned(
+              top: -15,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5.5),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF3F2E6B), Color(0xFF1F143A)],
+                  ),
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: const Color(0xCCFDE68A), width: 1.2),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x66A855F7), blurRadius: 12),
+                    BoxShadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 3)),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.bolt_rounded, color: Color(0xFFFBBF24), size: 15),
+                    const SizedBox(width: 5),
+                    Text(
+                      widget.config.title,
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
