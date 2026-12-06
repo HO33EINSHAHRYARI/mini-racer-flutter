@@ -26,7 +26,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _garageAnimating = false;
   bool _isLaunchingRace = false;
   final SoundService _uiSound = SoundService();
-  int _tabIndex = 0; // 0: Daily, 1: Campaign, 2: Garage, 3: Leaderboard
+  int _tabIndex = 0; // 0: Daily, 1: Hangout, 2: Garage, 3: Leaderboard
   String _playerName = 'راننده_${100 + Random().nextInt(899)}';
   String _selectedCarId = 'cyber_phantom';
   String _selectedTrailId = 'smoke';
@@ -48,7 +48,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   List<LeaderboardEntry> _lbEntries = [];
   bool _lbLoading = false;
   bool _lbError = false;
+  List<HangoutItem> _hangoutItems = [];
+  bool _hangoutLoading = false;
+  bool _hangoutError = false;
+  bool _hangoutSending = false;
+  DateTime? _lastHangoutPostAt;
   final TextEditingController _nameCtrl = TextEditingController();
+
+  static const List<({int code, String emoji, String text})> _kHangoutPresets = [
+    (code: 1, emoji: '🔥', text: 'رکوردتو زدم، ببینم چیکار می‌کنی!'),
+    (code: 2, emoji: '👑', text: 'این پیست فعلاً دست منه!'),
+    (code: 3, emoji: '👏', text: 'عجب تایمی زدی، دمت گرم!'),
+    (code: 4, emoji: '⚡', text: 'کی پایه رقابت توی چالش روزانه‌ست؟'),
+    (code: 5, emoji: '🚗', text: 'با این سرعت فقط گردمو می‌بینید!'),
+    (code: 6, emoji: '🎯', text: 'الان میام رکورد پیست رو بزنم!'),
+    (code: 7, emoji: '😎', text: 'کسی حریفم نیست توی این مسیر؟'),
+    (code: 8, emoji: '🏁', text: 'بیاید چالش هفتگی کل‌کل کنیم!'),
+    (code: 9, emoji: '💨', text: 'نیترو تا ته! چه مسابقه‌ای بود!'),
+    (code: 10, emoji: '🛡️', text: 'تاجم رو پس می‌گیرم، منتظر باش!'),
+    (code: 11, emoji: '🤝', text: 'رقابت تنگاتنگی بود، خوش گذشت!'),
+    (code: 12, emoji: '🏆', text: 'امروز روز منه، کسی جلودارم نیست!'),
+  ];
 
   @override
   void initState() {
@@ -1736,7 +1756,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   key: ValueKey(_tabIndex),
                   child: switch (_tabIndex) {
                     0 => _buildDailyTab(),
-                    1 => _buildCampaignTab(),
+                    1 => _buildHangoutTab(),
                     2 => _buildGarageTab(),
                     _ => _buildLeaderboardTab(),
                   },
@@ -1769,7 +1789,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 children: [
                   _navTab(0, Icons.calendar_today_rounded, 'روزانه'),
                   const SizedBox(width: 7),
-                  _navTab(1, Icons.flag_rounded, 'کمپین'),
+                  _navTab(1, Icons.forum_rounded, 'پاتوق'),
                   const SizedBox(width: 7),
                   _navTab(2, Icons.directions_car_rounded, 'گاراژ'),
                   const SizedBox(width: 7),
@@ -1794,6 +1814,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           _uiSound.playClick();
           if (idx == 2) _syncGarageController();
           setState(() => _tabIndex = idx);
+          if (idx == 1) _loadHangoutFeed();
           if (idx == 3) _loadLeaderboard(_lbTrackId);
         },
         child: AnimatedContainer(
@@ -2109,14 +2130,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               const SizedBox(width: 8),
               Expanded(
                 child: _quickActionCard(
-                  icon: Icons.local_fire_department_rounded,
+                  icon: Icons.flag_rounded,
                   iconColor: const Color(0xFFA855F7),
-                  title: 'تمرین سرعت',
-                  subtitle: 'پیست تصادفی',
-                  onTap: () {
-                    final pool = [...kAlwaysOnModes, ...kCampaignStages];
-                    _startTrack(pool[Random().nextInt(pool.length)]);
-                  },
+                  title: 'مراحل کمپین',
+                  subtitle: '${kCampaignStages.length} پیست',
+                  onTap: _openCampaignSheet,
                 ),
               ),
             ],
@@ -2749,6 +2767,515 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
       ),
+    );
+  }
+
+  void _openCampaignSheet() {
+    _uiSound.playClick();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          height: MediaQuery.of(ctx).size.height * 0.84,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF21143B), Color(0xFF100A1E)],
+            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.flag_rounded, color: Color(0xFFC084FC), size: 20),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'مراحل کمپین',
+                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        final pool = [...kAlwaysOnModes, ...kCampaignStages];
+                        _startTrack(pool[Random().nextInt(pool.length)]);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0x66160E29),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0x55A855F7)),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.shuffle_rounded, color: Color(0xFFD8B4FE), size: 15),
+                            SizedBox(width: 5),
+                            Text('پیست تصادفی', style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 11, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(child: _buildCampaignTab()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _loadHangoutFeed() async {
+    if (_hangoutLoading) return;
+    setState(() {
+      _hangoutLoading = true;
+      _hangoutError = false;
+    });
+    final items = await ApiService.getHangoutFeed();
+    if (!mounted) return;
+    setState(() {
+      _hangoutLoading = false;
+      if (items != null) {
+        _hangoutItems = items;
+      } else {
+        _hangoutError = true;
+      }
+    });
+  }
+
+  Future<void> _sendHangoutQuickChat(int msgCode) async {
+    if (_hangoutSending) return;
+    final now = DateTime.now();
+    if (_lastHangoutPostAt != null && now.difference(_lastHangoutPostAt!).inSeconds < 5) {
+      final rem = 5 - now.difference(_lastHangoutPostAt!).inSeconds;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('لطفاً $rem ثانیه صبر کنید'),
+          duration: const Duration(seconds: 1),
+          backgroundColor: const Color(0xFF4C1D95),
+        ),
+      );
+      return;
+    }
+    _uiSound.playClick();
+    setState(() => _hangoutSending = true);
+    final res = await ApiService.postHangoutMessage(player: _playerName, msgCode: msgCode);
+    if (!mounted) return;
+    setState(() => _hangoutSending = false);
+    if (res.ok) {
+      _lastHangoutPostAt = DateTime.now();
+      await _loadHangoutFeed();
+    } else if (res.error == 'cooldown') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('هر ۵ ثانیه یک پیام می‌توانید بفرستید'),
+          duration: Duration(seconds: 2),
+          backgroundColor: Color(0xFF4C1D95),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ارسال پیام ناموفق بود'),
+          duration: Duration(seconds: 2),
+          backgroundColor: Color(0xFF9F1239),
+        ),
+      );
+    }
+  }
+
+  String _formatHangoutTime(int ts) {
+    if (ts <= 0) return 'الان';
+    final diff = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ts * 1000));
+    if (diff.inSeconds < 60) return 'لحظاتی پیش';
+    if (diff.inMinutes < 60) return '${diff.inMinutes} دقیقه پیش';
+    if (diff.inHours < 24) return '${diff.inHours} ساعت پیش';
+    return '${diff.inDays} روز پیش';
+  }
+
+  String _trackTitleForId(String trackId) {
+    if (trackId.startsWith('daily_')) return 'چالش روزانه';
+    if (trackId.startsWith('weekly_')) return 'چالش هفتگی';
+    for (final m in [...kAlwaysOnModes, ...kCampaignStages]) {
+      if (m.id == trackId) return m.title;
+    }
+    return trackId;
+  }
+
+  void _openHangoutPlayerProfile(HangoutItem item) {
+    _uiSound.playClick();
+    final isMe = _isMe(item.player);
+    final av = _avatarFor(item.player, item.avatarId);
+    final rivalFuture = isMe ? null : ApiService.getPlayerProfile(item.player);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 20),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF21143B), Color(0xFF100A1E)],
+            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
+          ),
+          child: FutureBuilder(
+            future: rivalFuture,
+            builder: (context, snap) {
+              final stats = snap.data;
+              final tierTitle = isMe
+                  ? _driverTier(_totalMedals).title
+                  : (stats?.driverTier ?? item.driverTier);
+              final medalsCount = isMe ? _totalMedals : (stats?.totalMedals ?? 0);
+              final firsts = isMe ? _trackBestRanks.values.where((r) => r == 1).length : (stats?.firsts ?? 0);
+              final seconds = isMe ? _trackBestRanks.values.where((r) => r == 2).length : (stats?.seconds ?? 0);
+              final thirds = isMe ? _trackBestRanks.values.where((r) => r == 3).length : (stats?.thirds ?? 0);
+              final tierCol = _kDriverTiers.firstWhere((t) => t.title == tierTitle, orElse: () => _kDriverTiers.first).color;
+              final loadingStats = !isMe && snap.connectionState == ConnectionState.waiting;
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      _avatarCircle(av, 54, borderColor: tierCol, allowCustomPhoto: isMe),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isMe ? _playerName : item.player,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                            ),
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: tierCol.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(99),
+                                border: Border.all(color: tierCol.withValues(alpha: 0.55), width: 0.9),
+                              ),
+                              child: Text(tierTitle, style: TextStyle(color: tierCol, fontSize: 10, fontWeight: FontWeight.w900)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  if (loadingStats)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                      child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFA855F7))),
+                    )
+                  else ...[
+                    Row(
+                      children: [
+                        _profileStatBox(
+                          'سطح راننده',
+                          tierTitle,
+                          tierCol,
+                          Icons.military_tech_rounded,
+                          bgColor: const Color(0x66160E29),
+                          borderColor: const Color(0x44A855F7),
+                          radius: 14,
+                        ),
+                        const SizedBox(width: 8),
+                        _profileStatBox(
+                          'کل مدال‌ها',
+                          '$medalsCount',
+                          const Color(0xFFFBBF24),
+                          Icons.star_rounded,
+                          bgColor: const Color(0x66160E29),
+                          borderColor: const Color(0x44A855F7),
+                          radius: 14,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        _podiumStatBox('اول', firsts, const Color(0xFFFBBF24), '🥇', bgColor: const Color(0x66160E29), borderColor: const Color(0x44A855F7), radius: 14),
+                        const SizedBox(width: 8),
+                        _podiumStatBox('دوم', seconds, const Color(0xFFE2E8F0), '🥈', bgColor: const Color(0x66160E29), borderColor: const Color(0x44A855F7), radius: 14),
+                        const SizedBox(width: 8),
+                        _podiumStatBox('سوم', thirds, const Color(0xFFFB923C), '🥉', bgColor: const Color(0x66160E29), borderColor: const Color(0x44A855F7), radius: 14),
+                      ],
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHangoutTab() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0x66160E29),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0x55A855F7)),
+                ),
+                child: const Icon(Icons.forum_rounded, color: Color(0xFFC084FC), size: 19),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('پاتوق راننده‌ها', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
+                    Text('کل‌کل سریع و خبرهای رکوردشکنی زنده', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  _uiSound.playClick();
+                  _loadHangoutFeed();
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0x66160E29),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: const Color(0x44A855F7)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_hangoutLoading)
+                        const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFFC084FC)))
+                      else
+                        const Icon(Icons.refresh_rounded, color: Color(0xFFD8B4FE), size: 15),
+                      const SizedBox(width: 5),
+                      const Text('بروزرسانی', style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 11, fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _hangoutLoading && _hangoutItems.isEmpty
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFFA855F7)))
+              : _hangoutError && _hangoutItems.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.wifi_off_rounded, color: Color(0xFF94A3B8), size: 34),
+                          const SizedBox(height: 8),
+                          const Text('اتصال به پاتوق برقرار نشد', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 10),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF7C3AED), foregroundColor: Colors.white),
+                            onPressed: _loadHangoutFeed,
+                            child: const Text('تلاش مجدد'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : _hangoutItems.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'هنوز پیامی ثبت نشده! اولین کل‌کل رو بفرست 🏁',
+                            style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5, fontWeight: FontWeight.w700),
+                          ),
+                        )
+                      : RefreshIndicator(
+                          color: const Color(0xFFC084FC),
+                          backgroundColor: const Color(0xFF1A102E),
+                          onRefresh: _loadHangoutFeed,
+                          child: ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                            itemCount: _hangoutItems.length,
+                            itemBuilder: (_, i) {
+                              final item = _hangoutItems[i];
+                              final isMe = _isMe(item.player);
+                              final tierCol = _kDriverTiers
+                                  .firstWhere((t) => t.title == item.driverTier, orElse: () => _kDriverTiers.first)
+                                  .color;
+                              if (item.kind == 'record') {
+                                final parts = (item.meta ?? '').split('|');
+                                final trackName = parts.isNotEmpty ? _trackTitleForId(parts[0]) : 'پیست';
+                                final ms = parts.length > 1 ? int.tryParse(parts[1]) : null;
+                                final timeStr = ms != null ? formatTime(ms) : '';
+                                return GestureDetector(
+                                  onTap: () => _openHangoutPlayerProfile(item),
+                                  child: Container(
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [Color(0x44FBBF24), Color(0x337C3AED)],
+                                      ),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(color: const Color(0x66FBBF24)),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Text('🏆', style: TextStyle(fontSize: 18)),
+                                        const SizedBox(width: 9),
+                                        Expanded(
+                                          child: Text(
+                                            '${item.player} تاج «$trackName» را${timeStr.isNotEmpty ? ' با $timeStr' : ''} گرفت!',
+                                            style: const TextStyle(color: Color(0xFFFEF3C7), fontSize: 12, fontWeight: FontWeight.w800),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(_formatHangoutTime(item.ts), style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9.5, fontWeight: FontWeight.w700)),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+                              final preset = _kHangoutPresets.firstWhere(
+                                (p) => p.code == item.msgCode,
+                                orElse: () => _kHangoutPresets.first,
+                              );
+                              return GestureDetector(
+                                onTap: () => _openHangoutPlayerProfile(item),
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: isMe ? const Color(0x662B1650) : const Color(0x66160E29),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: isMe ? const Color(0x88C084FC) : const Color(0x44A855F7)),
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _avatarCircle(_avatarFor(item.player, item.avatarId), 34, borderColor: tierCol, allowCustomPhoto: isMe),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    item.player,
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w900),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                                  decoration: BoxDecoration(
+                                                    color: tierCol.withValues(alpha: 0.16),
+                                                    borderRadius: BorderRadius.circular(99),
+                                                    border: Border.all(color: tierCol.withValues(alpha: 0.5), width: 0.8),
+                                                  ),
+                                                  child: Text(item.driverTier, style: TextStyle(color: tierCol, fontSize: 8.8, fontWeight: FontWeight.w900)),
+                                                ),
+                                                const Spacer(),
+                                                Text(_formatHangoutTime(item.ts), style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.w600)),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 5),
+                                            Text(
+                                              '${preset.emoji} ${preset.text}',
+                                              style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12.2, fontWeight: FontWeight.w700),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+        ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          decoration: const BoxDecoration(
+            color: Color(0xAA130C24),
+            border: Border(top: BorderSide(color: Color(0x44A855F7))),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  const Text('ارسال کل‌کل سریع:', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 10.5, fontWeight: FontWeight.w800)),
+                  const Spacer(),
+                  if (_hangoutSending)
+                    const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: Color(0xFFC084FC))),
+                ],
+              ),
+              const SizedBox(height: 7),
+              SizedBox(
+                height: 36,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _kHangoutPresets.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 7),
+                  itemBuilder: (_, idx) {
+                    final p = _kHangoutPresets[idx];
+                    return GestureDetector(
+                      onTap: () => _sendHangoutQuickChat(p.code),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: const Color(0x77231542),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(color: const Color(0x55C084FC)),
+                        ),
+                        child: Text(
+                          '${p.emoji} ${p.text}',
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

@@ -134,6 +134,39 @@ class AuthResult {
   AuthResult({required this.ok, required this.message, this.user});
 }
 
+class HangoutItem {
+  final int id;
+  final String player;
+  final String kind; // 'chat' or 'record'
+  final int msgCode;
+  final String? meta;
+  final int ts;
+  final String driverTier;
+  final String avatarId;
+
+  HangoutItem({
+    required this.id,
+    required this.player,
+    required this.kind,
+    required this.msgCode,
+    required this.meta,
+    required this.ts,
+    required this.driverTier,
+    required this.avatarId,
+  });
+
+  factory HangoutItem.fromJson(Map<String, dynamic> j) => HangoutItem(
+        id: (j['id'] as num?)?.toInt() ?? 0,
+        player: (j['player'] ?? 'راننده').toString(),
+        kind: (j['kind'] ?? 'chat').toString(),
+        msgCode: (j['msg_code'] as num?)?.toInt() ?? 0,
+        meta: j['meta']?.toString(),
+        ts: (j['ts'] as num?)?.toInt() ?? 0,
+        driverTier: (j['driver_tier'] ?? 'راننده پیست').toString(),
+        avatarId: (j['avatar_id'] ?? 'helmet').toString(),
+      );
+}
+
 class ApiService {
   static const String _base = 'https://arefazad.ir/mini-racer/api.php';
   static final Map<String, ({LeaderboardResponse res, DateTime at})> _lbCache = {};
@@ -525,6 +558,43 @@ class ApiService {
       return anySynced;
     } catch (_) {
       return false;
+    }
+  }
+
+  static Future<List<HangoutItem>?> getHangoutFeed() async {
+    try {
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final uri = Uri.parse('$_base?action=get_hangout&_=$ts');
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return null;
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      if (json['ok'] != true) return null;
+      final items = (json['items'] as List?) ?? const [];
+      return items.whereType<Map<String, dynamic>>().map(HangoutItem.fromJson).toList();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<({bool ok, String? error})> postHangoutMessage({
+    required String player,
+    required int msgCode,
+  }) async {
+    try {
+      final uri = Uri.parse('$_base?action=post_hangout');
+      final res = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'player': player.trim(), 'msg_code': msgCode}),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return (ok: false, error: 'network');
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      if (json['ok'] == true) return (ok: true, error: null);
+      return (ok: false, error: json['error']?.toString() ?? 'error');
+    } catch (_) {
+      return (ok: false, error: 'network');
     }
   }
 }
