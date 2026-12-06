@@ -4280,6 +4280,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   void _showUpdateDialog({required bool force}) {
     final cfg = _appConfig;
+    final msg = cfg.updateMessage.trim().isNotEmpty
+        ? cfg.updateMessage.trim()
+        : 'برای تجربه بهتر، رفع باگ‌ها و دسترسی به امکانات جدید، بازی را به آخرین نسخه به‌روزرسانی کنید.';
     showDialog(
       context: context,
       barrierDismissible: !force,
@@ -4287,67 +4290,165 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         canPop: !force,
         child: Directionality(
           textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            backgroundColor: const Color(0xFF1A102E),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-              side: BorderSide(color: force ? const Color(0xCCFBBF24) : const Color(0x88C084FC), width: 1.3),
-            ),
-            title: Row(
-              children: [
-                Icon(
-                  force ? Icons.system_update_rounded : Icons.new_releases_rounded,
-                  color: force ? const Color(0xFFFBBF24) : const Color(0xFFC084FC),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    force ? 'بروزرسانی اجباری' : 'نسخه جدید منتشر شد!',
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
-                  ),
-                ),
-              ],
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0x33A855F7),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0x55C084FC)),
-                  ),
-                  child: Text(
-                    'نسخه جدید: v${cfg.latestVersionName}  •  نسخه فعلی: v$_kAppVersionName',
-                    style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 11, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  cfg.updateMessage,
-                  style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.45),
-                ),
-              ],
-            ),
-            actions: [
-              if (!force)
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('بعداً', style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w700)),
-                ),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: force ? const Color(0xFFF59E0B) : const Color(0xFF7C3AED),
-                  foregroundColor: force ? const Color(0xFF1A102E) : Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () => _openExternalUrl(cfg.updateUrl),
-                icon: const Icon(Icons.download_rounded, size: 18),
-                label: const Text('دانلود نسخه جدید', style: TextStyle(fontWeight: FontWeight.w900)),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 22),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x66E879F9), blurRadius: 28, offset: Offset(0, 6)),
+                  BoxShadow(color: Colors.black87, blurRadius: 22, offset: Offset(0, 12)),
+                ],
               ),
-            ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: Stack(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFF28114D), Color(0xFF130926), Color(0xFF0A0516)],
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          // 3D Glowing Rocket/Update Orb
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Container(
+                                width: 84,
+                                height: 84,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      const Color(0xFFE879F9).withValues(alpha: 0.42),
+                                      const Color(0xFFFDE047).withValues(alpha: 0.16),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                width: 60,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF7C3AED)],
+                                  ),
+                                  border: Border.all(color: Colors.white70, width: 1.8),
+                                  boxShadow: const [
+                                    BoxShadow(color: Color(0xAAE879F9), blurRadius: 18),
+                                    BoxShadow(color: Color(0x66FBBF24), blurRadius: 12),
+                                  ],
+                                ),
+                                child: const Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 30),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          ShaderMask(
+                            shaderCallback: (bounds) => const LinearGradient(
+                              colors: [Color(0xFFFDE047), Colors.white, Color(0xFFE9D5FF)],
+                            ).createShader(bounds),
+                            child: const Text(
+                              'نسخه جدید Apex Rush آماده است!',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w900),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(colors: [Color(0x44A855F7), Color(0x337C3AED)]),
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(color: const Color(0x77E879F9)),
+                            ),
+                            child: Text(
+                              'نسخه جدید: v${cfg.latestVersionName}  •  نسخه فعلی: v$_kAppVersionName',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Color(0xFFF5D0FE), fontSize: 11, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _neonSectionHeader('تغییرات و بهبودها'),
+                          const SizedBox(height: 10),
+                          Text(
+                            msg,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.55),
+                          ),
+                          const SizedBox(height: 18),
+                          // Centered 3D Glowing CTA Button
+                          GestureDetector(
+                            onTap: () => _openExternalUrl(cfg.updateUrl),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.only(bottom: 5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF4C1D95),
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: const [
+                                  BoxShadow(color: Color(0x88E879F9), blurRadius: 18, offset: Offset(0, 4)),
+                                  BoxShadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 6)),
+                                ],
+                              ),
+                              child: Container(
+                                height: 48,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(colors: [Color(0xFFE879F9), Color(0xFFA855F7), Color(0xFF7C3AED)]),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: const Color(0xAAFFFFFF), width: 1.2),
+                                ),
+                                child: const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.download_rounded, color: Colors.white, size: 20),
+                                    SizedBox(width: 8),
+                                    Text('به‌روزرسانی به آخرین نسخه', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (!force) ...[
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: const Text('بعداً یادآوری کن', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: _GradientBorderPainter(
+                            radius: 28,
+                            strokeWidth: 1.6,
+                            colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
