@@ -2334,6 +2334,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   iconColor: const Color(0xFFA855F7),
                   title: 'مراحل کمپین',
                   subtitle: '${kCampaignStages.length} پیست',
+                  subtitleIcon: Icons.route_rounded,
                   onTap: _openCampaignSheet,
                 ),
               ),
