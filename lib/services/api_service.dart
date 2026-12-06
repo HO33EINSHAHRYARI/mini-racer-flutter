@@ -145,6 +145,7 @@ class HangoutItem {
   final int ts;
   final String driverTier;
   final String avatarId;
+  final bool isEdited;
 
   HangoutItem({
     required this.id,
@@ -157,6 +158,7 @@ class HangoutItem {
     required this.ts,
     required this.driverTier,
     required this.avatarId,
+    this.isEdited = false,
   });
 
   factory HangoutItem.fromJson(Map<String, dynamic> j) => HangoutItem(
@@ -170,6 +172,7 @@ class HangoutItem {
         ts: (j['ts'] as num?)?.toInt() ?? 0,
         driverTier: (j['driver_tier'] ?? 'راننده پیست').toString(),
         avatarId: (j['avatar_id'] ?? 'helmet').toString(),
+        isEdited: (j['is_edited'] == true) || (j['is_edited'] == 1) || (j['is_edited']?.toString() == '1'),
       );
 }
 
@@ -608,6 +611,49 @@ class ApiService {
       return (ok: false, error: json['error']?.toString() ?? 'error');
     } catch (_) {
       return (ok: false, error: 'network');
+    }
+  }
+
+  static Future<bool> editHangoutMessage({
+    required int id,
+    required String player,
+    required String message,
+  }) async {
+    try {
+      final uri = Uri.parse('$_base?action=edit_hangout');
+      final res = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'id': id, 'player': player.trim(), 'message': message.trim()}),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return false;
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      return json['ok'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> deleteHangoutMessage({
+    required int id,
+    required String player,
+  }) async {
+    try {
+      final uri = Uri.parse('$_base?action=delete_hangout');
+      final res = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'id': id, 'player': player.trim()}),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return false;
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      return json['ok'] == true;
+    } catch (_) {
+      return false;
     }
   }
 }
