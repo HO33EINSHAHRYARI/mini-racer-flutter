@@ -366,15 +366,17 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _sound.playFinish();
 
     final finalMs = raceElapsedMs.round();
+    final hadPrevPersonal = _sessionBestMs != null;
     final refMs = _sessionBestMs ?? activeGhost?.timeMs;
     _finishDeltaMs = refMs != null ? (finalMs - refMs) : null;
-    final beatPersonal = _sessionBestMs == null || finalMs < _sessionBestMs!;
+    final beatPersonal = !hadPrevPersonal || finalMs < _sessionBestMs!;
     _beatPersonalThisRun = beatPersonal;
     if (beatPersonal) {
       _sessionBestMs = finalMs;
     }
     final beatWorld = activeGhost?.timeMs != null && finalMs < activeGhost!.timeMs!;
-    if (beatPersonal || beatWorld) {
+    final isFirstEverOnEmptyTrack = !hadPrevPersonal && activeGhost?.timeMs == null;
+    if ((hadPrevPersonal && beatPersonal) || beatWorld || isFirstEverOnEmptyTrack) {
       isNewRecord = true;
       _spawnConfetti();
     }
@@ -397,7 +399,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         setState(() {
           _submittingRank = false;
           _thisRunRank = estRunRank;
-          finishRankMsg = 'ثبت محلی • برای ثبت در جدول جهانی وارد حساب شوید';
+          finishRankMsg = 'ثبت محلی • برای ثبت در جدول رکوردها وارد حساب شوید';
         });
       }
       return;
