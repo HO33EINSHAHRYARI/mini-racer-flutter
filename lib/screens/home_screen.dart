@@ -2627,14 +2627,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
+              const Row(
                 children: [
-                  const CustomPaint(
-                    size: Size(20, 18),
-                    painter: _GarageSpeedIconPainter(),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
+                  Icon(Icons.speed_rounded, color: Color(0xFFA855F7), size: 20),
+                  SizedBox(width: 7),
+                  Text(
                     'نمایشگاه خودرو',
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14),
                   ),
@@ -4069,39 +4066,6 @@ class _GradientBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _GradientBorderPainter oldDelegate) =>
       oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth || oldDelegate.colors != colors;
-}
-
-class _GarageSpeedIconPainter extends CustomPainter {
-  const _GarageSpeedIconPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    void drawBar(double x0, double w, double topY, double botY, Color c1, Color c2) {
-      const slant = 4.0;
-      final path = Path()
-        ..moveTo(x0 + slant, topY)
-        ..lineTo(x0 + slant + w, topY)
-        ..lineTo(x0 + w, botY)
-        ..lineTo(x0, botY)
-        ..close();
-
-      canvas.drawPath(
-        path,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [c1, c2],
-          ).createShader(Rect.fromLTWH(x0, topY, w + slant, botY - topY)),
-      );
-    }
-
-    drawBar(1.5, 4.4, 4.0, 16.0, const Color(0xFFC084FC), const Color(0xFF7C3AED));
-    drawBar(9.0, 4.8, 1.5, 16.0, const Color(0xFFF5D0FE), const Color(0xFFA855F7));
-  }
-
-  @override
-  bool shouldRepaint(covariant _GarageSpeedIconPainter oldDelegate) => false;
 }
 
 class _DailyChallengePill extends StatefulWidget {
