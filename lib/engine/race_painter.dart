@@ -895,7 +895,17 @@ class RacePainter extends CustomPainter {
       final gp = sampleGhostFrame(activeGhost!, raceElapsedSec);
       if (gp != null) {
         final gSkin = kCarSkins.firstWhere((s) => s.id == activeGhost!.car, orElse: () => kCarSkins.first);
-        drawOpenWheelCar(canvas, gp.x, gp.y, gp.a, gSkin, 0, alpha: 0.44, label: activeGhost!.player);
+        drawOpenWheelCar(
+          canvas,
+          gp.x,
+          gp.y,
+          gp.a,
+          gSkin,
+          0,
+          alpha: 0.44,
+          label: activeGhost!.player,
+          animPhase: (raceElapsedSec * 0.45) % 1.0,
+        );
       }
     }
 
