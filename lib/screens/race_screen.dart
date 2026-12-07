@@ -106,7 +106,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       rightHeld = false;
       _sound.stopEngine();
       _sound.stopMusic();
-      if (racePhase == 'racing' && !_paused && !_exitDialogOpen && mounted) {
+      if (racePhase != 'finished' && !_paused && !_exitDialogOpen && mounted) {
         setState(() => _paused = true);
       }
     } else if (state == AppLifecycleState.resumed) {
@@ -149,6 +149,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     leftHeld = false;
     rightHeld = false;
     _paused = false;
+    camShake = 0;
     skidSegments.clear();
     particles.clear();
     recordedGhost.clear();
@@ -251,7 +252,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     nearestIdx = near.idx;
 
     final halfRoad = track.config.roadWidth * 0.5;
-    final wallLimit = halfRoad + 4;
+    final wallLimit = halfRoad + 10;
     onRoad = near.dist <= halfRoad + 2;
 
     if (wallHitCooldown > 0) wallHitCooldown -= dt;
@@ -268,7 +269,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         carVx -= vDotN * nx * 1.15;
         carVy -= vDotN * ny * 1.15;
       }
-      carSpeed = max(55.0, carSpeed * 0.85);
+      // Gentle tangent deflection so car glances off the barrier instead of sticking
+      final trackAng = atan2(near.pt.ty, near.pt.tx);
+      final angDiff = atan2(sin(trackAng - carAngle), cos(trackAng - carAngle));
+      carAngle += angDiff * (1.0 - exp(-5.0 * dt));
+      if (!wasTouchingWall) {
+        carSpeed = max(55.0, carSpeed * 0.85);
+      } else {
+        carSpeed = max(55.0, carSpeed * exp(-1.6 * dt));
+      }
       if (!wasTouchingWall && wallHitCooldown <= 0) {
         wallHitCooldown = 0.55;
         camShake = min(6.0, camShake + 3.5);
@@ -400,6 +409,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     leftHeld = false;
     rightHeld = false;
     _paused = false;
+    camShake = 0;
     HapticFeedback.mediumImpact();
     _sound.stopEngine();
     _sound.playFinish();
@@ -1024,10 +1034,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
           // F1 Countdown Overlay (Pro Glassmorphic Neon Start Gantry matching Finish Modal)
           if (racePhase == 'countdown')
-            _buildCountdownOverlay(),
+            IgnorePointer(child: _buildCountdownOverlay()),
 
           // Lifecycle Pause Overlay (prevents softlock when returning from background)
-          if (_paused && !_exitDialogOpen && racePhase == 'racing')
+          if (_paused && !_exitDialogOpen && racePhase != 'finished')
             Positioned.fill(
               child: Directionality(
                 textDirection: TextDirection.rtl,

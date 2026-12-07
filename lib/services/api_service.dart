@@ -95,6 +95,7 @@ class AuthUser {
   final Map<String, int> medals;
   final Map<String, int> bestTimes;
   final bool isPremium;
+  final bool isAdmin;
 
   AuthUser({
     required this.token,
@@ -107,6 +108,7 @@ class AuthUser {
     required this.medals,
     required this.bestTimes,
     this.isPremium = false,
+    this.isAdmin = false,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> j) {
@@ -129,6 +131,7 @@ class AuthUser {
           if (e.value is num) e.key.toString(): (e.value as num).toInt(),
       },
       isPremium: (j['is_premium'] == true) || (j['is_premium'] == 1) || (j['is_premium']?.toString() == '1'),
+      isAdmin: (j['is_admin'] == true) || (j['is_admin'] == 1) || (j['is_admin']?.toString() == '1'),
     );
   }
 }
@@ -581,7 +584,11 @@ class ApiService {
         final isBan = res.statusCode == 403 &&
             (res.body.contains('device_banned') || res.body.contains('account_banned'));
         final transient = !isBan &&
-            (res.statusCode >= 500 || res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 429);
+            (res.statusCode >= 500 ||
+                res.statusCode == 401 ||
+                res.statusCode == 403 ||
+                res.statusCode == 408 ||
+                res.statusCode == 429);
         if (!transient && queueOnFailure) {
           await _removeOfflineScore(trackId, timeMs);
         }
@@ -951,9 +958,12 @@ class ApiService {
       final ts = DateTime.now().millisecondsSinceEpoch;
       final tracks = trackIds.map(Uri.encodeComponent).join(',');
       final me = myNames.where((s) => s.trim().isNotEmpty).map(Uri.encodeComponent).join(',');
-      final tok = (token != null && token.trim().isNotEmpty) ? '&token=${Uri.encodeComponent(token.trim())}' : '';
-      final uri = Uri.parse('$_base?action=get_bootstrap&tracks=$tracks&me=$me$tok&_=$ts');
-      final res = await http.get(uri).timeout(const Duration(seconds: 9));
+      final uri = Uri.parse('$_base?action=get_bootstrap&tracks=$tracks&me=$me&_=$ts');
+      final headers = <String, String>{};
+      if (token != null && token.trim().isNotEmpty) {
+        headers['Authorization'] = 'Bearer ${token.trim()}';
+      }
+      final res = await http.get(uri, headers: headers).timeout(const Duration(seconds: 9));
       if (res.statusCode != 200) return null;
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['ok'] != true) return null;
@@ -1024,34 +1034,63 @@ class ApiService {
   static const MethodChannel _billingChannel = MethodChannel('ir.apexrush.game/billing');
   static const String _pendingPurchaseKey = 'mr_pending_bazaar_purchase';
 
-  static Future<bool> _recordPurchasePayload({
+  static Future<({bool ok, bool rejected, String message})> _recordPurchasePayload({
     required String token,
     required Map<String, dynamic> receipt,
   }) async {
-    final res = await _postAdminAction('record_purchase', {
-      'token': token,
-      'sku': (receipt['sku'] ?? 'premium_pass').toString(),
-      'purchase_token': (receipt['purchaseToken'] ?? receipt['purchase_token'] ?? '').toString(),
-      'order_id': (receipt['orderId'] ?? receipt['order_id'] ?? '').toString(),
-      'data_signature': (receipt['dataSignature'] ?? receipt['data_signature'] ?? '').toString(),
-      'original_json': (receipt['originalJson'] ?? receipt['original_json'] ?? '').toString(),
-    });
     final prefs = await SharedPreferences.getInstance();
-    if (res.ok) {
-      await prefs.remove(_pendingPurchaseKey);
-      return true;
-    }
+    final sku = (receipt['sku'] ?? 'premium_pass').toString();
+    final pToken = (receipt['purchaseToken'] ?? receipt['purchase_token'] ?? '').toString();
+    final orderId = (receipt['orderId'] ?? receipt['order_id'] ?? '').toString();
+    final dataSig = (receipt['dataSignature'] ?? receipt['data_signature'] ?? '').toString();
+    final origJson = (receipt['originalJson'] ?? receipt['original_json'] ?? '').toString();
+    try {
+      final uri = Uri.parse('$_base?action=record_purchase');
+      final res = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'token': token,
+              'sku': sku,
+              'purchase_token': pToken,
+              'order_id': orderId,
+              'data_signature': dataSig,
+              'original_json': origJson,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      Map<String, dynamic> json = const {};
+      try {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map<String, dynamic>) json = decoded;
+      } catch (_) {}
+      final msg = (json['message'] ?? '').toString();
+      if (res.statusCode == 200 && json['ok'] == true) {
+        await prefs.remove(_pendingPurchaseKey);
+        return (ok: true, rejected: false, message: msg.isNotEmpty ? msg : 'حساب پریمیوم فعال شد!');
+      }
+      if (res.statusCode == 400 || res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 409) {
+        await prefs.remove(_pendingPurchaseKey);
+        return (ok: false, rejected: true, message: msg.isNotEmpty ? msg : 'تأیید خرید توسط سرور انجام نشد.');
+      }
+    } catch (_) {}
+
     await prefs.setString(
       _pendingPurchaseKey,
       jsonEncode({
-        'sku': (receipt['sku'] ?? 'premium_pass').toString(),
-        'purchaseToken': (receipt['purchaseToken'] ?? receipt['purchase_token'] ?? '').toString(),
-        'orderId': (receipt['orderId'] ?? receipt['order_id'] ?? '').toString(),
-        'dataSignature': (receipt['dataSignature'] ?? receipt['data_signature'] ?? '').toString(),
-        'originalJson': (receipt['originalJson'] ?? receipt['original_json'] ?? '').toString(),
+        'sku': sku,
+        'purchaseToken': pToken,
+        'orderId': orderId,
+        'dataSignature': dataSig,
+        'originalJson': origJson,
       }),
     );
-    return false;
+    return (
+      ok: false,
+      rejected: false,
+      message: 'خطا در اتصال به سرور؛ به محض اتصال پایدار، خرید به‌صورت خودکار ثبت می‌شود.',
+    );
   }
 
   static Future<bool> syncPendingPurchase({required String token}) async {
@@ -1062,10 +1101,11 @@ class ApiService {
       if (raw == null || raw.isEmpty) return false;
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return false;
-      return await _recordPurchasePayload(
+      final res = await _recordPurchasePayload(
         token: token,
         receipt: Map<String, dynamic>.from(decoded),
       );
+      return res.ok;
     } catch (_) {
       return false;
     }
@@ -1086,7 +1126,7 @@ class ApiService {
       return (ok: false, message: 'پرداخت کافه‌بازار فقط در نسخه اندروید فعال است.', isPremium: false);
     }
     try {
-      // Pre-check: if already purchased on this Cafe Bazaar account, restore directly without error
+      // Pre-check: if already purchased on this Cafe Bazaar account, verify with server
       final existing = await _billingChannel.invokeMapMethod<String, dynamic>('queryPurchased');
       if (existing != null && existing['ok'] == true) {
         final skus = ((existing['skus'] as List?) ?? const []).map((e) => e.toString()).toList();
@@ -1097,15 +1137,16 @@ class ApiService {
                 orElse: () => null,
               );
           if (match != null) {
-            final synced = await _recordPurchasePayload(
+            final rec = await _recordPurchasePayload(
               token: token,
               receipt: Map<String, dynamic>.from(match),
             );
+            if (!rec.ok) {
+              return (ok: false, message: rec.message, isPremium: false);
+            }
             return (
               ok: true,
-              message: synced
-                  ? 'خرید قبلی شما در کافه‌بازار یافت و روی حساب شما فعال شد!'
-                  : 'خرید قبلی شما در کافه‌بازار یافت شد! به محض اتصال پایدار به سرور همگام‌سازی می‌شود.',
+              message: 'خرید قبلی شما در کافه‌بازار یافت و روی حساب شما فعال شد!',
               isPremium: true,
             );
           }
@@ -1123,15 +1164,16 @@ class ApiService {
           isPremium: false,
         );
       }
-      final synced = await _recordPurchasePayload(
+      final rec = await _recordPurchasePayload(
         token: token,
         receipt: Map<String, dynamic>.from(res),
       );
+      if (!rec.ok) {
+        return (ok: false, message: rec.message, isPremium: false);
+      }
       return (
         ok: true,
-        message: synced
-            ? 'حساب پریمیوم با موفقیت خریداری و در حساب شما ثبت شد!'
-            : 'پرداخت در کافه‌بازار انجام شد! برای ثبت نهایی در سرور، اتصال اینترنت را بررسی کرده یا یک بار «بازیابی خرید» را بزنید.',
+        message: 'حساب پریمیوم با موفقیت خریداری و در حساب شما ثبت شد!',
         isPremium: true,
       );
     } catch (e) {
@@ -1171,18 +1213,19 @@ class ApiService {
             (p) => p?['sku'] == 'premium_pass' || p?['sku'] == 'vip_pass',
             orElse: () => null,
           );
-      bool synced = false;
-      if (match != null) {
-        synced = await _recordPurchasePayload(
-          token: token,
-          receipt: Map<String, dynamic>.from(match),
-        );
+      if (match == null) {
+        return (ok: false, message: 'اطلاعات رسید خرید ناقص است.', isPremium: false);
+      }
+      final rec = await _recordPurchasePayload(
+        token: token,
+        receipt: Map<String, dynamic>.from(match),
+      );
+      if (!rec.ok) {
+        return (ok: false, message: rec.message, isPremium: false);
       }
       return (
         ok: true,
-        message: synced
-            ? 'حساب پریمیوم شما از کافه‌بازار بازیابی و در سرور ثبت شد!'
-            : 'خرید شما در کافه‌بازار یافت شد! ثبت نهایی در سرور با مشکل اینترنت مواجه شد و به‌زودی همگام‌سازی می‌شود.',
+        message: 'حساب پریمیوم شما از کافه‌بازار بازیابی و در سرور ثبت شد!',
         isPremium: true,
       );
     } catch (_) {

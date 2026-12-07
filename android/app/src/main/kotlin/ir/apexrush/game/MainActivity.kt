@@ -57,6 +57,10 @@ class MainActivity : FlutterFragmentActivity() {
             }
             disconnected {
                 paymentConnection = null
+                if (!completed) {
+                    completed = true
+                    onReady(false, "اتصال به کافه‌بازار قطع شد")
+                }
             }
         }
     }
@@ -69,7 +73,7 @@ class MainActivity : FlutterFragmentActivity() {
                 when (call.method) {
                     "openUrl" -> {
                         val url = call.argument<String>("url")?.trim()
-                        if (!url.isNullOrEmpty() && (url.startsWith("https://") || url.startsWith("http://") || url.startsWith("tg://"))) {
+                        if (!url.isNullOrEmpty() && (url.startsWith("https://") || url.startsWith("tg://"))) {
                             try {
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -38,6 +38,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   String? _authToken;
   String? _authEmail;
   bool _isPremium = false;
+  bool _isAdminFlag = false;
+  bool _premiumSheetBusy = false;
+  int _lbReqGen = 0;
   bool _promptedAuthAfterRace = false;
   final Set<String> _myAliases = {};
   final Map<String, int> _bestTimes = {};
@@ -184,6 +187,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _authToken = prefs.getString('mr_token');
         _authEmail = prefs.getString('mr_email');
         _isPremium = (_authToken != null && _authToken!.isNotEmpty) && (prefs.getBool('mr_is_premium') ?? false);
+        _isAdminFlag = (_authToken != null && _authToken!.isNotEmpty) && (prefs.getBool('mr_is_admin') ?? false);
         final curCarObj = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
         if (curCarObj.isPremiumOnly && !_isPremium) {
           _selectedCarId = kCarSkins.first.id;
@@ -282,6 +286,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         await prefs.remove('mr_email');
       }
       await prefs.setBool('mr_is_premium', _isPremium);
+      await prefs.setBool('mr_is_admin', _isAdminFlag);
       _myAliases.add(_playerName);
       await prefs.setStringList('mr_aliases', _myAliases.toList());
       if (_bestRank != null) {
@@ -659,6 +664,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 _authToken = u.token;
                 _authEmail = u.email;
                 _isPremium = u.isPremium;
+                _isAdminFlag = u.isAdmin;
                 _playerName = u.username;
                 _selectedAvatarId = u.avatarId;
                 _avatarPhotoB64 = u.avatarPhoto;
@@ -1280,6 +1286,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       k == 'mr_token' ||
                                       k == 'mr_email' ||
                                       k == 'mr_is_premium' ||
+                                      k == 'mr_is_admin' ||
                                       k == 'mr_avatar_path' ||
                                       k == 'mr_avatar_photo' ||
                                       k == 'mr_aliases') {
@@ -1292,6 +1299,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   _authToken = null;
                                   _authEmail = null;
                                   _isPremium = false;
+                                  _isAdminFlag = false;
                                   _editingHangoutItem = null;
                                   _replyToTarget = null;
                                   _highlightedHangoutId = null;
@@ -1375,6 +1383,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   if (picked != null && mounted) {
                                     final bytes = await File(picked.path).readAsBytes();
                                     if (!mounted) return;
+                                    if (bytes.length > 88000) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('حجم تصویر انتخابی زیاد است؛ لطفاً تصویر دیگری انتخاب کنید'),
+                                          backgroundColor: Color(0xFF9F1239),
+                                        ),
+                                      );
+                                      return;
+                                    }
                                     setState(() {
                                       _avatarImagePath = picked.path;
                                       _avatarPhotoB64 = base64Encode(bytes);
@@ -1461,8 +1478,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     GestureDetector(
                       onTap: () {
                         final v = _nameCtrl.text.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').trim();
-                        setState(() => _playerName = v.length >= 3 ? v : 'Racer${100 + Random().nextInt(899)}');
-                        _nameCtrl.text = _playerName;
+                        if (v.length < 3 || v.length > 16) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('نام راننده باید بین ۳ تا ۱۶ حرف یا عدد انگلیسی باشد'),
+                              backgroundColor: Color(0xFF9F1239),
+                            ),
+                          );
+                          return;
+                        }
+                        setState(() => _playerName = v);
+                        _nameCtrl.text = v;
                         _savePrefs();
                         Navigator.pop(ctx);
                       },
@@ -1814,15 +1840,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _loadLeaderboard(String trackId) async {
+    final reqGen = ++_lbReqGen;
     setState(() {
       _lbTrackId = trackId;
       _lbLoading = true;
       _lbError = false;
     });
     await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
-    if (!mounted || _lbTrackId != trackId) return;
+    if (!mounted || reqGen != _lbReqGen || _lbTrackId != trackId) return;
     final res = await ApiService.getLeaderboard(trackId);
-    if (!mounted || _lbTrackId != trackId) return;
+    if (!mounted || reqGen != _lbReqGen || _lbTrackId != trackId) return;
     setState(() {
       _lbEntries = res.entries;
       _lbError = !res.ok;
@@ -3726,6 +3753,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       avatarId: _selectedAvatarId,
     );
     _hangoutInFlightOptimisticIds.add(optimistic.id);
+    final sendingToken = _authToken;
     setState(() {
       _hangoutSending = true;
       _replyToTarget = null;
@@ -3733,7 +3761,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     });
     final res = await ApiService.postHangoutMessage(
       player: _playerName,
-      token: _authToken ?? '',
+      token: sendingToken ?? '',
       msgCode: msgCode,
       message: cleanText.isNotEmpty ? cleanText : null,
       replyTo: replyTarget?.player,
@@ -3748,7 +3776,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _loadHangoutFeed(silent: true);
     } else {
       setState(() => _hangoutItems.removeWhere((x) => x.id == optimistic.id));
-      if (cleanText.isNotEmpty) _hangoutCtrl.text = cleanText;
+      if (cleanText.isNotEmpty && _authToken == sendingToken) _hangoutCtrl.text = cleanText;
       if (res.error == 'device_banned' || res.error == 'account_banned') {
         _showBanCountdownDialog(
           message: res.message ?? 'شما به دلیل نقض قوانین از چت محروم شده‌اید.',
@@ -3893,7 +3921,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   void _setReplyTarget(HangoutItem item) {
     final raw = _hangoutBodyText(item).replaceAll(RegExp(r'\s+'), ' ').trim();
-    final snippet = raw.length > 70 ? '${raw.substring(0, 70)}...' : raw;
+    final runes = raw.runes;
+    final snippet = runes.length > 70 ? '${String.fromCharCodes(runes.take(70))}...' : raw;
     setState(() {
       _editingHangoutItem = null;
       _replyToTarget = (id: item.id, player: item.player, snippet: snippet);
@@ -3982,10 +4011,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
-  bool get _isAdmin =>
-      (_authToken?.isNotEmpty ?? false) &&
-      (_authEmail?.trim().toLowerCase() == 'ho33einshahryari@gmail.com') &&
-      (_playerName.trim().toLowerCase() == 'ho33ein17');
+  bool get _isAdmin => (_authToken?.isNotEmpty ?? false) && _isAdminFlag;
 
   void _openHangoutMessageActions(HangoutItem item, bool isMe, String bodyText) {
     if (item.kind != 'chat') return;
@@ -5064,27 +5090,32 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ] else if (!_isPremium) ...[
                   GestureDetector(
-                    onTap: busy
+                    onTap: _premiumSheetBusy
                         ? null
                         : () async {
+                            _premiumSheetBusy = true;
                             setSheet(() {
                               busy = true;
                               feedback = null;
                             });
-                            final res = await ApiService.purchasePremium(
-                              token: _authToken ?? '',
-                              payload: _playerName,
-                            );
-                            if (res.ok && res.isPremium && mounted) {
-                              setState(() => _isPremium = true);
-                              await _savePrefs();
+                            try {
+                              final res = await ApiService.purchasePremium(
+                                token: _authToken ?? '',
+                                payload: _playerName,
+                              );
+                              if (res.ok && res.isPremium && mounted) {
+                                setState(() => _isPremium = true);
+                                await _savePrefs();
+                              }
+                              if (!ctx.mounted) return;
+                              setSheet(() {
+                                busy = false;
+                                feedbackOk = res.ok;
+                                feedback = res.message;
+                              });
+                            } finally {
+                              _premiumSheetBusy = false;
                             }
-                            if (!ctx.mounted) return;
-                            setSheet(() {
-                              busy = false;
-                              feedbackOk = res.ok;
-                              feedback = res.message;
-                            });
                           },
                     child: Container(
                       width: double.infinity,
@@ -5113,24 +5144,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                   const SizedBox(height: 8),
                   TextButton(
-                    onPressed: busy
+                    onPressed: _premiumSheetBusy
                         ? null
                         : () async {
+                            _premiumSheetBusy = true;
                             setSheet(() {
                               busy = true;
                               feedback = null;
                             });
-                            final res = await ApiService.restoreBazaarPurchases(token: _authToken ?? '');
-                            if (res.ok && res.isPremium && mounted) {
-                              setState(() => _isPremium = true);
-                              await _savePrefs();
+                            try {
+                              final res = await ApiService.restoreBazaarPurchases(token: _authToken ?? '');
+                              if (res.ok && res.isPremium && mounted) {
+                                setState(() => _isPremium = true);
+                                await _savePrefs();
+                              }
+                              if (!ctx.mounted) return;
+                              setSheet(() {
+                                busy = false;
+                                feedbackOk = res.ok && res.isPremium;
+                                feedback = res.message;
+                              });
+                            } finally {
+                              _premiumSheetBusy = false;
                             }
-                            if (!ctx.mounted) return;
-                            setSheet(() {
-                              busy = false;
-                              feedbackOk = res.ok && res.isPremium;
-                              feedback = res.message;
-                            });
                           },
                     child: const Text('قبلاً خریده‌ام (بازیابی خرید)', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12.5, fontWeight: FontWeight.w700)),
                   ),
