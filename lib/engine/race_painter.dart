@@ -1042,27 +1042,40 @@ class RacePainter extends CustomPainter {
 
     // Trackside Lamp Glows & Tire Stacks
     final tireOffset = track.config.roadWidth / 2 + 24;
+    final minRoadClearSq = pow(track.config.roadWidth * 0.5 + 18.0, 2);
+    bool isClearOfTrack(double x, double y) {
+      for (int j = 0; j < pts.length; j += 3) {
+        final dx = x - pts[j].x;
+        final dy = y - pts[j].y;
+        if (dx * dx + dy * dy < minRoadClearSq) return false;
+      }
+      return true;
+    }
+
     for (int i = 0; i < pts.length; i += 24) {
       final p = pts[i];
       final side = (i ~/ 24) % 2 == 0 ? 1.0 : -1.0;
       final lx = p.x + p.nx * (tireOffset + 14) * side;
       final ly = p.y + p.ny * (tireOffset + 14) * side;
-      final lampGlow = env == 'dirt' ? const Color(0x48A855F7) : const Color(0x44FBBF24);
-      final lampGlowEnd = env == 'dirt' ? const Color(0x00A855F7) : const Color(0x00FBBF24);
-      final lampBulb = env == 'dirt' ? const Color(0xFFE9D5FF) : const Color(0xFFFDE047);
-      canvas.drawCircle(
-        Offset(lx, ly),
-        62,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [lampGlow, lampGlowEnd],
-          ).createShader(Rect.fromCircle(center: Offset(lx, ly), radius: 62)),
-      );
-      canvas.drawCircle(Offset(lx, ly), 4.5, Paint()..color = lampBulb);
+      if (isClearOfTrack(lx, ly)) {
+        final lampGlow = env == 'dirt' ? const Color(0x48A855F7) : const Color(0x44FBBF24);
+        final lampGlowEnd = env == 'dirt' ? const Color(0x00A855F7) : const Color(0x00FBBF24);
+        final lampBulb = env == 'dirt' ? const Color(0xFFE9D5FF) : const Color(0xFFFDE047);
+        canvas.drawCircle(
+          Offset(lx, ly),
+          62,
+          Paint()
+            ..shader = RadialGradient(
+              colors: [lampGlow, lampGlowEnd],
+            ).createShader(Rect.fromCircle(center: Offset(lx, ly), radius: 62)),
+        );
+        canvas.drawCircle(Offset(lx, ly), 4.5, Paint()..color = lampBulb);
+      }
 
       for (int t = -1; t <= 1; t++) {
         final tx = p.x + p.nx * tireOffset * (-side) + p.tx * t * 11;
         final ty = p.y + p.ny * tireOffset * (-side) + p.ty * t * 11;
+        if (!isClearOfTrack(tx, ty)) continue;
         canvas.drawCircle(Offset(tx + 2, ty + 2), 6.5, Paint()..color = Colors.black.withValues(alpha: 0.4));
         canvas.drawCircle(Offset(tx, ty), 6.2, Paint()..color = const Color(0xFF1E293B));
         canvas.drawCircle(Offset(tx, ty), 2.8, Paint()..color = const Color(0xFF090D16));

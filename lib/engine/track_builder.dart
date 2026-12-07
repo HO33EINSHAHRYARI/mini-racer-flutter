@@ -148,17 +148,24 @@ BuiltTrack buildTrack(TrackConfig cfg) {
     final px = p.x + p.nx * side * offset + (rng() - 0.5) * 60;
     final py = p.y + p.ny * side * offset + (rng() - 0.5) * 60;
 
-    double minDist = double.infinity;
-    for (int j = 0; j < n; j += 4) {
-      final d = sqrt(pow(px - pts[j].x, 2) + pow(py - pts[j].y, 2));
-      if (d < minDist) minDist = d;
+    final w = 28 + rng() * 44;
+    final h = 28 + rng() * 44;
+    final propRadius = sqrt(w * w + h * h) * 0.5;
+    final requiredClearanceSq = pow(cfg.roadWidth * 0.5 + 28.0 + propRadius, 2);
+
+    double minDistSq = double.infinity;
+    for (int j = 0; j < n; j += 2) {
+      final dx = px - pts[j].x;
+      final dy = py - pts[j].y;
+      final d2 = dx * dx + dy * dy;
+      if (d2 < minDistSq) minDistSq = d2;
     }
-    if (minDist > cfg.roadWidth * 0.82) {
+    if (minDistSq > requiredClearanceSq) {
       props.add(TrackProp(
         x: px,
         y: py,
-        w: 28 + rng() * 44,
-        h: 28 + rng() * 44,
+        w: w,
+        h: h,
         kind: rng() > 0.36 ? 'block' : 'tree',
         shade: (rng() * 3).floor(),
         litSeed: (rng() * 100).floor(),
