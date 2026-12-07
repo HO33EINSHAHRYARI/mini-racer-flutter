@@ -1177,63 +1177,62 @@ class TrackPreviewPainter extends CustomPainter {
       return;
     }
 
-    // 1. Subtle dimmed base track outline
+    // 1. Keep the full purple circuit line + soft glow visible at all times
     canvas.drawPath(
       path,
       Paint()
-        ..color = strokeColor.withValues(alpha: 0.26)
+        ..color = strokeColor.withValues(alpha: 0.30)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.35
+        ..strokeWidth = 3.0
+        ..strokeJoin = StrokeJoin.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Color.lerp(strokeColor, Colors.white, 0.25)!.withValues(alpha: 0.80)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // 2. Animated Neon Trace pulse gliding along the circuit
+    // 2. Soft traveling light illuminating the purple line itself (no worm segment)
     final metrics = path.computeMetrics().toList();
     if (metrics.isEmpty) return;
     final metric = metrics.first;
     final total = metric.length;
     if (total <= 0) return;
 
-    final segLen = total * 0.26;
-    final start = (tracePhase! % 1.0) * total;
-    final end = start + segLen;
-    final tracePath = Path();
-    if (end <= total) {
-      tracePath.addPath(metric.extractPath(start, end), Offset.zero);
-    } else {
-      tracePath.addPath(metric.extractPath(start, total), Offset.zero);
-      tracePath.addPath(metric.extractPath(0, end - total), Offset.zero);
-    }
+    final lightPos = metric.getTangentForOffset((tracePhase! % 1.0) * total)?.position;
+    if (lightPos == null) return;
+
+    final lightRect = Rect.fromCircle(center: lightPos, radius: 13);
+    final lightShader = RadialGradient(
+      colors: [
+        Colors.white.withValues(alpha: 0.90),
+        Color.lerp(strokeColor, Colors.white, 0.6)!.withValues(alpha: 0.45),
+        Colors.transparent,
+      ],
+      stops: const [0.0, 0.45, 1.0],
+    ).createShader(lightRect);
 
     canvas.drawPath(
-      tracePath,
+      path,
       Paint()
-        ..color = strokeColor.withValues(alpha: 0.55)
+        ..shader = lightShader
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.4
-        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2.8
         ..strokeJoin = StrokeJoin.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.8),
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0),
     );
     canvas.drawPath(
-      tracePath,
+      path,
       Paint()
-        ..color = Color.lerp(strokeColor, Colors.white, 0.50)!.withValues(alpha: 0.92)
+        ..shader = lightShader
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.75
-        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 1.6
         ..strokeJoin = StrokeJoin.round,
     );
-
-    final headDist = end % total;
-    final headTangent = metric.getTangentForOffset(headDist);
-    if (headTangent != null) {
-      canvas.drawCircle(
-        headTangent.position,
-        1.7,
-        Paint()..color = Colors.white.withValues(alpha: 0.95),
-      );
-    }
   }
 
   @override
