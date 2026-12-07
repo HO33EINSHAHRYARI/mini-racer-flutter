@@ -21,6 +21,9 @@ void notificationWorkerCallbackDispatcher() {
 /// Self-contained local notification manager that handles dedicated admin push notices
 /// (`push_notice`) separately from regular in-app announcements.
 class NotificationService {
+  /// Feature flag: keep disabled until ready to enable admin push notifications.
+  static const bool enabled = false;
+
   static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   static bool _initialized = false;
 
@@ -41,7 +44,7 @@ class NotificationService {
   /// Initializes local notifications, requests Android 13+ permission,
   /// and registers a periodic background check for dedicated admin push notices.
   static Future<void> init() async {
-    if (kIsWeb || _initialized) return;
+    if (!enabled || kIsWeb || _initialized) return;
     _initialized = true;
     try {
       await _ensurePluginInit();
@@ -65,7 +68,7 @@ class NotificationService {
     AppPushNotice? notice, {
     bool showSystemNotification = false,
   }) async {
-    if (kIsWeb || notice == null || notice.id <= 0) return;
+    if (!enabled || kIsWeb || notice == null || notice.id <= 0) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final lastId = prefs.getInt(_kLastNotifiedPushIdKey) ?? 0;
@@ -86,6 +89,7 @@ class NotificationService {
 
   /// Runs inside WorkManager isolate: checks `get_app_config` for a new admin `push_notice`.
   static Future<void> checkAdminPushInBackground() async {
+    if (!enabled) return;
     final res = await ApiService.getAppConfig();
     if (res == null) return;
     await processPushNotice(res.config.pushNotice, showSystemNotification: true);
