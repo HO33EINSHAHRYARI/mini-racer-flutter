@@ -3,15 +3,17 @@ import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SoundService {
-  final _soloud = SoLoud.instance;
-  AudioSource? _engineSrc;
-  AudioSource? _beepSrc;
-  AudioSource? _goSrc;
-  AudioSource? _bumpSrc;
-  AudioSource? _finishSrc;
-  AudioSource? _clickSrc;
-  AudioSource? _musicSrc;
-  AudioSource? _screechSrc;
+  static final _soloud = SoLoud.instance;
+  static AudioSource? _engineSrc;
+  static AudioSource? _beepSrc;
+  static AudioSource? _goSrc;
+  static AudioSource? _bumpSrc;
+  static AudioSource? _finishSrc;
+  static AudioSource? _clickSrc;
+  static AudioSource? _musicSrc;
+  static Future<void>? _sharedInitFuture;
+  static bool _sharedReady = false;
+
   SoundHandle? _engineHandle;
   SoundHandle? _musicHandle;
   SoundHandle? _screechHandle;
@@ -20,37 +22,44 @@ class SoundService {
   static bool musicEnabled = true;
 
   bool get enabled => sfxEnabled;
-  bool _ready = false;
+  bool get _ready => _sharedReady && !_disposed;
   bool _disposed = false;
   bool _engineShouldPlay = false;
   bool _musicShouldPlay = false;
 
+  static Future<void> warmup() => _ensureLoaded();
+
+  static Future<void> _ensureLoaded() {
+    if (_sharedReady) return Future.value();
+    return _sharedInitFuture ??= () async {
+      try {
+        if (!_soloud.isInitialized) {
+          await _soloud.init();
+        }
+        _engineSrc ??= await _soloud.loadAsset('assets/audio/engine.wav');
+        _beepSrc ??= await _soloud.loadAsset('assets/audio/beep.wav');
+        _goSrc ??= await _soloud.loadAsset('assets/audio/go.wav');
+        _bumpSrc ??= await _soloud.loadAsset('assets/audio/bump.wav');
+        _finishSrc ??= await _soloud.loadAsset('assets/audio/finish.wav');
+        _clickSrc ??= await _soloud.loadAsset('assets/audio/click.wav');
+        _musicSrc ??= await _soloud.loadAsset('assets/audio/music.wav');
+        _sharedReady = true;
+      } catch (_) {
+        _sharedInitFuture = null;
+      }
+    }();
+  }
+
   Future<void> init() async {
     if (_disposed) return;
-    try {
-      if (!_soloud.isInitialized) {
-        await _soloud.init();
-      }
-      if (_disposed) return;
-      _engineSrc ??= await _soloud.loadAsset('assets/audio/engine.wav');
-      _beepSrc ??= await _soloud.loadAsset('assets/audio/beep.wav');
-      _goSrc ??= await _soloud.loadAsset('assets/audio/go.wav');
-      _bumpSrc ??= await _soloud.loadAsset('assets/audio/bump.wav');
-      _finishSrc ??= await _soloud.loadAsset('assets/audio/finish.wav');
-      _clickSrc ??= await _soloud.loadAsset('assets/audio/click.wav');
-      _musicSrc ??= await _soloud.loadAsset('assets/audio/music.wav');
-      if (_disposed) {
-        dispose();
-        return;
-      }
-      _ready = true;
-      if (_engineShouldPlay && sfxEnabled) {
-        startEngine();
-      }
-      if (_musicShouldPlay && musicEnabled) {
-        startMusic();
-      }
-    } catch (_) {}
+    await _ensureLoaded();
+    if (_disposed || !_sharedReady) return;
+    if (_engineShouldPlay && sfxEnabled) {
+      startEngine();
+    }
+    if (_musicShouldPlay && musicEnabled) {
+      startMusic();
+    }
   }
 
   Future<void> startMusic() async {
@@ -189,7 +198,6 @@ class SoundService {
 
   void dispose() {
     _disposed = true;
-    _ready = false;
     _engineShouldPlay = false;
     _musicShouldPlay = false;
     for (final h in [_engineHandle, _musicHandle, _screechHandle]) {
@@ -202,20 +210,5 @@ class SoundService {
     _engineHandle = null;
     _musicHandle = null;
     _screechHandle = null;
-    for (final src in [_engineSrc, _beepSrc, _goSrc, _bumpSrc, _finishSrc, _clickSrc, _musicSrc, _screechSrc]) {
-      if (src != null) {
-        try {
-          _soloud.disposeSource(src);
-        } catch (_) {}
-      }
-    }
-    _engineSrc = null;
-    _beepSrc = null;
-    _goSrc = null;
-    _bumpSrc = null;
-    _finishSrc = null;
-    _clickSrc = null;
-    _musicSrc = null;
-    _screechSrc = null;
   }
 }

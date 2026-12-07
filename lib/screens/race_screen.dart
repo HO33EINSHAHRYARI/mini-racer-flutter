@@ -78,6 +78,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   int? _finishOnlineTotal;
   int? _thisRunRank;
   bool isNewRecord = false;
+  bool _isNewTrackRecord = false;
+  bool _isFirstEmptyTrackRecord = false;
   bool _beatPersonalThisRun = false;
   int? _sessionBestMs;
   int? _finishDeltaMs;
@@ -169,6 +171,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _finishOnlineTotal = null;
     _thisRunRank = null;
     isNewRecord = false;
+    _isNewTrackRecord = false;
+    _isFirstEmptyTrackRecord = false;
     _beatPersonalThisRun = false;
     _finishDeltaMs = null;
     _confetti.clear();
@@ -458,13 +462,17 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     final refMs = _sessionBestMs ?? activeGhost?.timeMs;
     _finishDeltaMs = refMs != null ? (finalMs - refMs) : null;
     final beatPersonal = !hadPrevPersonal || finalMs < _sessionBestMs!;
+    final actuallyImprovedPersonal = hadPrevPersonal && finalMs < _sessionBestMs!;
     _beatPersonalThisRun = beatPersonal;
     if (beatPersonal) {
       _sessionBestMs = finalMs;
     }
     final beatWorld = activeGhost?.timeMs != null && finalMs < activeGhost!.timeMs!;
     final isFirstEverOnEmptyTrack = !hadPrevPersonal && activeGhost?.timeMs == null;
-    if ((hadPrevPersonal && beatPersonal) || beatWorld || isFirstEverOnEmptyTrack) {
+    final beatTrack = (beatWorld && (!hadPrevPersonal || actuallyImprovedPersonal)) || isFirstEverOnEmptyTrack;
+    _isNewTrackRecord = beatTrack;
+    _isFirstEmptyTrackRecord = isFirstEverOnEmptyTrack;
+    if (actuallyImprovedPersonal || beatTrack) {
       isNewRecord = true;
       _spawnConfetti();
     }
@@ -1629,9 +1637,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                 const SizedBox(width: 6),
                                                 Flexible(
                                                   child: Text(
-                                                    deltaSec != null && _finishDeltaMs != 0
-                                                        ? 'رکورد جدید! ${improved ? '-' : '+'}$deltaSec ثانیه'
-                                                        : 'رکورد جدید ثبت شد!',
+                                                    _isFirstEmptyTrackRecord
+                                                        ? 'اولین رکورد پیست ثبت شد!'
+                                                        : _isNewTrackRecord
+                                                            ? (deltaSec != null && improved
+                                                                ? 'رکورد جدید پیست! -$deltaSec ثانیه'
+                                                                : 'رکورد جدید پیست!')
+                                                            : (deltaSec != null && improved
+                                                                ? 'رکورد شخصی جدید! -$deltaSec ثانیه'
+                                                                : 'رکورد شخصی جدید ثبت شد!'),
                                                     overflow: TextOverflow.ellipsis,
                                                     style: const TextStyle(
                                                       color: Colors.white,

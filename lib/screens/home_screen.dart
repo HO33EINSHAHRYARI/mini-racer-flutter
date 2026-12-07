@@ -1083,10 +1083,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         },
       ),
     ).whenComplete(() {
-      emailCtrl.dispose();
-      passCtrl.dispose();
-      userCtrl.dispose();
-      codeCtrl.dispose();
+      Future.delayed(const Duration(milliseconds: 500), () {
+        emailCtrl.dispose();
+        passCtrl.dispose();
+        userCtrl.dispose();
+        codeCtrl.dispose();
+      });
     });
   }
 
@@ -1097,6 +1099,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     required String title,
     required String message,
     required String confirmLabel,
+    String? cancelLabel = 'انصراف',
     Color confirmBg = const Color(0xFFDC2626),
     Color confirmBorder = const Color(0xCCFB7185),
     List<Color> borderColors = const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -1160,25 +1163,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         const SizedBox(height: 18),
                         Row(
                           children: [
-                            Expanded(
-                              child: SizedBox(
-                                height: 44,
-                                child: OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFFE2E8F0),
-                                    side: const BorderSide(color: Color(0x77C084FC), width: 1.25),
-                                    backgroundColor: const Color(0x1EA855F7),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                                    padding: EdgeInsets.zero,
-                                  ),
-                                  onPressed: () => Navigator.pop(dCtx, false),
-                                  child: const Center(
-                                    child: Text('انصراف', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                            if (cancelLabel != null) ...[
+                              Expanded(
+                                child: SizedBox(
+                                  height: 44,
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: const Color(0xFFE2E8F0),
+                                      side: const BorderSide(color: Color(0x77C084FC), width: 1.25),
+                                      backgroundColor: const Color(0x1EA855F7),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: () => Navigator.pop(dCtx, false),
+                                    child: Center(
+                                      child: Text(cancelLabel, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
+                              const SizedBox(width: 10),
+                            ],
                             Expanded(
                               child: SizedBox(
                                 height: 44,
@@ -3840,7 +3845,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           );
         },
       ),
-    ).whenComplete(pageCtrl.dispose);
+    ).whenComplete(() {
+      Future.delayed(const Duration(milliseconds: 500), pageCtrl.dispose);
+    });
   }
 
   Future<void> _loadHangoutFeed({bool silent = false, bool incremental = true}) async {
@@ -4080,73 +4087,121 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           }
           return Directionality(
             textDirection: TextDirection.rtl,
-            child: AlertDialog(
-              backgroundColor: const Color(0xFF150D26),
-              shape: RoundedRectangleBorder(
+            child: Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 26),
+              child: ClipRRect(
                 borderRadius: BorderRadius.circular(24),
-                side: const BorderSide(color: Color(0xFFF59E0B), width: 1.5),
-              ),
-              title: Row(
-                children: [
-                  Icon(isDeviceBan ? Icons.phonelink_lock_rounded : Icons.timer_off_rounded,
-                      color: const Color(0xFFFBBF24)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      isDeviceBan ? 'محرومیت دستگاه از چت' : 'شما از چت محروم شده‌اید',
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ],
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    message,
-                    style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 13, height: 1.6),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0B0814),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.45)),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          remainingSeconds > 0 ? 'زمان باقی‌مانده تا رفع محرومیت' : 'نوع محرومیت',
-                          style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11.5, fontWeight: FontWeight.w700),
+                child: Stack(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF28114D), Color(0xFF130926), Color(0xFF0A0516)],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          remainingSeconds > 0 ? fmt(rem) : '⛔ دائمی',
-                          textDirection: TextDirection.ltr,
-                          style: const TextStyle(
-                            color: Color(0xFFFBBF24),
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                colors: [const Color(0xFFFBBF24).withValues(alpha: 0.30), const Color(0xFFFBBF24).withValues(alpha: 0.08)],
+                              ),
+                              border: Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.7), width: 1.5),
+                              boxShadow: [BoxShadow(color: const Color(0xFFFBBF24).withValues(alpha: 0.32), blurRadius: 16)],
+                            ),
+                            child: Icon(
+                              isDeviceBan ? Icons.phonelink_lock_rounded : Icons.timer_off_rounded,
+                              color: const Color(0xFFFBBF24),
+                              size: 27,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            isDeviceBan ? 'محرومیت دستگاه از چت' : 'شما از چت محروم شده‌اید',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            message,
+                            style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5, height: 1.6),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 14),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0B0814),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.45)),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  remainingSeconds > 0 ? 'زمان باقی‌مانده تا رفع محرومیت' : 'نوع محرومیت',
+                                  style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11.5, fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  remainingSeconds > 0 ? fmt(rem) : '⛔ دائمی',
+                                  textDirection: TextDirection.ltr,
+                                  style: const TextStyle(
+                                    color: Color(0xFFFBBF24),
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 44,
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(color: Color(0xCCFBBF24), width: 1.25),
+                                backgroundColor: const Color(0x33F59E0B),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                padding: EdgeInsets.zero,
+                              ),
+                              onPressed: () {
+                                ticker?.cancel();
+                                Navigator.of(ctx).pop();
+                              },
+                              child: const Center(
+                                child: Text('متوجه شدم', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: _GradientBorderPainter(
+                            radius: 24,
+                            strokeWidth: 1.8,
+                            colors: const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFFB7185), Color(0xFFA855F7)],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    ticker?.cancel();
-                    Navigator.of(ctx).pop();
-                  },
-                  child: const Text('متوجه شدم', style: TextStyle(color: Color(0xFFA855F7), fontWeight: FontWeight.w800)),
+                  ],
                 ),
-              ],
+              ),
             ),
           );
         },
@@ -4497,7 +4552,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
       ),
-    ).whenComplete(reasonCtrl.dispose);
+    ).whenComplete(() {
+      Future.delayed(const Duration(milliseconds: 500), reasonCtrl.dispose);
+    });
   }
 
   String _formatHangoutTime(int ts) {
@@ -6940,6 +6997,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Future<void> _showCarLockedDialog(CarSkin sk, int meds) async {
+    if (sk.isPremiumOnly && !_isPremium) {
+      final goPremium = await _showNeonConfirmDialog(
+        context,
+        icon: Icons.workspace_premium_rounded,
+        iconColor: const Color(0xFFFDE047),
+        title: 'خودروی ویژهٔ پریمیوم',
+        message: 'برای استفاده و مسابقه با «${sk.name}» و تمامی خودروهای F1، باید ابتدا حساب پریمیوم تهیه کنید.',
+        confirmLabel: 'خرید پریمیوم',
+        confirmBg: const Color(0xFF7C3AED),
+        confirmBorder: const Color(0xFFFDE047),
+        borderColors: const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFE879F9), Color(0xFF7C3AED)],
+      );
+      if (goPremium == true && mounted) {
+        await _openPremiumModal();
+      }
+      return;
+    }
+    await _showNeonConfirmDialog(
+      context,
+      icon: Icons.lock_rounded,
+      iconColor: const Color(0xFFC084FC),
+      title: 'خودرو قفل است',
+      message: 'برای آزاد شدن «${sk.name}» به ${sk.reqMedals} مدال نیاز دارید (مدال فعلی شما: $meds).',
+      confirmLabel: 'متوجه شدم',
+      cancelLabel: null,
+      confirmBg: const Color(0xFF6D28D9),
+      confirmBorder: const Color(0xFFC084FC),
+    );
+  }
+
   Future<void> _selectAndScrollGarageCar(int index) async {
     if (index < 0 || index >= kCarSkins.length) return;
     final sk = kCarSkins[index];
@@ -6948,18 +7036,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if ((!sk.isPremiumOnly || _isPremium) && _totalMedals >= sk.reqMedals) {
       setState(() => _selectedCarId = sk.id);
       _savePrefs();
-    } else if (sk.isPremiumOnly && !_isPremium) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('برای استفاده از این خودرو باید حساب پریمیوم تهیه کنید'),
-          backgroundColor: const Color(0xFF4C1D95),
-          action: SnackBarAction(
-            label: 'خرید پریمیوم',
-            textColor: const Color(0xFFFDE047),
-            onPressed: _openPremiumModal,
-          ),
-        ),
-      );
+    } else {
+      unawaited(_showCarLockedDialog(sk, _totalMedals));
     }
     _garageAnimating = true;
     try {
@@ -7042,13 +7120,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             physics: const BouncingScrollPhysics(),
             onPageChanged: (i) {
               if (_garageAnimating) return;
+              _uiSound.playClick();
               final sk = kCarSkins[i];
               final canUse = (!sk.isPremiumOnly || _isPremium) && meds >= sk.reqMedals;
               bool shouldSave = false;
               setState(() {
                 _garagePageIdx = i;
                 if (canUse && _selectedCarId != sk.id) {
-                  _uiSound.playClick();
                   _selectedCarId = sk.id;
                   shouldSave = true;
                 }
@@ -7087,26 +7165,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     onTap: !unlocked
                         ? () {
                             _uiSound.playClick();
-                            if (sk.isPremiumOnly && !_isPremium) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Text('برای استفاده از این خودرو باید حساب پریمیوم تهیه کنید'),
-                                  backgroundColor: const Color(0xFF4C1D95),
-                                  action: SnackBarAction(
-                                    label: 'خرید پریمیوم',
-                                    textColor: const Color(0xFFFDE047),
-                                    onPressed: _openPremiumModal,
-                                  ),
-                                ),
-                              );
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('برای باز شدن این خودرو به ${sk.reqMedals} مدال نیاز دارید'),
-                                  backgroundColor: const Color(0xFF4C1D95),
-                                ),
-                              );
-                            }
+                            _showCarLockedDialog(sk, meds);
                           }
                         : null,
                     child: Container(
@@ -7453,40 +7512,88 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
 
         // Bottom Race CTA with Current Car
-        Padding(
-          padding: const EdgeInsets.fromLTRB(32, 4, 32, 16),
-          child: GestureDetector(
-            onTap: () => _startTrack(getDailyConfig(0)),
-            child: Container(
-              height: 44,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color.lerp(const Color(0xFFA855F7), curCar.color, 0.25)!,
-                    const Color(0xFF6D28D9),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: const Color(0x88E9D5FF), width: 1.2),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x667C3AED), blurRadius: 16, offset: Offset(0, 4)),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.sports_score_rounded, color: Colors.white, size: 19),
-                  const SizedBox(width: 8),
-                  Text(
-                    'مسابقه با ${curCar.name}',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13.5),
+        Builder(
+          builder: (_) {
+            final curUnlocked = (!curCar.isPremiumOnly || _isPremium) && meds >= curCar.reqMedals;
+            final isPremLocked = curCar.isPremiumOnly && !_isPremium;
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(32, 4, 32, 16),
+              child: GestureDetector(
+                onTap: () {
+                  if (curUnlocked) {
+                    _startTrack(getDailyConfig(0));
+                  } else {
+                    _uiSound.playClick();
+                    _showCarLockedDialog(curCar, meds);
+                  }
+                },
+                child: Container(
+                  height: 44,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: curUnlocked
+                          ? [
+                              Color.lerp(const Color(0xFFA855F7), curCar.color, 0.25)!,
+                              const Color(0xFF6D28D9),
+                            ]
+                          : isPremLocked
+                              ? const [Color(0xFF78350F), Color(0xFF4C1D95)]
+                              : const [Color(0xFF334155), Color(0xFF1E293B)],
+                    ),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(
+                      color: curUnlocked
+                          ? const Color(0x88E9D5FF)
+                          : isPremLocked
+                              ? const Color(0xCCFDE047)
+                              : const Color(0x6694A3B8),
+                      width: 1.2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: curUnlocked
+                            ? const Color(0x667C3AED)
+                            : isPremLocked
+                                ? const Color(0x44FBBF24)
+                                : const Color(0x33000000),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                ],
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        curUnlocked ? Icons.sports_score_rounded : Icons.lock_rounded,
+                        color: curUnlocked
+                            ? Colors.white
+                            : isPremLocked
+                                ? const Color(0xFFFDE047)
+                                : const Color(0xFFCBD5E1),
+                        size: 19,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        curUnlocked
+                            ? 'مسابقه با ${curCar.name}'
+                            : isPremLocked
+                                ? 'مسابقه با ${curCar.name} (پریمیوم)'
+                                : 'قفل • نیاز به ${curCar.reqMedals} مدال',
+                        style: TextStyle(
+                          color: curUnlocked ? Colors.white : (isPremLocked ? const Color(0xFFFEF08A) : const Color(0xFFE2E8F0)),
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ],
     );

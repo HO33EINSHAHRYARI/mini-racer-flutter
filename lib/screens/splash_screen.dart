@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../engine/race_painter.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
+import '../services/sound_service.dart';
 import 'home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -106,6 +107,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     final results = await Future.wait<Object?>([
       ApiService.getBootstrap(trackIds, myNames: names, token: token),
       preloadCarSprites(),
+      SoundService.warmup(),
     ]);
     final bundle = results.first;
     if (bundle is BootstrapBundle) {
