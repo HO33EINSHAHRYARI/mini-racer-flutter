@@ -254,23 +254,7 @@ void drawOpenWheelCar(
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
       );
 
-      // 3. Crisp LED side-skirt strips along left & right sidepods
-      for (final sy in [-11.5, 11.5]) {
-        final tubeRect = Rect.fromCenter(center: Offset(-1, sy), width: 42, height: 2.6);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(tubeRect, const Radius.circular(2)),
-          Paint()
-            ..shader = LinearGradient(
-              colors: [
-                c1.withValues(alpha: 0.95 * alpha),
-                Colors.white.withValues(alpha: 0.85 * alpha),
-                c3.withValues(alpha: 0.95 * alpha),
-              ],
-            ).createShader(tubeRect),
-        );
-      }
-
-      // 4. Center chassis contact shadow so light clearly spills from beneath the car
+      // 3. Center chassis contact shadow so light clearly spills from beneath the car
       canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: 54, height: 20),
         Paint()..color = Colors.black.withValues(alpha: 0.52 * alpha),

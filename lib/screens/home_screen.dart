@@ -2919,14 +2919,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         );
         final sliderPageCount = (modes.length / 2).ceil();
-        final sliderBody = Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Column(
-            children: [
-              Expanded(
-                child: PageView.builder(
-                  controller: _trackSliderCtrl,
-                  physics: const BouncingScrollPhysics(),
+        final sliderBody = ClipRect(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Column(
+              children: [
+                Expanded(
+                  child: PageView.builder(
+                    controller: _trackSliderCtrl,
+                    clipBehavior: Clip.none,
+                    physics: const BouncingScrollPhysics(),
                   itemCount: sliderPageCount,
                   onPageChanged: (i) {
                     if (_trackSliderIdx != i) {
@@ -2996,6 +2998,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ],
           ),
+        ),
         );
         final bodyChildren = <Widget>[
           // Hero Neon Supercar Showcase
