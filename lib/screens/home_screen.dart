@@ -2342,11 +2342,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Profile Pill with Lv & XP bar (Pro 3D Arcade Bevel)
-                  GestureDetector(
-                    onTap: () {
-                      _uiSound.playClick();
-                      _openProfileSheet();
-                    },
+                  Flexible(
+                    child: GestureDetector(
+                      onTap: () {
+                        _uiSound.playClick();
+                        _openProfileSheet();
+                      },
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(99),
@@ -2475,6 +2476,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
+                  ),
+                  const SizedBox(width: 6),
 
                   // Daily Challenge Pill + Premium Crown + News Hub (Pro 3D Arcade Bevel)
                   Row(
@@ -2823,13 +2826,47 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return LayoutBuilder(
       builder: (context, constraints) {
         final h = constraints.maxHeight;
-        final heroH = (h * 0.315).clamp(170.0, 214.0);
-        return Column(
-          children: [
-            // Hero Neon Supercar Showcase
-            SizedBox(
-              height: heroH,
-              child: Stack(
+        final isCompactH = h < 560;
+        final heroH = (h * 0.315).clamp(isCompactH ? 156.0 : 170.0, 214.0);
+        final gridBody = Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          child: Column(
+            children: [
+              for (int r = 0; r < modes.length; r += 2) ...[
+                if (r > 0) const SizedBox(height: 10),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _suggestedTrackCard(
+                          modes[r],
+                          _cachedBuildTrack(modes[r]),
+                          _bestTimes[modes[r].id],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: (r + 1 < modes.length)
+                            ? _suggestedTrackCard(
+                                modes[r + 1],
+                                _cachedBuildTrack(modes[r + 1]),
+                                _bestTimes[modes[r + 1].id],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+        final bodyChildren = <Widget>[
+          // Hero Neon Supercar Showcase
+          SizedBox(
+            height: heroH,
+            child: Stack(
             children: [
               Positioned.fill(
                 child: Image.asset('assets/images/hero_night.jpg', fit: BoxFit.cover),
@@ -3057,45 +3094,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        // 2x2 Track Cards Grid (fills remaining height cleanly with zero scroll)
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-            child: Column(
-              children: [
-                for (int r = 0; r < modes.length; r += 2) ...[
-                  if (r > 0) const SizedBox(height: 10),
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _suggestedTrackCard(
-                            modes[r],
-                            _cachedBuildTrack(modes[r]),
-                            _bestTimes[modes[r].id],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: (r + 1 < modes.length)
-                              ? _suggestedTrackCard(
-                                  modes[r + 1],
-                                  _cachedBuildTrack(modes[r + 1]),
-                                  _bestTimes[modes[r + 1].id],
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-          ],
-        );
+        // 2x2 Track Cards Grid (fills remaining height cleanly; scrolls on very short screens)
+        if (isCompactH)
+          SizedBox(height: 248, child: gridBody)
+        else
+          Expanded(child: gridBody),
+        ];
+        return isCompactH
+            ? SingleChildScrollView(child: Column(children: bodyChildren))
+            : Column(children: bodyChildren);
       },
     );
   }
@@ -3601,18 +3608,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Positioned(
                   top: 8,
                   left: 8,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!cfg.id.startsWith('daily_') && (_authToken == null || _authToken!.isEmpty)) ...[
-                        _trackTopPill('نیاز به حساب', const Color(0xFFA855F7), icon: Icons.lock_outline_rounded),
-                        const SizedBox(width: 4),
-                      ] else if (isFirst) ...[
-                        _trackTopPill('نفر اول', const Color(0xFFA855F7), icon: Icons.emoji_events_rounded),
-                        const SizedBox(width: 4),
+                  right: 66,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!cfg.id.startsWith('daily_') && (_authToken == null || _authToken!.isEmpty)) ...[
+                          _trackTopPill('نیاز به حساب', const Color(0xFFA855F7), icon: Icons.lock_outline_rounded),
+                          const SizedBox(width: 4),
+                        ] else if (isFirst) ...[
+                          _trackTopPill('نفر اول', const Color(0xFFA855F7), icon: Icons.emoji_events_rounded),
+                          const SizedBox(width: 4),
+                        ],
+                        _difficultyBadge(cfg.complexity),
                       ],
-                      _difficultyBadge(cfg.complexity),
-                    ],
+                    ),
                   ),
                 ),
                 Positioned(
@@ -4079,18 +4091,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           isDeviceBan: res.error == 'device_banned',
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              res.error == 'cooldown'
-                  ? 'هر ${_isPremium ? 2 : 5} ثانیه یک پیام می‌توانید بفرستید'
-                  : res.error == 'unauthorized'
-                      ? 'نشست شما منقضی شده؛ یک بار خارج و دوباره وارد حساب شوید'
-                      : 'ارسال پیام ناموفق بود (${res.error ?? "خطا"})',
-            ),
-            duration: const Duration(seconds: 3),
-            backgroundColor: res.error == 'cooldown' ? const Color(0xFF4C1D95) : const Color(0xFF9F1239),
-          ),
+        _showFloatingSnack(
+          res.error == 'cooldown'
+              ? 'هر ${_isPremium ? 2 : 5} ثانیه یک پیام می‌توانید بفرستید'
+              : res.error == 'unauthorized'
+                  ? 'نشست شما منقضی شده؛ یک بار خارج و دوباره وارد حساب شوید'
+                  : 'ارسال پیام ناموفق بود (${res.error ?? "خطا"})',
+          bg: res.error == 'cooldown' ? const Color(0xFF4C1D95) : const Color(0xFF9F1239),
         );
       }
     }
@@ -4866,9 +4873,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     try {
       final ok = await _kLinkChannel.invokeMethod<bool>('openUrl', {'url': url}) ?? false;
       if (!ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('باز کردن لینک ممکن نشد: $url'), backgroundColor: const Color(0xFF4C1D95)),
-        );
+        _showFloatingSnack('باز کردن لینک ممکن نشد: \u2066$url\u2069');
       }
     } catch (_) {}
   }
@@ -6566,12 +6571,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  Text(
-                                                    item.player,
-                                                    style: TextStyle(
-                                                      color: item.isPremium ? const Color(0xFFF0ABFC) : tierCol,
-                                                      fontSize: 11.5,
-                                                      fontWeight: FontWeight.w900,
+                                                  Flexible(
+                                                    child: Text(
+                                                      item.player,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        color: item.isPremium ? const Color(0xFFF0ABFC) : tierCol,
+                                                        fontSize: 11.5,
+                                                        fontWeight: FontWeight.w900,
+                                                      ),
                                                     ),
                                                   ),
                                                   if (item.isPremium) ...[
@@ -7994,7 +8003,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 _openAuthSheet(initialMode: 1);
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(colors: [Color(0xFFA855F7), Color(0xFF7C3AED)]),
                                   borderRadius: BorderRadius.circular(10),
@@ -8658,6 +8667,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               child: Text(
                 '#${i + 1}',
+                textDirection: TextDirection.ltr,
                 style: TextStyle(
                   color: isMe ? const Color(0xFFE9D5FF) : const Color(0xFFA1A1AA),
                   fontWeight: FontWeight.w900,

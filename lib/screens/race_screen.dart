@@ -814,6 +814,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           Navigator.of(context).pop();
         }
       },
+      child: Directionality(
+      textDirection: TextDirection.ltr,
       child: Scaffold(
       backgroundColor: const Color(0xFF080B12),
       body: Stack(
@@ -946,12 +948,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           ),
                         ],
                       ),
-                      const SizedBox(width: 5),
+                      const SizedBox(width: 4),
                       _hudGlassBox(
-                        width: 88,
+                        width: 84,
                         height: 38,
                         radius: 12,
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -987,12 +989,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                 ),
                               ],
                             ),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                deltaText,
-                                maxLines: 1,
-                                style: TextStyle(fontSize: 8.2, height: 1.1, fontWeight: FontWeight.w800, color: deltaCol),
+                            Directionality(
+                              textDirection: TextDirection.rtl,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  deltaText,
+                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 8.2, height: 1.1, fontWeight: FontWeight.w800, color: deltaCol),
+                                ),
                               ),
                             ),
                           ],
@@ -1089,7 +1094,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                     // Opponent (ghost) marker
                                     if (ghostProg != null)
                                       Positioned(
-                                        left: (c.maxWidth * ghostProg - 4.5).clamp(0.0, c.maxWidth - 9),
+                                        left: (c.maxWidth * ghostProg - 4.5).clamp(0.0, (c.maxWidth - 9).clamp(0.0, double.infinity)),
                                         child: Container(
                                           width: 9,
                                           height: 9,
@@ -1103,7 +1108,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                       ),
                                     // Player leading marker
                                     Positioned(
-                                      left: (c.maxWidth * playerProg - 5).clamp(0.0, c.maxWidth - 10),
+                                      left: (c.maxWidth * playerProg - 5).clamp(0.0, (c.maxWidth - 10).clamp(0.0, double.infinity)),
                                       child: Container(
                                         width: 10,
                                         height: 10,
@@ -1156,7 +1161,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                 border: Border.all(color: const Color(0xCCF9A8D4)),
                                 boxShadow: const [BoxShadow(color: Color(0x66EC4899), blurRadius: 12)],
                               ),
-                              child: const Text('DRIFT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 0.6)),
+                              child: const Text('دریفت', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: Colors.white)),
                             ),
                           ],
                         ],
@@ -1332,6 +1337,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             _buildFinishModal(context),
         ],
       ),
+      ),
     ),
     );
   }
@@ -1449,9 +1455,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                               Transform.scale(
                                 scale: numScale,
                                 child: Text(
-                                  goFlash ? 'GO!' : '$sec',
+                                  goFlash ? 'حرکت!' : '$sec',
                                   style: TextStyle(
-                                    fontSize: goFlash ? 42 : 52,
+                                    fontSize: goFlash ? 38 : 52,
                                     fontWeight: FontWeight.w900,
                                     fontStyle: FontStyle.italic,
                                     color: goFlash ? const Color(0xFF6EE7B7) : Colors.white,

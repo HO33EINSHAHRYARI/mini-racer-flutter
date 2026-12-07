@@ -663,6 +663,7 @@ void drawOpenWheelCar(
       text: TextSpan(
         text: label,
         style: TextStyle(
+          fontFamily: 'Peyda',
           color: Colors.white.withValues(alpha: 0.96),
           fontSize: 10.5,
           fontWeight: FontWeight.w800,

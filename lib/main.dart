@@ -30,6 +30,11 @@ class MiniRacerApp extends StatelessWidget {
     return MaterialApp(
       title: 'Apex Rush',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('fa'),
+      builder: (context, child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF0D0D0D),
         colorScheme: const ColorScheme.dark(
