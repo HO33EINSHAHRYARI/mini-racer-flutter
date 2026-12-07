@@ -2340,11 +2340,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Column(
           children: [
             // Matching Midnight-Plum 3D Top App Header Dock (rounded bottom corners)
-            Container(
+            Builder(
+              builder: (context) {
+                final isCompactHeader = MediaQuery.sizeOf(context).width < 390;
+                return Container(
               padding: EdgeInsets.only(
                 top: MediaQuery.of(context).padding.top + 8,
-                left: 14,
-                right: 14,
+                left: isCompactHeader ? 10 : 14,
+                right: isCompactHeader ? 10 : 14,
                 bottom: 10,
               ),
               decoration: const BoxDecoration(
@@ -2430,13 +2433,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(11, 2, 5, 2),
+                                padding: EdgeInsets.fromLTRB(isCompactHeader ? 8 : 11, 2, isCompactHeader ? 4 : 5, 2),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    _avatarCircle(_avatarFor(_playerName), 30, borderColor: const Color(0xCCC4B5FD), allowCustomPhoto: true),
-                                    const SizedBox(width: 8),
-                                    Column(
+                                    _avatarCircle(_avatarFor(_playerName), isCompactHeader ? 26 : 30, borderColor: const Color(0xCCC4B5FD), allowCustomPhoto: true),
+                                    SizedBox(width: isCompactHeader ? 6 : 8),
+                                    Flexible(
+                                      child: Column(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
@@ -2447,7 +2451,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                             _playerName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, height: 1.05, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                                            style: TextStyle(color: Colors.white, fontSize: isCompactHeader ? 11.2 : 12, fontWeight: FontWeight.w900, height: 1.05, shadows: const [Shadow(color: Colors.black54, blurRadius: 3)]),
                                           ),
                                         ),
                                         const SizedBox(height: 1.5),
@@ -2476,13 +2480,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               return Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  Text(
-                                                    tier.title,
-                                                    style: TextStyle(color: tier.color, fontSize: 9.5, fontWeight: FontWeight.w900),
+                                                  Flexible(
+                                                    child: Text(
+                                                      tier.title,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: TextStyle(color: tier.color, fontSize: isCompactHeader ? 9.0 : 9.5, fontWeight: FontWeight.w900),
+                                                    ),
                                                   ),
-                                                  const SizedBox(width: 5),
+                                                  SizedBox(width: isCompactHeader ? 4 : 5),
                                                   Container(
-                                                    width: 40,
+                                                    width: isCompactHeader ? 26 : 40,
                                                     height: 4.5,
                                                     decoration: BoxDecoration(
                                                       color: const Color(0x44000000),
@@ -2507,6 +2515,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           ),
                                       ],
                                     ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -2517,7 +2526,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: isCompactHeader ? 4 : 6),
 
                   // Daily Challenge Pill + Premium Crown + News Hub (Pro 3D Arcade Bevel)
                   Row(
@@ -2535,7 +2544,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
                         },
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: isCompactHeader ? 5 : 8),
                       GestureDetector(
                         onTap: () {
                           _uiSound.playClick();
@@ -2570,7 +2579,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: isCompactHeader ? 5 : 8),
                       GestureDetector(
                         onTap: () {
                           _uiSound.playClick();
@@ -2649,6 +2658,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ],
               ),
+            );
+              },
             ),
 
             // Body Content with smooth tab transition
