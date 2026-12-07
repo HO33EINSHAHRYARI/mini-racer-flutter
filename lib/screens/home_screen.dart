@@ -6527,52 +6527,56 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   ? item.replySnippet!.trim()
                                   : fallbackReplied;
 
+                              final bubbleRadius = BorderRadius.only(
+                                topLeft: const Radius.circular(18),
+                                topRight: const Radius.circular(18),
+                                bottomLeft: Radius.circular(isMe ? 18 : 5),
+                                bottomRight: Radius.circular(isMe ? 5 : 18),
+                              );
+                              final showPremGradBorder = !isHighlighted && (item.isPremium || (isMe && _isPremium));
                               final bubble = GestureDetector(
                                 onLongPress: () => _openHangoutMessageActions(item, isMe, bodyText),
                                 child: ConstrainedBox(
                                   constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.74),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 260),
-                                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
-                                    decoration: BoxDecoration(
-                                      gradient: (item.isPremium || (isMe && _isPremium))
-                                          ? LinearGradient(
-                                              begin: Alignment.topRight,
-                                              end: Alignment.bottomLeft,
-                                              colors: isMe
-                                                  ? const [Color(0xCC7C3AED), Color(0xBB4C1D95), Color(0xDD1E1B4B)]
-                                                  : const [Color(0xAA4C1D95), Color(0xBB2E1065), Color(0xCC130A26)],
-                                            )
-                                          : isMe
-                                              ? const LinearGradient(
+                                  child: Stack(
+                                    children: [
+                                      AnimatedContainer(
+                                        duration: const Duration(milliseconds: 260),
+                                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
+                                        decoration: BoxDecoration(
+                                          gradient: (item.isPremium || (isMe && _isPremium))
+                                              ? LinearGradient(
                                                   begin: Alignment.topRight,
                                                   end: Alignment.bottomLeft,
-                                                  colors: [Color(0xAA6D28D9), Color(0x883B0764)],
+                                                  colors: isMe
+                                                      ? const [Color(0xCC7C3AED), Color(0xBB4C1D95), Color(0xDD1E1B4B)]
+                                                      : const [Color(0xAA4C1D95), Color(0xBB2E1065), Color(0xCC130A26)],
                                                 )
-                                              : null,
-                                      color: (isMe || item.isPremium || (isMe && _isPremium)) ? null : const Color(0x8818102C),
-                                      borderRadius: BorderRadius.only(
-                                        topLeft: const Radius.circular(18),
-                                        topRight: const Radius.circular(18),
-                                        bottomLeft: Radius.circular(isMe ? 18 : 5),
-                                        bottomRight: Radius.circular(isMe ? 5 : 18),
-                                      ),
-                                      border: Border.all(
-                                        color: isHighlighted
-                                            ? const Color(0xFFFDE047)
-                                            : (item.isPremium || (isMe && _isPremium))
-                                                ? const Color(0xCCE879F9)
-                                                : isReplyToMe
-                                                    ? const Color(0x99FBBF24)
-                                                    : (isMe ? const Color(0x66C084FC) : const Color(0x30A855F7)),
-                                        width: isHighlighted ? 2.0 : ((item.isPremium || (isMe && _isPremium)) ? 1.65 : (isReplyToMe ? 1.2 : 0.9)),
-                                      ),
-                                      boxShadow: isHighlighted
-                                          ? const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 16)]
-                                          : isReplyToMe
-                                              ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
-                                              : null,
-                                    ),
+                                              : isMe
+                                                  ? const LinearGradient(
+                                                      begin: Alignment.topRight,
+                                                      end: Alignment.bottomLeft,
+                                                      colors: [Color(0xAA6D28D9), Color(0x883B0764)],
+                                                    )
+                                                  : null,
+                                          color: (isMe || item.isPremium || (isMe && _isPremium)) ? null : const Color(0x8818102C),
+                                          borderRadius: bubbleRadius,
+                                          border: showPremGradBorder
+                                              ? null
+                                              : Border.all(
+                                                  color: isHighlighted
+                                                      ? const Color(0xFFFDE047)
+                                                      : isReplyToMe
+                                                          ? const Color(0x99FBBF24)
+                                                          : (isMe ? const Color(0x66C084FC) : const Color(0x30A855F7)),
+                                                  width: isHighlighted ? 2.0 : (isReplyToMe ? 1.2 : 0.9),
+                                                ),
+                                          boxShadow: isHighlighted
+                                              ? const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 16)]
+                                              : isReplyToMe
+                                                  ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
+                                                  : null,
+                                        ),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
@@ -6695,6 +6699,25 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                         ),
                                       ],
                                     ),
+                                  ),
+                                      if (showPremGradBorder)
+                                        Positioned.fill(
+                                          child: IgnorePointer(
+                                            child: AnimatedBuilder(
+                                              animation: _bgCtrl,
+                                              builder: (_, _) => CustomPaint(
+                                                painter: NeonGradientBorderPainter(
+                                                  radius: 18,
+                                                  borderRadius: bubbleRadius,
+                                                  strokeWidth: 1.65,
+                                                  phase: _bgCtrl.value,
+                                                  colors: const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                               );

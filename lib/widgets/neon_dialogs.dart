@@ -1,36 +1,54 @@
+import 'dart:math' show pi;
 import 'package:flutter/material.dart';
 
-/// Paints a smooth multi-stop linear gradient border around rounded rectangles.
+/// Paints a smooth multi-stop gradient border around rounded rectangles (optionally animated via [phase]).
 class NeonGradientBorderPainter extends CustomPainter {
   final double radius;
+  final BorderRadius? borderRadius;
   final double strokeWidth;
   final List<Color> colors;
+  final double? phase;
 
   const NeonGradientBorderPainter({
     required this.radius,
+    this.borderRadius,
     required this.strokeWidth,
     required this.colors,
+    this.phase,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect.deflate(strokeWidth / 2), Radius.circular(radius));
+    final deflated = rect.deflate(strokeWidth / 2);
+    final rrect = borderRadius != null
+        ? borderRadius!.toRRect(deflated)
+        : RRect.fromRectAndRadius(deflated, Radius.circular(radius));
+    final shader = phase != null
+        ? SweepGradient(
+            transform: GradientRotation(phase! * 2 * pi),
+            colors: [...colors, colors.first],
+          ).createShader(rect)
+        : LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: colors,
+            stops: colors.length == 4 ? const [0.0, 0.36, 0.68, 1.0] : null,
+          ).createShader(rect);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: colors,
-        stops: colors.length == 4 ? const [0.0, 0.36, 0.68, 1.0] : null,
-      ).createShader(rect);
+      ..shader = shader;
     canvas.drawRRect(rrect, paint);
   }
 
   @override
   bool shouldRepaint(covariant NeonGradientBorderPainter oldDelegate) =>
-      oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth || oldDelegate.colors != colors;
+      oldDelegate.radius != radius ||
+      oldDelegate.borderRadius != borderRadius ||
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.colors != colors ||
+      oldDelegate.phase != phase;
 }
 
 /// Reusable neon gradient confirmation/info modal with centered icon orb and equal-width buttons.
