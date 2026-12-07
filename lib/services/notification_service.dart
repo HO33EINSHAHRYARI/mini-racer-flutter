@@ -6,28 +6,28 @@ import 'package:workmanager/workmanager.dart';
 import 'api_service.dart';
 
 const String _kCheckAdminNotifTask = 'ir.apexrush.game.check_admin_notifications';
-const String _kLastNotifiedAnnIdKey = 'mr_last_notified_ann_id';
+const String _kLastNotifiedPushIdKey = 'mr_last_notified_push_id';
 
 @pragma('vm:entry-point')
 void notificationWorkerCallbackDispatcher() {
   Workmanager().executeTask((taskName, inputData) async {
     try {
-      await NotificationService.checkAdminNotificationsInBackground();
+      await NotificationService.checkAdminPushInBackground();
     } catch (_) {}
     return true;
   });
 }
 
-/// Self-contained local notification manager that surfaces admin-sent announcements
-/// as real Android system notifications without any external push service.
+/// Self-contained local notification manager that handles dedicated admin push notices
+/// (`push_notice`) separately from regular in-app announcements.
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   static bool _initialized = false;
 
   static const AndroidNotificationDetails _androidChannelDetails = AndroidNotificationDetails(
     'apex_rush_admin_notices',
-    'اطلاعیه‌های مدیریت',
-    channelDescription: 'اعلان‌های ارسالی از پنل مدیریت بازی',
+    'اعلان‌های مدیریت',
+    channelDescription: 'اعلان‌های ارسالی مستقیم از پنل مدیریت بازی',
     importance: Importance.high,
     priority: Priority.high,
     icon: '@mipmap/ic_launcher',
@@ -39,7 +39,7 @@ class NotificationService {
   }
 
   /// Initializes local notifications, requests Android 13+ permission,
-  /// and registers a periodic background check for new admin notifications.
+  /// and registers a periodic background check for dedicated admin push notices.
   static Future<void> init() async {
     if (kIsWeb || _initialized) return;
     _initialized = true;
@@ -59,46 +59,35 @@ class NotificationService {
     } catch (_) {}
   }
 
-  /// Records the baseline announcement ID on first run so old announcements
-  /// don't trigger notifications, and shows a system notification only when a
-  /// new admin announcement arrives.
-  static Future<void> processAnnouncements(
-    List<AppAnnouncement> announcements, {
+  /// Processes a dedicated `push_notice` from the admin panel (completely separate from
+  /// regular in-app announcements) and shows an Android notification if it is new.
+  static Future<void> processPushNotice(
+    AppPushNotice? notice, {
     bool showSystemNotification = false,
   }) async {
-    if (kIsWeb || announcements.isEmpty) return;
+    if (kIsWeb || notice == null || notice.id <= 0) return;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final maxId = announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
-      final lastNotifiedId = prefs.getInt(_kLastNotifiedAnnIdKey);
-      if (lastNotifiedId == null) {
-        // First time: set baseline to current maxId without spamming old notices.
-        await prefs.setInt(_kLastNotifiedAnnIdKey, maxId);
-        return;
-      }
-      if (maxId <= lastNotifiedId) return;
+      final lastId = prefs.getInt(_kLastNotifiedPushIdKey) ?? 0;
+      if (notice.id <= lastId) return;
 
-      final newest = announcements.where((a) => a.id > lastNotifiedId).toList()
-        ..sort((a, b) => b.id.compareTo(a.id));
-      await prefs.setInt(_kLastNotifiedAnnIdKey, maxId);
-
-      if (showSystemNotification && newest.isNotEmpty) {
+      await prefs.setInt(_kLastNotifiedPushIdKey, notice.id);
+      if (showSystemNotification) {
         await _ensurePluginInit();
-        final top = newest.first;
         await _plugin.show(
-          3000 + (top.id % 1000),
-          top.title.isNotEmpty ? top.title : 'اطلاعیه جدید Apex Rush',
-          top.body.isNotEmpty ? top.body : 'یک پیام جدید از مدیریت بازی دارید.',
+          4000 + (notice.id % 1000),
+          notice.title.isNotEmpty ? notice.title : 'پیام جدید Apex Rush',
+          notice.body.isNotEmpty ? notice.body : 'یک اعلان جدید از مدیریت بازی دارید.',
           const NotificationDetails(android: _androidChannelDetails),
         );
       }
     } catch (_) {}
   }
 
-  /// Runs inside WorkManager isolate: fetches app config announcements and notifies if admin posted a new one.
-  static Future<void> checkAdminNotificationsInBackground() async {
+  /// Runs inside WorkManager isolate: checks `get_app_config` for a new admin `push_notice`.
+  static Future<void> checkAdminPushInBackground() async {
     final res = await ApiService.getAppConfig();
-    if (res == null || res.announcements.isEmpty) return;
-    await processAnnouncements(res.announcements, showSystemNotification: true);
+    if (res == null) return;
+    await processPushNotice(res.config.pushNotice, showSystemNotification: true);
   }
 }

@@ -289,7 +289,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       });
       final initBundle = widget.initialBootstrap;
       if (initBundle != null) {
-        unawaited(NotificationService.processAnnouncements(initBundle.announcements));
+        unawaited(NotificationService.processPushNotice(initBundle.config.pushNotice));
         if (initBundle.isPremium != null && initBundle.isPremium != _isPremium) {
           if (!mounted) return;
           setState(() {
@@ -4744,7 +4744,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _announcements = announcements;
       _hasUnreadAnnouncements = maxId > lastSeenId;
     });
-    unawaited(NotificationService.processAnnouncements(announcements));
+    unawaited(NotificationService.processPushNotice(config.pushNotice));
     if (_kAppVersionCode < config.minVersionCode && !_showingForceUpdate) {
       _showingForceUpdate = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {

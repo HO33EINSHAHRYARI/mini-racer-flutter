@@ -195,6 +195,27 @@ class HangoutItem {
       );
 }
 
+class AppPushNotice {
+  final int id;
+  final String title;
+  final String body;
+  final int ts;
+
+  const AppPushNotice({
+    required this.id,
+    required this.title,
+    required this.body,
+    this.ts = 0,
+  });
+
+  factory AppPushNotice.fromJson(Map<String, dynamic> j) => AppPushNotice(
+        id: (j['id'] as num?)?.toInt() ?? 0,
+        title: (j['title'] ?? '').toString().trim(),
+        body: (j['body'] ?? '').toString().trim(),
+        ts: (j['ts'] as num?)?.toInt() ?? 0,
+      );
+}
+
 class AppRemoteConfig {
   final int minVersionCode;
   final int latestVersionCode;
@@ -204,6 +225,7 @@ class AppRemoteConfig {
   final String telegramChannel;
   final String telegramGroup;
   final String supportTelegram;
+  final AppPushNotice? pushNotice;
 
   const AppRemoteConfig({
     this.minVersionCode = 1,
@@ -214,6 +236,7 @@ class AppRemoteConfig {
     this.telegramChannel = '',
     this.telegramGroup = '',
     this.supportTelegram = 'https://t.me/Ho33einXD',
+    this.pushNotice,
   });
 
   factory AppRemoteConfig.fromJson(Map<String, dynamic> j) => AppRemoteConfig(
@@ -225,6 +248,9 @@ class AppRemoteConfig {
         telegramChannel: (j['telegram_channel'] ?? '').toString(),
         telegramGroup: (j['telegram_group'] ?? '').toString(),
         supportTelegram: (j['support_telegram'] ?? 'https://t.me/Ho33einXD').toString(),
+        pushNotice: j['push_notice'] is Map<String, dynamic>
+            ? AppPushNotice.fromJson(j['push_notice'] as Map<String, dynamic>)
+            : null,
       );
 }
 
@@ -408,7 +434,11 @@ class ApiService {
     Map<String, dynamic> json,
   ) {
     final cfgRaw = json['config'];
-    final cfg = cfgRaw is Map<String, dynamic> ? AppRemoteConfig.fromJson(cfgRaw) : const AppRemoteConfig();
+    final cfgMap = cfgRaw is Map<String, dynamic> ? Map<String, dynamic>.from(cfgRaw) : <String, dynamic>{};
+    if (cfgMap['push_notice'] == null && json['push_notice'] is Map<String, dynamic>) {
+      cfgMap['push_notice'] = json['push_notice'];
+    }
+    final cfg = AppRemoteConfig.fromJson(cfgMap);
     final list = ((json['announcements'] as List?) ?? const [])
         .whereType<Map<String, dynamic>>()
         .map(AppAnnouncement.fromJson)
