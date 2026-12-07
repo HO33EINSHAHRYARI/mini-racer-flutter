@@ -36,6 +36,7 @@ class GhostData {
   final int? timeMs;
   final String car;
   final String? avatarId;
+  final String? avatarPhoto;
   final List<List<double>> frames;
 
   GhostData({
@@ -43,6 +44,7 @@ class GhostData {
     this.timeMs,
     required this.car,
     this.avatarId,
+    this.avatarPhoto,
     required this.frames,
   });
 
@@ -63,6 +65,7 @@ class GhostData {
       timeMs: (j['time_ms'] as num?)?.toInt(),
       car: (j['car'] ?? 'crimson').toString(),
       avatarId: j['avatar_id']?.toString(),
+      avatarPhoto: j['avatar_photo']?.toString(),
       frames: parsed,
     );
   }

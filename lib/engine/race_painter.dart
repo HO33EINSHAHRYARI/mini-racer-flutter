@@ -161,6 +161,8 @@ void drawOpenWheelCar(
   bool headlights = false,
   bool braking = false,
   double animPhase = 0.0,
+  String? avatarId,
+  ui.Image? avatarImage,
 }) {
   canvas.save();
   canvas.translate(x, y);
@@ -677,7 +679,12 @@ void drawOpenWheelCar(
   }
 
   if (label != null && label.isNotEmpty) {
-    final av = kDriverAvatars[hashString(label) % kDriverAvatars.length];
+    final av = (avatarId != null && avatarId.isNotEmpty)
+        ? kDriverAvatars.firstWhere(
+            (a) => a.id == avatarId,
+            orElse: () => kDriverAvatars[hashString(label) % kDriverAvatars.length],
+          )
+        : kDriverAvatars[hashString(label) % kDriverAvatars.length];
     final tp = _carLabelTpCache.putIfAbsent(label, () {
       if (_carLabelTpCache.length > 24) _carLabelTpCache.clear();
       return TextPainter(
@@ -727,9 +734,38 @@ void drawOpenWheelCar(
       ..close();
     canvas.drawPath(tri, Paint()..color = av.c1.withValues(alpha: 0.9));
 
-    // Avatar circle with white ring
+    // Avatar circle with white ring (gallery photo when available, else icon)
     final avCenter = Offset(x - pillW / 2 + 12, y + cy);
     canvas.drawCircle(avCenter, 8.2, Paint()..color = av.c1);
+    if (avatarImage != null) {
+      final dstRect = Rect.fromCircle(center: avCenter, radius: 8.2);
+      final srcRect = Rect.fromLTWH(0, 0, avatarImage.width.toDouble(), avatarImage.height.toDouble());
+      canvas.save();
+      canvas.clipPath(Path()..addOval(dstRect));
+      canvas.drawImageRect(
+        avatarImage,
+        srcRect,
+        dstRect,
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+      canvas.restore();
+    } else {
+      final iconTp = _avatarIconTpCache.putIfAbsent(av.icon.codePoint, () {
+        return TextPainter(
+          text: TextSpan(
+            text: String.fromCharCode(av.icon.codePoint),
+            style: TextStyle(
+              fontSize: 10.0,
+              fontFamily: av.icon.fontFamily,
+              package: av.icon.fontPackage,
+              color: Colors.white,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+      });
+      iconTp.paint(canvas, Offset(avCenter.dx - iconTp.width / 2, avCenter.dy - iconTp.height / 2));
+    }
     canvas.drawCircle(
       avCenter,
       8.2,
@@ -738,21 +774,6 @@ void drawOpenWheelCar(
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.9,
     );
-    final iconTp = _avatarIconTpCache.putIfAbsent(av.icon.codePoint, () {
-      return TextPainter(
-        text: TextSpan(
-          text: String.fromCharCode(av.icon.codePoint),
-          style: TextStyle(
-            fontSize: 10.0,
-            fontFamily: av.icon.fontFamily,
-            package: av.icon.fontPackage,
-            color: Colors.white,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-    });
-    iconTp.paint(canvas, Offset(avCenter.dx - iconTp.width / 2, avCenter.dy - iconTp.height / 2));
 
     tp.paint(canvas, Offset(avCenter.dx + 12, y + cy - tp.height / 2));
   }
@@ -796,6 +817,7 @@ class RacePainter extends CustomPainter {
   final List<SkidSegment> skidSegments;
   final List<RaceParticle> particles;
   final GhostData? activeGhost;
+  final ui.Image? ghostAvatarImage;
   final double raceElapsedSec;
   final bool isRacing;
   final double entryZoom;
@@ -815,6 +837,7 @@ class RacePainter extends CustomPainter {
     required this.skidSegments,
     required this.particles,
     required this.activeGhost,
+    this.ghostAvatarImage,
     required this.raceElapsedSec,
     required this.isRacing,
     this.entryZoom = 1.0,
@@ -905,6 +928,8 @@ class RacePainter extends CustomPainter {
           alpha: 0.44,
           label: activeGhost!.player,
           animPhase: (raceElapsedSec * 0.45) % 1.0,
+          avatarId: activeGhost!.avatarId,
+          avatarImage: ghostAvatarImage,
         );
       }
     }
@@ -1133,6 +1158,7 @@ class RacePainter extends CustomPainter {
       skidSegments.length != oldDelegate.skidSegments.length ||
       particles.length != oldDelegate.particles.length ||
       activeGhost != oldDelegate.activeGhost ||
+      ghostAvatarImage != oldDelegate.ghostAvatarImage ||
       raceElapsedSec != oldDelegate.raceElapsedSec ||
       isRacing != oldDelegate.isRacing ||
       entryZoom != oldDelegate.entryZoom ||

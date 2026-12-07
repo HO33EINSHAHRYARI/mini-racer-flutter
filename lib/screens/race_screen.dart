@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'dart:ui' show ImageFilter;
+import 'dart:ui' as ui show Image, instantiateImageCodec;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -72,6 +73,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   final List<List<double>> recordedGhost = [];
   double lastGhostSampleMs = -100;
   GhostData? activeGhost;
+  ui.Image? _ghostAvatarImage;
   double wallHitCooldown = 0;
   bool wasTouchingWall = false;
   String? finishRankMsg;
@@ -149,8 +151,42 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   Future<void> _loadGhost() async {
     final gen = _runGen;
     final res = await ApiService.getLeaderboard(widget.config.id);
-    if (mounted && gen == _runGen && res.topGhost != null) {
-      setState(() => activeGhost = res.topGhost);
+    if (!mounted || gen != _runGen || res.topGhost == null) return;
+    final ghost = res.topGhost!;
+    setState(() => activeGhost = ghost);
+
+    String? photoB64 = ghost.avatarPhoto;
+    if (photoB64 == null || photoB64.isEmpty) {
+      for (final e in res.entries) {
+        if (e.player.trim().toLowerCase() == ghost.player.trim().toLowerCase() &&
+            e.avatarPhoto != null &&
+            e.avatarPhoto!.isNotEmpty) {
+          photoB64 = e.avatarPhoto;
+          break;
+        }
+      }
+    }
+    if (photoB64 == null || photoB64.isEmpty) {
+      final prof = await ApiService.getPlayerProfile(ghost.player);
+      if (!mounted || gen != _runGen) return;
+      photoB64 = prof.avatarPhoto;
+    }
+    if (photoB64 != null && photoB64.isNotEmpty) {
+      try {
+        final raw = photoB64.contains(',') ? photoB64.split(',').last : photoB64;
+        final bytes = base64Decode(raw);
+        final codec = await ui.instantiateImageCodec(bytes);
+        final frame = await codec.getNextFrame();
+        codec.dispose();
+        if (!mounted || gen != _runGen) {
+          frame.image.dispose();
+          return;
+        }
+        setState(() {
+          _ghostAvatarImage?.dispose();
+          _ghostAvatarImage = frame.image;
+        });
+      } catch (_) {}
     }
   }
 
@@ -617,6 +653,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _runGen++;
     WidgetsBinding.instance.removeObserver(this);
     RacePainter.disposeStaticCache(track);
+    _ghostAvatarImage?.dispose();
+    _ghostAvatarImage = null;
     _ticker.dispose();
     _sound.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -854,6 +892,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                 skidSegments: skidSegments,
                 particles: particles,
                 activeGhost: activeGhost,
+                ghostAvatarImage: _ghostAvatarImage,
                 raceElapsedSec: raceElapsedMs / 1000.0,
                 isRacing: racePhase == 'racing',
                 entryZoom: entryZoom,
