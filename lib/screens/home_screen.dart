@@ -3403,200 +3403,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     String? badge,
     required VoidCallback onTap,
   }) {
-    final lipColor = Color.lerp(iconColor, const Color(0xFF0A0812), 0.56)!;
-    final topGloss = Color.lerp(Colors.white, iconColor, 0.35)!.withValues(alpha: 0.28);
-    return GestureDetector(
+    return _QuickActionArcadeCard(
+      icon: icon,
+      iconColor: iconColor,
+      title: title,
+      subtitle: subtitle,
+      subtitleIcon: subtitleIcon,
+      badge: badge,
+      pulseAnim: _bgCtrl,
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(19),
-          color: lipColor,
-          boxShadow: [
-            BoxShadow(
-              color: iconColor.withValues(alpha: 0.38),
-              blurRadius: 22,
-              offset: const Offset(0, 5),
-            ),
-            BoxShadow(
-              color: iconColor.withValues(alpha: 0.22),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-            const BoxShadow(
-              color: Colors.black87,
-              blurRadius: 14,
-              offset: Offset(0, 7),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.lerp(const Color(0xFF231C3D), iconColor, 0.25)!,
-                Color.lerp(const Color(0xFF171026), iconColor, 0.09)!,
-                const Color(0xFF0E0B1A),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(
-              color: iconColor.withValues(alpha: 0.78),
-              width: 1.45,
-            ),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Stack(
-              children: [
-                // Top glossy 3D highlight rim
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 22,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [topGloss, Colors.transparent],
-                      ),
-                    ),
-                  ),
-                ),
-                // Soft ambient glow behind the icon
-                Positioned(
-                  top: -12,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                      width: 78,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [iconColor.withValues(alpha: 0.38), Colors.transparent],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            // 3D Embossed Glowing Icon Orb
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Color.lerp(iconColor, Colors.white, 0.22)!,
-                                    iconColor,
-                                    Color.lerp(iconColor, Colors.black, 0.42)!,
-                                  ],
-                                ),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 1.4),
-                                boxShadow: [
-                                  BoxShadow(color: iconColor.withValues(alpha: 0.55), blurRadius: 14, offset: const Offset(0, 3)),
-                                  const BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
-                                ],
-                              ),
-                              child: Icon(
-                                icon,
-                                color: Colors.white,
-                                size: 21,
-                                shadows: const [Shadow(color: Colors.black54, blurRadius: 4, offset: Offset(0, 1.5))],
-                              ),
-                            ),
-                            if (badge != null)
-                              Positioned(
-                                top: -3,
-                                right: -4,
-                                child: Container(
-                                  width: 18,
-                                  height: 18,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: const Color(0xFFEF4444),
-                                    border: Border.all(color: Colors.white, width: 1.2),
-                                    boxShadow: const [BoxShadow(color: Color(0x99EF4444), blurRadius: 6)],
-                                  ),
-                                  child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (subtitleIcon != null) ...[
-                              Icon(subtitleIcon, size: 11.5, color: iconColor.withValues(alpha: 0.9)),
-                              const SizedBox(width: 3),
-                            ],
-                            Flexible(
-                              child: Text(
-                                subtitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9.5, fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                // Bottom glowing accent bar
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                      width: 32,
-                      height: 2.5,
-                      decoration: BoxDecoration(
-                        color: iconColor.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(99),
-                        boxShadow: [BoxShadow(color: iconColor.withValues(alpha: 0.7), blurRadius: 6)],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -9585,6 +9400,323 @@ class _RgbUnderglowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RgbUnderglowPainter oldDelegate) => oldDelegate.phase != phase;
+}
+
+class _QuickActionArcadeCard extends StatefulWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final IconData? subtitleIcon;
+  final String? badge;
+  final Animation<double> pulseAnim;
+  final VoidCallback onTap;
+
+  const _QuickActionArcadeCard({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    this.subtitleIcon,
+    this.badge,
+    required this.pulseAnim,
+    required this.onTap,
+  });
+
+  @override
+  State<_QuickActionArcadeCard> createState() => _QuickActionArcadeCardState();
+}
+
+class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconColor = widget.iconColor;
+    final lipColor = Color.lerp(iconColor, const Color(0xFF0A0812), 0.56)!;
+    final topGloss = Color.lerp(Colors.white, iconColor, 0.35)!.withValues(alpha: 0.28);
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.968 : 1.0,
+        duration: const Duration(milliseconds: 95),
+        curve: Curves.easeOutCubic,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 95),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.only(top: _pressed ? 3.5 : 0.0, bottom: _pressed ? 1.5 : 5.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(19),
+            color: lipColor,
+            boxShadow: [
+              BoxShadow(
+                color: iconColor.withValues(alpha: _pressed ? 0.22 : 0.38),
+                blurRadius: _pressed ? 12 : 22,
+                offset: Offset(0, _pressed ? 2 : 5),
+              ),
+              BoxShadow(
+                color: iconColor.withValues(alpha: 0.22),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+              BoxShadow(
+                color: Colors.black87,
+                blurRadius: _pressed ? 7 : 14,
+                offset: Offset(0, _pressed ? 3 : 7),
+              ),
+            ],
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.lerp(const Color(0xFF231C3D), iconColor, 0.25)!,
+                  Color.lerp(const Color(0xFF171026), iconColor, 0.09)!,
+                  const Color(0xFF0E0B1A),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(
+                color: iconColor.withValues(alpha: _pressed ? 0.95 : 0.78),
+                width: 1.45,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                children: [
+                  // Top glossy 3D highlight rim
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 22,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [topGloss, Colors.transparent],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Subtle animated glossy sheen sweep across the card
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedBuilder(
+                        animation: widget.pulseAnim,
+                        builder: (_, _) {
+                          final sweep = (widget.pulseAnim.value * 2.4) % 2.4 - 0.7;
+                          return FractionallySizedBox(
+                            widthFactor: 0.42,
+                            alignment: Alignment(sweep * 2 - 1, 0),
+                            child: Transform.rotate(
+                              angle: 0.22,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Colors.transparent,
+                                      Colors.white.withValues(alpha: 0.07),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  // Soft pulsing ambient glow behind the icon
+                  Positioned(
+                    top: -12,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: AnimatedBuilder(
+                        animation: widget.pulseAnim,
+                        builder: (_, _) {
+                          final pulse = 0.5 + 0.5 * sin(widget.pulseAnim.value * 2 * pi);
+                          return Transform.scale(
+                            scale: 0.94 + 0.12 * pulse,
+                            child: Container(
+                              width: 78,
+                              height: 52,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: RadialGradient(
+                                  colors: [iconColor.withValues(alpha: 0.34 + 0.14 * pulse), Colors.transparent],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Stack(
+                            clipBehavior: Clip.none,
+                            alignment: Alignment.center,
+                            children: [
+                              // Rotating neon halo ring around the icon orb
+                              AnimatedBuilder(
+                                animation: widget.pulseAnim,
+                                builder: (_, _) => CustomPaint(
+                                  size: const Size(48, 48),
+                                  painter: _OrbRingPainter(iconColor, widget.pulseAnim.value),
+                                ),
+                              ),
+                              // 3D Embossed Glowing Icon Orb
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color.lerp(iconColor, Colors.white, 0.22)!,
+                                      iconColor,
+                                      Color.lerp(iconColor, Colors.black, 0.42)!,
+                                    ],
+                                  ),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 1.4),
+                                  boxShadow: [
+                                    BoxShadow(color: iconColor.withValues(alpha: 0.55), blurRadius: 14, offset: const Offset(0, 3)),
+                                    const BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                                  ],
+                                ),
+                                child: Icon(
+                                  widget.icon,
+                                  color: Colors.white,
+                                  size: 21,
+                                  shadows: const [Shadow(color: Colors.black54, blurRadius: 4, offset: Offset(0, 1.5))],
+                                ),
+                              ),
+                              if (widget.badge != null)
+                                Positioned(
+                                  top: -1,
+                                  right: -2,
+                                  child: Container(
+                                    width: 18,
+                                    height: 18,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: const Color(0xFFEF4444),
+                                      border: Border.all(color: Colors.white, width: 1.2),
+                                      boxShadow: const [BoxShadow(color: Color(0x99EF4444), blurRadius: 6)],
+                                    ),
+                                    child: Text(widget.badge!, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            widget.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (widget.subtitleIcon != null) ...[
+                                Icon(widget.subtitleIcon, size: 11.5, color: iconColor.withValues(alpha: 0.9)),
+                                const SizedBox(width: 3),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  widget.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9.5, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // Bottom glowing accent bar
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: Container(
+                        width: 32,
+                        height: 2.5,
+                        decoration: BoxDecoration(
+                          color: iconColor.withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(99),
+                          boxShadow: [BoxShadow(color: iconColor.withValues(alpha: 0.7), blurRadius: 6)],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OrbRingPainter extends CustomPainter {
+  final Color color;
+  final double phase;
+  const _OrbRingPainter(this.color, this.phase);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..shader = SweepGradient(
+        transform: GradientRotation(phase * 2 * pi),
+        colors: [
+          color.withValues(alpha: 0.15),
+          color.withValues(alpha: 0.75),
+          Colors.white.withValues(alpha: 0.85),
+          color.withValues(alpha: 0.15),
+        ],
+        stops: const [0.0, 0.35, 0.5, 1.0],
+      ).createShader(rect);
+    canvas.drawCircle(Offset(size.width / 2, size.height / 2), size.width / 2 - 1.2, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _OrbRingPainter oldDelegate) =>
+      oldDelegate.phase != phase || oldDelegate.color != color;
 }
 
 
