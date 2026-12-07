@@ -3460,14 +3460,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _floatingMinimap(BuiltTrack built, Color envCol) {
     return Container(
-      width: 56,
-      height: 40,
+      width: 54,
+      height: 38,
       padding: const EdgeInsets.all(4),
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: RadialGradient(
-          colors: [Color(0xB8080512), Color(0x55080512), Colors.transparent],
-          stops: [0.0, 0.62, 1.0],
+          colors: [Color(0x55080512), Color(0x22080512), Colors.transparent],
+          stops: [0.0, 0.65, 1.0],
         ),
       ),
       child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),

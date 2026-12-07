@@ -1154,21 +1154,22 @@ class TrackPreviewPainter extends CustomPainter {
     }
     path.close();
 
-    // Outer colored glow + crisp bright core so small minimaps are super readable
+    // Soft diffused glow + sleek thin track line
     canvas.drawPath(
       path,
       Paint()
-        ..color = strokeColor.withValues(alpha: 0.45)
+        ..color = strokeColor.withValues(alpha: 0.32)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.4
-        ..strokeJoin = StrokeJoin.round,
+        ..strokeWidth = 3.2
+        ..strokeJoin = StrokeJoin.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
     );
     canvas.drawPath(
       path,
       Paint()
-        ..color = Color.lerp(strokeColor, Colors.white, 0.55)!
+        ..color = Color.lerp(strokeColor, Colors.white, 0.25)!.withValues(alpha: 0.82)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
+        ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round,
     );
   }
