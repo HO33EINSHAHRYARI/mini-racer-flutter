@@ -9576,19 +9576,6 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
                             clipBehavior: Clip.none,
                             alignment: Alignment.center,
                             children: [
-                              // Subtle flowing RGB aura behind the icon orb only
-                              Positioned(
-                                left: -8,
-                                right: -8,
-                                top: -8,
-                                bottom: -8,
-                                child: AnimatedBuilder(
-                                  animation: widget.pulseAnim,
-                                  builder: (_, _) => CustomPaint(
-                                    painter: _RgbUnderglowPainter(widget.pulseAnim.value),
-                                  ),
-                                ),
-                              ),
                               // 3D Embossed Glowing Icon Orb
                               Container(
                                 width: 40,
