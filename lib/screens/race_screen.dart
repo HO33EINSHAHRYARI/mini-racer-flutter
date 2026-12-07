@@ -459,20 +459,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final finalMs = raceElapsedMs.round();
     final hadPrevPersonal = _sessionBestMs != null;
-    final refMs = _sessionBestMs ?? activeGhost?.timeMs;
-    _finishDeltaMs = refMs != null ? (finalMs - refMs) : null;
+    final trackMs = activeGhost?.timeMs;
+    _finishDeltaMs = trackMs != null ? (finalMs - trackMs) : null;
     final beatPersonal = !hadPrevPersonal || finalMs < _sessionBestMs!;
-    final actuallyImprovedPersonal = hadPrevPersonal && finalMs < _sessionBestMs!;
     _beatPersonalThisRun = beatPersonal;
     if (beatPersonal) {
       _sessionBestMs = finalMs;
     }
-    final beatWorld = activeGhost?.timeMs != null && finalMs < activeGhost!.timeMs!;
-    final isFirstEverOnEmptyTrack = !hadPrevPersonal && activeGhost?.timeMs == null;
-    final beatTrack = (beatWorld && (!hadPrevPersonal || actuallyImprovedPersonal)) || isFirstEverOnEmptyTrack;
-    _isNewTrackRecord = beatTrack;
+    final beatWorld = trackMs != null && finalMs < trackMs;
+    final isFirstEverOnEmptyTrack = trackMs == null;
+    _isNewTrackRecord = beatWorld || isFirstEverOnEmptyTrack;
     _isFirstEmptyTrackRecord = isFirstEverOnEmptyTrack;
-    if (actuallyImprovedPersonal || beatTrack) {
+    if (_isNewTrackRecord) {
       isNewRecord = true;
       _spawnConfetti();
     }
@@ -1639,13 +1637,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                   child: Text(
                                                     _isFirstEmptyTrackRecord
                                                         ? 'اولین رکورد پیست ثبت شد!'
-                                                        : _isNewTrackRecord
-                                                            ? (deltaSec != null && improved
-                                                                ? 'رکورد جدید پیست! -$deltaSec ثانیه'
-                                                                : 'رکورد جدید پیست!')
-                                                            : (deltaSec != null && improved
-                                                                ? 'رکورد شخصی جدید! -$deltaSec ثانیه'
-                                                                : 'رکورد شخصی جدید ثبت شد!'),
+                                                        : (deltaSec != null && improved
+                                                            ? 'رکورد جدید پیست! -$deltaSec ثانیه'
+                                                            : 'رکورد جدید پیست!'),
                                                     overflow: TextOverflow.ellipsis,
                                                     style: const TextStyle(
                                                       color: Colors.white,
