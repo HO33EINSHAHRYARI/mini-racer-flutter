@@ -2344,8 +2344,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   // Profile Pill with Lv & XP bar (Pro 3D Arcade Bevel)
                   Flexible(
                     child: GestureDetector(
-                      onTap: () {
+                      onTap: () async {
                         _uiSound.playClick();
+                        if (_authToken == null || _authToken!.isEmpty) {
+                          final goAuth = await _showNeonConfirmDialog(
+                            context,
+                            icon: Icons.person_add_alt_1_rounded,
+                            iconColor: const Color(0xFFFDE047),
+                            title: 'نیاز به ثبت‌نام',
+                            message: 'برای دسترسی به پروفایل، تغییر نام و ذخیرهٔ دائمی رکوردها ابتدا باید ثبت‌نام کنید.',
+                            cancelLabel: 'انصراف',
+                            confirmLabel: 'ثبت‌نام',
+                            confirmBg: const Color(0xFF7C3AED),
+                            confirmBorder: const Color(0xFFFDE047),
+                            borderColors: const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+                          );
+                          if (goAuth == true && mounted) {
+                            _openAuthSheet(initialMode: 1);
+                          }
+                          return;
+                        }
                         _openProfileSheet();
                       },
                     child: Container(
