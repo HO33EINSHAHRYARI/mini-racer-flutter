@@ -9492,6 +9492,33 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
               borderRadius: BorderRadius.circular(16),
               child: Stack(
                 children: [
+                  // Animated RGB ambient background wash
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedBuilder(
+                        animation: widget.pulseAnim,
+                        builder: (_, _) {
+                          final h = (widget.pulseAnim.value * 360) % 360;
+                          final c1 = HSVColor.fromAHSV(1.0, h, 0.90, 1.0).toColor();
+                          final c2 = HSVColor.fromAHSV(1.0, (h + 120) % 360, 0.90, 1.0).toColor();
+                          final c3 = HSVColor.fromAHSV(1.0, (h + 240) % 360, 0.90, 1.0).toColor();
+                          return DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  c1.withValues(alpha: 0.26),
+                                  c2.withValues(alpha: 0.16),
+                                  c3.withValues(alpha: 0.24),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
                   // Top glossy 3D highlight rim
                   Positioned(
                     top: 0,
@@ -9576,14 +9603,6 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
                             clipBehavior: Clip.none,
                             alignment: Alignment.center,
                             children: [
-                              // Rotating neon halo ring around the icon orb
-                              AnimatedBuilder(
-                                animation: widget.pulseAnim,
-                                builder: (_, _) => CustomPaint(
-                                  size: const Size(48, 48),
-                                  painter: _OrbRingPainter(iconColor, widget.pulseAnim.value),
-                                ),
-                              ),
                               // 3D Embossed Glowing Icon Orb
                               Container(
                                 width: 40,
@@ -9631,7 +9650,7 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 8),
                           Text(
                             widget.title,
                             maxLines: 1,
@@ -9688,35 +9707,6 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
       ),
     );
   }
-}
-
-class _OrbRingPainter extends CustomPainter {
-  final Color color;
-  final double phase;
-  const _OrbRingPainter(this.color, this.phase);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..shader = SweepGradient(
-        transform: GradientRotation(phase * 2 * pi),
-        colors: [
-          color.withValues(alpha: 0.15),
-          color.withValues(alpha: 0.75),
-          Colors.white.withValues(alpha: 0.85),
-          color.withValues(alpha: 0.15),
-        ],
-        stops: const [0.0, 0.35, 0.5, 1.0],
-      ).createShader(rect);
-    canvas.drawCircle(Offset(size.width / 2, size.height / 2), size.width / 2 - 1.2, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _OrbRingPainter oldDelegate) =>
-      oldDelegate.phase != phase || oldDelegate.color != color;
 }
 
 
