@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter_soloud/flutter_soloud.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SoundService {
   final _soloud = SoLoud.instance;
@@ -160,6 +162,7 @@ class SoundService {
 
   void toggleSfx() {
     sfxEnabled = !sfxEnabled;
+    unawaited(SharedPreferences.getInstance().then((p) => p.setBool('mr_sfx', sfxEnabled)));
     if (!sfxEnabled) {
       try {
         if (_ready && _engineHandle != null) _soloud.setPause(_engineHandle!, true);
@@ -172,6 +175,7 @@ class SoundService {
 
   void toggleMusic() {
     musicEnabled = !musicEnabled;
+    unawaited(SharedPreferences.getInstance().then((p) => p.setBool('mr_music', musicEnabled)));
     if (!musicEnabled) {
       try {
         if (_ready && _musicHandle != null) _soloud.setPause(_musicHandle!, true);

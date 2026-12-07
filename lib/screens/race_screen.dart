@@ -79,6 +79,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   int? _thisRunRank;
   bool isNewRecord = false;
   bool _beatPersonalThisRun = false;
+  int _lastRunMedals = 0;
   int? _sessionBestMs;
   int? _finishDeltaMs;
   final List<_ConfettiPiece> _confetti = [];
@@ -170,6 +171,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _thisRunRank = null;
     isNewRecord = false;
     _beatPersonalThisRun = false;
+    _lastRunMedals = 0;
     _finishDeltaMs = null;
     _confetti.clear();
     _loadGhost();
@@ -254,8 +256,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     nearestIdx = near.idx;
 
     final halfRoad = track.config.roadWidth * 0.5;
-    final wallLimit = halfRoad + 1.0;
-    onRoad = near.dist <= halfRoad - 4;
+    final wallLimit = halfRoad + 2.0;
+    onRoad = near.dist <= halfRoad + 1.0;
 
     // Continuous segment projection between prev/next track points for smooth barrier collision
     final ptsLen = track.pts.length;
@@ -472,6 +474,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (finalMs <= track.bronzeMs) medals = 1;
     if (finalMs <= track.silverMs) medals = 2;
     if (finalMs <= track.goldMs) medals = 3;
+    _lastRunMedals = medals;
     widget.onFinish(finalMs, medals);
 
     final estRunRank = beatPersonal ? null : ApiService.estimateRunRank(widget.config.id, finalMs);
@@ -581,6 +584,59 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _sound.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
+  }
+
+  Future<void> _confirmRestartRace() async {
+    if (racePhase != 'racing' || raceElapsedMs <= 2500) {
+      _sound.stopEngine();
+      setState(_resetRace);
+      return;
+    }
+    if (_exitDialogOpen) return;
+    _exitDialogOpen = true;
+    setState(() {
+      _paused = true;
+      _leftPointers.clear();
+      _rightPointers.clear();
+      leftHeld = false;
+      rightHeld = false;
+    });
+    _sound.stopEngine();
+    final shouldRestart = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: const Color(0xFF1A102E),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Color(0x88A855F7), width: 1.3),
+          ),
+          title: const Text('شروع مجدد؟', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+          content: const Text('آیا می‌خواهید این دور را از ابتدا شروع کنید؟', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('ادامه', style: TextStyle(color: Color(0xFFC4B5FD), fontWeight: FontWeight.w800)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF7C3AED), foregroundColor: Colors.white),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('شروع مجدد', style: TextStyle(fontWeight: FontWeight.w900)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    _exitDialogOpen = false;
+    if (shouldRestart == true) {
+      setState(_resetRace);
+    } else {
+      setState(() => _paused = false);
+      if (racePhase == 'racing') _sound.startEngine();
+    }
   }
 
   Future<void> _confirmExitRace() async {
@@ -816,10 +872,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           const SizedBox(width: 4),
                           _hudIconBtn(
                             Icons.refresh_rounded,
-                            () {
-                              _sound.stopEngine();
-                              setState(_resetRace);
-                            },
+                            _confirmRestartRace,
                           ),
                           const SizedBox(width: 4),
                           _hudIconBtn(
@@ -919,7 +972,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                   ),
                   const SizedBox(height: 6),
                   Builder(builder: (_) {
-                    final playerProg = track.pts.isEmpty ? 0.0 : (nearestIdx / track.pts.length).clamp(0.0, 1.0);
+                    final playerProg = track.pts.isEmpty
+                        ? 0.0
+                        : ((nearestIdx > track.pts.length * 0.85 && _nextSector <= 1)
+                            ? 0.0
+                            : (nearestIdx / track.pts.length).clamp(0.0, 1.0));
                     final ghostMs = activeGhost?.timeMs;
                     final ghostProg = (ghostMs != null && ghostMs > 0) ? (raceElapsedMs / ghostMs).clamp(0.0, 1.0) : null;
                     return _hudGlassBox(
@@ -1384,7 +1441,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildFinishModal(BuildContext context) {
-    final accentCol = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFFB7185);
+    final positiveFinish = isNewRecord || _lastRunMedals > 0;
+    final accentCol = positiveFinish ? const Color(0xFFFBBF24) : const Color(0xFFFB7185);
     final deltaSec = _finishDeltaMs != null ? (_finishDeltaMs!.abs() / 1000).toStringAsFixed(2) : null;
     final bool improved = _finishDeltaMs != null && _finishDeltaMs! < 0;
 
@@ -1428,13 +1486,13 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           borderRadius: BorderRadius.circular(26),
                           boxShadow: [
                             BoxShadow(
-                              color: isNewRecord ? const Color(0x44A855F7) : const Color(0x44EF4444),
+                              color: positiveFinish ? const Color(0x44A855F7) : const Color(0x44EF4444),
                               blurRadius: 34,
                               spreadRadius: 1,
                               offset: const Offset(0, 4),
                             ),
                             BoxShadow(
-                              color: isNewRecord ? const Color(0x2AFBBF24) : const Color(0x28FB7185),
+                              color: positiveFinish ? const Color(0x2AFBBF24) : const Color(0x28FB7185),
                               blurRadius: 28,
                               offset: const Offset(0, -6),
                             ),
@@ -1450,7 +1508,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: isNewRecord
+                                  colors: positiveFinish
                                       ? const [Color(0xDC231244), Color(0xEC100820)]
                                       : const [Color(0xDC381122), Color(0xEC170814)],
                                 ),
@@ -1594,7 +1652,24 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                             ),
                                           ),
 
-                                        const SizedBox(height: 12),
+                                        const SizedBox(height: 10),
+                                        if (_lastRunMedals > 0) ...[
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0x2AFBBF24),
+                                              borderRadius: BorderRadius.circular(99),
+                                              border: Border.all(color: const Color(0x88FBBF24)),
+                                            ),
+                                            child: Text(
+                                              _lastRunMedals == 3
+                                                  ? '🥇 مدال طلا کسب شد!'
+                                                  : (_lastRunMedals == 2 ? '🥈 مدال نقره کسب شد!' : '🥉 مدال برنز کسب شد!'),
+                                              style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11.5, fontWeight: FontWeight.w900),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                        ],
 
                                         // Online Rank Pill
                                         Container(

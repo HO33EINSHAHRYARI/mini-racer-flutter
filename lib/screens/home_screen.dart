@@ -586,6 +586,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     // mode: 0 = login, 1 = register, 2 = forgot, 3 = reset_code
     int mode = initialMode;
     bool loading = false;
+    bool showPass = false;
     String? feedback;
     bool feedbackOk = false;
     final emailCtrl = TextEditingController(text: _authEmail ?? '');
@@ -734,6 +735,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             bool obscure = false,
             TextInputType? kb,
             List<TextInputFormatter>? formatters,
+            TextInputAction action = TextInputAction.next,
+            VoidCallback? onToggleObscure,
+            VoidCallback? onSubmitted,
           }) {
             return Container(
               height: 46,
@@ -752,6 +756,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       controller: c,
                       obscureText: obscure,
                       keyboardType: kb,
+                      textInputAction: action,
+                      onSubmitted: onSubmitted != null ? (_) => onSubmitted() : null,
                       inputFormatters: formatters,
                       style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
                       decoration: InputDecoration(
@@ -761,6 +767,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
+                  if (onToggleObscure != null)
+                    GestureDetector(
+                      onTap: onToggleObscure,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Icon(
+                          obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+                          color: const Color(0xFFC4B5FD),
+                          size: 18,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );
@@ -902,14 +920,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                             const SizedBox(height: 10),
                           ],
-                          field(emailCtrl, 'ایمیل (example@gmail.com)', Icons.email_rounded, kb: TextInputType.emailAddress),
+                          field(
+                            emailCtrl,
+                            'ایمیل (example@gmail.com)',
+                            Icons.email_rounded,
+                            kb: TextInputType.emailAddress,
+                            action: mode == 2 ? TextInputAction.done : TextInputAction.next,
+                            onSubmitted: mode == 2 && !loading ? submit : null,
+                          ),
                           if (mode == 3) ...[
                             const SizedBox(height: 10),
                             field(codeCtrl, 'کد ۶ رقمی ارسال‌شده به ایمیل', Icons.pin_rounded, kb: TextInputType.number),
                           ],
                           if (mode != 2) ...[
                             const SizedBox(height: 10),
-                            field(passCtrl, mode == 3 ? 'رمز عبور جدید (حداقل ۶ کاراکتر)' : 'رمز عبور', Icons.lock_rounded, obscure: true),
+                            field(
+                              passCtrl,
+                              mode == 3
+                                  ? 'رمز عبور جدید (حداقل ۶ کاراکتر)'
+                                  : (mode == 1 ? 'رمز عبور (حداقل ۶ کاراکتر)' : 'رمز عبور'),
+                              Icons.lock_rounded,
+                              obscure: !showPass,
+                              action: TextInputAction.done,
+                              onToggleObscure: () => setSheetState(() => showPass = !showPass),
+                              onSubmitted: !loading ? submit : null,
+                            ),
                           ],
                           if (feedback != null) ...[
                             const SizedBox(height: 10),
@@ -1275,6 +1310,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 GestureDetector(
                                   onTap: () async {
                                     if (_authToken != null) {
+                                      final confirmLogout = await showDialog<bool>(
+                                        context: ctx,
+                                        builder: (dCtx) => Directionality(
+                                          textDirection: TextDirection.rtl,
+                                          child: AlertDialog(
+                                            backgroundColor: const Color(0xFF1A102E),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(20),
+                                              side: const BorderSide(color: Color(0x88A855F7)),
+                                            ),
+                                            title: const Text('خروج از حساب؟', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
+                                            content: const Text('اطلاعات محلی مهمان روی این دستگاه پاک می‌شود (رکوردهای ثبت‌شده روی حساب شما محفوظ می‌ماند).', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5)),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () => Navigator.pop(dCtx, false),
+                                                child: const Text('انصراف', style: TextStyle(color: Color(0xFFC4B5FD))),
+                                              ),
+                                              ElevatedButton(
+                                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
+                                                onPressed: () => Navigator.pop(dCtx, true),
+                                                child: const Text('خروج', style: TextStyle(fontWeight: FontWeight.w900)),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                      if (confirmLogout != true) return;
                                       final newGuestName = 'Racer${100 + Random().nextInt(899)}';
                                 final prefs = await SharedPreferences.getInstance();
                                 for (final k in prefs.getKeys().toList()) {
@@ -1851,7 +1913,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     });
   }
 
-  Future<void> _loadLeaderboard(String trackId) async {
+  Future<void> _loadLeaderboard(String trackId, {bool forceRefresh = false}) async {
     final reqGen = ++_lbReqGen;
     setState(() {
       _lbTrackId = trackId;
@@ -1860,7 +1922,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     });
     await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
     if (!mounted || reqGen != _lbReqGen || _lbTrackId != trackId) return;
-    final res = await ApiService.getLeaderboard(trackId);
+    final res = await ApiService.getLeaderboard(trackId, forceRefresh: forceRefresh);
     if (!mounted || reqGen != _lbReqGen || _lbTrackId != trackId) return;
     setState(() {
       _lbEntries = res.entries;
@@ -3807,7 +3869,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           SnackBar(
             content: Text(
               res.error == 'cooldown'
-                  ? 'هر ۵ ثانیه یک پیام می‌توانید بفرستید'
+                  ? 'هر ${_isPremium ? 2 : 5} ثانیه یک پیام می‌توانید بفرستید'
                   : res.error == 'unauthorized'
                       ? 'نشست شما منقضی شده؛ یک بار خارج و دوباره وارد حساب شوید'
                       : 'ارسال پیام ناموفق بود (${res.error ?? "خطا"})',
@@ -3939,6 +4001,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   void _setReplyTarget(HangoutItem item) {
+    if (_authToken == null || _authToken!.trim().isEmpty) {
+      _showRegisterPromptSheet(
+        title: 'پاسخ در پاتوق',
+        subtitle: 'برای ارسال پیام و پاسخ به دیگران ابتدا وارد حساب کاربری شوید.',
+      );
+      return;
+    }
     final raw = _hangoutBodyText(item).replaceAll(RegExp(r'\s+'), ' ').trim();
     final runes = raw.runes;
     final snippet = runes.length > 70 ? '${String.fromCharCodes(runes.take(70))}...' : raw;
@@ -3964,7 +4033,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (idx < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('پیام اصلی حذف شده یا قدیمی‌تر از ۸۰ پیام اخیر است'),
+          content: Text('پیام اصلی حذف شده یا قدیمی‌تر از ۵۰ پیام اخیر است'),
           duration: Duration(seconds: 2),
           backgroundColor: Color(0xFF4C1D95),
         ),
@@ -4085,9 +4154,35 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFB7185)),
                   title: const Text('حذف پیام', style: TextStyle(color: Color(0xFFFB7185), fontWeight: FontWeight.w800, fontSize: 13.5)),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.pop(ctx);
-                    _deleteHangoutItem(item);
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (dCtx) => Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: AlertDialog(
+                          backgroundColor: const Color(0xFF1A102E),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            side: const BorderSide(color: Color(0x88FB7185)),
+                          ),
+                          title: const Text('حذف پیام؟', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
+                          content: const Text('این پیام برای همهٔ کاربران حذف می‌شود.', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5)),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dCtx, false),
+                              child: const Text('انصراف', style: TextStyle(color: Color(0xFFC4B5FD))),
+                            ),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
+                              onPressed: () => Navigator.pop(dCtx, true),
+                              child: const Text('حذف', style: TextStyle(fontWeight: FontWeight.w900)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                    if (ok == true) _deleteHangoutItem(item);
                   },
                 ),
               ],
@@ -5216,15 +5311,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (_newsSheetOpen) return;
     _newsSheetOpen = true;
     try {
-      await _loadAppConfig();
       if (!mounted) return;
-      if (_announcements.isNotEmpty) {
-        final maxId = _announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setInt('mr_last_seen_ann_id', maxId);
-        if (mounted) setState(() => _hasUnreadAnnouncements = false);
-      }
-      if (!mounted) return;
+      final refreshFuture = _loadAppConfig().then((_) async {
+        if (_announcements.isNotEmpty) {
+          final maxId = _announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setInt('mr_last_seen_ann_id', maxId);
+          if (mounted) setState(() => _hasUnreadAnnouncements = false);
+        }
+      });
       final cfg = _appConfig;
       final hasUpdate = _kAppVersionCode < cfg.latestVersionCode;
 
@@ -5232,7 +5327,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Directionality(
+      builder: (ctx) => FutureBuilder<void>(
+        future: refreshFuture,
+        builder: (ctx, _) => Directionality(
         textDirection: TextDirection.rtl,
         child: Container(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.84),
@@ -5583,6 +5680,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
       ),
+    ),
     );
     } finally {
       _newsSheetOpen = false;
@@ -6002,6 +6100,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 child: ListView.builder(
                                   controller: _hangoutScrollCtrl,
                                   reverse: true,
+                                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                                   physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                                   itemCount: _hangoutItems.length,
@@ -6081,7 +6180,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   : fallbackReplied;
 
                               final bubble = GestureDetector(
-                                onTap: () => _openHangoutMessageActions(item, isMe, bodyText),
                                 onLongPress: () => _openHangoutMessageActions(item, isMe, bodyText),
                                 child: ConstrainedBox(
                                   constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.74),
@@ -7415,7 +7513,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             GestureDetector(
               onTap: () {
                 _uiSound.playClick();
-                _loadLeaderboard(_lbTrackId);
+                _loadLeaderboard(_lbTrackId, forceRefresh: true);
               },
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),

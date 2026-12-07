@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/game_data.dart';
+import '../services/api_service.dart';
 import 'home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -35,6 +38,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       curve: const Interval(0.12, 1.0, curve: Curves.easeInOutCubic),
     );
     _ctrl.forward();
+    unawaited(_preloadInitialData());
     _ctrl.addStatusListener((status) {
       if (status == AnimationStatus.completed && !_navigated && mounted) {
         _navigated = true;
@@ -49,6 +53,28 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         );
       }
     });
+  }
+
+  Future<void> _preloadInitialData() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('mr_token');
+      final name = prefs.getString('mr_name');
+      final aliases = prefs.getStringList('mr_aliases') ?? const [];
+      final todayId = getDailyConfig(0).id;
+      final trackIds = <String>[
+        todayId,
+        getWeeklyConfig().id,
+        for (int i = 1; i <= 6; i++) getDailyConfig(i).id,
+        ...kAlwaysOnModes.map((m) => m.id),
+        ...kCampaignStages.map((c) => c.id),
+      ];
+      final names = <String>{
+        if (name != null && name.isNotEmpty) name,
+        ...aliases,
+      }.toList();
+      await ApiService.getBootstrap(trackIds, myNames: names, token: token);
+    } catch (_) {}
   }
 
   @override
