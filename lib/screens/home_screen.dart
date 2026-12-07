@@ -2721,7 +2721,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
                             boxShadow: [
                               BoxShadow(color: Color(0x4A7C3AED), blurRadius: 24, offset: Offset(0, -5)),
-                              BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, -2)),
+                              BoxShadow(color: Color(0x4405030A), blurRadius: 10, offset: Offset(0, -2)),
                             ],
                           ),
                           child: Row(
@@ -2920,7 +2920,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         );
         final sliderPageCount = (modes.length / 2).ceil();
         final sliderBody = Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: 7),
           child: Column(
             children: [
               Expanded(
@@ -2936,7 +2936,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   itemBuilder: (_, pageIdx) {
                     final first = pageIdx * 2;
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: const EdgeInsets.fromLTRB(14, 2, 14, 14),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -2963,36 +2963,48 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   },
                 ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (int i = 0; i < sliderPageCount; i++)
-                    GestureDetector(
-                      onTap: () => _trackSliderCtrl.animateToPage(
-                        i,
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutCubic,
-                      ),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOutCubic,
-                        margin: const EdgeInsets.symmetric(horizontal: 3.5),
-                        width: _trackSliderIdx == i ? 22 : 7,
-                        height: 5.5,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(99),
-                          gradient: _trackSliderIdx == i
-                              ? const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF22D3EE)])
-                              : null,
-                          color: _trackSliderIdx == i ? null : const Color(0x44C4B5FD),
-                          boxShadow: _trackSliderIdx == i
-                              ? const [BoxShadow(color: Color(0x88C084FC), blurRadius: 6)]
-                              : null,
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0x66241345),
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: const Color(0x44C084FC), width: 1),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x337C3AED), blurRadius: 12),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (int i = 0; i < sliderPageCount; i++)
+                        GestureDetector(
+                          onTap: () => _trackSliderCtrl.animateToPage(
+                            i,
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutCubic,
+                          ),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            margin: const EdgeInsets.symmetric(horizontal: 3.5),
+                            width: _trackSliderIdx == i ? 22 : 7,
+                            height: 5.5,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(99),
+                              gradient: _trackSliderIdx == i
+                                  ? const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF22D3EE)])
+                                  : null,
+                              color: _trackSliderIdx == i ? null : const Color(0x55E9D5FF),
+                              boxShadow: _trackSliderIdx == i
+                                  ? const [BoxShadow(color: Color(0x88C084FC), blurRadius: 6)]
+                                  : null,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
