@@ -65,6 +65,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   List<AppAnnouncement> _announcements = const [];
   bool _hasUnreadAnnouncements = false;
   bool _promptedOptionalUpdate = false;
+  bool _showingForceUpdate = false;
+  bool _newsSheetOpen = false;
+  bool _pendingHangoutRefresh = false;
+  final Set<int> _hangoutInFlightOptimisticIds = {};
   final TextEditingController _nameCtrl = TextEditingController();
 
   static const int _kAppVersionCode = 1;
@@ -152,6 +156,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Future<void> _loadPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
       setState(() {
         final savedToken = prefs.getString('mr_token');
         final savedName = prefs.getString('mr_name');
@@ -290,6 +295,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       }
       for (final e in _trackBestRanks.entries) {
         await prefs.setInt('mr_rk_${e.key}', e.value);
+      }
+      for (final k in prefs.getKeys().toList()) {
+        if (k.startsWith('mr_rk_')) {
+          final id = k.substring(6);
+          if (!_trackBestRanks.containsKey(id)) {
+            await prefs.remove(k);
+          }
+        }
       }
       if (syncRemote && _authToken != null && _authToken!.isNotEmpty) {
         ApiService.syncProfile(
@@ -621,7 +634,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               );
             }
             if (!mounted) return;
-            if (ctx.mounted) {
+            final shouldClose = res.ok && res.user != null;
+            if (ctx.mounted && !shouldClose) {
               setSheetState(() {
                 loading = false;
                 feedback = res.message;
@@ -699,6 +713,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   await _savePrefs();
                 }
               }
+              if (!mounted) return;
               _loadDailyTop(forceRefresh: localToSync.isNotEmpty);
               if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
               if (ctx.mounted) Navigator.pop(ctx);
@@ -1277,6 +1292,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   _authToken = null;
                                   _authEmail = null;
                                   _isPremium = false;
+                                  _editingHangoutItem = null;
+                                  _replyToTarget = null;
+                                  _highlightedHangoutId = null;
                                   _playerName = newGuestName;
                                   _nameCtrl.text = newGuestName;
                                   _bestTimes.clear();
@@ -1356,6 +1374,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   );
                                   if (picked != null && mounted) {
                                     final bytes = await File(picked.path).readAsBytes();
+                                    if (!mounted) return;
                                     setState(() {
                                       _avatarImagePath = picked.path;
                                       _avatarPhotoB64 = base64Encode(bytes);
@@ -3560,7 +3579,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _loadHangoutFeed({bool silent = false, bool incremental = true}) async {
-    if (_hangoutLoading) return;
+    if (_hangoutLoading) {
+      if (silent) _pendingHangoutRefresh = true;
+      return;
+    }
     if (!silent) {
       setState(() {
         _hangoutLoading = true;
@@ -3579,7 +3601,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _hangoutLoading = false;
       if (res != null) {
         if (sinceId > 0) {
-          final pendingOptimistic = _hangoutItems.where((old) => old.id < 0).toList();
+          final pendingOptimistic = _hangoutItems
+              .where((old) => old.id < 0 && _hangoutInFlightOptimisticIds.contains(old.id))
+              .toList();
           final merged = <int, HangoutItem>{
             for (final old in _hangoutItems)
               if (old.id > 0) old.id: old,
@@ -3596,11 +3620,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           _hangoutItems = res.items;
           _hangoutAvatars = res.avatars;
         }
+        final activeIds = _hangoutItems.map((e) => e.id).toSet();
+        _hangoutItemKeys.removeWhere((id, _) => !activeIds.contains(id));
         _hangoutError = false;
       } else if (!silent) {
         _hangoutError = true;
       }
     });
+    if (_pendingHangoutRefresh) {
+      _pendingHangoutRefresh = false;
+      unawaited(_loadHangoutFeed(silent: true));
+    }
   }
 
   Future<void> _sendHangoutMessage({int msgCode = 0, String? text}) async {
@@ -3695,6 +3725,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       driverTier: _driverTier(_totalMedals).title,
       avatarId: _selectedAvatarId,
     );
+    _hangoutInFlightOptimisticIds.add(optimistic.id);
     setState(() {
       _hangoutSending = true;
       _replyToTarget = null;
@@ -3709,6 +3740,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       replyToId: replyTarget?.id,
       replySnippet: replyTarget?.snippet,
     );
+    _hangoutInFlightOptimisticIds.remove(optimistic.id);
     if (!mounted) return;
     setState(() => _hangoutSending = false);
     if (res.ok) {
@@ -4223,6 +4255,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: Container(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
           padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 20),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -4233,7 +4266,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
             border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
           ),
-          child: FutureBuilder(
+          child: SingleChildScrollView(
+            child: FutureBuilder(
             future: rivalFuture,
             builder: (context, snap) {
               final stats = snap.data;
@@ -4327,6 +4361,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               );
             },
           ),
+          ),
         ),
       ),
     );
@@ -4344,7 +4379,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _announcements = announcements;
       _hasUnreadAnnouncements = maxId > lastSeenId;
     });
-    if (_kAppVersionCode < config.minVersionCode) {
+    if (_kAppVersionCode < config.minVersionCode && !_showingForceUpdate) {
+      _showingForceUpdate = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showUpdateDialog(force: true);
       });
@@ -4411,11 +4447,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           colors: [Color(0xFF28114D), Color(0xFF130926), Color(0xFF0A0516)],
                         ),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // 3D Glowing App Logo Orb
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // 3D Glowing App Logo Orb
                           Stack(
                             alignment: Alignment.center,
                             children: [
@@ -4547,6 +4584,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ],
                         ],
                       ),
+                      ),
                     ),
                     const Positioned.fill(
                       child: IgnorePointer(
@@ -4566,7 +4604,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      if (force) _showingForceUpdate = false;
+    });
   }
 
   Future<void> _openPremiumModal() async {
@@ -4765,7 +4805,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             width: cardW * 3 + gap * 2,
                             height: cardH + 14,
                             child: ListView.separated(
-                              clipBehavior: Clip.none,
+                              clipBehavior: Clip.hardEdge,
                               padding: const EdgeInsets.symmetric(vertical: 7),
                               scrollDirection: Axis.horizontal,
                               itemCount: premCars.length,
@@ -5035,11 +5075,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               token: _authToken ?? '',
                               payload: _playerName,
                             );
-                            if (!ctx.mounted) return;
-                            if (res.ok && res.isPremium) {
+                            if (res.ok && res.isPremium && mounted) {
                               setState(() => _isPremium = true);
                               await _savePrefs();
                             }
+                            if (!ctx.mounted) return;
                             setSheet(() {
                               busy = false;
                               feedbackOk = res.ok;
@@ -5081,11 +5121,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               feedback = null;
                             });
                             final res = await ApiService.restoreBazaarPurchases(token: _authToken ?? '');
-                            if (!ctx.mounted) return;
-                            if (res.ok && res.isPremium) {
+                            if (res.ok && res.isPremium && mounted) {
                               setState(() => _isPremium = true);
                               await _savePrefs();
                             }
+                            if (!ctx.mounted) return;
                             setSheet(() {
                               busy = false;
                               feedbackOk = res.ok && res.isPremium;
@@ -5118,19 +5158,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _openNewsHubSheet() async {
-    if (_announcements.isNotEmpty) {
-      final maxId = _announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('mr_last_seen_ann_id', maxId);
-      if (mounted) setState(() => _hasUnreadAnnouncements = false);
-    } else {
-      unawaited(_loadAppConfig());
-    }
-    if (!mounted) return;
-    final cfg = _appConfig;
-    final hasUpdate = _kAppVersionCode < cfg.latestVersionCode;
+    if (_newsSheetOpen) return;
+    _newsSheetOpen = true;
+    try {
+      if (_announcements.isNotEmpty) {
+        final maxId = _announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt('mr_last_seen_ann_id', maxId);
+        if (mounted) setState(() => _hasUnreadAnnouncements = false);
+      } else {
+        await _loadAppConfig();
+      }
+      if (!mounted) return;
+      final cfg = _appConfig;
+      final hasUpdate = _kAppVersionCode < cfg.latestVersionCode;
 
-    showModalBottomSheet(
+      await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -5486,6 +5529,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
       ),
     );
+    } finally {
+      _newsSheetOpen = false;
+    }
   }
 
   void _openRulesSheet() {
@@ -5886,13 +5932,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             )
                           : NotificationListener<ScrollNotification>(
                               onNotification: (n) {
-                                final showDown = n.metrics.pixels > 160;
-                                if (showDown != _hangoutShowScrollDown) {
-                                  setState(() => _hangoutShowScrollDown = showDown);
-                                }
-                                if (!_hangoutLoading && n is ScrollUpdateNotification && n.dragDetails != null && n.metrics.pixels <= -48) {
-                                  _uiSound.playClick();
-                                  _loadHangoutFeed(incremental: false);
+                                if (n is ScrollUpdateNotification || n is ScrollEndNotification) {
+                                  final showDown = n.metrics.pixels > 160;
+                                  if (showDown != _hangoutShowScrollDown) {
+                                    setState(() => _hangoutShowScrollDown = showDown);
+                                  }
                                 }
                                 return false;
                               },
@@ -6622,11 +6666,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
     _garageAnimating = true;
     try {
-      await _garagePageCtrl.animateToPage(
-        index,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-      );
+      if (_garagePageCtrl.hasClients) {
+        await _garagePageCtrl.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        );
+      } else {
+        _garagePageIdx = index;
+      }
     } finally {
       _garageAnimating = false;
     }
@@ -6634,7 +6682,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildGarageTab() {
     final meds = _totalMedals;
-    final curIdx = kCarSkins.indexWhere((c) => c.id == _selectedCarId).clamp(0, kCarSkins.length - 1);
+    final curIdx = _garagePageIdx.clamp(0, kCarSkins.length - 1);
     final curCar = kCarSkins[curIdx];
     final idxStr = (curIdx + 1).toString().padLeft(2, '0');
     final totalStr = kCarSkins.length.toString().padLeft(2, '0');
@@ -6699,14 +6747,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               if (_garageAnimating) return;
               final sk = kCarSkins[i];
               final canUse = (!sk.isPremiumOnly || _isPremium) && meds >= sk.reqMedals;
+              bool shouldSave = false;
               setState(() {
                 _garagePageIdx = i;
                 if (canUse && _selectedCarId != sk.id) {
                   _uiSound.playClick();
                   _selectedCarId = sk.id;
-                  _savePrefs();
+                  shouldSave = true;
                 }
               });
+              if (shouldSave) _savePrefs();
             },
             itemBuilder: (_, i) {
               final sk = kCarSkins[i];
@@ -6737,20 +6787,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
                   child: GestureDetector(
-                    onTap: (!unlocked && sk.isPremiumOnly)
+                    onTap: !unlocked
                         ? () {
                             _uiSound.playClick();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: const Text('برای استفاده از این خودرو باید حساب پریمیوم تهیه کنید'),
-                                backgroundColor: const Color(0xFF4C1D95),
-                                action: SnackBarAction(
-                                  label: 'خرید پریمیوم',
-                                  textColor: const Color(0xFFFDE047),
-                                  onPressed: _openPremiumModal,
+                            if (sk.isPremiumOnly && !_isPremium) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: const Text('برای استفاده از این خودرو باید حساب پریمیوم تهیه کنید'),
+                                  backgroundColor: const Color(0xFF4C1D95),
+                                  action: SnackBarAction(
+                                    label: 'خرید پریمیوم',
+                                    textColor: const Color(0xFFFDE047),
+                                    onPressed: _openPremiumModal,
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('برای باز شدن این خودرو به ${sk.reqMedals} مدال نیاز دارید'),
+                                  backgroundColor: const Color(0xFF4C1D95),
+                                ),
+                              );
+                            }
                           }
                         : null,
                     child: Container(
@@ -6958,7 +7017,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                   ),
                                                 ),
                                         ),
-                                        if (!unlocked && sk.isPremiumOnly)
+                                        if (!unlocked)
                                           Positioned(
                                             bottom: 8,
                                             child: Container(
@@ -6969,14 +7028,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                 border: Border.all(color: const Color(0xCCFBBF24), width: 1.3),
                                                 boxShadow: const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 14)],
                                               ),
-                                              child: const Row(
+                                              child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  Icon(Icons.lock_rounded, color: Color(0xFFFDE047), size: 14),
-                                                  SizedBox(width: 5),
+                                                  const Icon(Icons.lock_rounded, color: Color(0xFFFDE047), size: 14),
+                                                  const SizedBox(width: 5),
                                                   Text(
-                                                    'قفل • نیاز به حساب پریمیوم',
-                                                    style: TextStyle(color: Color(0xFFFDE68A), fontSize: 10.5, fontWeight: FontWeight.w900),
+                                                    sk.isPremiumOnly && !_isPremium
+                                                        ? 'قفل • نیاز به حساب پریمیوم'
+                                                        : 'قفل • نیاز به ${sk.reqMedals} مدال',
+                                                    style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 10.5, fontWeight: FontWeight.w900),
                                                   ),
                                                 ],
                                               ),
@@ -7705,6 +7766,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: Container(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
           padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(ctx).padding.bottom + 20),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -7715,7 +7777,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
             border: Border(top: BorderSide(color: Color(0x99C084FC), width: 1.5)),
           ),
-          child: FutureBuilder(
+          child: SingleChildScrollView(
+            child: FutureBuilder(
             future: rivalFuture,
             builder: (context, snap) {
               final stats = snap.data;
@@ -7777,7 +7840,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     child: const Icon(Icons.verified_rounded, color: Color(0xFFE879F9), size: 15.5),
                                   ),
                                 ],
-                                if (isMe) ...[
+                  if (isMe) ...[
                                   const SizedBox(width: 6),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -8017,6 +8080,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               );
             },
           ),
+          ),
         ),
       ),
     );
@@ -8099,6 +8163,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
+                  if (r.isPremium) ...[
+                    const SizedBox(width: 4),
+                    const Icon(Icons.verified_rounded, color: Color(0xFFFBBF24), size: 14),
+                  ],
                   if (isMe) ...[
                     const SizedBox(width: 6),
                     Container(
@@ -8300,7 +8368,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
-            height: height,
+            constraints: BoxConstraints(minHeight: height),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -8441,16 +8509,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                           ],
                         ),
-                        Text(
-                          isMe ? _playerName : e.player,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: isMe ? const Color(0xFFE9D5FF) : Colors.white,
-                            fontWeight: FontWeight.w900,
-                            fontSize: isFirst ? 12 : 11,
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                isMe ? _playerName : e.player,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: isMe ? const Color(0xFFE9D5FF) : Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: isFirst ? 12 : 11,
+                                ),
+                              ),
+                            ),
+                            if (e.isPremium) ...[
+                              const SizedBox(width: 3),
+                              const Icon(Icons.verified_rounded, color: Color(0xFFFBBF24), size: 12),
+                            ],
+                          ],
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),

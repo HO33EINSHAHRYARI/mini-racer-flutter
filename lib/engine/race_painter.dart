@@ -55,17 +55,29 @@ void _ensureAsphaltShader(String env) {
   });
 }
 
-Future<void> preloadCarSprites() async {
-  for (final sk in kCarSkins) {
-    final asset = sk.topAsset;
-    if (asset == null || carSpriteCache.containsKey(sk.id)) continue;
+Future<void>? _spritesLoadingFuture;
+
+Future<void> preloadCarSprites() {
+  return _spritesLoadingFuture ??= () async {
     try {
-      final data = await rootBundle.load(asset);
-      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-      final frame = await codec.getNextFrame();
-      carSpriteCache[sk.id] = frame.image;
-    } catch (_) {}
-  }
+      for (final sk in kCarSkins) {
+        final asset = sk.topAsset;
+        if (asset == null || carSpriteCache.containsKey(sk.id)) continue;
+        ui.Codec? codec;
+        try {
+          final data = await rootBundle.load(asset);
+          codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+          final frame = await codec.getNextFrame();
+          carSpriteCache[sk.id] = frame.image;
+        } catch (_) {
+        } finally {
+          codec?.dispose();
+        }
+      }
+    } finally {
+      _spritesLoadingFuture = null;
+    }
+  }();
 }
 
 class SkidSegment {
@@ -1143,7 +1155,8 @@ class TrackPreviewPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant TrackPreviewPainter oldDelegate) => oldDelegate.track.config.id != track.config.id;
+  bool shouldRepaint(covariant TrackPreviewPainter oldDelegate) =>
+      oldDelegate.track.config.id != track.config.id || oldDelegate.strokeColor != strokeColor;
 }
 
 class MinimapPainter extends CustomPainter {

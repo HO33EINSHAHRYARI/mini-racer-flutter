@@ -55,8 +55,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   double camX = 0, camY = 0, camShake = 0;
 
   bool leftHeld = false, rightHeld = false;
+  final Set<int> _leftPointers = {};
+  final Set<int> _rightPointers = {};
   String racePhase = 'countdown'; // countdown | racing | finished
   bool _paused = false;
+  bool _exitDialogOpen = false;
   double countdownTimer = 2.4;
   int lastBeepSec = 4;
   double raceElapsedMs = 0;
@@ -97,11 +100,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      _leftPointers.clear();
+      _rightPointers.clear();
       leftHeld = false;
       rightHeld = false;
       _sound.stopEngine();
-      if (racePhase == 'racing' && !_paused && mounted) {
+      _sound.stopMusic();
+      if (racePhase == 'racing' && !_paused && !_exitDialogOpen && mounted) {
         setState(() => _paused = true);
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      if (racePhase != 'finished' && mounted) {
+        _sound.startMusic();
       }
     }
   }
@@ -134,8 +144,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     camX = carX;
     camY = carY;
     camShake = 0;
+    _leftPointers.clear();
+    _rightPointers.clear();
     leftHeld = false;
     rightHeld = false;
+    _paused = false;
     skidSegments.clear();
     particles.clear();
     recordedGhost.clear();
@@ -202,7 +215,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     raceElapsedMs += dt * 1000;
     final targetSteer = (rightHeld ? 1.0 : 0.0) - (leftHeld ? 1.0 : 0.0);
-    steerInput += (targetSteer - steerInput) * min(1.0, dt * 14);
+    steerInput += (targetSteer - steerInput) * (1.0 - exp(-14.0 * dt));
     wheelAngle = steerInput * 0.45;
 
     final isDirt = track.config.env == 'dirt';
@@ -222,11 +235,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     } else {
       carSpeed = max(targetCruise, carSpeed - 280 * dt);
     }
-    if (steerAbs > 0.15) carSpeed = max(185.0, carSpeed - turnDrag * dt);
+    if (steerAbs > 0.15 && carSpeed > 185.0) {
+      carSpeed = max(185.0, carSpeed - turnDrag * dt);
+    }
 
     final grip = isDirt ? (onRoad ? 4.4 : 3.2) : (onRoad ? 7.5 : 4.2);
-    carVx += (cos(carAngle) * carSpeed - carVx) * min(1.0, grip * dt);
-    carVy += (sin(carAngle) * carSpeed - carVy) * min(1.0, grip * dt);
+    final gripAlpha = 1.0 - exp(-grip * dt);
+    carVx += (cos(carAngle) * carSpeed - carVx) * gripAlpha;
+    carVy += (sin(carAngle) * carSpeed - carVy) * gripAlpha;
     carX += carVx * dt;
     carY += carVy * dt;
 
@@ -367,8 +383,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     final lookX = carX + cos(carAngle) * (carSpeed * 0.16);
     final lookY = carY + sin(carAngle) * (carSpeed * 0.16);
-    camX += (lookX - camX) * min(1.0, dt * 8.5);
-    camY += (lookY - camY) * min(1.0, dt * 8.5);
+    final camAlpha = 1.0 - exp(-8.5 * dt);
+    camX += (lookX - camX) * camAlpha;
+    camY += (lookY - camY) * camAlpha;
     camShake = max(0.0, camShake - dt * 22);
     _sound.updateEngine(carSpeed);
 
@@ -378,8 +395,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   Future<void> _finishRace() async {
     final gen = _runGen;
     racePhase = 'finished';
+    _leftPointers.clear();
+    _rightPointers.clear();
     leftHeld = false;
     rightHeld = false;
+    _paused = false;
     HapticFeedback.mediumImpact();
     _sound.stopEngine();
     _sound.playFinish();
@@ -524,9 +544,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _confirmExitRace() async {
-    if (_paused || racePhase != 'racing') return;
+    if (_exitDialogOpen || racePhase != 'racing') return;
+    _exitDialogOpen = true;
     setState(() {
       _paused = true;
+      _leftPointers.clear();
+      _rightPointers.clear();
       leftHeld = false;
       rightHeld = false;
     });
@@ -597,6 +620,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       ),
     );
     if (!mounted) return;
+    _exitDialogOpen = false;
     if (shouldExit == true) {
       Navigator.of(context).pop();
     } else {
@@ -662,9 +686,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                 Expanded(
                   child: Listener(
                     behavior: HitTestBehavior.translucent,
-                    onPointerDown: (_) => setState(() => leftHeld = true),
-                    onPointerUp: (_) => setState(() => leftHeld = false),
-                    onPointerCancel: (_) => setState(() => leftHeld = false),
+                    onPointerDown: (e) {
+                      _leftPointers.add(e.pointer);
+                      if (!leftHeld) setState(() => leftHeld = true);
+                    },
+                    onPointerUp: (e) {
+                      _leftPointers.remove(e.pointer);
+                      if (_leftPointers.isEmpty && leftHeld) setState(() => leftHeld = false);
+                    },
+                    onPointerCancel: (e) {
+                      _leftPointers.remove(e.pointer);
+                      if (_leftPointers.isEmpty && leftHeld) setState(() => leftHeld = false);
+                    },
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: AnimatedContainer(
@@ -682,9 +715,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                 Expanded(
                   child: Listener(
                     behavior: HitTestBehavior.translucent,
-                    onPointerDown: (_) => setState(() => rightHeld = true),
-                    onPointerUp: (_) => setState(() => rightHeld = false),
-                    onPointerCancel: (_) => setState(() => rightHeld = false),
+                    onPointerDown: (e) {
+                      _rightPointers.add(e.pointer);
+                      if (!rightHeld) setState(() => rightHeld = true);
+                    },
+                    onPointerUp: (e) {
+                      _rightPointers.remove(e.pointer);
+                      if (_rightPointers.isEmpty && rightHeld) setState(() => rightHeld = false);
+                    },
+                    onPointerCancel: (e) {
+                      _rightPointers.remove(e.pointer);
+                      if (_rightPointers.isEmpty && rightHeld) setState(() => rightHeld = false);
+                    },
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: AnimatedContainer(
@@ -984,6 +1026,92 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           if (racePhase == 'countdown')
             _buildCountdownOverlay(),
 
+          // Lifecycle Pause Overlay (prevents softlock when returning from background)
+          if (_paused && !_exitDialogOpen && racePhase == 'racing')
+            Positioned.fill(
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Container(
+                  color: const Color(0xB806040E),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(24),
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 320),
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF23183E), Color(0xFF130D24)],
+                      ),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: const Color(0x88A855F7), width: 1.4),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.pause_circle_filled_rounded, color: Color(0xFFC084FC), size: 42),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'مسابقه متوقف شد',
+                          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 44,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF7C3AED),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                            ),
+                            onPressed: () {
+                              setState(() => _paused = false);
+                              _sound.startEngine();
+                              _sound.startMusic();
+                            },
+                            child: const Text('ادامه مسابقه', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFFE2E8F0),
+                                  side: const BorderSide(color: Color(0x55FFFFFF)),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                                onPressed: () {
+                                  setState(_resetRace);
+                                  _sound.startMusic();
+                                },
+                                child: const Text('شروع مجدد', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFFFB7185),
+                                  side: const BorderSide(color: Color(0x88FB7185)),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('خروج', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
           // Finish Modal with Trophy/Flags header, Glassmorphic Neon Card & celebration confetti
           if (racePhase == 'finished')
             _buildFinishModal(context),
@@ -1167,29 +1295,36 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             // Overlapping Top Title Pill (matches Finish Modal track pill)
             Positioned(
               top: -15,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5.5),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF3F2E6B), Color(0xFF1F143A)],
-                  ),
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: const Color(0xCCFDE68A), width: 1.2),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x66A855F7), blurRadius: 12),
-                    BoxShadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 3)),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.bolt_rounded, color: Color(0xFFFBBF24), size: 15),
-                    const SizedBox(width: 5),
-                    Text(
-                      widget.config.title,
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 270),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5.5),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF3F2E6B), Color(0xFF1F143A)],
                     ),
-                  ],
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: const Color(0xCCFDE68A), width: 1.2),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x66A855F7), blurRadius: 12),
+                      BoxShadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 3)),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.bolt_rounded, color: Color(0xFFFBBF24), size: 15),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          widget.config.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1228,9 +1363,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                   // Overlapping Trophy / Checkered Flags + Track Title Pill + Main Card
                   Stack(
                     clipBehavior: Clip.none,
@@ -1431,7 +1567,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                               width: 1.15,
                                             ),
                                           ),
-                                          child: _finishOnlineRank != null && _finishOnlineTotal != null
+                                          child: _finishOnlineRank != null
                                               ? Row(
                                                   children: [
                                                     Container(
@@ -1478,8 +1614,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                           ),
                                                           Text(
                                                             _beatPersonalThisRun
-                                                                ? 'از $_finishOnlineTotal راننده'
-                                                                : 'بهترین رکورد شما: #$_finishOnlineRank از $_finishOnlineTotal راننده',
+                                                                ? (_finishOnlineTotal != null ? 'از $_finishOnlineTotal راننده' : 'ثبت‌شده در جدول آنلاین')
+                                                                : (_finishOnlineTotal != null
+                                                                    ? 'بهترین رکورد شما: #$_finishOnlineRank از $_finishOnlineTotal راننده'
+                                                                    : 'بهترین رکورد شما: #$_finishOnlineRank'),
                                                             style: const TextStyle(
                                                               color: Colors.white,
                                                               fontSize: 10.8,
@@ -1562,13 +1700,27 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                   : Row(
                                                       mainAxisAlignment: MainAxisAlignment.center,
                                                       children: [
-                                                        const Icon(Icons.check_circle_rounded, color: Color(0xFF34D399), size: 14),
+                                                        Icon(
+                                                          (finishRankMsg != null && (finishRankMsg!.contains('مسدود') || finishRankMsg!.contains('تأیید نشد')))
+                                                              ? Icons.error_outline_rounded
+                                                              : Icons.check_circle_rounded,
+                                                          color: (finishRankMsg != null && (finishRankMsg!.contains('مسدود') || finishRankMsg!.contains('تأیید نشد')))
+                                                              ? const Color(0xFFFB7185)
+                                                              : const Color(0xFF34D399),
+                                                          size: 14,
+                                                        ),
                                                         const SizedBox(width: 6),
                                                         Flexible(
                                                           child: Text(
                                                             finishRankMsg ?? '',
                                                             textAlign: TextAlign.center,
-                                                            style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 11, fontWeight: FontWeight.w700),
+                                                            style: TextStyle(
+                                                              color: (finishRankMsg != null && (finishRankMsg!.contains('مسدود') || finishRankMsg!.contains('تأیید نشد')))
+                                                                  ? const Color(0xFFFDA4AF)
+                                                                  : const Color(0xFFC4B5FD),
+                                                              fontSize: 11,
+                                                              fontWeight: FontWeight.w700,
+                                                            ),
                                                           ),
                                                         ),
                                                       ],
@@ -1703,6 +1855,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     ],
                   ),
                 ],
+              ),
               ),
             ),
           ),

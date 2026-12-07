@@ -47,36 +47,44 @@ class SoundService {
   Future<void> startMusic() async {
     _musicShouldPlay = true;
     if (!musicEnabled || !_ready || _musicSrc == null) return;
-    if (_musicHandle == null) {
-      _musicHandle = _soloud.play(_musicSrc!, volume: 0.28, looping: true);
-    } else {
-      _soloud.setPause(_musicHandle!, false);
-    }
+    try {
+      if (_musicHandle == null) {
+        _musicHandle = _soloud.play(_musicSrc!, volume: 0.28, looping: true);
+      } else {
+        _soloud.setPause(_musicHandle!, false);
+      }
+    } catch (_) {}
   }
 
   Future<void> stopMusic() async {
     _musicShouldPlay = false;
     if (_ready && _musicHandle != null) {
-      _soloud.setPause(_musicHandle!, true);
+      try {
+        _soloud.setPause(_musicHandle!, true);
+      } catch (_) {}
     }
   }
 
   Future<void> startEngine() async {
     _engineShouldPlay = true;
     if (!sfxEnabled || !_ready || _engineSrc == null) return;
-    if (_engineHandle == null) {
-      _engineHandle = _soloud.play(_engineSrc!, volume: 0.22, looping: true);
-    } else {
-      _soloud.setPause(_engineHandle!, false);
-    }
+    try {
+      if (_engineHandle == null) {
+        _engineHandle = _soloud.play(_engineSrc!, volume: 0.22, looping: true);
+      } else {
+        _soloud.setPause(_engineHandle!, false);
+      }
+    } catch (_) {}
   }
 
   void updateEngine(double speed) {
     if (!sfxEnabled || !_ready || _engineHandle == null) return;
     final ratio = (speed / 600.0).clamp(0.0, 1.0);
     final curved = ratio * ratio * 0.35 + ratio * 0.65;
-    _soloud.setRelativePlaySpeed(_engineHandle!, 0.75 + curved * 0.70);
-    _soloud.setVolume(_engineHandle!, 0.20 + curved * 0.32);
+    try {
+      _soloud.setRelativePlaySpeed(_engineHandle!, 0.75 + curved * 0.70);
+      _soloud.setVolume(_engineHandle!, 0.20 + curved * 0.32);
+    } catch (_) {}
   }
 
   void updateDrift(double intensity) {
@@ -85,53 +93,69 @@ class SoundService {
 
   Future<void> stopDrift() async {
     if (_ready && _screechHandle != null) {
-      _soloud.setPause(_screechHandle!, true);
+      try {
+        _soloud.setPause(_screechHandle!, true);
+      } catch (_) {}
     }
   }
 
   Future<void> stopEngine() async {
     _engineShouldPlay = false;
     if (_ready && _engineHandle != null) {
-      _soloud.setPause(_engineHandle!, true);
+      try {
+        _soloud.setPause(_engineHandle!, true);
+      } catch (_) {}
     }
     await stopDrift();
   }
 
   void playBeep() {
     if (sfxEnabled && _ready && _beepSrc != null) {
-      _soloud.play(_beepSrc!, volume: 0.65);
+      try {
+        _soloud.play(_beepSrc!, volume: 0.65);
+      } catch (_) {}
     }
   }
 
   void playGo() {
     if (sfxEnabled && _ready && _goSrc != null) {
-      _soloud.play(_goSrc!, volume: 0.75);
+      try {
+        _soloud.play(_goSrc!, volume: 0.75);
+      } catch (_) {}
     }
   }
 
   void playBump() {
     if (sfxEnabled && _ready && _bumpSrc != null) {
-      _soloud.play(_bumpSrc!, volume: 0.65);
+      try {
+        _soloud.play(_bumpSrc!, volume: 0.65);
+      } catch (_) {}
     }
   }
 
   void playFinish() {
     if (sfxEnabled && _ready && _finishSrc != null) {
-      _soloud.play(_finishSrc!, volume: 0.75);
+      try {
+        _soloud.play(_finishSrc!, volume: 0.75);
+      } catch (_) {}
     }
   }
 
   void playClick() {
     if (sfxEnabled && _ready && _clickSrc != null) {
-      _soloud.play(_clickSrc!, volume: 0.45);
+      try {
+        _soloud.play(_clickSrc!, volume: 0.45);
+      } catch (_) {}
     }
   }
 
   void toggleSfx() {
     sfxEnabled = !sfxEnabled;
     if (!sfxEnabled) {
-      if (_ready && _engineHandle != null) _soloud.setPause(_engineHandle!, true);
-      if (_ready && _screechHandle != null) _soloud.setPause(_screechHandle!, true);
+      try {
+        if (_ready && _engineHandle != null) _soloud.setPause(_engineHandle!, true);
+        if (_ready && _screechHandle != null) _soloud.setPause(_screechHandle!, true);
+      } catch (_) {}
     } else if (_engineShouldPlay) {
       startEngine();
     }
@@ -140,7 +164,9 @@ class SoundService {
   void toggleMusic() {
     musicEnabled = !musicEnabled;
     if (!musicEnabled) {
-      if (_ready && _musicHandle != null) _soloud.setPause(_musicHandle!, true);
+      try {
+        if (_ready && _musicHandle != null) _soloud.setPause(_musicHandle!, true);
+      } catch (_) {}
     } else if (_musicShouldPlay) {
       startMusic();
     }

@@ -136,8 +136,13 @@ double Function() mulberry32(int seed) {
   };
 }
 
+DateTime _tehranCalendarDate(int daysAgo) {
+  final tehranNow = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
+  return DateTime.utc(tehranNow.year, tehranNow.month, tehranNow.day - daysAgo);
+}
+
 String dateStrOffset(int daysAgo) {
-  final d = DateTime.now().subtract(Duration(days: daysAgo));
+  final d = _tehranCalendarDate(daysAgo);
   final y = d.year.toString();
   final m = d.month.toString().padLeft(2, '0');
   final day = d.day.toString().padLeft(2, '0');
@@ -154,7 +159,7 @@ int hashString(String str) {
 }
 
 String jalaliDateLabel(int daysAgo) {
-  final dt = DateTime.now().subtract(Duration(days: daysAgo));
+  final dt = _tehranCalendarDate(daysAgo);
   int gy = dt.year;
   final int gm = dt.month;
   final int gd = dt.day;
@@ -198,7 +203,9 @@ TrackConfig getDailyConfig(int daysAgo) {
 }
 
 TrackConfig getWeeklyConfig() {
-  final weekIdx = DateTime.now().difference(DateTime(2026, 1, 1)).inDays ~/ 7;
+  final today = _tehranCalendarDate(0);
+  final diffDays = today.difference(DateTime.utc(2026, 1, 1)).inDays;
+  final weekIdx = diffDays < 0 ? 0 : (diffDays ~/ 7);
   final seed = hashString('mr_weekly_$weekIdx');
   const envs = ['track', 'street', 'dirt'];
   return TrackConfig(
