@@ -9619,8 +9619,8 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
                                   ),
                                   border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 1.4),
                                   boxShadow: [
-                                    BoxShadow(color: iconColor.withValues(alpha: 0.55), blurRadius: 14, offset: const Offset(0, 3)),
-                                    const BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3)),
+                                    BoxShadow(color: iconColor.withValues(alpha: 0.50), blurRadius: 14, offset: Offset.zero),
+                                    const BoxShadow(color: Colors.black54, blurRadius: 5, offset: Offset(0, 1.5)),
                                   ],
                                 ),
                                 child: Icon(
