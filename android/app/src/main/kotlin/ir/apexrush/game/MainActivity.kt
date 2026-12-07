@@ -22,6 +22,17 @@ class MainActivity : FlutterFragmentActivity() {
 
     private var payment: Payment? = null
     private var paymentConnection: Connection? = null
+    private var isConnectingBazaar = false
+    private val pendingConnectCallbacks = mutableListOf<(Boolean, String?) -> Unit>()
+
+    private fun flushConnectCallbacks(ok: Boolean, err: String?) {
+        val list = pendingConnectCallbacks.toList()
+        pendingConnectCallbacks.clear()
+        isConnectingBazaar = false
+        for (cb in list) {
+            cb(ok, err)
+        }
+    }
 
     private fun ensureBazaarConnected(onReady: (Boolean, String?) -> Unit) {
         val pay = payment ?: Payment(
@@ -36,33 +47,49 @@ class MainActivity : FlutterFragmentActivity() {
             return
         }
 
+        pendingConnectCallbacks.add(onReady)
+        if (isConnectingBazaar) return
+        isConnectingBazaar = true
+
         try {
             paymentConnection?.disconnect()
         } catch (_: Throwable) {}
         paymentConnection = null
 
-        var completed = false
-        paymentConnection = pay.connect {
+        var conn: Connection? = null
+        conn = pay.connect {
             connectionSucceed {
-                if (!completed) {
-                    completed = true
-                    onReady(true, null)
+                runOnUiThread {
+                    if (isConnectingBazaar) {
+                        flushConnectCallbacks(true, null)
+                    }
                 }
             }
             connectionFailed { throwable ->
-                if (!completed) {
-                    completed = true
-                    onReady(false, throwable.message ?: "اتصال به کافه‌بازار برقرار نشد. مطمئن شوید برنامه کافه‌بازار نصب است.")
+                runOnUiThread {
+                    if (paymentConnection === conn) {
+                        paymentConnection = null
+                    }
+                    if (isConnectingBazaar) {
+                        flushConnectCallbacks(
+                            false,
+                            throwable.message ?: "اتصال به کافه‌بازار برقرار نشد. مطمئن شوید برنامه کافه‌بازار نصب است."
+                        )
+                    }
                 }
             }
             disconnected {
-                paymentConnection = null
-                if (!completed) {
-                    completed = true
-                    onReady(false, "اتصال به کافه‌بازار قطع شد")
+                runOnUiThread {
+                    if (paymentConnection === conn) {
+                        paymentConnection = null
+                    }
+                    if (isConnectingBazaar) {
+                        flushConnectCallbacks(false, "اتصال به کافه‌بازار قطع شد")
+                    }
                 }
             }
         }
+        paymentConnection = conn
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

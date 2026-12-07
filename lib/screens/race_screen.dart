@@ -92,7 +92,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _sessionBestMs = widget.personalBestMs;
     _sound.init().then((_) {
-      if (mounted) _sound.startMusic();
+      final ls = WidgetsBinding.instance.lifecycleState;
+      if (mounted &&
+          !_paused &&
+          !_exitDialogOpen &&
+          racePhase != 'finished' &&
+          ls != AppLifecycleState.paused &&
+          ls != AppLifecycleState.inactive) {
+        _sound.startMusic();
+      }
     });
     preloadCarSprites();
     track = buildTrack(widget.config);
@@ -538,6 +546,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       } else if (res.error != null &&
           res.error != 'unauthorized' &&
           !res.error!.startsWith('HTTP 5') &&
+          res.error != 'HTTP 408' &&
           res.error != 'HTTP 429' &&
           res.error != 'HTTP 403') {
         errMsg = 'رکورد توسط سرور تأیید نشد (${res.error})';
@@ -734,9 +743,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _exitDialogOpen = false;
     if (shouldRestart == true) {
       setState(_resetRace);
+      _sound.startMusic();
     } else {
       setState(() => _paused = false);
       if (racePhase == 'racing') _sound.startEngine();
+      _sound.startMusic();
     }
   }
 
@@ -768,6 +779,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     } else {
       setState(() => _paused = false);
       if (racePhase == 'racing') _sound.startEngine();
+      _sound.startMusic();
     }
   }
 

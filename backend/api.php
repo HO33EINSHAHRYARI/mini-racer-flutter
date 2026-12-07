@@ -78,6 +78,8 @@ function mr_user_payload(array $u): array {
         'selected_trail' => $u['selected_trail'] ?? 'smoke',
         'medals' => empty($medals) ? new stdClass() : $medals,
         'best_times' => empty($bestTimes) ? new stdClass() : $bestTimes,
+        'is_premium' => !empty($u['is_premium']),
+        'is_admin' => !empty($u['is_admin']),
         'token' => $u['token'] ?? '',
     ];
 }
@@ -525,7 +527,7 @@ if ($action === 'submit_score') {
 
     $cleanGhost = [];
     if (is_array($ghost)) {
-        foreach (array_slice($ghost, 0, 900) as $f) {
+        foreach (array_slice($ghost, 0, 1500) as $f) {
             if (is_array($f) && count($f) >= 4) {
                 $cleanGhost[] = [
                     round((float)$f[0], 3),
@@ -545,7 +547,9 @@ if ($action === 'submit_score') {
         foreach ($rows as &$r) {
             $rEmail = isset($r['user_email']) ? mb_strtolower(trim((string)$r['user_email'])) : null;
             $rLower = mb_strtolower((string)($r['player'] ?? ''));
-            if (($userEmail !== null && $rEmail === $userEmail) || $rLower === $pLower) {
+            $isOwnerMatch = ($userEmail !== null && $rEmail === $userEmail);
+            $isGuestNameMatch = ($rEmail === null && $rLower === $pLower);
+            if ($isOwnerMatch || $isGuestNameMatch) {
                 $found = true;
                 $r['player'] = $player;
                 if ($userEmail) $r['user_email'] = $userEmail;
@@ -584,7 +588,9 @@ if ($action === 'submit_score') {
         foreach ($rows as $idx => $r) {
             $rEmail = isset($r['user_email']) ? mb_strtolower(trim((string)$r['user_email'])) : null;
             $rLower = mb_strtolower((string)($r['player'] ?? ''));
-            if (($userEmail !== null && $rEmail === $userEmail) || $rLower === $pLower) {
+            $isOwnerMatch = ($userEmail !== null && $rEmail === $userEmail);
+            $isGuestNameMatch = ($rEmail === null && $rLower === $pLower);
+            if ($isOwnerMatch || $isGuestNameMatch) {
                 $rank = $idx + 1;
                 break;
             }

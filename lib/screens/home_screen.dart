@@ -374,7 +374,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         }
       }
       if (syncRemote && _authToken != null && _authToken!.isNotEmpty) {
-        ApiService.syncProfile(
+        final syncRes = await ApiService.syncProfile(
           token: _authToken!,
           username: _playerName,
           avatarId: _selectedAvatarId,
@@ -384,6 +384,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           medals: _medals,
           aliases: _myAliases.toList(),
         );
+        if (syncRes.ok && syncRes.user != null && mounted) {
+          final u = syncRes.user!;
+          if (u.isPremium != _isPremium) {
+            setState(() => _isPremium = u.isPremium);
+          }
+        }
       }
     } catch (_) {}
   }
@@ -4045,6 +4051,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     setState(() => _hangoutSending = false);
     if (res.ok) {
       _lastHangoutPostAt = DateTime.now();
+      if (res.id != null && res.id! > 0) {
+        setState(() {
+          final idx = _hangoutItems.indexWhere((x) => x.id == optimistic.id);
+          if (idx >= 0) {
+            final cur = _hangoutItems[idx];
+            _hangoutItems[idx] = HangoutItem(
+              id: res.id!,
+              player: cur.player,
+              kind: cur.kind,
+              msgCode: cur.msgCode,
+              message: cur.message,
+              replyTo: cur.replyTo,
+              replyToId: cur.replyToId,
+              replySnippet: cur.replySnippet,
+              meta: cur.meta,
+              ts: cur.ts,
+              driverTier: cur.driverTier,
+              avatarId: cur.avatarId,
+              isEdited: cur.isEdited,
+              isPremium: cur.isPremium,
+            );
+          }
+        });
+      }
       _loadHangoutFeed(silent: true);
     } else {
       setState(() => _hangoutItems.removeWhere((x) => x.id == optimistic.id));

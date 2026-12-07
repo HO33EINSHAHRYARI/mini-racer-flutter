@@ -704,8 +704,12 @@ class ApiService {
 
   static void clearUserCaches() {
     _lbCache.clear();
+    _inflightLb.clear();
     _profileCache.clear();
+    _inflightProfile.clear();
     _topsCache = null;
+    _inflightTops = null;
+    _hangoutAvatarsCache.clear();
   }
 
   static bool _syncingPendingScores = false;
@@ -762,6 +766,7 @@ class ApiService {
         } else if (res.error != null &&
             res.error != 'unauthorized' &&
             !res.error!.startsWith('HTTP 5') &&
+            res.error != 'HTTP 408' &&
             res.error != 'HTTP 429' &&
             res.error != 'HTTP 403') {
           // Permanently rejected/banned: remove so it doesn't retry forever
@@ -862,7 +867,7 @@ class ApiService {
     }
   }
 
-  static Future<({bool ok, String? error, String? message, int? remainingSeconds})> postHangoutMessage({
+  static Future<({bool ok, int? id, String? error, String? message, int? remainingSeconds})> postHangoutMessage({
     required String player,
     required String token,
     int msgCode = 0,
@@ -895,24 +900,29 @@ class ApiService {
           final j = jsonDecode(res.body) as Map<String, dynamic>;
           return (
             ok: false,
+            id: null,
             error: j['error']?.toString() ?? 'HTTP ${res.statusCode}',
             message: j['message']?.toString(),
             remainingSeconds: (j['remaining_seconds'] as num?)?.toInt(),
           );
         } catch (_) {
-          return (ok: false, error: 'HTTP ${res.statusCode}', message: null, remainingSeconds: null);
+          return (ok: false, id: null, error: 'HTTP ${res.statusCode}', message: null, remainingSeconds: null);
         }
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
-      if (json['ok'] == true) return (ok: true, error: null, message: null, remainingSeconds: null);
+      if (json['ok'] == true) {
+        final rawId = json['id'] ?? (json['item'] is Map ? (json['item'] as Map)['id'] : null);
+        return (ok: true, id: (rawId as num?)?.toInt(), error: null, message: null, remainingSeconds: null);
+      }
       return (
         ok: false,
+        id: null,
         error: json['error']?.toString() ?? 'error',
         message: json['message']?.toString(),
         remainingSeconds: (json['remaining_seconds'] as num?)?.toInt(),
       );
     } catch (_) {
-      return (ok: false, error: 'network', message: null, remainingSeconds: null);
+      return (ok: false, id: null, error: 'network', message: null, remainingSeconds: null);
     }
   }
 

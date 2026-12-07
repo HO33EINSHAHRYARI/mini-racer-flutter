@@ -51,6 +51,7 @@ void _ensureAsphaltShader(String env) {
       TileMode.repeated,
       _identityMatrix4,
     );
+    img.dispose();
     _asphaltShaderLoading.remove(env);
   });
 }
@@ -797,15 +798,16 @@ class RacePainter extends CustomPainter {
     this.isBraking = false,
   });
 
+  static final Random _shakeRng = Random();
+
   @override
   void paint(Canvas canvas, Size size) {
     final env = track.config.env;
     final bgCol = env == 'dirt' ? const Color(0xFF0A0614) : (env == 'track' ? const Color(0xFF0B0914) : const Color(0xFF100E18));
     canvas.drawRect(Offset.zero & size, Paint()..color = bgCol);
 
-    final rng = Random();
-    final sx = (rng.nextDouble() - 0.5) * camShake;
-    final sy = (rng.nextDouble() - 0.5) * camShake;
+    final sx = camShake > 0 ? (_shakeRng.nextDouble() - 0.5) * camShake : 0.0;
+    final sy = camShake > 0 ? (_shakeRng.nextDouble() - 0.5) * camShake : 0.0;
 
     final baseScale = (min(size.width, size.height) / 600).clamp(0.70, 1.0);
     final speedZoom = 1 - ((carSpeed / 620) * 0.07).clamp(0.0, 0.07);
@@ -1101,6 +1103,8 @@ class RacePainter extends CustomPainter {
       camY != oldDelegate.camY ||
       camShake != oldDelegate.camShake ||
       skin != oldDelegate.skin ||
+      skidSegments.isNotEmpty ||
+      particles.isNotEmpty ||
       skidSegments.length != oldDelegate.skidSegments.length ||
       particles.length != oldDelegate.particles.length ||
       activeGhost != oldDelegate.activeGhost ||
