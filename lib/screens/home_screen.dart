@@ -3549,7 +3549,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Positioned(
                   top: 6,
                   right: 6,
-                  child: _floatingMinimap(built, envCol),
+                  child: _floatingMinimap(built, Colors.white.withValues(alpha: 0.46)),
                 ),
                 if (!cfg.id.startsWith('daily_') && (_authToken == null || _authToken!.isEmpty))
                   Positioned(
