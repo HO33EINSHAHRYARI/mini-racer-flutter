@@ -255,6 +255,13 @@ class AppAnnouncement {
       );
 }
 
+typedef BootstrapBundle = ({
+  AppRemoteConfig config,
+  List<AppAnnouncement> announcements,
+  Map<String, TrackTopSummary> tops,
+  bool? isPremium,
+});
+
 class ApiService {
   static const String _base = 'https://arefazad.ir/mini-racer/api.php';
   static final Map<String, ({LeaderboardResponse res, DateTime at})> _lbCache = {};
@@ -944,12 +951,7 @@ class ApiService {
     }
   }
 
-  static Future<({
-    AppRemoteConfig config,
-    List<AppAnnouncement> announcements,
-    Map<String, TrackTopSummary> tops,
-    bool? isPremium,
-  })?> getBootstrap(
+  static Future<BootstrapBundle?> getBootstrap(
     List<String> trackIds, {
     List<String> myNames = const [],
     String? token,

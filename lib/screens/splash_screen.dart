@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../engine/race_painter.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
 import 'home_screen.dart';
@@ -18,6 +19,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late final Animation<double> _scaleAnim;
   late final Animation<double> _progressAnim;
   bool _navigated = false;
+  bool _animDone = false;
+  bool _preloadDone = false;
+  bool _syncedPending = false;
+  BootstrapBundle? _bootstrapBundle;
 
   @override
   void initState() {
@@ -40,41 +45,72 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     _ctrl.forward();
     unawaited(_preloadInitialData());
     _ctrl.addStatusListener((status) {
-      if (status == AnimationStatus.completed && !_navigated && mounted) {
-        _navigated = true;
-        unawaited(
-          Navigator.of(context).pushReplacement(
-            PageRouteBuilder(
-              transitionDuration: const Duration(milliseconds: 380),
-              pageBuilder: (_, _, _) => const HomeScreen(),
-              transitionsBuilder: (_, anim, _, child) => FadeTransition(opacity: anim, child: child),
-            ),
-          ),
-        );
+      if (status == AnimationStatus.completed) {
+        _animDone = true;
+        if (mounted && !_preloadDone) {
+          setState(() {});
+        }
+        _tryNavigate();
       }
     });
   }
 
+  void _tryNavigate() {
+    if (_navigated || !_animDone || !_preloadDone || !mounted) return;
+    _navigated = true;
+    unawaited(
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          transitionDuration: const Duration(milliseconds: 380),
+          pageBuilder: (_, _, _) => HomeScreen(
+            initialBootstrap: _bootstrapBundle,
+            initialSyncedPending: _syncedPending,
+          ),
+          transitionsBuilder: (_, anim, _, child) => FadeTransition(opacity: anim, child: child),
+        ),
+      ),
+    );
+  }
+
   Future<void> _preloadInitialData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('mr_token');
-      final name = prefs.getString('mr_name');
-      final aliases = prefs.getStringList('mr_aliases') ?? const [];
-      final todayId = getDailyConfig(0).id;
-      final trackIds = <String>[
-        todayId,
-        getWeeklyConfig().id,
-        for (int i = 1; i <= 6; i++) getDailyConfig(i).id,
-        ...kAlwaysOnModes.map((m) => m.id),
-        ...kCampaignStages.map((c) => c.id),
-      ];
-      final names = <String>{
-        if (name != null && name.isNotEmpty) name,
-        ...aliases,
-      }.toList();
-      await ApiService.getBootstrap(trackIds, myNames: names, token: token);
+      await _runPreload().timeout(const Duration(seconds: 10));
     } catch (_) {}
+    _preloadDone = true;
+    _tryNavigate();
+  }
+
+  Future<void> _runPreload() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('mr_token');
+    final name = prefs.getString('mr_name');
+    final aliases = prefs.getStringList('mr_aliases') ?? const [];
+
+    // Sync any offline pending scores first (returns immediately if none).
+    await ApiService.syncPendingScores(token: token, playerName: name);
+    _syncedPending = true;
+
+    final todayId = getDailyConfig(0).id;
+    final trackIds = <String>[
+      todayId,
+      getWeeklyConfig().id,
+      for (int i = 1; i <= 6; i++) getDailyConfig(i).id,
+      ...kAlwaysOnModes.map((m) => m.id),
+      ...kCampaignStages.map((c) => c.id),
+    ];
+    final names = <String>{
+      if (name != null && name.isNotEmpty) name,
+      ...aliases,
+    }.toList();
+
+    final results = await Future.wait<Object?>([
+      ApiService.getBootstrap(trackIds, myNames: names, token: token),
+      preloadCarSprites(),
+    ]);
+    final bundle = results.first;
+    if (bundle is BootstrapBundle) {
+      _bootstrapBundle = bundle;
+    }
   }
 
   @override
@@ -84,6 +120,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   String _statusLabel(double p) {
+    if (_animDone && !_preloadDone) return 'در حال دریافت رکوردها...';
     if (p < 0.35) return 'در حال استارت موتور...';
     if (p < 0.72) return 'آماده‌سازی پیست‌ها...';
     return 'در حال ورود به گاراژ...';

@@ -15,7 +15,14 @@ import '../engine/race_painter.dart';
 import 'race_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final BootstrapBundle? initialBootstrap;
+  final bool initialSyncedPending;
+
+  const HomeScreen({
+    super.key,
+    this.initialBootstrap,
+    this.initialSyncedPending = false,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -111,6 +118,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
     _uiSound.init();
     _lbTrackId = getDailyConfig(0).id;
+    final initBundle = widget.initialBootstrap;
+    if (initBundle != null) {
+      final todayId = _lbTrackId;
+      _applyTrackTopsData(initBundle.tops, _allHomeTrackIds(todayId), todayId);
+      _appConfig = initBundle.config;
+      _announcements = initBundle.announcements;
+    }
     _loadPrefs();
   }
 
@@ -235,25 +249,57 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         for (final st in kCampaignStages) {
           final bt = prefs.getInt('mr_bt_${st.id}');
           final rk = prefs.getInt('mr_rk_${st.id}');
-          if (bt != null) _bestTimes[st.id] = bt;
-          if (rk != null) _trackBestRanks[st.id] = rk;
+          if (bt != null) {
+            final prev = _bestTimes[st.id];
+            if (prev == null || bt < prev) _bestTimes[st.id] = bt;
+          }
+          if (rk != null) _trackBestRanks[st.id] ??= rk;
         }
         for (int d = 0; d <= 6; d++) {
           final cfg = getDailyConfig(d);
           final bt = prefs.getInt('mr_bt_${cfg.id}');
           final rk = prefs.getInt('mr_rk_${cfg.id}');
-          if (bt != null) _bestTimes[cfg.id] = bt;
-          if (rk != null) _trackBestRanks[cfg.id] = rk;
+          if (bt != null) {
+            final prev = _bestTimes[cfg.id];
+            if (prev == null || bt < prev) _bestTimes[cfg.id] = bt;
+          }
+          if (rk != null) _trackBestRanks[cfg.id] ??= rk;
         }
         for (final cfg in [getWeeklyConfig(), ...kAlwaysOnModes]) {
           final bt = prefs.getInt('mr_bt_${cfg.id}');
           final rk = prefs.getInt('mr_rk_${cfg.id}');
-          if (bt != null) _bestTimes[cfg.id] = bt;
-          if (rk != null) _trackBestRanks[cfg.id] = rk;
+          if (bt != null) {
+            final prev = _bestTimes[cfg.id];
+            if (prev == null || bt < prev) _bestTimes[cfg.id] = bt;
+          }
+          if (rk != null) _trackBestRanks[cfg.id] ??= rk;
         }
       });
-      await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
-      if (mounted) _loadStartupBundle();
+      final initBundle = widget.initialBootstrap;
+      if (initBundle != null) {
+        if (initBundle.isPremium != null && initBundle.isPremium != _isPremium) {
+          if (!mounted) return;
+          setState(() {
+            _isPremium = initBundle.isPremium!;
+            final curCarObj = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
+            if (curCarObj.isPremiumOnly && !_isPremium) {
+              _selectedCarId = kCarSkins.first.id;
+              _syncGarageController();
+            }
+          });
+          await _savePrefs(syncRemote: false);
+        }
+        await _applyAppConfigBundle(initBundle.config, initBundle.announcements);
+        if (!widget.initialSyncedPending) {
+          final synced = await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
+          if (synced && mounted) {
+            unawaited(_loadDailyTop(forceRefresh: true));
+          }
+        }
+      } else {
+        await ApiService.syncPendingScores(token: _authToken, playerName: _playerName);
+        if (mounted) _loadStartupBundle();
+      }
     } catch (_) {}
   }
 
@@ -1931,30 +1977,34 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ...kCampaignStages.map((s) => s.id),
       }.toList();
 
-  void _applyTrackTops(Map<String, TrackTopSummary> tops, List<String> allTrackIds, String todayId) {
-    setState(() {
-      for (final id in allTrackIds) {
-        final summary = tops[id];
-        if (summary != null) {
-          _trackTopEntries[id] = summary.top;
-          if (id == todayId) _dailyTopEntry = summary.top;
-          if (summary.myRank != null) {
-            _trackBestRanks[id] = summary.myRank!;
-            if (summary.myTimeMs != null) {
-              final prev = _bestTimes[id];
-              if (prev == null || summary.myTimeMs! < prev) {
-                _bestTimes[id] = summary.myTimeMs!;
-              }
+  void _applyTrackTopsData(Map<String, TrackTopSummary> tops, List<String> allTrackIds, String todayId) {
+    for (final id in allTrackIds) {
+      final summary = tops[id];
+      if (summary != null) {
+        _trackTopEntries[id] = summary.top;
+        if (id == todayId) _dailyTopEntry = summary.top;
+        if (summary.myRank != null) {
+          _trackBestRanks[id] = summary.myRank!;
+          if (summary.myTimeMs != null) {
+            final prev = _bestTimes[id];
+            if (prev == null || summary.myTimeMs! < prev) {
+              _bestTimes[id] = summary.myTimeMs!;
             }
-          } else {
-            _trackBestRanks.remove(id);
           }
         } else {
-          _trackTopEntries.remove(id);
-          if (id == todayId) _dailyTopEntry = null;
           _trackBestRanks.remove(id);
         }
+      } else {
+        _trackTopEntries.remove(id);
+        if (id == todayId) _dailyTopEntry = null;
+        _trackBestRanks.remove(id);
       }
+    }
+  }
+
+  void _applyTrackTops(Map<String, TrackTopSummary> tops, List<String> allTrackIds, String todayId) {
+    setState(() {
+      _applyTrackTopsData(tops, allTrackIds, todayId);
     });
   }
 
