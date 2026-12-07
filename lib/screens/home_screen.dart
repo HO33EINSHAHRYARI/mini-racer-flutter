@@ -919,7 +919,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: Padding(
                         padding: const EdgeInsets.only(right: 4),
                         child: Icon(
-                          obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+                          obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                           color: const Color(0xFFC4B5FD),
                           size: 18,
                         ),

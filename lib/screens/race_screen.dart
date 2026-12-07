@@ -527,7 +527,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (mounted && gen == _runGen) {
       if (res.ok && res.rank != null) {
         widget.onRank?.call(res.rank!);
-        if (res.rank == 1 && !isNewRecord) {
+        if (res.rank == 1 && !isNewRecord && (trackMs == null || finalMs < trackMs)) {
           isNewRecord = true;
           _isNewTrackRecord = true;
           _spawnConfetti();
