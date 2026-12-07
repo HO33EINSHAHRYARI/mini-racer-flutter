@@ -583,23 +583,17 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
-  Future<void> _confirmRestartRace() async {
-    if (racePhase != 'racing' || raceElapsedMs <= 2500) {
-      _sound.stopEngine();
-      setState(_resetRace);
-      return;
-    }
-    if (_exitDialogOpen) return;
-    _exitDialogOpen = true;
-    setState(() {
-      _paused = true;
-      _leftPointers.clear();
-      _rightPointers.clear();
-      leftHeld = false;
-      rightHeld = false;
-    });
-    _sound.stopEngine();
-    final shouldRestart = await showDialog<bool>(
+  Future<bool?> _showRaceNeonConfirmDialog({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String message,
+    required String cancelLabel,
+    required String confirmLabel,
+    Color confirmBg = const Color(0xFF7C3AED),
+    Color confirmBorder = const Color(0xAAF0ABFC),
+  }) {
+    return showDialog<bool>(
       context: context,
       barrierDismissible: true,
       builder: (ctx) => Directionality(
@@ -638,15 +632,16 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0x28A855F7),
-                      border: Border.all(color: const Color(0x88C084FC)),
+                      color: iconColor.withValues(alpha: 0.16),
+                      border: Border.all(color: iconColor.withValues(alpha: 0.65), width: 1.2),
+                      boxShadow: [BoxShadow(color: iconColor.withValues(alpha: 0.35), blurRadius: 16)],
                     ),
-                    child: const Icon(Icons.refresh_rounded, color: Color(0xFFC084FC), size: 26),
+                    child: Icon(icon, color: iconColor, size: 25),
                   ),
                   const SizedBox(height: 12),
-                  const Text('شروع مجدد؟', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                  Text(title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 6),
-                  const Text('آیا می‌خواهید این دور را از ابتدا شروع کنید؟', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.5)),
                   const SizedBox(height: 18),
                   Row(
                     children: [
@@ -656,13 +651,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: const Color(0xFFE2E8F0),
-                              side: const BorderSide(color: Color(0x66C084FC), width: 1.2),
-                              backgroundColor: const Color(0x18A855F7),
+                              side: const BorderSide(color: Color(0x77C084FC), width: 1.25),
+                              backgroundColor: const Color(0x1EA855F7),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
                               padding: EdgeInsets.zero,
                             ),
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('ادامه', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                            child: Center(
+                              child: Text(cancelLabel, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                            ),
                           ),
                         ),
                       ),
@@ -673,13 +670,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white,
-                              side: const BorderSide(color: Color(0xAAF0ABFC), width: 1.2),
-                              backgroundColor: const Color(0xFF7C3AED),
+                              side: BorderSide(color: confirmBorder, width: 1.25),
+                              backgroundColor: confirmBg,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
                               padding: EdgeInsets.zero,
                             ),
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('شروع مجدد', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                            child: Center(
+                              child: Text(confirmLabel, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                            ),
                           ),
                         ),
                       ),
@@ -691,6 +690,32 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _confirmRestartRace() async {
+    if (racePhase != 'racing' || raceElapsedMs <= 2500) {
+      _sound.stopEngine();
+      setState(_resetRace);
+      return;
+    }
+    if (_exitDialogOpen) return;
+    _exitDialogOpen = true;
+    setState(() {
+      _paused = true;
+      _leftPointers.clear();
+      _rightPointers.clear();
+      leftHeld = false;
+      rightHeld = false;
+    });
+    _sound.stopEngine();
+    final shouldRestart = await _showRaceNeonConfirmDialog(
+      icon: Icons.refresh_rounded,
+      iconColor: const Color(0xFFC084FC),
+      title: 'شروع مجدد؟',
+      message: 'آیا می‌خواهید این دور را از ابتدا شروع کنید؟',
+      cancelLabel: 'ادامه',
+      confirmLabel: 'شروع مجدد',
     );
     if (!mounted) return;
     _exitDialogOpen = false;
@@ -713,70 +738,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       rightHeld = false;
     });
     _sound.stopEngine();
-    final shouldExit = await showDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          backgroundColor: const Color(0xFF1A102E),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(color: Color(0x88A855F7), width: 1.3),
-          ),
-          title: const Row(
-            children: [
-              Icon(Icons.pause_circle_rounded, color: Color(0xFFC084FC), size: 24),
-              SizedBox(width: 8),
-              Text('خروج از مسابقه؟', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
-            ],
-          ),
-          content: const Text(
-            'با خروج از مسابقه، رکورد این دور ثبت نمی‌شود.',
-            style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w600),
-          ),
-          actionsPadding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
-          actions: [
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 44,
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFFB7185),
-                        side: const BorderSide(color: Color(0x99FB7185), width: 1.25),
-                        backgroundColor: const Color(0x1EFB7185),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('خروج', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SizedBox(
-                    height: 44,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7C3AED),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('ادامه مسابقه', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+    final shouldExit = await _showRaceNeonConfirmDialog(
+      icon: Icons.pause_circle_rounded,
+      iconColor: const Color(0xFFFB7185),
+      title: 'خروج از مسابقه؟',
+      message: 'با خروج از مسابقه، رکورد این دور ثبت نمی‌شود.',
+      cancelLabel: 'ادامه مسابقه',
+      confirmLabel: 'خروج',
+      confirmBg: const Color(0xFFDC2626),
+      confirmBorder: const Color(0xCCFB7185),
     );
     if (!mounted) return;
     _exitDialogOpen = false;
