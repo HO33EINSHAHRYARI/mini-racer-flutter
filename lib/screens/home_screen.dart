@@ -9492,33 +9492,6 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
               borderRadius: BorderRadius.circular(16),
               child: Stack(
                 children: [
-                  // Animated RGB ambient background wash
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedBuilder(
-                        animation: widget.pulseAnim,
-                        builder: (_, _) {
-                          final h = (widget.pulseAnim.value * 360) % 360;
-                          final c1 = HSVColor.fromAHSV(1.0, h, 0.90, 1.0).toColor();
-                          final c2 = HSVColor.fromAHSV(1.0, (h + 120) % 360, 0.90, 1.0).toColor();
-                          final c3 = HSVColor.fromAHSV(1.0, (h + 240) % 360, 0.90, 1.0).toColor();
-                          return DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  c1.withValues(alpha: 0.26),
-                                  c2.withValues(alpha: 0.16),
-                                  c3.withValues(alpha: 0.24),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
                   // Top glossy 3D highlight rim
                   Positioned(
                     top: 0,
@@ -9603,6 +9576,19 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
                             clipBehavior: Clip.none,
                             alignment: Alignment.center,
                             children: [
+                              // Subtle flowing RGB aura behind the icon orb only
+                              Positioned(
+                                left: -8,
+                                right: -8,
+                                top: -8,
+                                bottom: -8,
+                                child: AnimatedBuilder(
+                                  animation: widget.pulseAnim,
+                                  builder: (_, _) => CustomPaint(
+                                    painter: _RgbUnderglowPainter(widget.pulseAnim.value),
+                                  ),
+                                ),
+                              ),
                               // 3D Embossed Glowing Icon Orb
                               Container(
                                 width: 40,
