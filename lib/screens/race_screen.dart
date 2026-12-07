@@ -289,18 +289,17 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     steerInput += (targetSteer - steerInput) * (1.0 - exp(-14.0 * dt));
     wheelAngle = steerInput * 0.45;
 
-    final isDirt = track.config.env == 'dirt';
     final isTrack = track.config.env == 'track';
-    final maxSpeed = isDirt ? 525.0 : (isTrack ? 615.0 : 575.0);
-    final accel = isDirt ? 375.0 : 445.0;
-    final turnRate = isDirt ? 3.15 : (isTrack ? 3.35 : 3.25);
+    final maxSpeed = isTrack ? 615.0 : 575.0;
+    const accel = 445.0;
+    final turnRate = isTrack ? 3.35 : 3.25;
 
     final steerAbs = steerInput.abs();
     final speedFactor = (carSpeed / 240).clamp(0.28, 1.0);
     carAngle += steerInput * turnRate * speedFactor * dt;
 
     final targetCruise = onRoad ? maxSpeed : maxSpeed * 0.56;
-    final turnDrag = steerAbs * (isDirt ? 180.0 : 150.0);
+    final turnDrag = steerAbs * 150.0;
     if (carSpeed < targetCruise) {
       carSpeed = min(targetCruise, carSpeed + (accel - turnDrag * 0.45) * dt);
     } else {
@@ -310,7 +309,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       carSpeed = max(185.0, carSpeed - turnDrag * dt);
     }
 
-    final grip = isDirt ? (onRoad ? 4.4 : 3.2) : (onRoad ? 7.5 : 4.2);
+    final grip = onRoad ? 7.5 : 4.2;
     final gripAlpha = 1.0 - exp(-grip * dt);
     carVx += (cos(carAngle) * carSpeed - carVx) * gripAlpha;
     carVy += (sin(carAngle) * carSpeed - carVy) * gripAlpha;
@@ -412,9 +411,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     final rL = Offset(rearX + perpX, rearY + perpY);
     final rR = Offset(rearX - perpX, rearY - perpY);
 
-    if ((drifting && onRoad) || isDirt) {
+    if (drifting && onRoad) {
       if (prevRearL != null && prevRearR != null) {
-        final a = isDirt ? 0.24 : 0.64;
+        const a = 0.64;
         const skCol = Color(0xFF04060A);
         skidSegments.add(SkidSegment(prevRearL!.dx, prevRearL!.dy, rL.dx, rL.dy, a, color: skCol));
         skidSegments.add(SkidSegment(prevRearR!.dx, prevRearR!.dy, rR.dx, rR.dy, a, color: skCol));

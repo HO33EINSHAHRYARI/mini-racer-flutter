@@ -173,7 +173,7 @@ BuiltTrack buildTrack(TrackConfig cfg) {
     }
   }
 
-  final avgSpeed = cfg.env == 'dirt' ? 430.0 : (cfg.env == 'track' ? 500.0 : 470.0);
+  final avgSpeed = cfg.env == 'track' ? 500.0 : 470.0;
   final goldMs = ((totalLen / avgSpeed) * 1000 * 1.04).round();
   final silverMs = (goldMs * 1.15).round();
   final bronzeMs = (goldMs * 1.30).round();
