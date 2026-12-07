@@ -3075,24 +3075,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           offset: const Offset(0, -14),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: GestureDetector(
-              onTap: () => _startTrack(todayCfg),
-              child: Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.skewX(-0.22),
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.skewX(-0.22),
+              child: _Press3DCard(
+                lipColor: const Color(0xFF3B0764),
+                accentColor: const Color(0xFFA855F7),
+                radius: 16,
+                glowAlpha: 0.80,
+                onTap: () => _startTrack(todayCfg),
                 child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: const Color(0xFF3B0764),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0xCCA855F7), blurRadius: 26, offset: Offset(0, 6)),
-                          BoxShadow(color: Color(0x66C084FC), blurRadius: 12, offset: Offset(0, 2)),
-                          BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
-                        ],
-                      ),
-                      padding: const EdgeInsets.only(bottom: 5),
-                      child: Container(
-                        height: 50,
+                  height: 50,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topCenter,
@@ -3140,7 +3133,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                         ),
                       ),
-                    ),
               ),
             ),
           ),
@@ -9382,6 +9374,7 @@ class _Press3DCard extends StatefulWidget {
   final Color lipColor;
   final Color accentColor;
   final double radius;
+  final double glowAlpha;
   final VoidCallback onTap;
   final Widget child;
 
@@ -9389,6 +9382,7 @@ class _Press3DCard extends StatefulWidget {
     required this.lipColor,
     required this.accentColor,
     required this.radius,
+    this.glowAlpha = 0.36,
     required this.onTap,
     required this.child,
   });
@@ -9422,8 +9416,8 @@ class _Press3DCardState extends State<_Press3DCard> {
             color: widget.lipColor,
             boxShadow: [
               BoxShadow(
-                color: widget.accentColor.withValues(alpha: _pressed ? 0.22 : 0.36),
-                blurRadius: _pressed ? 12 : 20,
+                color: widget.accentColor.withValues(alpha: _pressed ? widget.glowAlpha * 0.55 : widget.glowAlpha),
+                blurRadius: _pressed ? 14 : 24,
                 offset: Offset(0, _pressed ? 2 : 5),
               ),
               BoxShadow(
