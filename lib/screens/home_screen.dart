@@ -1669,6 +1669,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           child: TextField(
                             controller: _nameCtrl,
                             maxLength: 16,
+                            textDirection: TextDirection.ltr,
+                            textAlign: TextAlign.left,
                             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
                             textAlignVertical: TextAlignVertical.center,
                             style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
@@ -1676,6 +1678,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               border: InputBorder.none,
                               counterText: '',
                               hintText: 'مثلاً Racer123',
+                              hintTextDirection: TextDirection.rtl,
                               hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
                             ),
                           ),
@@ -3989,13 +3992,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _loadHangoutFeed(silent: true, incremental: false);
       } else {
         setState(() => _hangoutItems = oldItems);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('ویرایش پیام ناموفق بود'),
-            duration: Duration(seconds: 2),
-            backgroundColor: Color(0xFF9F1239),
-          ),
-        );
+        _showFloatingSnack('ویرایش پیام ناموفق بود', bg: const Color(0xFF9F1239));
       }
       return;
     }
@@ -4004,13 +4001,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final cooldownSec = _isPremium ? 2 : 5;
     if (_lastHangoutPostAt != null && now.difference(_lastHangoutPostAt!).inSeconds < cooldownSec) {
       final rem = cooldownSec - now.difference(_lastHangoutPostAt!).inSeconds;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('لطفاً $rem ثانیه صبر کنید'),
-          duration: const Duration(seconds: 1),
-          backgroundColor: const Color(0xFF4C1D95),
-        ),
-      );
+      _showFloatingSnack('لطفاً $rem ثانیه صبر کنید');
       return;
     }
     _uiSound.playClick();
@@ -4291,24 +4282,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Future<void> _jumpToHangoutMessage(int? targetId) async {
     if (targetId == null || targetId <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('پیام اصلی در دسترس نیست'),
-          duration: Duration(seconds: 1),
-          backgroundColor: Color(0xFF4C1D95),
-        ),
-      );
+      _showFloatingSnack('پیام اصلی در دسترس نیست');
       return;
     }
     final idx = _hangoutItems.indexWhere((x) => x.id == targetId);
     if (idx < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('پیام اصلی حذف شده یا قدیمی‌تر از ۵۰ پیام اخیر است'),
-          duration: Duration(seconds: 2),
-          backgroundColor: Color(0xFF4C1D95),
-        ),
-      );
+      _showFloatingSnack('پیام اصلی حذف شده یا قدیمی‌تر از ۵۰ پیام اخیر است');
       return;
     }
     _uiSound.playClick();
@@ -4360,13 +4339,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (!mounted) return;
     if (!ok) {
       setState(() => _hangoutItems = oldItems);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('حذف پیام ناموفق بود'),
-          duration: Duration(seconds: 2),
-          backgroundColor: Color(0xFF9F1239),
-        ),
-      );
+      _showFloatingSnack('حذف پیام ناموفق بود', bg: const Color(0xFF9F1239));
     }
   }
 
@@ -4481,9 +4454,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     Navigator.pop(ctx);
                     final res = await ApiService.adminUnbanUser(token: _authToken ?? '', targetPlayer: item.player);
                     if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(res.message), backgroundColor: res.ok ? const Color(0xFF065F46) : const Color(0xFF9F1239)),
-                    );
+                    _showFloatingSnack(res.message, bg: res.ok ? const Color(0xFF065F46) : const Color(0xFF9F1239));
                   },
                 ),
               ],
@@ -4500,9 +4471,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final res = await ApiService.adminDeleteHangout(token: _authToken ?? '', id: item.id);
     if (!mounted) return;
     if (!res.ok) setState(() => _hangoutItems = oldItems);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(res.message), backgroundColor: res.ok ? const Color(0xFF4C1D95) : const Color(0xFF9F1239)),
-    );
+    _showFloatingSnack(res.message, bg: res.ok ? const Color(0xFF4C1D95) : const Color(0xFF9F1239));
   }
 
   void _showAdminModerationDialog({required String targetPlayer, required bool isDeviceBan}) {
@@ -4522,91 +4491,190 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlgState) => Directionality(
           textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            backgroundColor: const Color(0xFF150D26),
-            shape: RoundedRectangleBorder(
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 22),
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
-              side: BorderSide(color: isDeviceBan ? const Color(0xFFEF4444) : const Color(0xFFFBBF24), width: 1.5),
-            ),
-            title: Text(
-              isDeviceBan ? 'بن ریشه‌ای دستگاه: $targetPlayer' : 'محرومیت از چت: $targetPlayer',
-              style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
                 children: [
-                  const Text('مدت محرومیت:', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: durations.map((d) {
-                      final active = selectedHours == d.$1;
-                      return ChoiceChip(
-                        label: Text(d.$2, style: TextStyle(color: active ? Colors.white : const Color(0xFFDDD6FE), fontSize: 11.5, fontWeight: FontWeight.w700)),
-                        selected: active,
-                        selectedColor: isDeviceBan ? const Color(0xFFB91C1C) : const Color(0xFF7C3AED),
-                        backgroundColor: const Color(0xFF0B0814),
-                        onSelected: (_) => setDlgState(() => selectedHours = d.$1),
-                      );
-                    }).toList(),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF251146), Color(0xFF130926), Color(0xFF0A0516)],
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: Container(
+                              width: 50,
+                              height: 50,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: (isDeviceBan ? const Color(0xFFEF4444) : const Color(0xFFFBBF24)).withValues(alpha: 0.16),
+                                border: Border.all(
+                                  color: (isDeviceBan ? const Color(0xFFEF4444) : const Color(0xFFFBBF24)).withValues(alpha: 0.7),
+                                  width: 1.3,
+                                ),
+                              ),
+                              child: Icon(
+                                isDeviceBan ? Icons.phonelink_lock_rounded : Icons.gavel_rounded,
+                                color: isDeviceBan ? const Color(0xFFFB7185) : const Color(0xFFFBBF24),
+                                size: 24,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            isDeviceBan ? 'بن ریشه‌ای دستگاه: $targetPlayer' : 'محرومیت از چت: $targetPlayer',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text('مدت محرومیت:', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: durations.map((d) {
+                              final active = selectedHours == d.$1;
+                              return ChoiceChip(
+                                label: Text(d.$2, style: TextStyle(color: active ? Colors.white : const Color(0xFFDDD6FE), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                                selected: active,
+                                selectedColor: isDeviceBan ? const Color(0xFFB91C1C) : const Color(0xFF7C3AED),
+                                backgroundColor: const Color(0xFF0B0814),
+                                onSelected: (_) => setDlgState(() => selectedHours = d.$1),
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text('دلیل:', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: reasons.map((r) => ActionChip(
+                              label: Text(r, style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11)),
+                              backgroundColor: const Color(0xFF1F1438),
+                              onPressed: () => setDlgState(() => reasonCtrl.text = r),
+                            )).toList(),
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: reasonCtrl,
+                            style: const TextStyle(color: Colors.white, fontSize: 13),
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: const Color(0xFF0B0814),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                              hintText: 'دلیل محرومیت...',
+                              hintStyle: const TextStyle(color: Color(0xFF64748B)),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: SizedBox(
+                                  height: 44,
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: const Color(0xFFE2E8F0),
+                                      side: const BorderSide(color: Color(0x77C084FC), width: 1.25),
+                                      backgroundColor: const Color(0x1EA855F7),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: () => Navigator.pop(ctx),
+                                    child: const Center(child: Text('انصراف', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13))),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: SizedBox(
+                                  height: 44,
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: BorderSide(color: isDeviceBan ? const Color(0xCCFB7185) : const Color(0xCCFBBF24), width: 1.25),
+                                      backgroundColor: isDeviceBan ? const Color(0xFFDC2626) : const Color(0xFF7C3AED),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: () async {
+                                      final reason = reasonCtrl.text.trim().isEmpty ? 'نقض قوانین' : reasonCtrl.text.trim();
+                                      Navigator.pop(ctx);
+                                      final res = isDeviceBan
+                                          ? await ApiService.adminBanDevice(token: _authToken ?? '', targetPlayer: targetPlayer, durationHours: selectedHours, reason: reason)
+                                          : await ApiService.adminBanUser(token: _authToken ?? '', targetPlayer: targetPlayer, durationHours: selectedHours, reason: reason);
+                                      if (!mounted) return;
+                                      _showFloatingSnack(res.message, bg: res.ok ? const Color(0xFF4C1D95) : const Color(0xFF9F1239));
+                                    },
+                                    child: const Center(child: Text('اعمال محرومیت', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13))),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  const Text('دلیل:', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: reasons.map((r) => ActionChip(
-                      label: Text(r, style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11)),
-                      backgroundColor: const Color(0xFF1F1438),
-                      onPressed: () => setDlgState(() => reasonCtrl.text = r),
-                    )).toList(),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: reasonCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: const Color(0xFF0B0814),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                      hintText: 'دلیل محرومیت...',
-                      hintStyle: const TextStyle(color: Color(0xFF64748B)),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: NeonGradientBorderPainter(
+                          radius: 24,
+                          strokeWidth: 1.7,
+                          colors: isDeviceBan
+                              ? const [Color(0xFFFB7185), Color(0xFFEF4444), Color(0xFFF59E0B), Color(0xFFA855F7)]
+                              : const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFE879F9), Color(0xFF7C3AED)],
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف', style: TextStyle(color: Colors.white70))),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isDeviceBan ? const Color(0xFFDC2626) : const Color(0xFF7C3AED),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () async {
-                  final reason = reasonCtrl.text.trim().isEmpty ? 'نقض قوانین' : reasonCtrl.text.trim();
-                  Navigator.pop(ctx);
-                  final res = isDeviceBan
-                      ? await ApiService.adminBanDevice(token: _authToken ?? '', targetPlayer: targetPlayer, durationHours: selectedHours, reason: reason)
-                      : await ApiService.adminBanUser(token: _authToken ?? '', targetPlayer: targetPlayer, durationHours: selectedHours, reason: reason);
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(res.message), backgroundColor: res.ok ? const Color(0xFF4C1D95) : const Color(0xFF9F1239)),
-                  );
-                },
-                child: const Text('اعمال محرومیت', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-              ),
-            ],
           ),
         ),
       ),
     ).whenComplete(() {
       Future.delayed(const Duration(milliseconds: 500), reasonCtrl.dispose);
     });
+  }
+
+  void _showFloatingSnack(String message, {Color bg = const Color(0xFF4C1D95)}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: Color(0x66C084FC)),
+          ),
+          backgroundColor: bg,
+          content: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+          ),
+        ),
+      );
   }
 
   String _formatHangoutTime(int ts) {

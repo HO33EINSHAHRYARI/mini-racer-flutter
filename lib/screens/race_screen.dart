@@ -1201,75 +1201,126 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                   padding: const EdgeInsets.all(24),
                   child: Container(
                     constraints: const BoxConstraints(maxWidth: 320),
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF23183E), Color(0xFF130D24)],
-                      ),
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0x88A855F7), width: 1.4),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.pause_circle_filled_rounded, color: Color(0xFFC084FC), size: 42),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'مسابقه متوقف شد',
-                          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900),
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 44,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF7C3AED),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                            ),
-                            onPressed: () {
-                              setState(() => _paused = false);
-                              if (racePhase == 'racing') _sound.startEngine();
-                              _sound.startMusic();
-                            },
-                            child: const Text('ادامه مسابقه', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color(0xFFE2E8F0),
-                                  side: const BorderSide(color: Color(0x55FFFFFF)),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                ),
-                                onPressed: () {
-                                  setState(_resetRace);
-                                  _sound.startMusic();
-                                },
-                                child: const Text('شروع مجدد', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color(0xFFFB7185),
-                                  side: const BorderSide(color: Color(0x88FB7185)),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                ),
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: const Text('خروج', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
-                              ),
-                            ),
-                          ],
-                        ),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x55A855F7), blurRadius: 26, offset: Offset(0, 6)),
+                        BoxShadow(color: Colors.black87, blurRadius: 20, offset: Offset(0, 10)),
                       ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFF251146), Color(0xFF130926), Color(0xFF0A0516)],
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 52,
+                                  height: 52,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xFFC084FC).withValues(alpha: 0.16),
+                                    border: Border.all(color: const Color(0xFFC084FC).withValues(alpha: 0.65), width: 1.2),
+                                    boxShadow: [BoxShadow(color: const Color(0xFFC084FC).withValues(alpha: 0.35), blurRadius: 16)],
+                                  ),
+                                  child: const Icon(Icons.pause_rounded, color: Color(0xFFC084FC), size: 28),
+                                ),
+                                const SizedBox(height: 12),
+                                const Text(
+                                  'مسابقه متوقف شد',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w900),
+                                ),
+                                const SizedBox(height: 16),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 44,
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: const BorderSide(color: Color(0xCCDDD6FE), width: 1.25),
+                                      backgroundColor: const Color(0xFF7C3AED),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: () {
+                                      setState(() => _paused = false);
+                                      if (racePhase == 'racing') _sound.startEngine();
+                                      _sound.startMusic();
+                                    },
+                                    child: const Center(
+                                      child: Text('ادامه مسابقه', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: 44,
+                                        child: OutlinedButton(
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: const Color(0xFFE2E8F0),
+                                            side: const BorderSide(color: Color(0x77C084FC), width: 1.25),
+                                            backgroundColor: const Color(0x1EA855F7),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                            padding: EdgeInsets.zero,
+                                          ),
+                                          onPressed: () {
+                                            setState(_resetRace);
+                                            _sound.startMusic();
+                                          },
+                                          child: const Center(
+                                            child: Text('شروع مجدد', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: 44,
+                                        child: OutlinedButton(
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: Colors.white,
+                                            side: const BorderSide(color: Color(0xCCFB7185), width: 1.25),
+                                            backgroundColor: const Color(0xFFDC2626),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                            padding: EdgeInsets.zero,
+                                          ),
+                                          onPressed: () => Navigator.of(context).pop(),
+                                          child: const Center(
+                                            child: Text('خروج', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                painter: _FinishBorderPainter(radius: 24, isNewRecord: true),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
