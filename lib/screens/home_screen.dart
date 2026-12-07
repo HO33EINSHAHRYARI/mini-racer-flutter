@@ -84,6 +84,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final Set<int> _hangoutInFlightOptimisticIds = {};
   final TextEditingController _nameCtrl = TextEditingController();
 
+  late final PageController _trackSliderCtrl;
+  int _trackSliderIdx = 0;
   final Map<String, BuiltTrack> _previewTrackCache = {};
 
   BuiltTrack _cachedBuildTrack(TrackConfig cfg) {
@@ -126,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       initialPage: _garagePageIdx,
       viewportFraction: 0.78,
     );
+    _trackSliderCtrl = PageController(viewportFraction: 0.465);
     _uiSound.init();
     _lbTrackId = getDailyConfig(0).id;
     final initBundle = widget.initialBootstrap;
@@ -143,6 +146,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     WidgetsBinding.instance.removeObserver(this);
     _bgCtrl.dispose();
     _garagePageCtrl.dispose();
+    _trackSliderCtrl.dispose();
     _uiSound.dispose();
     _nameCtrl.dispose();
     _hangoutCtrl.dispose();
@@ -2877,8 +2881,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return LayoutBuilder(
       builder: (context, constraints) {
         final h = constraints.maxHeight;
-        final isCompactH = h < 560;
-        final heroH = (h * 0.315).clamp(isCompactH ? 156.0 : 170.0, 214.0);
+        final useTrackSlider = h < 595;
+        final isTinyH = h < 430;
+        final heroH = (h * 0.315).clamp(useTrackSlider ? 152.0 : 170.0, 214.0);
         final gridBody = Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
           child: Column(
@@ -2910,6 +2915,64 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
               ],
+            ],
+          ),
+        );
+        final sliderBody = Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(
+            children: [
+              Expanded(
+                child: PageView.builder(
+                  controller: _trackSliderCtrl,
+                  padEnds: false,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: modes.length,
+                  onPageChanged: (i) {
+                    if (_trackSliderIdx != i) {
+                      setState(() => _trackSliderIdx = i);
+                    }
+                  },
+                  itemBuilder: (_, i) {
+                    final m = modes[i];
+                    return Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: i == 0 ? 14 : 0,
+                        end: i == modes.length - 1 ? 14 : 10,
+                      ),
+                      child: _suggestedTrackCard(
+                        m,
+                        _cachedBuildTrack(m),
+                        _bestTimes[m.id],
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (int i = 0; i < modes.length; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: _trackSliderIdx == i ? 18 : 6,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(99),
+                        gradient: _trackSliderIdx == i
+                            ? const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF22D3EE)])
+                            : null,
+                        color: _trackSliderIdx == i ? null : const Color(0x44C4B5FD),
+                        boxShadow: _trackSliderIdx == i
+                            ? const [BoxShadow(color: Color(0x88C084FC), blurRadius: 6)]
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         );
@@ -3145,13 +3208,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
 
-        // 2x2 Track Cards Grid (fills remaining height cleanly; scrolls on very short screens)
-        if (isCompactH)
-          SizedBox(height: 248, child: gridBody)
+        // 2x2 Track Cards Grid on tall screens; sleek horizontal slider on compact-height screens
+        if (useTrackSlider)
+          if (isTinyH)
+            SizedBox(height: 148, child: sliderBody)
+          else
+            Expanded(child: sliderBody)
         else
           Expanded(child: gridBody),
         ];
-        return isCompactH
+        return isTinyH
             ? SingleChildScrollView(child: Column(children: bodyChildren))
             : Column(children: bodyChildren);
       },
