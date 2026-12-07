@@ -5257,25 +5257,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xD82A1454), Color(0xEC130926), Color(0xF5090414)],
+                      colors: [Color(0xA62A1356), Color(0xBD120826), Color(0xCC070312)],
                     ),
                     borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                    border: Border(top: BorderSide(color: Color(0xDDF0ABFC), width: 1.8)),
+                    border: Border(top: BorderSide(color: Color(0xEEF0ABFC), width: 2.0)),
                   ),
                   child: Stack(
                     children: [
                       const Positioned(
-                        top: -50,
-                        right: -35,
+                        top: -40,
+                        right: -25,
                         child: IgnorePointer(
                           child: SizedBox(
-                            width: 210,
-                            height: 210,
+                            width: 240,
+                            height: 240,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: RadialGradient(
-                                  colors: [Color(0x2EFBBF24), Colors.transparent],
+                                  colors: [Color(0x52FBBF24), Color(0x18F59E0B), Colors.transparent],
+                                  stops: [0.0, 0.55, 1.0],
                                 ),
                               ),
                             ),
@@ -5283,17 +5284,36 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                       ),
                       const Positioned(
-                        top: 90,
-                        left: -45,
+                        top: 120,
+                        left: -40,
                         child: IgnorePointer(
                           child: SizedBox(
-                            width: 230,
-                            height: 230,
+                            width: 260,
+                            height: 260,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: RadialGradient(
-                                  colors: [Color(0x30A855F7), Colors.transparent],
+                                  colors: [Color(0x54E879F9), Color(0x20A855F7), Colors.transparent],
+                                  stops: [0.0, 0.55, 1.0],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const Positioned(
+                        bottom: -30,
+                        right: 40,
+                        child: IgnorePointer(
+                          child: SizedBox(
+                            width: 220,
+                            height: 220,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: RadialGradient(
+                                  colors: [Color(0x3822D3EE), Colors.transparent],
                                 ),
                               ),
                             ),
@@ -5500,9 +5520,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           padding: const EdgeInsets.all(8),
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
-                                              begin: Alignment.topRight,
-                                              end: Alignment.bottomLeft,
-                                              colors: [c.color.withValues(alpha: 0.30), const Color(0x88201040), const Color(0xBF0B0618)],
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [c.color.withValues(alpha: 0.26), const Color(0x4D2A1554), const Color(0x730D061C)],
                                             ),
                                           ),
                                           child: Column(
@@ -5612,9 +5632,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
                                                 decoration: const BoxDecoration(
                                                   gradient: LinearGradient(
-                                                    begin: Alignment.topRight,
-                                                    end: Alignment.bottomLeft,
-                                                    colors: [Color(0x664C1D95), Color(0x551E0C3D), Color(0x880B0618)],
+                                                    begin: Alignment.topLeft,
+                                                    end: Alignment.bottomRight,
+                                                    colors: [Color(0x4D5B21B6), Color(0x3D24104A), Color(0x660D061C)],
                                                   ),
                                                 ),
                                                 child: Column(
