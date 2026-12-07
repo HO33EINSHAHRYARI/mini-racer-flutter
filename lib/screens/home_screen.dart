@@ -128,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       initialPage: _garagePageIdx,
       viewportFraction: 0.78,
     );
-    _trackSliderCtrl = PageController(viewportFraction: 0.465);
+    _trackSliderCtrl = PageController();
     _uiSound.init();
     _lbTrackId = getDailyConfig(0).id;
     final initBundle = widget.initialBootstrap;
@@ -2918,6 +2918,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ],
           ),
         );
+        final sliderPageCount = (modes.length / 2).ceil();
         final sliderBody = Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Column(
@@ -2925,25 +2926,38 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               Expanded(
                 child: PageView.builder(
                   controller: _trackSliderCtrl,
-                  padEnds: false,
                   physics: const BouncingScrollPhysics(),
-                  itemCount: modes.length,
+                  itemCount: sliderPageCount,
                   onPageChanged: (i) {
                     if (_trackSliderIdx != i) {
                       setState(() => _trackSliderIdx = i);
                     }
                   },
-                  itemBuilder: (_, i) {
-                    final m = modes[i];
+                  itemBuilder: (_, pageIdx) {
+                    final first = pageIdx * 2;
                     return Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: i == 0 ? 14 : 0,
-                        end: i == modes.length - 1 ? 14 : 10,
-                      ),
-                      child: _suggestedTrackCard(
-                        m,
-                        _cachedBuildTrack(m),
-                        _bestTimes[m.id],
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _suggestedTrackCard(
+                              modes[first],
+                              _cachedBuildTrack(modes[first]),
+                              _bestTimes[modes[first].id],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: (first + 1 < modes.length)
+                                ? _suggestedTrackCard(
+                                    modes[first + 1],
+                                    _cachedBuildTrack(modes[first + 1]),
+                                    _bestTimes[modes[first + 1].id],
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
                       ),
                     );
                   },
@@ -2953,22 +2967,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  for (int i = 0; i < modes.length; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: _trackSliderIdx == i ? 18 : 6,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(99),
-                        gradient: _trackSliderIdx == i
-                            ? const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF22D3EE)])
-                            : null,
-                        color: _trackSliderIdx == i ? null : const Color(0x44C4B5FD),
-                        boxShadow: _trackSliderIdx == i
-                            ? const [BoxShadow(color: Color(0x88C084FC), blurRadius: 6)]
-                            : null,
+                  for (int i = 0; i < sliderPageCount; i++)
+                    GestureDetector(
+                      onTap: () => _trackSliderCtrl.animateToPage(
+                        i,
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                      ),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        margin: const EdgeInsets.symmetric(horizontal: 3.5),
+                        width: _trackSliderIdx == i ? 22 : 7,
+                        height: 5.5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          gradient: _trackSliderIdx == i
+                              ? const LinearGradient(colors: [Color(0xFFC084FC), Color(0xFF22D3EE)])
+                              : null,
+                          color: _trackSliderIdx == i ? null : const Color(0x44C4B5FD),
+                          boxShadow: _trackSliderIdx == i
+                              ? const [BoxShadow(color: Color(0x88C084FC), blurRadius: 6)]
+                              : null,
+                        ),
                       ),
                     ),
                 ],
