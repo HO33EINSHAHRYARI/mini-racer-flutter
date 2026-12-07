@@ -3565,7 +3565,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(8),
                         color: Colors.white.withValues(alpha: 0.12),
                         border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 0.8),
                       ),
