@@ -3549,7 +3549,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Positioned(
                   top: 6,
                   right: 6,
-                  child: _floatingMinimap(built, Colors.white.withValues(alpha: 0.46)),
+                  child: _floatingMinimap(built, const Color(0xFFC084FC).withValues(alpha: 0.78)),
                 ),
                 if (!cfg.id.startsWith('daily_') && (_authToken == null || _authToken!.isEmpty))
                   Positioned(
@@ -3561,21 +3561,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   Positioned(
                     top: 10,
                     left: 11,
-                    child: Text(
-                      switch (cfg.id) {
-                        'drift_arena' => 'JPN',
-                        'always_gp' => 'DEU',
-                        'always_neon' => 'SGP',
-                        'always_turbo' => 'MCO',
-                        _ => 'GP',
-                      },
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.44),
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.8,
-                        shadows: const [Shadow(color: Colors.black54, blurRadius: 4)],
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.public_rounded,
+                          size: 11,
+                          color: Colors.white.withValues(alpha: 0.50),
+                          shadows: const [Shadow(color: Colors.black54, blurRadius: 4)],
+                        ),
+                        const SizedBox(width: 3.5),
+                        Text(
+                          switch (cfg.id) {
+                            'drift_arena' => 'JPN',
+                            'always_gp' => 'DEU',
+                            'always_neon' => 'SGP',
+                            'always_turbo' => 'MCO',
+                            _ => 'GP',
+                          },
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.50),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.6,
+                            shadows: const [Shadow(color: Colors.black54, blurRadius: 4)],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 Positioned(
