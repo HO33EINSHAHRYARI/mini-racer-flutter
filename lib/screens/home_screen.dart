@@ -3556,6 +3556,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     top: 8,
                     left: 8,
                     child: _trackTopPill('نیاز به حساب', const Color(0xFFA855F7), icon: Icons.lock_outline_rounded),
+                  )
+                else
+                  Positioned(
+                    top: 10,
+                    left: 11,
+                    child: Text(
+                      switch (cfg.id) {
+                        'drift_arena' => 'JPN',
+                        'always_gp' => 'DEU',
+                        'always_neon' => 'SGP',
+                        'always_turbo' => 'MCO',
+                        _ => 'GP',
+                      },
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.44),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.8,
+                        shadows: const [Shadow(color: Colors.black54, blurRadius: 4)],
+                      ),
+                    ),
                   ),
                 Positioned(
                   left: 0,
