@@ -471,7 +471,7 @@ class ApiService {
         final ts = DateTime.now().millisecondsSinceEpoch;
         final tracks = trackIds.map(Uri.encodeComponent).join(',');
         final me = myNames.where((s) => s.trim().isNotEmpty).map(Uri.encodeComponent).join(',');
-        final uri = Uri.parse('$_base?action=get_track_tops&tracks=$tracks&me=$me&_=$ts');
+        final uri = Uri.parse('$_base?action=get_track_tops&tracks=$tracks&me=$me&avatar_mode=url&_=$ts');
         final res = await http.get(uri).timeout(const Duration(seconds: 9));
         if (res.statusCode != 200) return null;
         final json = jsonDecode(res.body) as Map<String, dynamic>;
@@ -560,7 +560,7 @@ class ApiService {
         for (int attempt = 0; attempt < 2; attempt++) {
           try {
             final ts = DateTime.now().millisecondsSinceEpoch;
-            final uri = Uri.parse('$_base?action=get_leaderboard&track=${Uri.encodeComponent(trackId)}&_=$ts');
+            final uri = Uri.parse('$_base?action=get_leaderboard&track=${Uri.encodeComponent(trackId)}&avatar_mode=url&_=$ts');
             final res = await http.get(uri).timeout(const Duration(seconds: 9));
             if (res.statusCode != 200) continue;
             final json = jsonDecode(res.body) as Map<String, dynamic>;
@@ -1010,7 +1010,7 @@ class ApiService {
       final ts = DateTime.now().millisecondsSinceEpoch;
       final tracks = trackIds.map(Uri.encodeComponent).join(',');
       final me = myNames.where((s) => s.trim().isNotEmpty).map(Uri.encodeComponent).join(',');
-      final uri = Uri.parse('$_base?action=get_bootstrap&tracks=$tracks&me=$me&_=$ts');
+      final uri = Uri.parse('$_base?action=get_bootstrap&tracks=$tracks&me=$me&avatar_mode=url&_=$ts');
       final headers = <String, String>{};
       if (token != null && token.trim().isNotEmpty) {
         headers['Authorization'] = 'Bearer ${token.trim()}';

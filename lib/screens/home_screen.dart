@@ -658,9 +658,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final hasFilePhoto = filePath != null && filePath.isNotEmpty;
     Widget? imgChild;
     if (b64 != null && b64.isNotEmpty) {
-      final bytes = _decodeAvatarBytes(b64);
-      if (bytes != null) {
-        imgChild = ClipOval(child: Image.memory(bytes, fit: BoxFit.cover, width: size, height: size, gaplessPlayback: true));
+      if (b64.startsWith('http://') || b64.startsWith('https://')) {
+        imgChild = ClipOval(
+          child: Image.network(
+            b64,
+            fit: BoxFit.cover,
+            width: size,
+            height: size,
+            errorBuilder: (_, _, _) => Icon(av.icon, size: size * 0.56, color: Colors.white),
+          ),
+        );
+      } else {
+        final bytes = _decodeAvatarBytes(b64);
+        if (bytes != null) {
+          imgChild = ClipOval(child: Image.memory(bytes, fit: BoxFit.cover, width: size, height: size, gaplessPlayback: true));
+        }
       }
     } else if (hasFilePhoto) {
       imgChild = ClipOval(
@@ -2285,13 +2297,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           precomputedTrack: _cachedBuildTrack(cfg),
           onFinish: (timeMs, medals) {
             finishedThisRun = true;
+            bool medalsChanged = false;
             setState(() {
               final prev = _bestTimes[cfg.id];
               if (prev == null || timeMs < prev) _bestTimes[cfg.id] = timeMs;
               final prevM = _medals[cfg.id] ?? 0;
-              if (medals > prevM) _medals[cfg.id] = medals;
+              if (medals > prevM) {
+                _medals[cfg.id] = medals;
+                medalsChanged = true;
+              }
             });
-            _savePrefs();
+            _savePrefs(syncRemote: medalsChanged);
           },
           onRank: (rank) {
             setState(() {

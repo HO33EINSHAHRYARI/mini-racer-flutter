@@ -2,11 +2,6 @@
 declare(strict_types=1);
 @ini_set('display_errors', '0');
 header('X-Content-Type-Options: nosniff');
-
-if (extension_loaded('zlib') && !headers_sent() && !ini_get('zlib.output_compression')) {
-    @ob_start('ob_gzhandler');
-}
-
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Access-Control-Allow-Origin: *');
@@ -68,6 +63,26 @@ function mr_cache_del_prefix(string $prefix): void {
             if (is_file($f)) @unlink($f);
         }
     }
+}
+
+function mr_avatar_url(?int $userId, ?string $b64): ?string {
+    if (!is_string($b64) || $b64 === '') return null;
+    if (str_starts_with($b64, 'http://') || str_starts_with($b64, 'https://')) return $b64;
+    $raw = $b64;
+    if (str_starts_with($raw, 'data:')) {
+        $comma = strpos($raw, ',');
+        if ($comma !== false) $raw = substr($raw, $comma + 1);
+    }
+    $bytes = base64_decode($raw, true);
+    if ($bytes === false || $bytes === '') return null;
+    $dir = __DIR__ . '/avatars';
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $name = 'u_' . ($userId ?? 0) . '_' . substr(md5($b64), 0, 8) . '.jpg';
+    $path = $dir . '/' . $name;
+    if (!is_file($path)) {
+        @file_put_contents($path, $bytes, LOCK_EX);
+    }
+    return 'https://arefazad.ir/mini-racer/avatars/' . $name;
 }
 
 function mr_json_out(array $payload, int $code = 200): void {
@@ -939,7 +954,7 @@ if ($action === 'get_player_profile') {
         mr_json_out(['ok' => false, 'message' => 'نام بازیکن نامعتبر است'], 400);
     }
 
-    $uStmt = $pdo->prepare("SELECT email, username, avatar_id, avatar_photo, selected_car, medals_json FROM mr_users WHERE LOWER(username) = LOWER(?) LIMIT 1");
+    $uStmt = $pdo->prepare("SELECT email, username, avatar_id, avatar_photo, selected_car, medals_json FROM mr_users WHERE username = ? LIMIT 1");
     $uStmt->execute([$player]);
     $u = $uStmt->fetch();
 
@@ -959,7 +974,7 @@ if ($action === 'get_player_profile') {
             SELECT s.track,
                    (SELECT COUNT(*) + 1 FROM mr_scores s2 WHERE s2.track = s.track AND s2.time_ms < s.time_ms) AS rnk
             FROM mr_scores s
-            WHERE (? IS NOT NULL AND LOWER(s.user_email) = ?) OR LOWER(s.player) = LOWER(?)
+            WHERE (? IS NOT NULL AND s.user_email = ?) OR s.player = ?
         ) t
     ");
     $statsStmt->execute([$uEmail, $uEmail, $player]);
@@ -1035,12 +1050,15 @@ function mr_fetch_track_tops(PDO $pdo, string $tracksParam, string $meParam): ar
     $rankStmt = null;
     $tops = [];
 
+    $avatarAsUrl = (($_GET['avatar_mode'] ?? '') === 'url');
+    $topCachePrefix = $avatarAsUrl ? 'track_top_u_' : 'track_top_';
+
     foreach ($trackList as $track) {
-        $cachedTop = mr_cache_get('track_top_' . $track, 15);
+        $cachedTop = mr_cache_get($topCachePrefix . $track, 15);
         if ($cachedTop === null) {
             $topStmt ??= $pdo->prepare("
                 SELECT s.player, s.time_ms, s.car, s.avatar_id, s.updated_at,
-                       u.username AS u_username, u.avatar_id AS u_avatar_id, u.avatar_photo AS u_avatar_photo
+                       u.id AS u_id, u.username AS u_username, u.avatar_id AS u_avatar_id, u.avatar_photo AS u_avatar_photo
                 FROM mr_scores s
                 LEFT JOIN mr_users u ON u.email = s.user_email
                 WHERE s.track = ?
@@ -1050,6 +1068,10 @@ function mr_fetch_track_tops(PDO $pdo, string $tracksParam, string $meParam): ar
             $topStmt->execute([$track]);
             $first = $topStmt->fetch();
             if ($first) {
+                $avPhoto = $first['u_avatar_photo'] ?? null;
+                if ($avatarAsUrl && is_string($avPhoto) && $avPhoto !== '') {
+                    $avPhoto = mr_avatar_url(isset($first['u_id']) ? (int)$first['u_id'] : null, $avPhoto);
+                }
                 $cachedTop = [
                     'empty' => false,
                     'top' => [
@@ -1057,14 +1079,14 @@ function mr_fetch_track_tops(PDO $pdo, string $tracksParam, string $meParam): ar
                         'time_ms' => (int)($first['time_ms'] ?? 0),
                         'car' => $first['car'] ?? 'crimson',
                         'avatar_id' => $first['u_avatar_id'] ?? ($first['avatar_id'] ?? null),
-                        'avatar_photo' => $first['u_avatar_photo'] ?? null,
+                        'avatar_photo' => $avPhoto,
                         'updated_at' => (int)($first['updated_at'] ?? 0),
                     ],
                 ];
             } else {
                 $cachedTop = ['empty' => true];
             }
-            mr_cache_set('track_top_' . $track, $cachedTop);
+            mr_cache_set($topCachePrefix . $track, $cachedTop);
         }
 
         if (!empty($cachedTop['empty']) || empty($cachedTop['top'])) continue;
@@ -1151,14 +1173,16 @@ if ($action === 'get_track_tops') {
 
 if ($action === 'get_leaderboard') {
     $track = mr_clean_track((string)($_GET['track'] ?? ''));
-    $cachedLb = mr_cache_get('lb_' . $track, 10);
+    $avatarAsUrl = (($_GET['avatar_mode'] ?? '') === 'url');
+    $lbCacheKey = ($avatarAsUrl ? 'lb_u_' : 'lb_') . $track;
+    $cachedLb = mr_cache_get($lbCacheKey, 10);
     if ($cachedLb !== null && !empty($cachedLb['ok'])) {
         mr_json_out($cachedLb);
     }
 
     $stmt = $pdo->prepare("
         SELECT s.player, s.time_ms, s.car, s.avatar_id, s.updated_at,
-               u.username AS u_username, u.avatar_id AS u_avatar_id, u.avatar_photo AS u_avatar_photo,
+               u.id AS u_id, u.username AS u_username, u.avatar_id AS u_avatar_id, u.avatar_photo AS u_avatar_photo,
                COALESCE(u.is_premium, 0) AS is_premium
         FROM mr_scores s
         LEFT JOIN mr_users u ON u.email = s.user_email
@@ -1171,12 +1195,16 @@ if ($action === 'get_leaderboard') {
 
     $publicRows = [];
     foreach ($rows as $r) {
+        $avPhoto = $r['u_avatar_photo'] ?? null;
+        if ($avatarAsUrl && is_string($avPhoto) && $avPhoto !== '') {
+            $avPhoto = mr_avatar_url(isset($r['u_id']) ? (int)$r['u_id'] : null, $avPhoto);
+        }
         $publicRows[] = [
             'player' => $r['u_username'] ?? ($r['player'] ?? 'راننده'),
             'time_ms' => (int)$r['time_ms'],
             'car' => $r['car'] ?? 'crimson',
             'avatar_id' => $r['u_avatar_id'] ?? ($r['avatar_id'] ?? null),
-            'avatar_photo' => $r['u_avatar_photo'] ?? null,
+            'avatar_photo' => $avPhoto,
             'updated_at' => (int)$r['updated_at'],
             'is_premium' => ((int)($r['is_premium'] ?? 0) === 1),
         ];
@@ -1218,7 +1246,7 @@ if ($action === 'get_leaderboard') {
         'entries' => $publicRows,
         'top_ghost' => $topGhost,
     ];
-    mr_cache_set('lb_' . $track, $lbPayload);
+    mr_cache_set($lbCacheKey, $lbPayload);
     mr_json_out($lbPayload);
 }
 
@@ -1384,7 +1412,9 @@ if ($action === 'submit_score') {
 
         $pdo->commit();
         mr_cache_del('lb_' . $track);
+        mr_cache_del('lb_u_' . $track);
         mr_cache_del('track_top_' . $track);
+        mr_cache_del('track_top_u_' . $track);
         if ($isNewRecord) {
             mr_cache_del('hangout_feed_0');
         }
