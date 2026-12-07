@@ -208,6 +208,22 @@ void drawOpenWheelCar(
         Paint()..color = const Color(0xFFFF3B30),
       );
     }
+  } else {
+    // Subtle always-on rear position lights so cars look live on dark asphalt
+    for (final by in [-7.2, 7.2]) {
+      canvas.drawCircle(
+        Offset(-24.0, by),
+        5.0,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [const Color(0x38EF4444).withValues(alpha: 0.25 * alpha), const Color(0x00EF4444)],
+          ).createShader(Rect.fromCircle(center: Offset(-24.0, by), radius: 5.0)),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(-23.0, by), width: 2.2, height: 3.4), const Radius.circular(1.0)),
+        Paint()..color = const Color(0xCCEF4444).withValues(alpha: 0.78 * alpha),
+      );
+    }
   }
 
   final sprite = carSpriteCache[skin.id];
@@ -260,6 +276,25 @@ void drawOpenWheelCar(
       canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: 54, height: 20),
         Paint()..color = Colors.black.withValues(alpha: 0.52 * alpha),
+      );
+    } else {
+      // Grounding for free cars: soft matching single-color underglow + realistic asphalt contact shadow
+      final accent = skin.color;
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: 66, height: 34),
+        Paint()
+          ..color = accent.withValues(alpha: 0.20 * alpha)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(center: const Offset(-2.0, 2.5), width: 60, height: 26),
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.44 * alpha)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(center: const Offset(-1.0, 1.5), width: 52, height: 20),
+        Paint()..color = Colors.black.withValues(alpha: 0.56 * alpha),
       );
     }
     // Sleek dual afterburner exhaust plumes when at high speed

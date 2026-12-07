@@ -654,6 +654,7 @@ class ApiService {
         }
         _lbCache.remove(trackId);
         _topsCache = null;
+        _topsCache = null;
         return (
           ok: true,
           rank: (json['rank'] as num?)?.toInt(),

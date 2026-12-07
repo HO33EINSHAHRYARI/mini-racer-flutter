@@ -2657,7 +2657,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           ),
                                         ),
                                       ),
-                                      const Icon(Icons.grid_view_rounded, color: Colors.white, size: 20, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                                      Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          Transform.translate(
+                                            offset: const Offset(0, 1),
+                                            child: const Icon(Icons.grid_view_rounded, color: Colors.black45, size: 20),
+                                          ),
+                                          const Icon(Icons.grid_view_rounded, color: Colors.white, size: 20),
+                                        ],
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -2853,11 +2862,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           scale: active ? 1.08 : 1.0,
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeOutBack,
-                          child: Icon(
-                            icon,
-                            size: 19,
-                            color: active ? Colors.white : const Color(0xFFC4B5FD),
-                            shadows: active ? const [Shadow(color: Color(0xAAFFFFFF), blurRadius: 8)] : null,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              if (active)
+                                Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: RadialGradient(
+                                      colors: [Color(0x55FFFFFF), Colors.transparent],
+                                    ),
+                                  ),
+                                ),
+                              Icon(
+                                icon,
+                                size: 19,
+                                color: active ? Colors.white : const Color(0xFFC4B5FD),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -7023,11 +7047,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     ),
                                   ),
                                 ),
-                                Icon(
-                                  _editingHangoutItem != null ? Icons.check_rounded : Icons.send_rounded,
-                                  color: _hangoutSending ? const Color(0x99F3E8FF) : const Color(0xFFF3E8FF),
-                                  size: 17,
-                                  shadows: const [Shadow(color: Colors.black38, blurRadius: 3, offset: Offset(0, 1))],
+                                Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Transform.translate(
+                                      offset: const Offset(0, 1),
+                                      child: Icon(
+                                        _editingHangoutItem != null ? Icons.check_rounded : Icons.send_rounded,
+                                        color: Colors.black38,
+                                        size: 17,
+                                      ),
+                                    ),
+                                    Icon(
+                                      _editingHangoutItem != null ? Icons.check_rounded : Icons.send_rounded,
+                                      color: _hangoutSending ? const Color(0x99F3E8FF) : const Color(0xFFF3E8FF),
+                                      size: 17,
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -9737,11 +9773,15 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
                                     const BoxShadow(color: Colors.black54, blurRadius: 5, offset: Offset(0, 1.5)),
                                   ],
                                 ),
-                                child: Icon(
-                                  widget.icon,
-                                  color: Colors.white,
-                                  size: 21,
-                                  shadows: const [Shadow(color: Colors.black54, blurRadius: 4, offset: Offset(0, 1.5))],
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Transform.translate(
+                                      offset: const Offset(0, 1.5),
+                                      child: Icon(widget.icon, color: Colors.black45, size: 21),
+                                    ),
+                                    Icon(widget.icon, color: Colors.white, size: 21),
+                                  ],
                                 ),
                               ),
                               if (widget.badge != null)

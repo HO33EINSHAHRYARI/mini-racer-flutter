@@ -576,9 +576,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       token: widget.authToken,
       aliases: widget.aliases,
     );
+    if (res.ok && res.rank != null && gen == _runGen) {
+      widget.onRank?.call(res.rank!);
+    }
     if (mounted && gen == _runGen) {
       if (res.ok && res.rank != null) {
-        widget.onRank?.call(res.rank!);
         if (res.rank == 1 && !isNewRecord && (trackMs == null || finalMs < trackMs)) {
           isNewRecord = true;
           _isNewTrackRecord = true;
@@ -2356,12 +2358,27 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                     ),
                   ),
                 ),
-                // Icon with subtle violet glow
-                Icon(
-                  icon,
-                  color: muted ? const Color(0x99E9D5FF) : Colors.white,
-                  size: 19,
-                  shadows: muted ? null : const [Shadow(color: Color(0xCCA855F7), blurRadius: 10)],
+                // Icon with subtle violet glow (RadialGradient avoids Impeller glyph-shadow bug)
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (!muted)
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [Color(0x66A855F7), Colors.transparent],
+                          ),
+                        ),
+                      ),
+                    Icon(
+                      icon,
+                      color: muted ? const Color(0x99E9D5FF) : Colors.white,
+                      size: 19,
+                    ),
+                  ],
                 ),
               ],
             ),
