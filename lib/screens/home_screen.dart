@@ -3850,7 +3850,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           },
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                            child: _stageCard(stage, built, _bestTimes[stage.id], true),
+                            child: _stageCard(
+                              stage,
+                              built,
+                              _bestTimes[stage.id],
+                              true,
+                              onTap: () {
+                                Navigator.pop(ctx);
+                                _startTrack(stage);
+                              },
+                            ),
                           ),
                         );
                       },
@@ -6966,7 +6975,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _stageCard(TrackConfig cfg, BuiltTrack built, int? bestMs, bool unlocked) {
+  Widget _stageCard(TrackConfig cfg, BuiltTrack built, int? bestMs, bool unlocked, {VoidCallback? onTap}) {
     const envCol = Color(0xFFA855F7);
     final topEntry = _trackTopEntries[cfg.id];
     final isFirst = _trackBestRanks[cfg.id] == 1 || (topEntry != null && _isMe(topEntry.player));
@@ -6979,7 +6988,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final pool = cfg.env == 'dirt' ? dirtImgs : (cfg.env == 'track' ? trackImgs : streetImgs);
     final imgAsset = pool[cfg.seed % pool.length];
     return GestureDetector(
-      onTap: unlocked ? () => _startTrack(cfg) : null,
+      onTap: unlocked ? (onTap ?? () => _startTrack(cfg)) : null,
       child: Opacity(
         opacity: unlocked ? 1.0 : 0.45,
         child: Container(
