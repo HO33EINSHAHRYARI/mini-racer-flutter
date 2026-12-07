@@ -159,13 +159,12 @@ if ($action === 'register') {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         mr_json_out(['ok' => false, 'message' => 'ایمیل وارد شده معتبر نیست.'], 400);
     }
-    if (strlen($password) < 6) {
+    if (mb_strlen($password, 'UTF-8') < 6) {
         mr_json_out(['ok' => false, 'message' => 'رمز عبور باید حداقل ۶ کاراکتر باشد.'], 400);
     }
-    if ($username === '') {
-        $username = explode('@', $email)[0];
+    if (!preg_match('/^[a-zA-Z0-9]{3,16}$/', $username)) {
+        mr_json_out(['ok' => false, 'message' => 'نام کاربری باید ۳ تا ۱۶ کاراکتر انگلیسی یا عدد باشد.'], 400);
     }
-    $username = mb_substr($username, 0, 24);
     $aliases = is_array($body['aliases'] ?? null) ? $body['aliases'] : [];
 
     $res = mr_with_locked_json($usersFile, function (&$users) use ($email, $password, $username, $avatarId, $car, $trail, $dataDir, $aliases) {
@@ -252,7 +251,10 @@ if ($action === 'forgot_password') {
     $subject = 'کد بازیابی رمز عبور Mini Racer';
     $msg = "سلام {$res['username']}،\n\nکد بازیابی رمز عبور شما در Mini Racer:\n{$res['code']}\n\nاین کد تا ۱۵ دقیقه معتبر است.";
     $headers = "From: noreply@arefazad.ir\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-    @mail($email, $subject, $msg, $headers);
+    $sent = @mail($email, $subject, $msg, $headers);
+    if (!$sent) {
+        mr_json_out(['ok' => false, 'message' => 'ارسال ایمیل با خطا مواجه شد. لطفاً لحظاتی دیگر تلاش کنید.'], 500);
+    }
 
     mr_json_out(['ok' => true, 'message' => 'کد ۶ رقمی بازیابی به ایمیل شما ارسال شد.']);
 }
@@ -262,7 +264,7 @@ if ($action === 'reset_password') {
     $code = trim((string)($body['code'] ?? ''));
     $newPass = (string)($body['new_password'] ?? '');
 
-    if (strlen($newPass) < 6) {
+    if (mb_strlen($newPass, 'UTF-8') < 6) {
         mr_json_out(['ok' => false, 'message' => 'رمز عبور جدید باید حداقل ۶ کاراکتر باشد.'], 400);
     }
 

@@ -628,6 +628,57 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Future<void> _finalizeAuthSync(
+    AuthUser u,
+    String carId,
+    Map<String, int> localToSync,
+    List<String> aliasesSnapshot,
+  ) async {
+    await _savePrefs();
+    if (localToSync.isNotEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      for (final entry in localToSync.entries) {
+        List<List<double>> ghost = const [];
+        final rawGhost = prefs.getString('mr_guest_ghost_${entry.key}');
+        if (rawGhost != null && rawGhost.isNotEmpty) {
+          try {
+            ghost = (jsonDecode(rawGhost) as List)
+                .whereType<List>()
+                .where((f) => f.every((n) => n is num))
+                .map((f) => f.map((n) => (n as num).toDouble()).toList())
+                .toList();
+          } catch (_) {}
+        }
+        await ApiService.submitScore(
+          trackId: entry.key,
+          player: u.username,
+          timeMs: entry.value,
+          car: carId,
+          ghost: ghost,
+          avatarId: u.avatarId,
+          token: u.token,
+          aliases: aliasesSnapshot,
+        );
+        await prefs.remove('mr_guest_ghost_${entry.key}');
+      }
+    }
+    if (!mounted) return;
+    _myAliases
+      ..clear()
+      ..add(u.username);
+    await _savePrefs();
+    if (!_isPremium) {
+      final syncedPrem = await ApiService.syncPendingPurchase(token: u.token);
+      if (syncedPrem && mounted) {
+        setState(() => _isPremium = true);
+        await _savePrefs();
+      }
+    }
+    if (!mounted) return;
+    _loadDailyTop(forceRefresh: localToSync.isNotEmpty);
+    if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
+  }
+
   void _openAuthSheet({int initialMode = 0}) {
     // mode: 0 = login, 1 = register, 2 = forgot, 3 = reset_code
     int mode = initialMode;
@@ -647,6 +698,46 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> submit() async {
+            final cleanEmail = emailCtrl.text.trim();
+            final emailValid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(cleanEmail);
+            String? validationErr;
+            if (mode == 1) {
+              final cleanUser = userCtrl.text.trim();
+              if (!RegExp(r'^[a-zA-Z0-9]{3,16}$').hasMatch(cleanUser)) {
+                validationErr = 'نام کاربری باید فقط ترکیبی از حروف انگلیسی و عدد (۳ تا ۱۶ کاراکتر) باشد.';
+              } else if (!emailValid) {
+                validationErr = 'لطفاً یک ایمیل معتبر وارد کنید.';
+              } else if (passCtrl.text.length < 6) {
+                validationErr = 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
+              }
+            } else if (mode == 0) {
+              if (!emailValid) {
+                validationErr = 'لطفاً یک ایمیل معتبر وارد کنید.';
+              } else if (passCtrl.text.isEmpty) {
+                validationErr = 'لطفاً رمز عبور خود را وارد کنید.';
+              }
+            } else if (mode == 2) {
+              if (!emailValid) {
+                validationErr = 'لطفاً یک ایمیل معتبر وارد کنید.';
+              }
+            } else {
+              if (!emailValid) {
+                validationErr = 'لطفاً یک ایمیل معتبر وارد کنید.';
+              } else if (!RegExp(r'^\d{6}$').hasMatch(codeCtrl.text.trim())) {
+                validationErr = 'کد بازیابی باید ۶ رقم باشد.';
+              } else if (passCtrl.text.length < 6) {
+                validationErr = 'رمز عبور جدید باید حداقل ۶ کاراکتر باشد.';
+              }
+            }
+            if (validationErr != null) {
+              setSheetState(() {
+                loading = false;
+                feedback = validationErr;
+                feedbackOk = false;
+              });
+              return;
+            }
+
             setSheetState(() {
               loading = true;
               feedback = null;
@@ -654,35 +745,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             AuthResult res;
             if (mode == 0) {
               res = await ApiService.login(
-                email: emailCtrl.text,
+                email: cleanEmail,
                 password: passCtrl.text,
                 aliases: _myAliases.toList(),
               );
             } else if (mode == 1) {
-              final cleanUser = userCtrl.text.trim();
-              if (!RegExp(r'^[a-zA-Z0-9]{3,16}$').hasMatch(cleanUser)) {
-                setSheetState(() {
-                  loading = false;
-                  feedback = 'نام کاربری باید فقط ترکیبی از حروف انگلیسی و عدد (۳ تا ۱۶ کاراکتر) باشد.';
-                  feedbackOk = false;
-                });
-                return;
-              }
               res = await ApiService.register(
-                email: emailCtrl.text,
+                email: cleanEmail,
                 password: passCtrl.text,
-                username: cleanUser,
+                username: userCtrl.text.trim(),
                 avatarId: _selectedAvatarId,
                 selectedCar: _selectedCarId,
                 selectedTrail: _selectedTrailId,
                 aliases: _myAliases.toList(),
               );
             } else if (mode == 2) {
-              res = await ApiService.forgotPassword(email: emailCtrl.text);
+              res = await ApiService.forgotPassword(email: cleanEmail);
             } else {
               res = await ApiService.resetPassword(
-                email: emailCtrl.text,
-                code: codeCtrl.text,
+                email: cleanEmail,
+                code: codeCtrl.text.trim(),
                 newPassword: passCtrl.text,
               );
             }
@@ -695,8 +777,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 feedbackOk = res.ok;
                 if (res.ok && mode == 2) {
                   mode = 3;
+                  passCtrl.clear();
                 } else if (res.ok && mode == 3) {
                   mode = 0;
+                  codeCtrl.clear();
                   passCtrl.clear();
                 }
               });
@@ -704,6 +788,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             if (res.ok && res.user != null) {
               final u = res.user!;
               final localToSync = Map<String, int>.from(_bestTimes);
+              final aliasesSnapshot = _myAliases.toList();
               final validCar = kCarSkins.firstWhere(
                 (c) => c.id == u.selectedCar && (!c.isPremiumOnly || u.isPremium),
                 orElse: () => kCarSkins.first,
@@ -714,8 +799,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 _isPremium = u.isPremium;
                 _isAdminFlag = u.isAdmin;
                 _playerName = u.username;
+                _nameCtrl.text = u.username;
                 _selectedAvatarId = u.avatarId;
                 _avatarPhotoB64 = u.avatarPhoto;
+                if (mode == 0 || u.avatarPhoto != null) {
+                  _avatarImagePath = null;
+                }
                 _selectedCarId = validCar.id;
                 _syncGarageController();
                 _selectedTrailId = u.selectedTrail;
@@ -728,49 +817,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   if (prev == null || e.value < prev) _bestTimes[e.key] = e.value;
                 }
               });
-              await _savePrefs();
-              if (localToSync.isNotEmpty) {
-                final prefs = await SharedPreferences.getInstance();
-                for (final entry in localToSync.entries) {
-                  List<List<double>> ghost = const [];
-                  final rawGhost = prefs.getString('mr_guest_ghost_${entry.key}');
-                  if (rawGhost != null && rawGhost.isNotEmpty) {
-                    try {
-                      ghost = (jsonDecode(rawGhost) as List)
-                          .whereType<List>()
-                          .where((f) => f.every((n) => n is num))
-                          .map((f) => f.map((n) => (n as num).toDouble()).toList())
-                          .toList();
-                    } catch (_) {}
-                  }
-                  await ApiService.submitScore(
-                    trackId: entry.key,
-                    player: u.username,
-                    timeMs: entry.value,
-                    car: validCar.id,
-                    ghost: ghost,
-                    avatarId: u.avatarId,
-                    token: u.token,
-                    aliases: _myAliases.toList(),
-                  );
-                  await prefs.remove('mr_guest_ghost_${entry.key}');
-                }
-              }
-              _myAliases
-                ..clear()
-                ..add(u.username);
-              await _savePrefs();
-              if (!_isPremium) {
-                final syncedPrem = await ApiService.syncPendingPurchase(token: u.token);
-                if (syncedPrem && mounted) {
-                  setState(() => _isPremium = true);
-                  await _savePrefs();
-                }
-              }
-              if (!mounted) return;
-              _loadDailyTop(forceRefresh: localToSync.isNotEmpty);
-              if (_tabIndex == 3) _loadLeaderboard(_lbTrackId);
               if (ctx.mounted) Navigator.pop(ctx);
+              unawaited(_finalizeAuthSync(u, validCar.id, localToSync, aliasesSnapshot));
             }
           }
 
@@ -802,6 +850,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       controller: c,
                       obscureText: obscure,
                       keyboardType: kb,
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.left,
                       textInputAction: action,
                       onSubmitted: onSubmitted != null ? (_) => onSubmitted() : null,
                       inputFormatters: formatters,
@@ -809,6 +859,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         hintText: hint,
+                        hintTextDirection: TextDirection.rtl,
                         hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5),
                       ),
                     ),
@@ -1045,10 +1096,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             mainAxisAlignment: mode == 0 ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
                             children: [
                               TextButton(
-                                onPressed: () => setSheetState(() {
-                                  mode = mode == 1 ? 0 : 1;
-                                  feedback = null;
-                                }),
+                                onPressed: loading
+                                    ? null
+                                    : () => setSheetState(() {
+                                          mode = mode == 1 ? 0 : 1;
+                                          feedback = null;
+                                          codeCtrl.clear();
+                                        }),
                                 child: Text(
                                   mode == 1 ? 'حساب دارید؟ ورود' : 'حساب ندارید؟ ثبت‌نام',
                                   style: const TextStyle(color: Color(0xFFF0ABFC), fontSize: 12, fontWeight: FontWeight.w800),
@@ -1056,18 +1110,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ),
                               if (mode == 0)
                                 TextButton(
-                                  onPressed: () => setSheetState(() {
-                                    mode = 2;
-                                    feedback = null;
-                                  }),
+                                  onPressed: loading
+                                      ? null
+                                      : () => setSheetState(() {
+                                            mode = 2;
+                                            feedback = null;
+                                            passCtrl.clear();
+                                            codeCtrl.clear();
+                                          }),
                                   child: const Text('فراموشی رمز عبور؟', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
                                 )
                               else if (mode >= 2)
                                 TextButton(
-                                  onPressed: () => setSheetState(() {
-                                    mode = 0;
-                                    feedback = null;
-                                  }),
+                                  onPressed: loading
+                                      ? null
+                                      : () => setSheetState(() {
+                                            mode = 0;
+                                            feedback = null;
+                                            passCtrl.clear();
+                                            codeCtrl.clear();
+                                          }),
                                   child: const Text('بازگشت به ورود', style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 12, fontWeight: FontWeight.w700)),
                                 ),
                             ],
