@@ -3416,44 +3416,41 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _trackTopPill(String label, Color col, {IconData? icon}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(99),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: const Color(0xB80E091C),
-            borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: col.withValues(alpha: 0.42), width: 0.8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null)
-                Icon(icon, size: 11, color: col)
-              else
-                Container(
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: col,
-                    boxShadow: [BoxShadow(color: col.withValues(alpha: 0.7), blurRadius: 4)],
-                  ),
-                ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xD40D081C),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: col.withValues(alpha: 0.55), width: 0.9),
+        boxShadow: [
+          BoxShadow(color: col.withValues(alpha: 0.18), blurRadius: 6),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null)
+            Icon(icon, size: 10.5, color: col)
+          else
+            Container(
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: col,
+                boxShadow: [BoxShadow(color: col.withValues(alpha: 0.75), blurRadius: 4)],
               ),
-            ],
+            ),
+          const SizedBox(width: 4.5),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.94),
+              fontSize: 8.8,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -3478,8 +3475,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final level = complexity >= 0.42 ? 3 : (complexity >= 0.34 ? 2 : 1);
     final label = level == 3 ? 'سخت' : (level == 2 ? 'متوسط' : 'آسان');
     final col = level == 3
-        ? const Color(0xFF7C3AED)
-        : (level == 2 ? const Color(0xFF9333EA) : const Color(0xFFA855F7));
+        ? const Color(0xFFFB7185)
+        : (level == 2 ? const Color(0xFFFBBF24) : const Color(0xFF34D399));
     return _trackTopPill(label, col);
   }
 
@@ -3575,7 +3572,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           _trackTopPill('نیاز به حساب', const Color(0xFFA855F7), icon: Icons.lock_outline_rounded),
                           const SizedBox(width: 4),
                         ] else if (isFirst) ...[
-                          _trackTopPill('نفر اول', const Color(0xFFA855F7), icon: Icons.emoji_events_rounded),
+                          _trackTopPill('نفر اول', const Color(0xFFFBBF24), icon: Icons.emoji_events_rounded),
                           const SizedBox(width: 4),
                         ],
                         _difficultyBadge(cfg.complexity),
@@ -3616,25 +3613,43 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Global Best Record Pill
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: const Color(0x1FFBBF24),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.emoji_events_rounded, size: 10, color: Color(0xFFFBBF24)),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    topEntry != null ? formatTime(topEntry.timeMs) : '--:--.--',
-                                    style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 9, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()]),
-                                  ),
-                                ],
+                            // Global Best Record Holder + Time Pill
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0x22FBBF24),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: const Color(0x44FBBF24), width: 0.6),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.emoji_events_rounded, size: 10, color: Color(0xFFFBBF24)),
+                                    const SizedBox(width: 3),
+                                    if (topEntry != null) ...[
+                                      Flexible(
+                                        child: Text(
+                                          isFirst ? 'شما' : topEntry.player,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 8.5, fontWeight: FontWeight.w800),
+                                        ),
+                                      ),
+                                      const Text(
+                                        ' • ',
+                                        style: TextStyle(color: Color(0x99FDE68A), fontSize: 8.5, fontWeight: FontWeight.w900),
+                                      ),
+                                    ],
+                                    Text(
+                                      topEntry != null ? formatTime(topEntry.timeMs) : '--:--.--',
+                                      style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 8.8, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()]),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 4),
                             // User Best Record Pill
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
@@ -3651,7 +3666,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     bestMs != null ? formatTime(bestMs) : '--:--.--',
                                     style: TextStyle(
                                       color: bestMs != null ? const Color(0xFF34D399) : const Color(0xFFCBD5E1),
-                                      fontSize: 9,
+                                      fontSize: 8.8,
                                       fontWeight: FontWeight.w900,
                                       fontFeatures: const [FontFeature.tabularFigures()],
                                     ),
