@@ -236,21 +236,22 @@ void drawOpenWheelCar(
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 11),
       );
 
-      // 2. Intense inner underbody neon glow hugging the F1 floor
-      final innerRect = Rect.fromCenter(center: Offset.zero, width: 66 + p * 3, height: 34 + p * 2);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(innerRect, const Radius.circular(14)),
+      // 2. Smooth inner oval RGB glow matching the outer halo (no boxy edges)
+      final innerRect = Rect.fromCenter(center: Offset.zero, width: 60 + p * 4, height: 30 + p * 2);
+      canvas.drawOval(
+        innerRect,
         Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
+          ..shader = SweepGradient(
+            transform: GradientRotation(animPhase * 2 * pi),
             colors: [
-              c1.withValues(alpha: 0.72 * alpha),
-              c2.withValues(alpha: 0.78 * alpha),
-              c3.withValues(alpha: 0.72 * alpha),
+              c1.withValues(alpha: (0.52 + 0.12 * p) * alpha),
+              c2.withValues(alpha: (0.52 + 0.12 * p) * alpha),
+              c3.withValues(alpha: (0.52 + 0.12 * p) * alpha),
+              c4.withValues(alpha: (0.52 + 0.12 * p) * alpha),
+              c1.withValues(alpha: (0.52 + 0.12 * p) * alpha),
             ],
           ).createShader(innerRect)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
       );
 
       // 3. Crisp LED side-skirt strips along left & right sidepods
