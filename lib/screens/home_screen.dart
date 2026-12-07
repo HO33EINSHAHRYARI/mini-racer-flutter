@@ -3080,11 +3080,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: Transform(
                 alignment: Alignment.center,
                 transform: Matrix4.skewX(-0.22),
-                child: AnimatedBuilder(
-                  animation: _bgCtrl,
-                  builder: (_, _) {
-                    final sheen = (_bgCtrl.value * 2.2) % 2.2 - 0.6;
-                    return Container(
+                child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         color: const Color(0xFF3B0764),
@@ -3126,19 +3122,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   ),
                                 ),
                               ),
-                              Positioned.fill(
-                                child: FractionallySizedBox(
-                                  widthFactor: 0.45,
-                                  alignment: Alignment(sheen * 2 - 1, 0),
-                                  child: Container(
-                                    decoration: const BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [Colors.transparent, Color(0x38FFFFFF), Colors.transparent],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
                               Transform(
                                 alignment: Alignment.center,
                                 transform: Matrix4.skewX(0.22),
@@ -3157,9 +3140,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
               ),
             ),
           ),
@@ -9566,35 +9547,6 @@ class _QuickActionArcadeCardState extends State<_QuickActionArcadeCard> {
                           end: Alignment.bottomCenter,
                           colors: [topGloss, Colors.transparent],
                         ),
-                      ),
-                    ),
-                  ),
-                  // Subtle animated glossy sheen sweep across the card
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedBuilder(
-                        animation: widget.pulseAnim,
-                        builder: (_, _) {
-                          final sweep = (widget.pulseAnim.value * 2.4) % 2.4 - 0.7;
-                          return FractionallySizedBox(
-                            widthFactor: 0.42,
-                            alignment: Alignment(sweep * 2 - 1, 0),
-                            child: Transform.rotate(
-                              angle: 0.22,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.transparent,
-                                      Colors.white.withValues(alpha: 0.07),
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
                       ),
                     ),
                   ),
