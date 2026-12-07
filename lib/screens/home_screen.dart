@@ -7751,70 +7751,130 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     _showCarLockedDialog(curCar, meds);
                   }
                 },
-                child: Container(
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: curUnlocked
-                          ? [
-                              Color.lerp(const Color(0xFFA855F7), curCar.color, 0.25)!,
-                              const Color(0xFF6D28D9),
-                            ]
-                          : isPremLocked
-                              ? const [Color(0xFF78350F), Color(0xFF4C1D95)]
-                              : const [Color(0xFF334155), Color(0xFF1E293B)],
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: curUnlocked
-                          ? const Color(0x88E9D5FF)
-                          : isPremLocked
-                              ? const Color(0xCCFDE047)
-                              : const Color(0x6694A3B8),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: curUnlocked
-                            ? const Color(0x667C3AED)
-                            : isPremLocked
-                                ? const Color(0x44FBBF24)
-                                : const Color(0x33000000),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        curUnlocked ? Icons.sports_score_rounded : Icons.lock_rounded,
-                        color: curUnlocked
-                            ? Colors.white
-                            : isPremLocked
-                                ? const Color(0xFFFDE047)
-                                : const Color(0xFFCBD5E1),
-                        size: 19,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        curUnlocked
-                            ? 'مسابقه با ${curCar.name}'
-                            : isPremLocked
-                                ? 'مسابقه با ${curCar.name} (پریمیوم)'
-                                : 'قفل • نیاز به ${curCar.reqMedals} مدال',
-                        style: TextStyle(
-                          color: curUnlocked ? Colors.white : (isPremLocked ? const Color(0xFFFEF08A) : const Color(0xFFE2E8F0)),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13.5,
+                child: isPremLocked
+                    ? AnimatedBuilder(
+                        animation: _bgCtrl,
+                        builder: (_, _) {
+                          final t = _bgCtrl.value;
+                          final h1 = (t * 360.0) % 360.0;
+                          final h2 = (h1 + 95.0) % 360.0;
+                          final h3 = (h1 + 195.0) % 360.0;
+                          final h4 = (h1 + 290.0) % 360.0;
+                          final c1 = HSVColor.fromAHSV(1.0, h1, 0.88, 1.0).toColor();
+                          final c2 = HSVColor.fromAHSV(1.0, h2, 0.88, 1.0).toColor();
+                          final c3 = HSVColor.fromAHSV(1.0, h3, 0.88, 1.0).toColor();
+                          final c4 = HSVColor.fromAHSV(1.0, h4, 0.88, 1.0).toColor();
+                          final shift = sin(t * 2 * pi);
+                          return Container(
+                            height: 46,
+                            padding: const EdgeInsets.all(1.8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              gradient: LinearGradient(
+                                begin: Alignment(-1.0 + shift * 0.5, -1.0),
+                                end: Alignment(1.0 - shift * 0.5, 1.0),
+                                colors: [c1, c2, c3, c4],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: c1.withValues(alpha: 0.42),
+                                  blurRadius: 16,
+                                  offset: const Offset(-2, 3),
+                                ),
+                                BoxShadow(
+                                  color: c3.withValues(alpha: 0.36),
+                                  blurRadius: 16,
+                                  offset: const Offset(2, 3),
+                                ),
+                              ],
+                            ),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(13.2),
+                                gradient: LinearGradient(
+                                  begin: Alignment(-0.9 + shift * 0.6, -1.0),
+                                  end: Alignment(0.9 - shift * 0.6, 1.0),
+                                  colors: [
+                                    Color.lerp(const Color(0xFF120A24), c1, 0.24)!,
+                                    const Color(0xFF0E081C),
+                                    Color.lerp(const Color(0xFF120A24), c3, 0.24)!,
+                                  ],
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.workspace_premium_rounded,
+                                    color: Color.lerp(Colors.white, c2, 0.35),
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      'مسابقه با ${curCar.name} (پریمیوم)',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13.5,
+                                        shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                    : Container(
+                        height: 44,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: curUnlocked
+                                ? [
+                                    Color.lerp(const Color(0xFFA855F7), curCar.color, 0.25)!,
+                                    const Color(0xFF6D28D9),
+                                  ]
+                                : const [Color(0xFF334155), Color(0xFF1E293B)],
+                          ),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: curUnlocked ? const Color(0x88E9D5FF) : const Color(0x6694A3B8),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: curUnlocked ? const Color(0x667C3AED) : const Color(0x33000000),
+                              blurRadius: 16,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              curUnlocked ? Icons.sports_score_rounded : Icons.lock_rounded,
+                              color: curUnlocked ? Colors.white : const Color(0xFFCBD5E1),
+                              size: 19,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              curUnlocked ? 'مسابقه با ${curCar.name}' : 'قفل • نیاز به ${curCar.reqMedals} مدال',
+                              style: TextStyle(
+                                color: curUnlocked ? Colors.white : const Color(0xFFE2E8F0),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
               ),
             );
           },
