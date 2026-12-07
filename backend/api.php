@@ -547,7 +547,9 @@ if ($action === 'submit_score') {
         }
 
         usort($rows, function ($a, $b) {
-            return ((int)($a['time_ms'] ?? 0)) <=> ((int)($b['time_ms'] ?? 0));
+            $cmp = ((int)($a['time_ms'] ?? 0)) <=> ((int)($b['time_ms'] ?? 0));
+            if ($cmp !== 0) return $cmp;
+            return ((int)($a['updated_at'] ?? 0)) <=> ((int)($b['updated_at'] ?? 0));
         });
         $rows = array_slice($rows, 0, 50);
 

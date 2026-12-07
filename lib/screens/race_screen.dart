@@ -97,7 +97,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     preloadCarSprites();
     track = buildTrack(widget.config);
     _resetRace();
-    _loadGhost();
     _ticker = createTicker(_onTick)..start();
   }
 
@@ -114,7 +113,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         setState(() => _paused = true);
       }
     } else if (state == AppLifecycleState.resumed) {
-      if (racePhase != 'finished' && mounted) {
+      if (racePhase != 'finished' && !_paused && !_exitDialogOpen && mounted) {
         _sound.startMusic();
       }
     }
@@ -129,6 +128,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   }
 
   void _resetRace() {
+    final wasFinished = racePhase == 'finished';
     _runGen++;
     _sound.stopEngine();
     final sp = track.pts[0];
@@ -176,7 +176,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _beatPersonalThisRun = false;
     _finishDeltaMs = null;
     _confetti.clear();
-    _loadGhost();
+    if (activeGhost == null || wasFinished) {
+      _loadGhost();
+    }
   }
 
   void _onTick(Duration elapsed) {
@@ -509,7 +511,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       player: widget.playerName,
       timeMs: finalMs,
       car: widget.carSkin.id,
-      ghost: recordedGhost,
+      ghost: List<List<double>>.from(recordedGhost),
       avatarId: widget.avatarId,
       token: widget.authToken,
       aliases: widget.aliases,
@@ -517,8 +519,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (mounted && gen == _runGen) {
       if (res.ok && res.rank != null) {
         widget.onRank?.call(res.rank!);
-        if (res.rank == 1 && beatPersonal && !isNewRecord) {
+        if (res.rank == 1 && !isNewRecord) {
           isNewRecord = true;
+          _isNewTrackRecord = true;
           _spawnConfetti();
           HapticFeedback.heavyImpact();
         }
@@ -1653,6 +1656,38 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                                   const SizedBox(width: 5),
                                                   const Icon(Icons.arrow_upward_rounded, color: Color(0xFF6EE7B7), size: 15),
                                                 ],
+                                              ],
+                                            ),
+                                          )
+                                        else if (_finishDeltaMs == 0)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [Color(0xB392400E), Color(0xB378350F)],
+                                              ),
+                                              borderRadius: BorderRadius.circular(99),
+                                              border: Border.all(color: const Color(0xCCFDE047), width: 1.3),
+                                              boxShadow: const [
+                                                BoxShadow(color: Color(0x44FBBF24), blurRadius: 14),
+                                              ],
+                                            ),
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.balance_rounded, color: Color(0xFFFDE047), size: 18),
+                                                SizedBox(width: 6),
+                                                Flexible(
+                                                  child: Text(
+                                                    'مساوی با رکورد پیست! (0.00 ثانیه)',
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      color: Color(0xFFFEF08A),
+                                                      fontWeight: FontWeight.w900,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ),
                                               ],
                                             ),
                                           )
