@@ -6730,6 +6730,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               _avatarFor(item.player, item.avatarId),
                                               30,
                                               borderColor: tierCol,
+                                              allowCustomPhoto: _isMe(item.player),
                                               photoBase64: _hangoutAvatars[item.player.trim().toLowerCase()],
                                             ),
                                           ),
