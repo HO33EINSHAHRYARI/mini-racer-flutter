@@ -210,7 +210,7 @@ void drawOpenWheelCar(
 
   final sprite = carSpriteCache[skin.id];
   if (sprite != null) {
-    if (skin.id == 'f1_obsidian' || skin.id == 'f1_galaxy') {
+    if (skin.isPremiumOnly) {
       final p = 0.5 + 0.5 * sin(animPhase * 2 * pi);
       final baseHue = (animPhase * 360) % 360;
       final c1 = HSVColor.fromAHSV(1.0, baseHue, 0.95, 1.0).toColor();

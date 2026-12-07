@@ -5430,7 +5430,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               separatorBuilder: (_, _) => const SizedBox(width: gap),
                               itemBuilder: (_, idx) {
                                 final c = premCars[idx];
-                                final isAnim = c.id == 'f1_obsidian' || c.id == 'f1_galaxy';
+                                final isAnim = c.isPremiumOnly;
                                 return Container(
                                   width: cardW,
                                   height: cardH,
@@ -5459,12 +5459,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
                                               Expanded(
-                                                child: c.isoAsset != null
-                                                    ? Image.asset(c.isoAsset!, fit: BoxFit.contain)
-                                                    : Transform.rotate(
-                                                        angle: -pi / 2,
-                                                        child: CustomPaint(size: const Size(34, 52), painter: SingleCarPainter(c, animPhase: 0.2)),
+                                                child: Stack(
+                                                  alignment: Alignment.center,
+                                                  children: [
+                                                    if (isAnim)
+                                                      Positioned(
+                                                        bottom: 0,
+                                                        left: 4,
+                                                        right: 4,
+                                                        height: 22,
+                                                        child: AnimatedBuilder(
+                                                          animation: _bgCtrl,
+                                                          builder: (_, _) => CustomPaint(
+                                                            painter: _RgbUnderglowPainter(_bgCtrl.value),
+                                                          ),
+                                                        ),
                                                       ),
+                                                    c.isoAsset != null
+                                                        ? Image.asset(c.isoAsset!, fit: BoxFit.contain)
+                                                        : Transform.rotate(
+                                                            angle: -pi / 2,
+                                                            child: CustomPaint(size: const Size(34, 52), painter: SingleCarPainter(c, animPhase: 0.2)),
+                                                          ),
+                                                  ],
+                                                ),
                                               ),
                                               const SizedBox(height: 4),
                                               Text(c.name, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 9.8, fontWeight: FontWeight.w900)),
@@ -9436,6 +9454,40 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
       ),
     );
   }
+}
+
+class _RgbUnderglowPainter extends CustomPainter {
+  final double phase;
+  const _RgbUnderglowPainter(this.phase);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = 0.5 + 0.5 * sin(phase * 2 * pi);
+    final baseHue = (phase * 360) % 360;
+    final c1 = HSVColor.fromAHSV(1.0, baseHue, 0.95, 1.0).toColor();
+    final c2 = HSVColor.fromAHSV(1.0, (baseHue + 90) % 360, 0.95, 1.0).toColor();
+    final c3 = HSVColor.fromAHSV(1.0, (baseHue + 180) % 360, 0.95, 1.0).toColor();
+    final c4 = HSVColor.fromAHSV(1.0, (baseHue + 270) % 360, 0.95, 1.0).toColor();
+    final rect = Rect.fromLTWH(2, 2, size.width - 4, size.height - 4);
+    canvas.drawOval(
+      rect,
+      Paint()
+        ..shader = SweepGradient(
+          transform: GradientRotation(phase * 2 * pi),
+          colors: [
+            c1.withValues(alpha: 0.58 + 0.14 * p),
+            c2.withValues(alpha: 0.58 + 0.14 * p),
+            c3.withValues(alpha: 0.58 + 0.14 * p),
+            c4.withValues(alpha: 0.58 + 0.14 * p),
+            c1.withValues(alpha: 0.58 + 0.14 * p),
+          ],
+        ).createShader(rect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RgbUnderglowPainter oldDelegate) => oldDelegate.phase != phase;
 }
 
 
