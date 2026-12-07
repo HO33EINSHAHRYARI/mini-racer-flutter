@@ -2315,7 +2315,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         if (!mounted) return;
         _showRegisterPromptSheet(
           title: 'رکوردت ثبت شد!',
-          subtitle: 'برای اینکه اسمت، آواتار و تمام رکوردهایت برای همیشه ذخیره شوند و پاک نشوند، اکانتت رو بساز!',
+          subtitle: 'رکورد خفنی زدی ولی باید اکانتت رو بسازی تا اسمت تو جدول بمونه!',
         );
       }
     });
@@ -3045,9 +3045,39 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ],
                       ),
                     ),
-                    const Text(
-                      'مسابقه بده • رکورد بزن • پیشرفت کن',
-                      style: TextStyle(color: Color(0xBBE2E8F0), fontSize: 10.5, fontWeight: FontWeight.w700),
+                    StreamBuilder<int>(
+                      initialData: 0,
+                      stream: Stream.periodic(const Duration(seconds: 5), (i) => i + 1),
+                      builder: (context, snap) {
+                        const taglines = [
+                          'مسابقه بده • رکورد بزن • پیشرفت کن',
+                          'آینه‌تو تنظیم کن؛ شاید پیدام کنی.',
+                          'یه پیچ تا فراموش کردنت فاصله دارم.',
+                          'آخرین چیزی که می‌بینی، چراغ عقب منه.',
+                          'تایم منو بزن، بعد بیا از سرعت حرف بزن.',
+                          'صدای اگزوزم از خط پایان هم رد شده.',
+                        ];
+                        final idx = (snap.data ?? 0) % taglines.length;
+                        return ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.62),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 450),
+                            switchInCurve: Curves.easeOut,
+                            switchOutCurve: Curves.easeIn,
+                            layoutBuilder: (cur, prev) => Stack(
+                              alignment: AlignmentDirectional.centerStart,
+                              children: [...prev, ?cur],
+                            ),
+                            child: Text(
+                              taglines[idx],
+                              key: ValueKey(idx),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xBBE2E8F0), fontSize: 10.5, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -8135,7 +8165,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     Icon(Icons.emoji_events_outlined, color: Color(0xFFA78BFA), size: 38),
                     SizedBox(height: 10),
                     Text(
-                      'هنوز رکوردی ثبت نشده — اولین نفر باشید!',
+                      'پیست هنوز دست‌نخورده‌ست؛ اولین نفر باش که اسمشو اینجا حک می‌کنه!',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Color(0xFFD4D4D8), fontWeight: FontWeight.w800, fontSize: 13),
                     ),

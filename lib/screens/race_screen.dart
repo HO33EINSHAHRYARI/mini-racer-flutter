@@ -1857,6 +1857,30 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                               ],
                                             ),
                                           ),
+                                        if (_isNewTrackRecord || _finishDeltaMs != null) ...[
+                                          const SizedBox(height: 6),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                                            child: Text(
+                                              _isFirstEmptyTrackRecord
+                                                  ? 'اولین اسم جدول به نام خودت ثبت شد! 🏁'
+                                                  : _isNewTrackRecord
+                                                      ? 'شبح قبلی بازنشسته شد! تاج پیست مال توئه 👑'
+                                                      : (_finishDeltaMs == 0 || (_finishDeltaMs != null && _finishDeltaMs! <= 300))
+                                                          ? 'فقط یه سرِ سپر با صدر جدول فاصله داشتی!'
+                                                          : 'یه ذره تیزتر بپیچی، شبحو تو آینه می‌بینی!',
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color: _isNewTrackRecord
+                                                    ? const Color(0xFFFDE68A)
+                                                    : const Color(0xFFE2E8F0),
+                                                fontSize: 11.2,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.35,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
 
                                         const SizedBox(height: 12),
 
