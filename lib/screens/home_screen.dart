@@ -5260,7 +5260,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       colors: [Color(0xA62A1356), Color(0xBD120826), Color(0xCC070312)],
                     ),
                     borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                    border: Border(top: BorderSide(color: Color(0xEEF0ABFC), width: 2.0)),
+                    border: Border.fromBorderSide(BorderSide(color: Color(0x77F0ABFC), width: 1.4)),
                   ),
                   child: Stack(
                     children: [
