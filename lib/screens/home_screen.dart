@@ -2566,13 +2566,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           child: Container(
                             width: 41,
                             height: 41,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: LinearGradient(
+                              gradient: const LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [Color(0xFFFDE68A), Color(0xFFF59E0B), Color(0xFFD97706)],
                               ),
+                              border: Border.all(color: const Color(0xCCF3E8FF), width: 1.45),
                             ),
                             child: Icon(
                               _isPremium ? Icons.verified_rounded : Icons.workspace_premium_rounded,
@@ -2632,7 +2633,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                           ),
                                         ),
                                       ),
-                                      const Icon(Icons.info_outline_rounded, color: Colors.white, size: 20, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
+                                      const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 21, shadows: [Shadow(color: Colors.black54, blurRadius: 3)]),
                                     ],
                                   ),
                                 ),
@@ -6568,14 +6569,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       ),
                                       boxShadow: isHighlighted
                                           ? const [BoxShadow(color: Color(0x66FBBF24), blurRadius: 16)]
-                                          : (item.isPremium || (isMe && _isPremium))
-                                              ? const [
-                                                  BoxShadow(color: Color(0x66E879F9), blurRadius: 16, spreadRadius: 0.5),
-                                                  BoxShadow(color: Color(0x4422D3EE), blurRadius: 10),
-                                                ]
-                                              : isReplyToMe
-                                                  ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
-                                                  : null,
+                                          : isReplyToMe
+                                              ? const [BoxShadow(color: Color(0x28FBBF24), blurRadius: 10)]
+                                              : null,
                                     ),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
