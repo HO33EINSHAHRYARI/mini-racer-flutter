@@ -5506,9 +5506,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   height: cardH,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [
-                                      BoxShadow(color: c.color.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4)),
-                                      const BoxShadow(color: Colors.black54, blurRadius: 9, offset: Offset(0, 4)),
+                                    boxShadow: const [
+                                      BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3)),
                                     ],
                                   ),
                                   child: ClipRRect(
