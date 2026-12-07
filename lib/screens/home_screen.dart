@@ -5460,14 +5460,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                             children: [
                                               Expanded(
                                                 child: Stack(
+                                                  clipBehavior: Clip.none,
                                                   alignment: Alignment.center,
                                                   children: [
                                                     if (isAnim)
                                                       Positioned(
-                                                        bottom: 0,
-                                                        left: 4,
-                                                        right: 4,
-                                                        height: 22,
+                                                        bottom: -3,
+                                                        left: 0,
+                                                        right: 0,
+                                                        height: 30,
                                                         child: AnimatedBuilder(
                                                           animation: _bgCtrl,
                                                           builder: (_, _) => CustomPaint(
@@ -9468,22 +9469,56 @@ class _RgbUnderglowPainter extends CustomPainter {
     final c2 = HSVColor.fromAHSV(1.0, (baseHue + 90) % 360, 0.95, 1.0).toColor();
     final c3 = HSVColor.fromAHSV(1.0, (baseHue + 180) % 360, 0.95, 1.0).toColor();
     final c4 = HSVColor.fromAHSV(1.0, (baseHue + 270) % 360, 0.95, 1.0).toColor();
-    final rect = Rect.fromLTWH(2, 2, size.width - 4, size.height - 4);
+
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    canvas.save();
+    canvas.translate(cx, cy);
+    canvas.rotate(-0.10);
+
+    // 1. Wide ambient RGB floor pool
+    final outerRect = Rect.fromCenter(center: Offset.zero, width: size.width - 2, height: size.height - 2);
     canvas.drawOval(
-      rect,
+      outerRect,
       Paint()
         ..shader = SweepGradient(
           transform: GradientRotation(phase * 2 * pi),
           colors: [
-            c1.withValues(alpha: 0.58 + 0.14 * p),
-            c2.withValues(alpha: 0.58 + 0.14 * p),
-            c3.withValues(alpha: 0.58 + 0.14 * p),
-            c4.withValues(alpha: 0.58 + 0.14 * p),
-            c1.withValues(alpha: 0.58 + 0.14 * p),
+            c1.withValues(alpha: 0.44 + 0.14 * p),
+            c2.withValues(alpha: 0.44 + 0.14 * p),
+            c3.withValues(alpha: 0.44 + 0.14 * p),
+            c4.withValues(alpha: 0.44 + 0.14 * p),
+            c1.withValues(alpha: 0.44 + 0.14 * p),
           ],
-        ).createShader(rect)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+        ).createShader(outerRect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 13),
     );
+
+    // 2. Concentrated bright underbody RGB core
+    final coreRect = Rect.fromCenter(center: Offset.zero, width: size.width * 0.68, height: size.height * 0.44);
+    canvas.drawOval(
+      coreRect,
+      Paint()
+        ..shader = SweepGradient(
+          transform: GradientRotation(phase * 2 * pi),
+          colors: [
+            c1.withValues(alpha: 0.72 + 0.14 * p),
+            c2.withValues(alpha: 0.72 + 0.14 * p),
+            c3.withValues(alpha: 0.72 + 0.14 * p),
+            c4.withValues(alpha: 0.72 + 0.14 * p),
+            c1.withValues(alpha: 0.72 + 0.14 * p),
+          ],
+        ).createShader(coreRect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
+
+    // 3. Subtle chassis contact shadow so light clearly spills from under the car
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: size.width * 0.56, height: size.height * 0.30),
+      Paint()..color = const Color(0x85000000),
+    );
+
+    canvas.restore();
   }
 
   @override
