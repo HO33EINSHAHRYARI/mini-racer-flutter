@@ -40,7 +40,12 @@ function mr_clean_track(string $track): string {
 
 function mr_load_json(string $file): array {
     if (!file_exists($file)) return [];
-    $raw = @file_get_contents($file);
+    $fp = @fopen($file, 'r');
+    if (!$fp) return [];
+    flock($fp, LOCK_SH);
+    $raw = stream_get_contents($fp);
+    flock($fp, LOCK_UN);
+    fclose($fp);
     $decoded = $raw ? json_decode($raw, true) : null;
     return is_array($decoded) ? $decoded : [];
 }
@@ -74,7 +79,7 @@ function mr_user_payload(array $u): array {
         'username' => $u['username'] ?? 'راننده',
         'avatar_id' => $u['avatar_id'] ?? 'helmet',
         'avatar_photo' => $u['avatar_photo'] ?? null,
-        'selected_car' => $u['selected_car'] ?? 'crimson',
+        'selected_car' => $u['selected_car'] ?? 'f1_crimson',
         'selected_trail' => $u['selected_trail'] ?? 'smoke',
         'medals' => empty($medals) ? new stdClass() : $medals,
         'best_times' => empty($bestTimes) ? new stdClass() : $bestTimes,
@@ -86,8 +91,8 @@ function mr_user_payload(array $u): array {
 
 function mr_merge_aliases_in_rows(array &$rows, array $aliases, string $targetPlayer, ?string $avatarId, ?string $userEmail = null): void {
     $aliasLower = [];
-    foreach ($aliases as $a) {
-        $s = mb_strtolower(trim((string)$a));
+    foreach (array_slice($aliases, 0, 8) as $a) {
+        $s = mb_strtolower(mb_substr(trim((string)$a), 0, 24));
         if ($s !== '') $aliasLower[$s] = true;
     }
     $targetLower = mb_strtolower(trim($targetPlayer));
@@ -157,7 +162,7 @@ if ($action === 'register') {
     $password = (string)($body['password'] ?? '');
     $username = trim((string)($body['username'] ?? ''));
     $avatarId = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['avatar_id'] ?? 'helmet')) ?: 'helmet';
-    $car = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['selected_car'] ?? 'crimson')) ?: 'crimson';
+    $car = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['selected_car'] ?? 'f1_crimson')) ?: 'f1_crimson';
     $trail = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['selected_trail'] ?? 'smoke')) ?: 'smoke';
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -321,10 +326,22 @@ if ($action === 'update_profile') {
                 }
                 if (array_key_exists('avatar_photo', $body)) {
                     $photo = $body['avatar_photo'];
-                    $u['avatar_photo'] = is_string($photo) && strlen($photo) <= 120000 ? $photo : null;
+                    $validPhoto = null;
+                    if (is_string($photo) && $photo !== '' && strlen($photo) <= 120000) {
+                        $rawImg = base64_decode($photo, true);
+                        if ($rawImg !== false && strlen($rawImg) >= 12) {
+                            $isPng = substr($rawImg, 0, 4) === "\x89PNG";
+                            $isJpg = substr($rawImg, 0, 3) === "\xFF\xD8\xFF";
+                            $isWebp = substr($rawImg, 0, 4) === "RIFF" && substr($rawImg, 8, 4) === "WEBP";
+                            if ($isPng || $isJpg || $isWebp) {
+                                $validPhoto = $photo;
+                            }
+                        }
+                    }
+                    $u['avatar_photo'] = $validPhoto;
                 }
                 if (!empty($body['selected_car'])) {
-                    $u['selected_car'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['selected_car']) ?: 'crimson';
+                    $u['selected_car'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['selected_car']) ?: 'f1_crimson';
                 }
                 if (!empty($body['selected_trail'])) {
                     $u['selected_trail'] = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$body['selected_trail']) ?: 'smoke';
@@ -404,7 +421,7 @@ if ($action === 'get_track_tops') {
             'top' => [
                 'player' => $uMatch['username'] ?? ($first['player'] ?? 'راننده'),
                 'time_ms' => (int)($first['time_ms'] ?? 0),
-                'car' => $first['car'] ?? 'crimson',
+                'car' => $first['car'] ?? 'f1_crimson',
                 'avatar_id' => $uMatch['avatar_id'] ?? ($first['avatar_id'] ?? null),
                 'avatar_photo' => $uMatch['avatar_photo'] ?? null,
                 'updated_at' => (int)($first['updated_at'] ?? 0),
@@ -441,7 +458,7 @@ if ($action === 'get_leaderboard') {
         $publicRows[] = [
             'player' => $uMatch['username'] ?? ($r['player'] ?? 'راننده'),
             'time_ms' => (int)($r['time_ms'] ?? 0),
-            'car' => $r['car'] ?? 'crimson',
+            'car' => $r['car'] ?? 'f1_crimson',
             'avatar_id' => $uMatch['avatar_id'] ?? ($r['avatar_id'] ?? null),
             'avatar_photo' => $uMatch['avatar_photo'] ?? null,
             'updated_at' => (int)($r['updated_at'] ?? 0),
@@ -502,7 +519,7 @@ if ($action === 'submit_score') {
     if ($player === '') $player = 'راننده مهمان';
     $player = mb_substr($player, 0, 24);
     $timeMs = (int)($body['time_ms'] ?? 0);
-    $car = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['car'] ?? 'crimson')) ?: 'crimson';
+    $car = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['car'] ?? 'f1_crimson')) ?: 'f1_crimson';
     $avatarId = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($body['avatar_id'] ?? '')) ?: null;
     $token = trim((string)($body['token'] ?? ''));
     $aliases = is_array($body['aliases'] ?? null) ? $body['aliases'] : [];

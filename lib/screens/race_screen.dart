@@ -85,6 +85,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   int? _finishDeltaMs;
   final List<_ConfettiPiece> _confetti = [];
 
+  static final Random _fxRng = Random();
+
   @override
   void initState() {
     super.initState();
@@ -372,24 +374,23 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       prevRearR = null;
     }
 
-    final rng = Random();
     if (drifting) {
       // Sling-Drift style soft white-grey misty smoke over bold black skid marks
       final smokeCol = widget.trailSkin.id == 'smoke'
           ? const Color(0xFFE2E8F0)
           : Color.lerp(const Color(0xFFE2E8F0), widget.trailSkin.color.withValues(alpha: 1.0), 0.30)!;
       for (final wheelPos in [rL, rR]) {
-        if (rng.nextDouble() < 0.85) {
-          final life = 0.42 + rng.nextDouble() * 0.16;
+        if (_fxRng.nextDouble() < 0.85) {
+          final life = 0.42 + _fxRng.nextDouble() * 0.16;
           particles.add(RaceParticle(
-            x: wheelPos.dx + (rng.nextDouble() - 0.5) * 6.0,
-            y: wheelPos.dy + (rng.nextDouble() - 0.5) * 6.0,
-            vx: -carVx * 0.08 + (rng.nextDouble() - 0.5) * 28,
-            vy: -carVy * 0.08 + (rng.nextDouble() - 0.5) * 28,
+            x: wheelPos.dx + (_fxRng.nextDouble() - 0.5) * 6.0,
+            y: wheelPos.dy + (_fxRng.nextDouble() - 0.5) * 6.0,
+            vx: -carVx * 0.08 + (_fxRng.nextDouble() - 0.5) * 28,
+            vy: -carVy * 0.08 + (_fxRng.nextDouble() - 0.5) * 28,
             life: life,
             maxLife: life,
-            size: 13.0 + rng.nextDouble() * 6.0,
-            growRate: 26.0 + rng.nextDouble() * 14.0,
+            size: 13.0 + _fxRng.nextDouble() * 6.0,
+            growRate: 26.0 + _fxRng.nextDouble() * 14.0,
             isSmoke: true,
             color: smokeCol,
           ));

@@ -56,6 +56,40 @@ void _ensureAsphaltShader(String env) {
   });
 }
 
+final Map<String, TextPainter> _carLabelTpCache = {};
+final Map<int, TextPainter> _avatarIconTpCache = {};
+
+({double x, double y, double a})? sampleGhostFrame(GhostData g, double timeSec) {
+  final frames = g.frames;
+  if (frames.length < 2) return null;
+  if (timeSec <= frames.first[0]) return (x: frames.first[1], y: frames.first[2], a: frames.first[3]);
+  if (timeSec >= frames.last[0]) return (x: frames.last[1], y: frames.last[2], a: frames.last[3]);
+  int lo = 0;
+  int hi = frames.length - 2;
+  while (lo <= hi) {
+    final mid = (lo + hi) >> 1;
+    final t0 = frames[mid][0];
+    final t1 = frames[mid + 1][0];
+    if (timeSec < t0) {
+      hi = mid - 1;
+    } else if (timeSec > t1) {
+      lo = mid + 1;
+    } else {
+      final f0 = frames[mid];
+      final f1 = frames[mid + 1];
+      final span = (t1 - t0) == 0 ? 1.0 : (t1 - t0);
+      final t = (timeSec - t0) / span;
+      final da = atan2(sin(f1[3] - f0[3]), cos(f1[3] - f0[3]));
+      return (
+        x: f0[1] + (f1[1] - f0[1]) * t,
+        y: f0[2] + (f1[2] - f0[2]) * t,
+        a: f0[3] + da * t,
+      );
+    }
+  }
+  return null;
+}
+
 Future<void>? _spritesLoadingFuture;
 
 Future<void> preloadCarSprites() {
@@ -659,18 +693,21 @@ void drawOpenWheelCar(
 
   if (label != null && label.isNotEmpty) {
     final av = kDriverAvatars[hashString(label) % kDriverAvatars.length];
-    final tp = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: TextStyle(
-          fontFamily: 'Peyda',
-          color: Colors.white.withValues(alpha: 0.96),
-          fontSize: 10.5,
-          fontWeight: FontWeight.w800,
+    final tp = _carLabelTpCache.putIfAbsent(label, () {
+      if (_carLabelTpCache.length > 24) _carLabelTpCache.clear();
+      return TextPainter(
+        text: TextSpan(
+          text: label,
+          style: TextStyle(
+            fontFamily: 'Peyda',
+            color: Colors.white.withValues(alpha: 0.96),
+            fontSize: 10.5,
+            fontWeight: FontWeight.w800,
+          ),
         ),
-      ),
-      textDirection: TextDirection.rtl,
-    )..layout();
+        textDirection: TextDirection.rtl,
+      )..layout();
+    });
 
     final pillW = tp.width + 32;
     const pillH = 22.0;
@@ -716,23 +753,23 @@ void drawOpenWheelCar(
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.9,
     );
-    final iconTp = TextPainter(
-      text: TextSpan(
-        text: String.fromCharCode(av.icon.codePoint),
-        style: TextStyle(
-          fontSize: 10.0,
-          fontFamily: av.icon.fontFamily,
-          package: av.icon.fontPackage,
-          color: Colors.white,
+    final iconTp = _avatarIconTpCache.putIfAbsent(av.icon.codePoint, () {
+      return TextPainter(
+        text: TextSpan(
+          text: String.fromCharCode(av.icon.codePoint),
+          style: TextStyle(
+            fontSize: 10.0,
+            fontFamily: av.icon.fontFamily,
+            package: av.icon.fontPackage,
+            color: Colors.white,
+          ),
         ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
+        textDirection: TextDirection.ltr,
+      )..layout();
+    });
     iconTp.paint(canvas, Offset(avCenter.dx - iconTp.width / 2, avCenter.dy - iconTp.height / 2));
-    iconTp.dispose();
 
     tp.paint(canvas, Offset(avCenter.dx + 12, y + cy - tp.height / 2));
-    tp.dispose();
   }
 }
 
@@ -870,9 +907,9 @@ class RacePainter extends CustomPainter {
 
     // Ghost Car (#1 Server Record) — visible on starting grid during countdown too
     if (activeGhost != null && activeGhost!.frames.length >= 2) {
-      final gp = _sampleGhost(activeGhost!, raceElapsedSec);
+      final gp = sampleGhostFrame(activeGhost!, raceElapsedSec);
       if (gp != null) {
-        final gSkin = kCarSkins.firstWhere((s) => s.id == activeGhost!.car, orElse: () => kCarSkins[1]);
+        final gSkin = kCarSkins.firstWhere((s) => s.id == activeGhost!.car, orElse: () => kCarSkins.first);
         drawOpenWheelCar(canvas, gp.x, gp.y, gp.a, gSkin, 0, alpha: 0.44, label: activeGhost!.player);
       }
     }
@@ -1084,27 +1121,6 @@ class RacePainter extends CustomPainter {
     }
   }
 
-  ({double x, double y, double a})? _sampleGhost(GhostData g, double timeSec) {
-    final frames = g.frames;
-    if (timeSec <= frames.first[0]) return (x: frames.first[1], y: frames.first[2], a: frames.first[3]);
-    if (timeSec >= frames.last[0]) return (x: frames.last[1], y: frames.last[2], a: frames.last[3]);
-    for (int i = 0; i < frames.length - 1; i++) {
-      final f0 = frames[i];
-      final f1 = frames[i + 1];
-      if (timeSec >= f0[0] && timeSec <= f1[0]) {
-        final span = (f1[0] - f0[0]) == 0 ? 1.0 : (f1[0] - f0[0]);
-        final t = (timeSec - f0[0]) / span;
-        final da = atan2(sin(f1[3] - f0[3]), cos(f1[3] - f0[3]));
-        return (
-          x: f0[1] + (f1[1] - f0[1]) * t,
-          y: f0[2] + (f1[2] - f0[2]) * t,
-          a: f0[3] + da * t,
-        );
-      }
-    }
-    return null;
-  }
-
   @override
   bool shouldRepaint(covariant RacePainter oldDelegate) =>
       track != oldDelegate.track ||
@@ -1249,35 +1265,20 @@ class MinimapPainter extends CustomPainter {
 
     // Opponent (ghost) dot on minimap
     if (activeGhost != null && activeGhost!.frames.length >= 2) {
-      final frames = activeGhost!.frames;
-      double gx = frames.first[1];
-      double gy = frames.first[2];
-      if (raceElapsedSec >= frames.last[0]) {
-        gx = frames.last[1];
-        gy = frames.last[2];
-      } else if (raceElapsedSec > frames.first[0]) {
-        for (int i = 0; i < frames.length - 1; i++) {
-          final f0 = frames[i];
-          final f1 = frames[i + 1];
-          if (raceElapsedSec >= f0[0] && raceElapsedSec <= f1[0]) {
-            final u = (f1[0] - f0[0]) == 0 ? 0.0 : (raceElapsedSec - f0[0]) / (f1[0] - f0[0]);
-            gx = f0[1] + (f1[1] - f0[1]) * u;
-            gy = f0[2] + (f1[2] - f0[2]) * u;
-            break;
-          }
-        }
-      }
-      final gp = Offset(gx * scale + ox, gy * scale + oy);
+      final sampled = sampleGhostFrame(activeGhost!, raceElapsedSec);
+      if (sampled != null) {
+        final gp = Offset(sampled.x * scale + ox, sampled.y * scale + oy);
       canvas.drawCircle(gp, 6.5, Paint()..color = const Color(0x4406B6D4));
       canvas.drawCircle(gp, 3.8, Paint()..color = const Color(0xFF06B6D4));
-      canvas.drawCircle(
-        gp,
-        3.8,
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.1,
-      );
+        canvas.drawCircle(
+          gp,
+          3.8,
+          Paint()
+            ..color = Colors.white
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.1,
+        );
+      }
     }
 
     canvas.save();

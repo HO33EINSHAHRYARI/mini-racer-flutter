@@ -24,7 +24,7 @@ class LeaderboardEntry {
   factory LeaderboardEntry.fromJson(Map<String, dynamic> j) => LeaderboardEntry(
         player: (j['player'] ?? 'راننده').toString(),
         timeMs: (j['time_ms'] as num?)?.toInt() ?? 0,
-        car: (j['car'] ?? 'crimson').toString(),
+        car: (j['car'] ?? 'f1_crimson').toString(),
         avatarId: j['avatar_id']?.toString(),
         avatarPhoto: j['avatar_photo']?.toString(),
         isPremium: (j['is_premium'] == true) || (j['is_premium'] == 1) || (j['is_premium']?.toString() == '1'),
@@ -120,7 +120,7 @@ class AuthUser {
       username: (j['username'] ?? 'راننده').toString(),
       avatarId: (j['avatar_id'] ?? 'helmet').toString(),
       avatarPhoto: j['avatar_photo']?.toString(),
-      selectedCar: (j['selected_car'] ?? 'crimson').toString(),
+      selectedCar: (j['selected_car'] ?? 'f1_crimson').toString(),
       selectedTrail: (j['selected_trail'] ?? 'smoke').toString(),
       medals: {
         for (final e in rawMedals.entries)
@@ -753,7 +753,7 @@ class ApiService {
           trackId: trackId,
           player: (playerName != null && playerName.isNotEmpty) ? playerName : (item['player'] ?? 'راننده').toString(),
           timeMs: timeMs,
-          car: (item['car'] ?? 'crimson').toString(),
+          car: (item['car'] ?? 'f1_crimson').toString(),
           ghost: ghost,
           avatarId: item['avatar_id']?.toString(),
           token: (token != null && token.isNotEmpty) ? token : item['token']?.toString(),

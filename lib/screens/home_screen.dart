@@ -98,6 +98,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final FocusNode _hangoutFocus = FocusNode();
   final ScrollController _hangoutScrollCtrl = ScrollController();
   final Map<int, GlobalKey> _hangoutItemKeys = {};
+  final Map<String, Uint8List> _avatarBytesCache = {};
 
   static const List<({int code, String emoji, String text})> _kHangoutPresets = [
     (code: 1, emoji: '🔥', text: 'رکوردتو زدم، ببینم چیکار می‌کنی!'),
@@ -621,26 +622,50 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return kDriverAvatars[hashString(player) % kDriverAvatars.length];
   }
 
+  Uint8List? _decodeAvatarBytes(String b64) {
+    final cached = _avatarBytesCache[b64];
+    if (cached != null) return cached;
+    try {
+      final bytes = base64Decode(b64);
+      if (_avatarBytesCache.length >= 80) {
+        _avatarBytesCache.remove(_avatarBytesCache.keys.first);
+      }
+      _avatarBytesCache[b64] = bytes;
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Widget _avatarCircle(DriverAvatar av, double size, {Color? borderColor, bool allowCustomPhoto = false, String? photoBase64}) {
     final b64 = (photoBase64 != null && photoBase64.isNotEmpty)
         ? photoBase64
         : (allowCustomPhoto ? _avatarPhotoB64 : null);
-    final hasFilePhoto = allowCustomPhoto && _avatarImagePath != null && File(_avatarImagePath!).existsSync();
-    final hasPhoto = (b64 != null && b64.isNotEmpty) || hasFilePhoto;
+    final filePath = allowCustomPhoto ? _avatarImagePath : null;
+    final hasFilePhoto = filePath != null && filePath.isNotEmpty;
     Widget? imgChild;
     if (b64 != null && b64.isNotEmpty) {
-      try {
-        imgChild = ClipOval(child: Image.memory(base64Decode(b64), fit: BoxFit.cover, width: size, height: size, gaplessPlayback: true));
-      } catch (_) {}
+      final bytes = _decodeAvatarBytes(b64);
+      if (bytes != null) {
+        imgChild = ClipOval(child: Image.memory(bytes, fit: BoxFit.cover, width: size, height: size, gaplessPlayback: true));
+      }
     } else if (hasFilePhoto) {
-      imgChild = ClipOval(child: Image.file(File(_avatarImagePath!), fit: BoxFit.cover, width: size, height: size));
+      imgChild = ClipOval(
+        child: Image.file(
+          File(filePath),
+          fit: BoxFit.cover,
+          width: size,
+          height: size,
+          errorBuilder: (_, _, _) => Icon(av.icon, size: size * 0.56, color: Colors.white),
+        ),
+      );
     }
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: (hasPhoto && imgChild != null) ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [av.c1, av.c2]),
+        gradient: imgChild != null ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [av.c1, av.c2]),
         border: Border.all(color: borderColor ?? const Color(0x66FFFFFF), width: 1.2),
         boxShadow: [BoxShadow(color: av.c1.withValues(alpha: 0.4), blurRadius: 8)],
       ),
