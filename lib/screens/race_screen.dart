@@ -787,6 +787,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       rightHeld = false;
     });
     _sound.stopEngine();
+    _sound.stopMusic();
     final shouldRestart = await _showRaceNeonConfirmDialog(
       icon: Icons.refresh_rounded,
       iconColor: const Color(0xFFC084FC),
@@ -818,6 +819,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       rightHeld = false;
     });
     _sound.stopEngine();
+    _sound.stopMusic();
     final shouldExit = await _showRaceNeonConfirmDialog(
       icon: Icons.pause_circle_rounded,
       iconColor: const Color(0xFFFB7185),
