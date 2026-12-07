@@ -400,10 +400,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   int get _totalMedals => _medals.values.fold(0, (a, b) => a + b);
 
   static const List<({String title, int minMedals, Color color, String desc})> _kDriverTiers = [
-    (title: 'دنده یک', minMedals: 0, color: Color(0xFFCBD5E1), desc: 'شروع مسیر در دنیای سرعت'),
-    (title: 'توربوسوار', minMedals: 6, color: Color(0xFFA78BFA), desc: 'راننده مسلط به ریتم و شتاب'),
-    (title: 'شکارچی پیچ', minMedals: 15, color: Color(0xFFC084FC), desc: 'متخصص عبور از پیچ‌های تند با دریفت'),
-    (title: 'شبح شب', minMedals: 30, color: Color(0xFFE879F9), desc: 'رقیب سرسخت در صدر جدول آنلاین'),
+    (title: 'تازه‌کار', minMedals: 0, color: Color(0xFFCBD5E1), desc: 'شروع مسیر در دنیای سرعت'),
+    (title: 'مبتدی', minMedals: 6, color: Color(0xFFA78BFA), desc: 'راننده مسلط به ریتم و شتاب'),
+    (title: 'کاربلد', minMedals: 15, color: Color(0xFFC084FC), desc: 'متخصص عبور از پیچ‌های تند با دریفت'),
+    (title: 'حرفه‌ای', minMedals: 30, color: Color(0xFFE879F9), desc: 'رقیب سرسخت در صدر جدول آنلاین'),
     (title: 'افسانه‌ای', minMedals: 60, color: Color(0xFFFBBF24), desc: 'بالاترین سطح افتخار و تسلط در Apex Rush'),
   ];
 
