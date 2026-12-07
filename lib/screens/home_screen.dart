@@ -130,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
     _trackSliderCtrl = PageController();
     _uiSound.init();
+    preloadCarSprites();
     _lbTrackId = getDailyConfig(0).id;
     final initBundle = widget.initialBootstrap;
     if (initBundle != null) {
@@ -2261,8 +2262,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     Navigator.push(
       context,
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 320),
-        reverseTransitionDuration: const Duration(milliseconds: 240),
+        opaque: true,
+        transitionDuration: const Duration(milliseconds: 260),
+        reverseTransitionDuration: const Duration(milliseconds: 220),
         pageBuilder: (_, _, _) => RaceScreen(
           config: cfg,
           playerName: _playerName,
@@ -2272,6 +2274,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           carSkin: car,
           trailSkin: trail,
           personalBestMs: _bestTimes[cfg.id],
+          precomputedTrack: _cachedBuildTrack(cfg),
           onFinish: (timeMs, medals) {
             finishedThisRun = true;
             setState(() {
@@ -2296,10 +2299,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
           return FadeTransition(
             opacity: curved,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
-              child: child,
-            ),
+            child: child,
           );
         },
       ),
@@ -3486,25 +3486,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             : (cfg.id == 'always_gp'
                 ? 'assets/images/track_gp.jpg'
                 : (cfg.id == 'always_turbo' ? 'assets/images/track_turbo.jpg' : 'assets/images/track_neon.jpg')));
-    return GestureDetector(
+    return _Press3DCard(
+      lipColor: lipCol,
+      accentColor: cardAccent,
+      radius: 20,
       onTap: () => _startTrack(cfg),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: lipCol,
-          boxShadow: [
-            BoxShadow(color: cardAccent.withValues(alpha: 0.36), blurRadius: 20, offset: const Offset(0, 5)),
-            BoxShadow(color: cardAccent.withValues(alpha: 0.20), blurRadius: 10, offset: const Offset(0, 2)),
-            const BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
-          ],
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: cardAccent.withValues(alpha: 0.78), width: 1.45),
         ),
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: cardAccent.withValues(alpha: 0.78), width: 1.45),
-          ),
-          child: ClipRRect(
+        child: ClipRRect(
             borderRadius: BorderRadius.circular(16.5),
             child: Stack(
               children: [
@@ -3661,7 +3653,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ],
             ),
           ),
-        ),
       ),
     );
   }
@@ -9393,6 +9384,73 @@ class _RgbUnderglowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RgbUnderglowPainter oldDelegate) => oldDelegate.phase != phase;
+}
+
+class _Press3DCard extends StatefulWidget {
+  final Color lipColor;
+  final Color accentColor;
+  final double radius;
+  final VoidCallback onTap;
+  final Widget child;
+
+  const _Press3DCard({
+    required this.lipColor,
+    required this.accentColor,
+    required this.radius,
+    required this.onTap,
+    required this.child,
+  });
+
+  @override
+  State<_Press3DCard> createState() => _Press3DCardState();
+}
+
+class _Press3DCardState extends State<_Press3DCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.968 : 1.0,
+        duration: const Duration(milliseconds: 95),
+        curve: Curves.easeOutCubic,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 95),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.only(top: _pressed ? 3.5 : 0.0, bottom: _pressed ? 1.5 : 5.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.radius),
+            color: widget.lipColor,
+            boxShadow: [
+              BoxShadow(
+                color: widget.accentColor.withValues(alpha: _pressed ? 0.22 : 0.36),
+                blurRadius: _pressed ? 12 : 20,
+                offset: Offset(0, _pressed ? 2 : 5),
+              ),
+              BoxShadow(
+                color: widget.accentColor.withValues(alpha: 0.20),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+              BoxShadow(
+                color: Colors.black87,
+                blurRadius: _pressed ? 7 : 14,
+                offset: Offset(0, _pressed ? 3 : 7),
+              ),
+            ],
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
 }
 
 class _QuickActionArcadeCard extends StatefulWidget {

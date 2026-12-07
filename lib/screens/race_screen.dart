@@ -20,6 +20,7 @@ class RaceScreen extends StatefulWidget {
   final CarSkin carSkin;
   final TrailSkin trailSkin;
   final int? personalBestMs;
+  final BuiltTrack? precomputedTrack;
   final void Function(int timeMs, int medals) onFinish;
   final void Function(int rank)? onRank;
 
@@ -33,6 +34,7 @@ class RaceScreen extends StatefulWidget {
     required this.carSkin,
     required this.trailSkin,
     this.personalBestMs,
+    this.precomputedTrack,
     required this.onFinish,
     this.onRank,
   });
@@ -91,8 +93,23 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _sessionBestMs = widget.personalBestMs;
+    // Defer immersiveSticky until the route transition completes so the HUD never jumps mid-fade.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final routeAnim = ModalRoute.of(context)?.animation;
+      if (routeAnim == null || routeAnim.isCompleted) {
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      } else {
+        void onStatus(AnimationStatus status) {
+          if (status == AnimationStatus.completed) {
+            routeAnim.removeStatusListener(onStatus);
+            if (mounted) SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+          }
+        }
+        routeAnim.addStatusListener(onStatus);
+      }
+    });
     _sound.init().then((_) {
       final ls = WidgetsBinding.instance.lifecycleState;
       if (mounted &&
@@ -105,7 +122,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       }
     });
     preloadCarSprites();
-    track = buildTrack(widget.config);
+    track = widget.precomputedTrack ?? buildTrack(widget.config);
     _resetRace();
     _ticker = createTicker(_onTick)..start();
   }
