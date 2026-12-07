@@ -2400,9 +2400,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         borderRadius: BorderRadius.circular(99),
                         color: const Color(0xFF4C1D95),
                         boxShadow: const [
-                          BoxShadow(color: Color(0x99A855F7), blurRadius: 20, offset: Offset(0, 5)),
-                          BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
-                          BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
+                          BoxShadow(color: Color(0x70A855F7), blurRadius: 16, offset: Offset(0, 4)),
+                          BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
                         ],
                       ),
                       padding: const EdgeInsets.only(bottom: 4.5),
@@ -2597,9 +2596,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 shape: BoxShape.circle,
                                 color: Color(0xFF4C1D95),
                                 boxShadow: [
-                                  BoxShadow(color: Color(0x99A855F7), blurRadius: 20, offset: Offset(0, 5)),
-                                  BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
-                                  BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
+                                  BoxShadow(color: Color(0x88A855F7), blurRadius: 18, offset: Offset(0, 4)),
+                                  BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
                                 ],
                               ),
                               padding: const EdgeInsets.only(bottom: 4.5),
@@ -9178,7 +9176,7 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
     final done = widget.playedToday;
     const bevelColor = Color(0xFF4C1D95);
     const borderColor = Color(0xCCF3E8FF);
-    const glowColor = Color(0x99A855F7);
+    const glowColor = Color(0x70A855F7);
     final accentColor = done ? const Color(0xFF34D399) : const Color(0xFFFBBF24);
     final progress = (_remaining.inSeconds / 86400.0).clamp(0.0, 1.0);
     final h = _remaining.inHours.toString().padLeft(2, '0');
@@ -9192,9 +9190,8 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
           borderRadius: BorderRadius.circular(99),
           color: bevelColor,
           boxShadow: const [
-            BoxShadow(color: glowColor, blurRadius: 20, offset: Offset(0, 5)),
-            BoxShadow(color: Color(0x44C084FC), blurRadius: 10, offset: Offset(0, 2)),
-            BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 7)),
+            BoxShadow(color: glowColor, blurRadius: 16, offset: Offset(0, 4)),
+            BoxShadow(color: Colors.black87, blurRadius: 12, offset: Offset(0, 6)),
           ],
         ),
         padding: const EdgeInsets.only(bottom: 4.5),
