@@ -6443,14 +6443,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     ),
                                   ),
                                 ),
-                                _hangoutSending
-                                    ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                                    : Icon(
-                                        _editingHangoutItem != null ? Icons.check_rounded : Icons.send_rounded,
-                                        color: const Color(0xFFF3E8FF),
-                                        size: 17,
-                                        shadows: const [Shadow(color: Colors.black38, blurRadius: 3, offset: Offset(0, 1))],
-                                      ),
+                                Icon(
+                                  _editingHangoutItem != null ? Icons.check_rounded : Icons.send_rounded,
+                                  color: _hangoutSending ? const Color(0x99F3E8FF) : const Color(0xFFF3E8FF),
+                                  size: 17,
+                                  shadows: const [Shadow(color: Colors.black38, blurRadius: 3, offset: Offset(0, 1))],
+                                ),
                               ],
                             ),
                           ),
