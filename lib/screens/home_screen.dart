@@ -1044,6 +1044,138 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     });
   }
 
+  Future<bool?> _showNeonConfirmDialog(
+    BuildContext dlgCtx, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String message,
+    required String confirmLabel,
+    Color confirmBg = const Color(0xFFDC2626),
+    Color confirmBorder = const Color(0xCCFB7185),
+    List<Color> borderColors = const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+  }) {
+    return showDialog<bool>(
+      context: dlgCtx,
+      barrierDismissible: true,
+      builder: (dCtx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 26),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: const [
+                BoxShadow(color: Color(0x55A855F7), blurRadius: 26, offset: Offset(0, 6)),
+                BoxShadow(color: Colors.black87, blurRadius: 20, offset: Offset(0, 10)),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF251146), Color(0xFF130926), Color(0xFF0A0516)],
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: iconColor.withValues(alpha: 0.16),
+                            border: Border.all(color: iconColor.withValues(alpha: 0.65), width: 1.2),
+                            boxShadow: [BoxShadow(color: iconColor.withValues(alpha: 0.35), blurRadius: 16)],
+                          ),
+                          child: Icon(icon, color: iconColor, size: 25),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.5),
+                        ),
+                        const SizedBox(height: 18),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 44,
+                                child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFFE2E8F0),
+                                    side: const BorderSide(color: Color(0x77C084FC), width: 1.25),
+                                    backgroundColor: const Color(0x1EA855F7),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                  onPressed: () => Navigator.pop(dCtx, false),
+                                  child: const Center(
+                                    child: Text('انصراف', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: SizedBox(
+                                height: 44,
+                                child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    side: BorderSide(color: confirmBorder, width: 1.25),
+                                    backgroundColor: confirmBg,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                  onPressed: () => Navigator.pop(dCtx, true),
+                                  child: Center(
+                                    child: Text(confirmLabel, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _GradientBorderPainter(
+                          radius: 24,
+                          strokeWidth: 1.5,
+                          colors: borderColors,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openProfileSheet() {
     _nameCtrl.text = _playerName;
     String? profileError;
@@ -1310,31 +1442,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 GestureDetector(
                                   onTap: () async {
                                     if (_authToken != null) {
-                                      final confirmLogout = await showDialog<bool>(
-                                        context: ctx,
-                                        builder: (dCtx) => Directionality(
-                                          textDirection: TextDirection.rtl,
-                                          child: AlertDialog(
-                                            backgroundColor: const Color(0xFF1A102E),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(20),
-                                              side: const BorderSide(color: Color(0x88A855F7)),
-                                            ),
-                                            title: const Text('خروج از حساب؟', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
-                                            content: const Text('اطلاعات محلی مهمان روی این دستگاه پاک می‌شود (رکوردهای ثبت‌شده روی حساب شما محفوظ می‌ماند).', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5)),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () => Navigator.pop(dCtx, false),
-                                                child: const Text('انصراف', style: TextStyle(color: Color(0xFFC4B5FD))),
-                                              ),
-                                              ElevatedButton(
-                                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
-                                                onPressed: () => Navigator.pop(dCtx, true),
-                                                child: const Text('خروج', style: TextStyle(fontWeight: FontWeight.w900)),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
+                                      final confirmLogout = await _showNeonConfirmDialog(
+                                        ctx,
+                                        icon: Icons.logout_rounded,
+                                        iconColor: const Color(0xFFFB7185),
+                                        title: 'خروج از حساب؟',
+                                        message: 'اطلاعات محلی مهمان روی این دستگاه پاک می‌شود (رکوردهای ثبت‌شده روی حساب شما محفوظ می‌ماند).',
+                                        confirmLabel: 'خروج از حساب',
                                       );
                                       if (confirmLogout != true) return;
                                       final newGuestName = 'Racer${100 + Random().nextInt(899)}';
@@ -4156,31 +4270,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   title: const Text('حذف پیام', style: TextStyle(color: Color(0xFFFB7185), fontWeight: FontWeight.w800, fontSize: 13.5)),
                   onTap: () async {
                     Navigator.pop(ctx);
-                    final ok = await showDialog<bool>(
-                      context: context,
-                      builder: (dCtx) => Directionality(
-                        textDirection: TextDirection.rtl,
-                        child: AlertDialog(
-                          backgroundColor: const Color(0xFF1A102E),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                            side: const BorderSide(color: Color(0x88FB7185)),
-                          ),
-                          title: const Text('حذف پیام؟', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
-                          content: const Text('این پیام برای همهٔ کاربران حذف می‌شود.', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5)),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(dCtx, false),
-                              child: const Text('انصراف', style: TextStyle(color: Color(0xFFC4B5FD))),
-                            ),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
-                              onPressed: () => Navigator.pop(dCtx, true),
-                              child: const Text('حذف', style: TextStyle(fontWeight: FontWeight.w900)),
-                            ),
-                          ],
-                        ),
-                      ),
+                    final ok = await _showNeonConfirmDialog(
+                      context,
+                      icon: Icons.delete_outline_rounded,
+                      iconColor: const Color(0xFFFB7185),
+                      title: 'حذف پیام؟',
+                      message: 'این پیام به‌صورت کامل برای همهٔ کاربران حذف می‌شود.',
+                      confirmLabel: 'حذف پیام',
                     );
                     if (ok == true) _deleteHangoutItem(item);
                   },

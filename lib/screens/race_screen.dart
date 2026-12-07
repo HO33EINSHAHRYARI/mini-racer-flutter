@@ -79,7 +79,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   int? _thisRunRank;
   bool isNewRecord = false;
   bool _beatPersonalThisRun = false;
-  int _lastRunMedals = 0;
   int? _sessionBestMs;
   int? _finishDeltaMs;
   final List<_ConfettiPiece> _confetti = [];
@@ -171,7 +170,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _thisRunRank = null;
     isNewRecord = false;
     _beatPersonalThisRun = false;
-    _lastRunMedals = 0;
     _finishDeltaMs = null;
     _confetti.clear();
     _loadGhost();
@@ -474,7 +472,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     if (finalMs <= track.bronzeMs) medals = 1;
     if (finalMs <= track.silverMs) medals = 2;
     if (finalMs <= track.goldMs) medals = 3;
-    _lastRunMedals = medals;
     widget.onFinish(finalMs, medals);
 
     final estRunRank = beatPersonal ? null : ApiService.estimateRunRank(widget.config.id, finalMs);
@@ -607,25 +604,91 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       barrierDismissible: true,
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          backgroundColor: const Color(0xFF1A102E),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(color: Color(0x88A855F7), width: 1.3),
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Container(
+            padding: const EdgeInsets.all(1.5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
+              ),
+              boxShadow: const [
+                BoxShadow(color: Color(0x55A855F7), blurRadius: 24, offset: Offset(0, 6)),
+              ],
+            ),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22.5),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF231144), Color(0xFF120824), Color(0xFF0A0516)],
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0x28A855F7),
+                      border: Border.all(color: const Color(0x88C084FC)),
+                    ),
+                    child: const Icon(Icons.refresh_rounded, color: Color(0xFFC084FC), size: 26),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('شروع مجدد؟', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 6),
+                  const Text('آیا می‌خواهید این دور را از ابتدا شروع کنید؟', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 44,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFE2E8F0),
+                              side: const BorderSide(color: Color(0x66C084FC), width: 1.2),
+                              backgroundColor: const Color(0x18A855F7),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                              padding: EdgeInsets.zero,
+                            ),
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('ادامه', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SizedBox(
+                          height: 44,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Color(0xAAF0ABFC), width: 1.2),
+                              backgroundColor: const Color(0xFF7C3AED),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                              padding: EdgeInsets.zero,
+                            ),
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('شروع مجدد', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
-          title: const Text('شروع مجدد؟', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
-          content: const Text('آیا می‌خواهید این دور را از ابتدا شروع کنید؟', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('ادامه', style: TextStyle(color: Color(0xFFC4B5FD), fontWeight: FontWeight.w800)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF7C3AED), foregroundColor: Colors.white),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('شروع مجدد', style: TextStyle(fontWeight: FontWeight.w900)),
-            ),
-          ],
         ),
       ),
     );
@@ -1441,8 +1504,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildFinishModal(BuildContext context) {
-    final positiveFinish = isNewRecord || _lastRunMedals > 0;
-    final accentCol = positiveFinish ? const Color(0xFFFBBF24) : const Color(0xFFFB7185);
+    final accentCol = isNewRecord ? const Color(0xFFFBBF24) : const Color(0xFFFB7185);
     final deltaSec = _finishDeltaMs != null ? (_finishDeltaMs!.abs() / 1000).toStringAsFixed(2) : null;
     final bool improved = _finishDeltaMs != null && _finishDeltaMs! < 0;
 
@@ -1486,13 +1548,13 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           borderRadius: BorderRadius.circular(26),
                           boxShadow: [
                             BoxShadow(
-                              color: positiveFinish ? const Color(0x44A855F7) : const Color(0x44EF4444),
+                              color: isNewRecord ? const Color(0x44A855F7) : const Color(0x44EF4444),
                               blurRadius: 34,
                               spreadRadius: 1,
                               offset: const Offset(0, 4),
                             ),
                             BoxShadow(
-                              color: positiveFinish ? const Color(0x2AFBBF24) : const Color(0x28FB7185),
+                              color: isNewRecord ? const Color(0x2AFBBF24) : const Color(0x28FB7185),
                               blurRadius: 28,
                               offset: const Offset(0, -6),
                             ),
@@ -1508,7 +1570,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: positiveFinish
+                                  colors: isNewRecord
                                       ? const [Color(0xDC231244), Color(0xEC100820)]
                                       : const [Color(0xDC381122), Color(0xEC170814)],
                                 ),
@@ -1652,24 +1714,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                             ),
                                           ),
 
-                                        const SizedBox(height: 10),
-                                        if (_lastRunMedals > 0) ...[
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0x2AFBBF24),
-                                              borderRadius: BorderRadius.circular(99),
-                                              border: Border.all(color: const Color(0x88FBBF24)),
-                                            ),
-                                            child: Text(
-                                              _lastRunMedals == 3
-                                                  ? '🥇 مدال طلا کسب شد!'
-                                                  : (_lastRunMedals == 2 ? '🥈 مدال نقره کسب شد!' : '🥉 مدال برنز کسب شد!'),
-                                              style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11.5, fontWeight: FontWeight.w900),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                        ],
+                                        const SizedBox(height: 12),
 
                                         // Online Rank Pill
                                         Container(
