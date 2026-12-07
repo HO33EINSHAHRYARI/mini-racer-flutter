@@ -9,7 +9,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_data.dart';
 import '../services/api_service.dart';
-import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 import '../engine/track_builder.dart';
 import '../engine/race_painter.dart';
@@ -136,7 +135,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _announcements = initBundle.announcements;
     }
     _loadPrefs();
-    unawaited(NotificationService.init());
   }
 
   @override
@@ -289,7 +287,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       });
       final initBundle = widget.initialBootstrap;
       if (initBundle != null) {
-        unawaited(NotificationService.processPushNotice(initBundle.config.pushNotice));
         if (initBundle.isPremium != null && initBundle.isPremium != _isPremium) {
           if (!mounted) return;
           setState(() {
@@ -4867,7 +4864,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _announcements = announcements;
       _hasUnreadAnnouncements = maxId > lastSeenId;
     });
-    unawaited(NotificationService.processPushNotice(config.pushNotice));
     if (_kAppVersionCode < config.minVersionCode && !_showingForceUpdate) {
       _showingForceUpdate = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
