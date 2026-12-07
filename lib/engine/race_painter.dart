@@ -1132,12 +1132,13 @@ class RacePainter extends CustomPainter {
 class TrackPreviewPainter extends CustomPainter {
   final BuiltTrack track;
   final Color strokeColor;
-  TrackPreviewPainter(this.track, {this.strokeColor = const Color(0xFFFF4500)});
+  final double? animPhase;
+  TrackPreviewPainter(this.track, {this.strokeColor = const Color(0xFFFF4500), this.animPhase});
 
   @override
   void paint(Canvas canvas, Size size) {
     final b = track.bounds;
-    final pad = min(size.width, size.height) * 0.13;
+    final pad = min(size.width, size.height) * 0.16;
     final scale = min((size.width - pad * 2) / (b.width == 0 ? 1 : b.width), (size.height - pad * 2) / (b.height == 0 ? 1 : b.height));
     final ox = (size.width - b.width * scale) / 2 - b.left * scale;
     final oy = (size.height - b.height * scale) / 2 - b.top * scale;
@@ -1154,29 +1155,74 @@ class TrackPreviewPainter extends CustomPainter {
     }
     path.close();
 
-    // Soft diffused glow + sleek thin track line
+    // 1. Dark asphalt road bed so it reads as a real circuit map
     canvas.drawPath(
       path,
       Paint()
-        ..color = strokeColor.withValues(alpha: 0.32)
+        ..color = const Color(0xCC0A0714)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.2
+        ..strokeWidth = 4.8
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // 2. Soft diffused neon edge + crisp track line
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = strokeColor.withValues(alpha: 0.34)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.0
         ..strokeJoin = StrokeJoin.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
     );
     canvas.drawPath(
       path,
       Paint()
-        ..color = Color.lerp(strokeColor, Colors.white, 0.25)!.withValues(alpha: 0.82)
+        ..color = Color.lerp(strokeColor, Colors.white, 0.28)!.withValues(alpha: 0.85)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round,
     );
+
+    // 3. Start/Finish perpendicular tick at pts[0]
+    if (track.pts.isNotEmpty) {
+      final sp = track.pts[0];
+      final sx = sp.x * scale + ox;
+      final sy = sp.y * scale + oy;
+      final nx = -sp.ty;
+      final ny = sp.tx;
+      canvas.drawLine(
+        Offset(sx - nx * 2.6, sy - ny * 2.6),
+        Offset(sx + nx * 2.6, sy + ny * 2.6),
+        Paint()
+          ..color = const Color(0xFFFDE047)
+          ..strokeWidth = 1.6
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    // 4. Optional live racer dot gliding around the circuit
+    if (animPhase != null && track.pts.isNotEmpty) {
+      final idx = ((animPhase! % 1.0) * track.pts.length).floor() % track.pts.length;
+      final rp = track.pts[idx];
+      final rx = rp.x * scale + ox;
+      final ry = rp.y * scale + oy;
+      canvas.drawCircle(
+        Offset(rx, ry),
+        3.4,
+        Paint()
+          ..color = const Color(0xFF22D3EE).withValues(alpha: 0.55)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+      );
+      canvas.drawCircle(Offset(rx, ry), 1.6, Paint()..color = Colors.white);
+    }
   }
 
   @override
   bool shouldRepaint(covariant TrackPreviewPainter oldDelegate) =>
-      oldDelegate.track.config.id != track.config.id || oldDelegate.strokeColor != strokeColor;
+      oldDelegate.track.config.id != track.config.id ||
+      oldDelegate.strokeColor != strokeColor ||
+      oldDelegate.animPhase != animPhase;
 }
 
 class MinimapPainter extends CustomPainter {

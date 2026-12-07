@@ -3463,14 +3463,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       width: 54,
       height: 38,
       padding: const EdgeInsets.all(4),
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [Color(0x55080512), Color(0x22080512), Colors.transparent],
-          stops: [0.0, 0.65, 1.0],
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: const Color(0x660B0716),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 0.8),
+      ),
+      child: AnimatedBuilder(
+        animation: _bgCtrl,
+        builder: (_, _) => CustomPaint(
+          painter: TrackPreviewPainter(built, strokeColor: envCol, animPhase: _bgCtrl.value),
         ),
       ),
-      child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
     );
   }
 
