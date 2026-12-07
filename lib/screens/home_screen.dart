@@ -3559,35 +3559,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   )
                 else
                   Positioned(
-                    top: 10,
-                    left: 11,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.public_rounded,
-                          size: 11,
-                          color: Colors.white.withValues(alpha: 0.50),
-                          shadows: const [Shadow(color: Colors.black54, blurRadius: 4)],
-                        ),
-                        const SizedBox(width: 3.5),
-                        Text(
-                          switch (cfg.id) {
-                            'drift_arena' => 'JPN',
-                            'always_gp' => 'DEU',
-                            'always_neon' => 'SGP',
-                            'always_turbo' => 'MCO',
-                            _ => 'GP',
-                          },
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.50),
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.6,
-                            shadows: const [Shadow(color: Colors.black54, blurRadius: 4)],
-                          ),
-                        ),
-                      ],
+                    top: 9,
+                    left: 9,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.12),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 0.8),
+                      ),
+                      child: Icon(
+                        Icons.play_arrow_rounded,
+                        size: 15,
+                        color: Colors.white.withValues(alpha: 0.65),
+                      ),
                     ),
                   ),
                 Positioned(
