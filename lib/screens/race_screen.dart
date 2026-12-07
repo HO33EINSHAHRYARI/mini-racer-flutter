@@ -1270,7 +1270,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   Widget _buildCountdownOverlay() {
     final sec = lastBeepSec.clamp(1, 3);
-    final litCount = ((2.4 - countdownTimer) / 0.44).floor() + 1;
+    final litCount = (4 - sec).clamp(1, 3);
     final goFlash = countdownTimer <= 0.22;
     final subFrac = ((countdownTimer % 0.8) / 0.8).clamp(0.0, 1.0);
     final numScale = 1.0 + 0.16 * Curves.easeOut.transform(subFrac);
@@ -1327,9 +1327,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Pro 5-Pod F1 Start Gantry
+                              // Pro 3-Pod Start Gantry synced with 3 beeps
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     begin: Alignment.topCenter,
@@ -1342,7 +1342,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: List.generate(5, (i) {
+                                  children: List.generate(3, (i) {
                                     final on = goFlash || i < litCount;
                                     final lightCol = goFlash ? const Color(0xFF34D399) : const Color(0xFFEF4444);
                                     final lightHi = goFlash ? const Color(0xFFA7F3D0) : const Color(0xFFFCA5A5);
