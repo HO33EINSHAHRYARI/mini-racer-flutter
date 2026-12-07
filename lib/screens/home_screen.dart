@@ -81,6 +81,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _newsSheetOpen = false;
   bool _pendingHangoutRefresh = false;
   bool _hangoutFetchInFlight = false;
+  Timer? _syncProfileDebounce;
   final Set<int> _hangoutInFlightOptimisticIds = {};
   final TextEditingController _nameCtrl = TextEditingController();
 
@@ -153,6 +154,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _hangoutCtrl.dispose();
     _hangoutFocus.dispose();
     _hangoutScrollCtrl.dispose();
+    _syncProfileDebounce?.cancel();
     super.dispose();
   }
 
@@ -377,22 +379,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         }
       }
       if (syncRemote && _authToken != null && _authToken!.isNotEmpty) {
-        final syncRes = await ApiService.syncProfile(
-          token: _authToken!,
-          username: _playerName,
-          avatarId: _selectedAvatarId,
-          avatarPhoto: _avatarPhotoB64,
-          selectedCar: _selectedCarId,
-          selectedTrail: _selectedTrailId,
-          medals: _medals,
-          aliases: _myAliases.toList(),
-        );
-        if (syncRes.ok && syncRes.user != null && mounted) {
-          final u = syncRes.user!;
-          if (u.isPremium != _isPremium) {
-            setState(() => _isPremium = u.isPremium);
-          }
-        }
+        _syncProfileDebounce?.cancel();
+        _syncProfileDebounce = Timer(const Duration(milliseconds: 1200), () async {
+          if (!mounted || _authToken == null || _authToken!.isEmpty) return;
+          try {
+            final syncRes = await ApiService.syncProfile(
+              token: _authToken!,
+              username: _playerName,
+              avatarId: _selectedAvatarId,
+              avatarPhoto: _avatarPhotoB64,
+              selectedCar: _selectedCarId,
+              selectedTrail: _selectedTrailId,
+              medals: _medals,
+              aliases: _myAliases.toList(),
+            );
+            if (syncRes.ok && syncRes.user != null && mounted) {
+              final u = syncRes.user!;
+              if (u.isPremium != _isPremium) {
+                setState(() => _isPremium = u.isPremium);
+              }
+            }
+          } catch (_) {}
+        });
       }
     } catch (_) {}
   }
