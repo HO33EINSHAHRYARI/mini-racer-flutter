@@ -468,6 +468,28 @@ if ($action === 'get_leaderboard') {
     ]);
 }
 
+if ($action === 'report_error') {
+    $errFile = $dataDir . '/client_errors.jsonl';
+    $entry = json_encode([
+        'ts' => time(),
+        'app_version' => mb_substr(trim((string)($body['app_version'] ?? '')), 0, 32),
+        'platform' => mb_substr(trim((string)($body['platform'] ?? '')), 0, 24),
+        'debug' => !empty($body['debug']),
+        'player' => mb_substr(trim((string)($body['player'] ?? '')), 0, 32),
+        'device_hash' => mb_substr(trim((string)($body['device_hash'] ?? '')), 0, 64),
+        'context' => mb_substr(trim((string)($body['context'] ?? '')), 0, 120),
+        'error' => mb_substr(trim((string)($body['error'] ?? '')), 0, 500),
+        'stack' => mb_substr(trim((string)($body['stack'] ?? '')), 0, 1800),
+    ], JSON_UNESCAPED_UNICODE);
+    if ($entry !== false) {
+        if (file_exists($errFile) && filesize($errFile) > 512 * 1024) {
+            @rename($errFile, $errFile . '.old');
+        }
+        @file_put_contents($errFile, $entry . "\n", FILE_APPEND | LOCK_EX);
+    }
+    mr_json_out(['ok' => true]);
+}
+
 if ($action === 'submit_score') {
     if (!is_array($body) || empty($body)) {
         mr_json_out(['ok' => false, 'error' => 'Invalid JSON payload'], 400);

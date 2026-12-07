@@ -12,6 +12,8 @@ import '../services/api_service.dart';
 import '../services/sound_service.dart';
 import '../engine/track_builder.dart';
 import '../engine/race_painter.dart';
+import '../widgets/home_painters.dart';
+import '../widgets/neon_dialogs.dart';
 import 'race_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -1011,7 +1013,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   const Positioned.fill(
                                     child: IgnorePointer(
                                       child: CustomPaint(
-                                        painter: _GradientBorderPainter(
+                                        painter: NeonGradientBorderPainter(
                                           radius: 22,
                                           strokeWidth: 1.5,
                                           colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -1181,129 +1183,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     Color confirmBg = const Color(0xFFDC2626),
     Color confirmBorder = const Color(0xCCFB7185),
     List<Color> borderColors = const [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
-  }) {
-    return showDialog<bool>(
-      context: dlgCtx,
-      barrierDismissible: true,
-      builder: (dCtx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 26),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(color: Color(0x55A855F7), blurRadius: 26, offset: Offset(0, 6)),
-                BoxShadow(color: Colors.black87, blurRadius: 20, offset: Offset(0, 10)),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: Stack(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF251146), Color(0xFF130926), Color(0xFF0A0516)],
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 50,
-                          height: 50,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: iconColor.withValues(alpha: 0.16),
-                            border: Border.all(color: iconColor.withValues(alpha: 0.65), width: 1.2),
-                            boxShadow: [BoxShadow(color: iconColor.withValues(alpha: 0.35), blurRadius: 16)],
-                          ),
-                          child: Icon(icon, color: iconColor, size: 25),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
-                        ),
-                        const SizedBox(height: 7),
-                        Text(
-                          message,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.5),
-                        ),
-                        const SizedBox(height: 18),
-                        Row(
-                          children: [
-                            if (cancelLabel != null) ...[
-                              Expanded(
-                                child: SizedBox(
-                                  height: 44,
-                                  child: OutlinedButton(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: const Color(0xFFE2E8F0),
-                                      side: const BorderSide(color: Color(0x77C084FC), width: 1.25),
-                                      backgroundColor: const Color(0x1EA855F7),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                                      padding: EdgeInsets.zero,
-                                    ),
-                                    onPressed: () => Navigator.pop(dCtx, false),
-                                    child: Center(
-                                      child: Text(cancelLabel, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                            ],
-                            Expanded(
-                              child: SizedBox(
-                                height: 44,
-                                child: OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    side: BorderSide(color: confirmBorder, width: 1.25),
-                                    backgroundColor: confirmBg,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                                    padding: EdgeInsets.zero,
-                                  ),
-                                  onPressed: () => Navigator.pop(dCtx, true),
-                                  child: Center(
-                                    child: Text(confirmLabel, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: _GradientBorderPainter(
-                          radius: 24,
-                          strokeWidth: 1.5,
-                          colors: borderColors,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  }) =>
+      showNeonConfirmDialog(
+        dlgCtx,
+        icon: icon,
+        iconColor: iconColor,
+        title: title,
+        message: message,
+        confirmLabel: confirmLabel,
+        cancelLabel: cancelLabel,
+        confirmBg: confirmBg,
+        confirmBorder: confirmBorder,
+        borderColors: borderColors,
+      );
 
   void _openProfileSheet() {
     _nameCtrl.text = _playerName;
@@ -1406,7 +1298,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             const Positioned.fill(
                               child: IgnorePointer(
                                 child: CustomPaint(
-                                  painter: _GradientBorderPainter(
+                                  painter: NeonGradientBorderPainter(
                                     radius: 22,
                                     strokeWidth: 1.5,
                                     colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -1463,7 +1355,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   Positioned.fill(
                                     child: IgnorePointer(
                                       child: CustomPaint(
-                                        painter: _GradientBorderPainter(
+                                        painter: NeonGradientBorderPainter(
                                           radius: 14,
                                           strokeWidth: 1.25,
                                           colors: SoundService.sfxEnabled
@@ -1521,7 +1413,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   Positioned.fill(
                                     child: IgnorePointer(
                                       child: CustomPaint(
-                                        painter: _GradientBorderPainter(
+                                        painter: NeonGradientBorderPainter(
                                           radius: 14,
                                           strokeWidth: 1.25,
                                           colors: SoundService.musicEnabled
@@ -1657,7 +1549,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           const Positioned.fill(
                             child: IgnorePointer(
                               child: CustomPaint(
-                                painter: _GradientBorderPainter(
+                                painter: NeonGradientBorderPainter(
                                   radius: 16,
                                   strokeWidth: 1.3,
                                   colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -2015,7 +1907,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
-                painter: _GradientBorderPainter(
+                painter: NeonGradientBorderPainter(
                   radius: radius,
                   strokeWidth: 1.3,
                   colors: borderColors,
@@ -2407,7 +2299,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: IgnorePointer(
                 child: AnimatedBuilder(
                   animation: _bgCtrl,
-                  builder: (_, _) => CustomPaint(painter: _RacingBgPainter(_bgCtrl.value)),
+                  builder: (_, _) => CustomPaint(painter: RacingBgPainter(_bgCtrl.value)),
                 ),
               ),
             ),
@@ -4318,7 +4210,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     Positioned.fill(
                       child: IgnorePointer(
                         child: CustomPaint(
-                          painter: _GradientBorderPainter(
+                          painter: NeonGradientBorderPainter(
                             radius: 24,
                             strokeWidth: 1.8,
                             colors: const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFFB7185), Color(0xFFA855F7)],
@@ -4992,7 +4884,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 const Positioned.fill(
                                   child: IgnorePointer(
                                     child: CustomPaint(
-                                      painter: _GradientBorderPainter(
+                                      painter: NeonGradientBorderPainter(
                                         radius: 99,
                                         strokeWidth: 1.35,
                                         colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -5059,7 +4951,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     const Positioned.fill(
                       child: IgnorePointer(
                         child: CustomPaint(
-                          painter: _GradientBorderPainter(
+                          painter: NeonGradientBorderPainter(
                             radius: 28,
                             strokeWidth: 1.6,
                             colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -5242,7 +5134,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           const Positioned.fill(
                             child: IgnorePointer(
                               child: CustomPaint(
-                                painter: _GradientBorderPainter(
+                                painter: NeonGradientBorderPainter(
                                   radius: 26,
                                   strokeWidth: 1.8,
                                   colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFFBBF24)],
@@ -5315,7 +5207,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                     ? Image.asset(c.isoAsset!, fit: BoxFit.contain)
                                                     : Transform.rotate(
                                                         angle: -pi / 2,
-                                                        child: CustomPaint(size: const Size(34, 52), painter: _SingleCarPainter(c, animPhase: 0.2)),
+                                                        child: CustomPaint(size: const Size(34, 52), painter: SingleCarPainter(c, animPhase: 0.2)),
                                                       ),
                                               ),
                                               const SizedBox(height: 4),
@@ -5345,7 +5237,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                         const Positioned.fill(
                                           child: IgnorePointer(
                                             child: CustomPaint(
-                                              painter: _GradientBorderPainter(
+                                              painter: NeonGradientBorderPainter(
                                                 radius: 20,
                                                 strokeWidth: 1.45,
                                                 colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -5444,7 +5336,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                             const Positioned.fill(
                                               child: IgnorePointer(
                                                 child: CustomPaint(
-                                                  painter: _GradientBorderPainter(
+                                                  painter: NeonGradientBorderPainter(
                                                     radius: 20,
                                                     strokeWidth: 1.45,
                                                     colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -5780,7 +5672,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           const Positioned.fill(
                             child: IgnorePointer(
                               child: CustomPaint(
-                                painter: _GradientBorderPainter(
+                                painter: NeonGradientBorderPainter(
                                   radius: 24,
                                   strokeWidth: 1.6,
                                   colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -5847,7 +5739,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 Positioned.fill(
                                   child: IgnorePointer(
                                     child: CustomPaint(
-                                      painter: _GradientBorderPainter(
+                                      painter: NeonGradientBorderPainter(
                                         radius: 16,
                                         strokeWidth: 1.3,
                                         colors: hasUpdate
@@ -5887,7 +5779,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               const Positioned.fill(
                                 child: IgnorePointer(
                                   child: CustomPaint(
-                                    painter: _GradientBorderPainter(
+                                    painter: NeonGradientBorderPainter(
                                       radius: 16,
                                       strokeWidth: 1.3,
                                       colors: [Color(0xFFFDE047), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFA855F7)],
@@ -5948,7 +5840,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   Positioned.fill(
                                     child: IgnorePointer(
                                       child: CustomPaint(
-                                        painter: _GradientBorderPainter(
+                                        painter: NeonGradientBorderPainter(
                                           radius: 16,
                                           strokeWidth: 1.35,
                                           colors: ann.isPinned
@@ -6293,7 +6185,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               Positioned.fill(
                 child: IgnorePointer(
                   child: CustomPaint(
-                    painter: _GradientBorderPainter(
+                    painter: NeonGradientBorderPainter(
                       radius: 16,
                       strokeWidth: 1.3,
                       colors: [const Color(0xFFFDE047), color, const Color(0xFF22D3EE), const Color(0xFFA855F7)],
@@ -7329,7 +7221,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 Positioned.fill(
                                   child: Opacity(
                                     opacity: selected ? 0.95 : 0.50,
-                                    child: CustomPaint(painter: _ShowroomBgPainter(sk.color)),
+                                    child: CustomPaint(painter: ShowroomBgPainter(sk.color)),
                                   ),
                                 ),
                                 // Pulsing spotlight behind the showcase car
@@ -7494,7 +7386,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                                       child: Transform.scale(
                                                         scale: 1.85,
                                                         child: CustomPaint(
-                                                          painter: _SingleCarPainter(sk, animPhase: _bgCtrl.value),
+                                                          painter: SingleCarPainter(sk, animPhase: _bgCtrl.value),
                                                         ),
                                                       ),
                                                     ),
@@ -7578,7 +7470,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 Positioned.fill(
                                   child: IgnorePointer(
                                     child: CustomPaint(
-                                      painter: _GradientBorderPainter(
+                                      painter: NeonGradientBorderPainter(
                                         radius: 26,
                                         strokeWidth: selected ? 2.0 : 1.25,
                                         colors: selected
@@ -7809,7 +7701,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         children: [
                           Positioned.fill(
                             child: CustomPaint(
-                              painter: _GradientBorderPainter(
+                              painter: NeonGradientBorderPainter(
                                 radius: 18,
                                 strokeWidth: 1.35,
                                 colors: [
@@ -7916,7 +7808,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       children: [
                         Positioned.fill(
                           child: CustomPaint(
-                            painter: _GradientBorderPainter(
+                            painter: NeonGradientBorderPainter(
                               radius: 18,
                               strokeWidth: 1.35,
                               colors: const [
@@ -7960,7 +7852,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     children: [
                       const Positioned.fill(
                         child: CustomPaint(
-                          painter: _GradientBorderPainter(
+                          painter: NeonGradientBorderPainter(
                             radius: 18,
                             strokeWidth: 1.25,
                             colors: [
@@ -8187,7 +8079,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               children: [
                                 const Positioned.fill(
                                   child: CustomPaint(
-                                    painter: _GradientBorderPainter(
+                                    painter: NeonGradientBorderPainter(
                                       radius: 15,
                                       strokeWidth: 1.2,
                                       colors: [
@@ -8822,7 +8714,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   children: [
                                     Positioned.fill(
                                       child: CustomPaint(
-                                        painter: _GradientBorderPainter(
+                                        painter: NeonGradientBorderPainter(
                                           radius: 15,
                                           strokeWidth: sel ? 1.4 : 1.0,
                                           colors: sel
@@ -8955,7 +8847,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: _GradientBorderPainter(
+                    painter: NeonGradientBorderPainter(
                       radius: 20,
                       strokeWidth: isFirst ? 1.65 : 1.25,
                       colors: [
@@ -9095,138 +8987,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 }
 
-class _SingleCarPainter extends CustomPainter {
-  final CarSkin skin;
-  final double animPhase;
-  _SingleCarPainter(this.skin, {this.animPhase = 0.0});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    drawOpenWheelCar(canvas, size.width / 2, size.height / 2, 0, skin, 0.12, animPhase: animPhase);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SingleCarPainter oldDelegate) =>
-      oldDelegate.skin.id != skin.id || oldDelegate.animPhase != animPhase;
-}
-
-class _RacingBgPainter extends CustomPainter {
-  final double phase;
-  _RacingBgPainter(this.phase);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-    // Subtle diagonal asphalt speed streaks
-    final linePaint = Paint()
-      ..color = const Color(0x0F7C3AED)
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-
-    for (int i = 0; i < 12; i++) {
-      final t = (phase + i / 12.0) % 1.0;
-      final y = t * (size.height + 120) - 60;
-      final x = (i * 47.0) % size.width;
-      canvas.drawLine(Offset(x, y), Offset(x - 28, y + 64), linePaint);
-    }
-
-    final cyanPaint = Paint()
-      ..color = const Color(0x0B06B6D4)
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
-
-    for (int i = 0; i < 8; i++) {
-      final t = (phase * 1.4 + i / 8.0) % 1.0;
-      final y = t * (size.height + 100) - 50;
-      final x = ((i * 73.0) + 30) % size.width;
-      canvas.drawLine(Offset(x, y), Offset(x - 20, y + 48), cyanPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _RacingBgPainter oldDelegate) => oldDelegate.phase != phase;
-}
-
-class _ShowroomBgPainter extends CustomPainter {
-  final Color accent;
-  const _ShowroomBgPainter(this.accent);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Diagonal showroom light shafts from top-left
-    for (int i = 0; i < 3; i++) {
-      final x0 = 18.0 + i * 44.0;
-      final shaft = Path()
-        ..moveTo(x0, 0)
-        ..lineTo(x0 + 26, 0)
-        ..lineTo(x0 + 90, size.height)
-        ..lineTo(x0 + 46, size.height)
-        ..close();
-      canvas.drawPath(
-        shaft,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.white.withValues(alpha: i == 1 ? 0.06 : 0.035),
-              accent.withValues(alpha: 0.02),
-              Colors.transparent,
-            ],
-          ).createShader(Offset.zero & size),
-      );
-    }
-    // Subtle horizon line + floor perspective lines
-    final floorY = size.height * 0.72;
-    canvas.drawLine(
-      Offset(0, floorY),
-      Offset(size.width, floorY),
-      Paint()..color = const Color(0x1EA78BFA)..strokeWidth = 1.0,
-    );
-    final linePaint = Paint()..color = const Color(0x12C084FC)..strokeWidth = 0.8;
-    for (int i = -3; i <= 5; i++) {
-      final topX = size.width * 0.28 + i * 38.0;
-      final botX = size.width * 0.28 + i * 64.0;
-      canvas.drawLine(Offset(topX, floorY), Offset(botX, size.height), linePaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ShowroomBgPainter oldDelegate) => oldDelegate.accent != accent;
-}
-
-class _GradientBorderPainter extends CustomPainter {
-  final double radius;
-  final double strokeWidth;
-  final List<Color> colors;
-
-  const _GradientBorderPainter({
-    required this.radius,
-    required this.strokeWidth,
-    required this.colors,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect.deflate(strokeWidth / 2), Radius.circular(radius));
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: colors,
-        stops: colors.length == 4 ? const [0.0, 0.36, 0.68, 1.0] : null,
-      ).createShader(rect);
-    canvas.drawRRect(rrect, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _GradientBorderPainter oldDelegate) =>
-      oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth || oldDelegate.colors != colors;
-}
-
 class _DailyChallengePill extends StatefulWidget {
   final bool playedToday;
   final VoidCallback onTap;
@@ -9341,7 +9101,7 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
                         width: 26,
                         height: 26,
                         child: CustomPaint(
-                          painter: _TimerRingPainter(progress: progress, color: accentColor),
+                          painter: TimerRingPainter(progress: progress, color: accentColor),
                           child: Center(
                             child: Icon(
                               done ? Icons.check_rounded : Icons.bolt_rounded,
@@ -9417,43 +9177,4 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
   }
 }
 
-class _TimerRingPainter extends CustomPainter {
-  final double progress;
-  final Color color;
-  const _TimerRingPainter({required this.progress, required this.color});
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (min(size.width, size.height) - 3) / 2;
-
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()..color = const Color(0x550B0618),
-    );
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.14)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2,
-    );
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -pi / 2,
-      2 * pi * progress,
-      false,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.4
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _TimerRingPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.color != color;
-}
