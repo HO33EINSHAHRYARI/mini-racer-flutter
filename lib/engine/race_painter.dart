@@ -1132,7 +1132,8 @@ class RacePainter extends CustomPainter {
 class TrackPreviewPainter extends CustomPainter {
   final BuiltTrack track;
   final Color strokeColor;
-  TrackPreviewPainter(this.track, {this.strokeColor = const Color(0xFFFF4500)});
+  final double? tracePhase;
+  TrackPreviewPainter(this.track, {this.strokeColor = const Color(0xFFFF4500), this.tracePhase});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1154,29 +1155,92 @@ class TrackPreviewPainter extends CustomPainter {
     }
     path.close();
 
-    // Soft diffused glow + sleek thin track line
+    if (tracePhase == null) {
+      // Static soft glow + thin track line
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = strokeColor.withValues(alpha: 0.32)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.2
+          ..strokeJoin = StrokeJoin.round
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+      );
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = Color.lerp(strokeColor, Colors.white, 0.25)!.withValues(alpha: 0.82)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..strokeJoin = StrokeJoin.round,
+      );
+      return;
+    }
+
+    // 1. Subtle dimmed base track outline
     canvas.drawPath(
       path,
       Paint()
-        ..color = strokeColor.withValues(alpha: 0.32)
+        ..color = strokeColor.withValues(alpha: 0.26)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.2
-        ..strokeJoin = StrokeJoin.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = Color.lerp(strokeColor, Colors.white, 0.25)!.withValues(alpha: 0.82)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
+        ..strokeWidth = 1.35
         ..strokeJoin = StrokeJoin.round,
     );
+
+    // 2. Animated Neon Trace pulse gliding along the circuit
+    final metrics = path.computeMetrics().toList();
+    if (metrics.isEmpty) return;
+    final metric = metrics.first;
+    final total = metric.length;
+    if (total <= 0) return;
+
+    final segLen = total * 0.26;
+    final start = (tracePhase! % 1.0) * total;
+    final end = start + segLen;
+    final tracePath = Path();
+    if (end <= total) {
+      tracePath.addPath(metric.extractPath(start, end), Offset.zero);
+    } else {
+      tracePath.addPath(metric.extractPath(start, total), Offset.zero);
+      tracePath.addPath(metric.extractPath(0, end - total), Offset.zero);
+    }
+
+    canvas.drawPath(
+      tracePath,
+      Paint()
+        ..color = strokeColor.withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.8),
+    );
+    canvas.drawPath(
+      tracePath,
+      Paint()
+        ..color = Color.lerp(strokeColor, Colors.white, 0.50)!.withValues(alpha: 0.92)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.75
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    final headDist = end % total;
+    final headTangent = metric.getTangentForOffset(headDist);
+    if (headTangent != null) {
+      canvas.drawCircle(
+        headTangent.position,
+        1.7,
+        Paint()..color = Colors.white.withValues(alpha: 0.95),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant TrackPreviewPainter oldDelegate) =>
-      oldDelegate.track.config.id != track.config.id || oldDelegate.strokeColor != strokeColor;
+      oldDelegate.track.config.id != track.config.id ||
+      oldDelegate.strokeColor != strokeColor ||
+      oldDelegate.tracePhase != tracePhase;
 }
 
 class MinimapPainter extends CustomPainter {

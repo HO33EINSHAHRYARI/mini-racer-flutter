@@ -3470,7 +3470,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           stops: [0.0, 0.65, 1.0],
         ),
       ),
-      child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+      child: AnimatedBuilder(
+        animation: _bgCtrl,
+        builder: (_, _) => CustomPaint(
+          painter: TrackPreviewPainter(built, strokeColor: envCol, tracePhase: _bgCtrl.value),
+        ),
+      ),
     );
   }
 
@@ -8889,7 +8894,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                               borderRadius: BorderRadius.circular(11),
                                               border: Border.all(color: envCol.withValues(alpha: 0.45)),
                                             ),
-                                            child: CustomPaint(painter: TrackPreviewPainter(built, strokeColor: envCol)),
+                                            child: AnimatedBuilder(
+        animation: _bgCtrl,
+        builder: (_, _) => CustomPaint(
+          painter: TrackPreviewPainter(built, strokeColor: envCol, tracePhase: _bgCtrl.value),
+        ),
+      ),
                                           ),
                                           const SizedBox(width: 12),
                                           Expanded(
