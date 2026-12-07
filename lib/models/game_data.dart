@@ -136,13 +136,17 @@ double Function() mulberry32(int seed) {
   };
 }
 
-DateTime _tehranCalendarDate(int daysAgo) {
-  final tehranNow = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
-  return DateTime.utc(tehranNow.year, tehranNow.month, tehranNow.day - daysAgo);
+DateTime tehranNow() {
+  return DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
+}
+
+DateTime tehranCalendarDate(int daysAgo) {
+  final now = tehranNow();
+  return DateTime.utc(now.year, now.month, now.day - daysAgo);
 }
 
 String dateStrOffset(int daysAgo) {
-  final d = _tehranCalendarDate(daysAgo);
+  final d = tehranCalendarDate(daysAgo);
   final y = d.year.toString();
   final m = d.month.toString().padLeft(2, '0');
   final day = d.day.toString().padLeft(2, '0');
@@ -159,7 +163,7 @@ int hashString(String str) {
 }
 
 String jalaliDateLabel(int daysAgo) {
-  final dt = _tehranCalendarDate(daysAgo);
+  final dt = tehranCalendarDate(daysAgo);
   int gy = dt.year;
   final int gm = dt.month;
   final int gd = dt.day;
@@ -203,7 +207,7 @@ TrackConfig getDailyConfig(int daysAgo) {
 }
 
 TrackConfig getWeeklyConfig() {
-  final today = _tehranCalendarDate(0);
+  final today = tehranCalendarDate(0);
   final diffDays = today.difference(DateTime.utc(2026, 1, 1)).inDays;
   final weekIdx = diffDays < 0 ? 0 : (diffDays ~/ 7);
   final seed = hashString('mr_weekly_$weekIdx');

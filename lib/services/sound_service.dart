@@ -67,12 +67,17 @@ class SoundService {
     _musicShouldPlay = true;
     if (!musicEnabled || !_ready || _musicSrc == null) return;
     try {
+      if (_musicHandle != null && !_soloud.getIsValidVoiceHandle(_musicHandle!)) {
+        _musicHandle = null;
+      }
       if (_musicHandle == null) {
         _musicHandle = _soloud.play(_musicSrc!, volume: 0.28, looping: true);
       } else {
         _soloud.setPause(_musicHandle!, false);
       }
-    } catch (_) {}
+    } catch (_) {
+      _musicHandle = null;
+    }
   }
 
   Future<void> stopMusic() async {
@@ -89,12 +94,17 @@ class SoundService {
     _engineShouldPlay = true;
     if (!sfxEnabled || !_ready || _engineSrc == null) return;
     try {
+      if (_engineHandle != null && !_soloud.getIsValidVoiceHandle(_engineHandle!)) {
+        _engineHandle = null;
+      }
       if (_engineHandle == null) {
         _engineHandle = _soloud.play(_engineSrc!, volume: 0.22, looping: true);
       } else {
         _soloud.setPause(_engineHandle!, false);
       }
-    } catch (_) {}
+    } catch (_) {
+      _engineHandle = null;
+    }
   }
 
   void updateEngine(double speed) {

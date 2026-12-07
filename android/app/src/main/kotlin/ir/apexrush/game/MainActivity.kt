@@ -128,9 +128,11 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                             var replied = false
                             fun replyOnce(map: Map<String, Any?>) {
-                                if (!replied) {
-                                    replied = true
-                                    runOnUiThread { result.success(map) }
+                                runOnUiThread {
+                                    if (!replied) {
+                                        replied = true
+                                        result.success(map)
+                                    }
                                 }
                             }
                             payment!!.purchaseProduct(

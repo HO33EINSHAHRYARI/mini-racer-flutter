@@ -43,6 +43,41 @@ void main() {
     expect(ghost.frames.last, [0.12, 14.0, 24.0, 0.6]);
   });
 
+  test('Tehran calendar helpers and car/trail defaults are consistent', () {
+    final nowT = tehranNow();
+    final todayT = tehranCalendarDate(0);
+    expect(todayT.year, nowT.year);
+    expect(todayT.month, nowT.month);
+    expect(todayT.day, nowT.day);
+    expect(kCarSkins.first.isPremiumOnly, isFalse);
+    expect(kTrailSkins.first.isPremiumOnly, isFalse);
+  });
+
+  test('API models parse defensive/boolean/numeric payloads safely', () {
+    final user = AuthUser.fromJson({
+      'token': 'abc',
+      'email': 'a@b.com',
+      'username': 'Racer1',
+      'is_premium': 1,
+      'is_admin': '1',
+      'medals': {'stage_1': 3},
+      'best_times': {'stage_1': 15200},
+    });
+    expect(user.isPremium, isTrue);
+    expect(user.isAdmin, isTrue);
+    expect(user.medals['stage_1'], 3);
+    expect(user.bestTimes['stage_1'], 15200);
+
+    final entry = LeaderboardEntry.fromJson({
+      'player': 'Ali',
+      'time_ms': 14000,
+      'car': 'f1_cobalt',
+      'is_premium': true,
+    });
+    expect(entry.isPremium, isTrue);
+    expect(entry.timeMs, 14000);
+  });
+
   testWidgets('MiniRacerApp renders SplashScreen branding cleanly', (WidgetTester tester) async {
     await tester.pumpWidget(const MiniRacerApp());
     await tester.pump(const Duration(milliseconds: 200));

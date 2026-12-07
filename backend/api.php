@@ -33,7 +33,9 @@ function mr_json_out(array $payload, int $code = 200): void {
 
 function mr_clean_track(string $track): string {
     $clean = preg_replace('/[^a-zA-Z0-9_\-]/', '', $track);
-    return $clean ?: 'daily_' . date('Y-m-d');
+    if ($clean !== '') return $clean;
+    $tz = new DateTimeZone('Asia/Tehran');
+    return 'daily_' . (new DateTimeImmutable('now', $tz))->format('Y-m-d');
 }
 
 function mr_load_json(string $file): array {
@@ -300,7 +302,10 @@ if ($action === 'update_profile') {
             if (($u['token'] ?? '') === $token) {
                 $oldName = (string)($u['username'] ?? '');
                 if (!empty($body['username'])) {
-                    $newName = mb_substr(trim((string)$body['username']), 0, 24);
+                    $newName = trim((string)$body['username']);
+                    if (!preg_match('/^[a-zA-Z0-9]{3,16}$/', $newName)) {
+                        return ['ok' => false, 'code' => 400, 'message' => 'نام کاربری باید ۳ تا ۱۶ کاراکتر انگلیسی یا عدد باشد.'];
+                    }
                     $newLower = mb_strtolower($newName);
                     foreach ($users as $otherEmail => $other) {
                         if ($otherEmail !== $uEmail && mb_strtolower(trim((string)($other['username'] ?? ''))) === $newLower) {

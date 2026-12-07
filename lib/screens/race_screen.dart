@@ -153,7 +153,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     leftHeld = false;
     rightHeld = false;
     _paused = false;
-    camShake = 0;
     skidSegments.clear();
     particles.clear();
     recordedGhost.clear();
@@ -524,6 +523,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           _isNewTrackRecord = true;
           _spawnConfetti();
           HapticFeedback.heavyImpact();
+        } else if (res.rank! > 1 && _isFirstEmptyTrackRecord) {
+          isNewRecord = false;
+          _isNewTrackRecord = false;
+          _isFirstEmptyTrackRecord = false;
+          _confetti.clear();
         }
       }
       final String? errMsg;

@@ -268,8 +268,8 @@ class ApiService {
   static final Map<String, Future<LeaderboardResponse>> _inflightLb = {};
   static final Map<String, ({({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds, String? avatarPhoto}) res, DateTime at})> _profileCache = {};
   static final Map<String, Future<({bool ok, String? driverTier, int totalMedals, int tracksCount, int firsts, int seconds, int thirds, String? avatarPhoto})>> _inflightProfile = {};
-  static Future<Map<String, TrackTopSummary>?>? _inflightTops;
-  static ({Map<String, TrackTopSummary> data, DateTime at})? _topsCache;
+  static ({Future<Map<String, TrackTopSummary>?> future, String myNamesKey})? _inflightTops;
+  static ({Map<String, TrackTopSummary> data, DateTime at, String myNamesKey})? _topsCache;
   static const MethodChannel _deviceChannel = MethodChannel('ir.arefazad.mini_racer/links');
   static String? _cachedDeviceHash;
 
@@ -421,14 +421,19 @@ class ApiService {
     List<String> myNames = const [],
     bool forceRefresh = false,
   }) async {
+    final myNamesKey = myNames.map((s) => s.trim().toLowerCase()).where((s) => s.isNotEmpty).join(',');
     if (!forceRefresh &&
         _topsCache != null &&
+        _topsCache!.myNamesKey == myNamesKey &&
         DateTime.now().difference(_topsCache!.at) < const Duration(seconds: 20)) {
       return _topsCache!.data;
     }
-    if (_inflightTops != null) return _inflightTops!;
+    if (!forceRefresh && _inflightTops != null && _inflightTops!.myNamesKey == myNamesKey) {
+      return _inflightTops!.future;
+    }
 
-    final future = () async {
+    late final Future<Map<String, TrackTopSummary>?> future;
+    future = () async {
       try {
         final ts = DateTime.now().millisecondsSinceEpoch;
         final tracks = trackIds.map(Uri.encodeComponent).join(',');
@@ -439,15 +444,17 @@ class ApiService {
         final json = jsonDecode(res.body) as Map<String, dynamic>;
         if (json['ok'] != true || json['tops'] is! Map) return null;
         final out = _parseTrackTops(json['tops'] as Map<String, dynamic>);
-        _topsCache = (data: out, at: DateTime.now());
+        _topsCache = (data: out, at: DateTime.now(), myNamesKey: myNamesKey);
         return out;
       } catch (_) {
         return null;
       } finally {
-        _inflightTops = null;
+        if (_inflightTops?.future == future) {
+          _inflightTops = null;
+        }
       }
     }();
-    _inflightTops = future;
+    _inflightTops = (future: future, myNamesKey: myNamesKey);
     return future;
   }
 
@@ -973,7 +980,8 @@ class ApiService {
       final tops = json['tops'] is Map<String, dynamic>
           ? _parseTrackTops(json['tops'] as Map<String, dynamic>)
           : <String, TrackTopSummary>{};
-      _topsCache = (data: tops, at: DateTime.now());
+      final myNamesKey = myNames.map((s) => s.trim().toLowerCase()).where((s) => s.isNotEmpty).join(',');
+      _topsCache = (data: tops, at: DateTime.now(), myNamesKey: myNamesKey);
       final isPrem = json['is_premium'] is bool ? json['is_premium'] as bool : null;
       return (config: bundle.config, announcements: bundle.announcements, tops: tops, isPremium: isPrem);
     } catch (_) {

@@ -37,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final SoundService _uiSound = SoundService();
   int _tabIndex = 0; // 0: Daily, 1: Hangout, 2: Garage, 3: Leaderboard
   String _playerName = 'Racer${100 + Random().nextInt(899)}';
-  String _selectedCarId = 'cyber_phantom';
+  String _selectedCarId = 'f1_cobalt';
   String _selectedTrailId = 'smoke';
   String _selectedAvatarId = 'helmet';
   String? _avatarImagePath;
@@ -81,6 +81,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _hangoutFetchInFlight = false;
   final Set<int> _hangoutInFlightOptimisticIds = {};
   final TextEditingController _nameCtrl = TextEditingController();
+
+  final Map<String, BuiltTrack> _previewTrackCache = {};
+
+  BuiltTrack _cachedBuildTrack(TrackConfig cfg) {
+    final key = '${cfg.id}_${cfg.seed}_${cfg.complexity}_${cfg.roadWidth}_${cfg.env}';
+    return _previewTrackCache.putIfAbsent(key, () => buildTrack(cfg));
+  }
 
   static const int _kAppVersionCode = 1;
   static const String _kAppVersionName = '1.0.0';
@@ -190,12 +197,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         } else {
           prefs.setString('mr_name', _playerName);
         }
-        final savedCar = prefs.getString('mr_car');
-        _selectedCarId = (savedCar != null && kCarSkins.any((c) => c.id == savedCar))
-            ? savedCar
-            : kCarSkins.first.id;
-        _syncGarageController();
-        _selectedTrailId = prefs.getString('mr_trail') ?? 'smoke';
         _selectedAvatarId = prefs.getString('mr_avatar') ?? 'helmet';
         _avatarImagePath = prefs.getString('mr_avatar_path');
         _avatarPhotoB64 = prefs.getString('mr_avatar_photo');
@@ -203,11 +204,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _authEmail = prefs.getString('mr_email');
         _isPremium = (_authToken != null && _authToken!.isNotEmpty) && (prefs.getBool('mr_is_premium') ?? false);
         _isAdminFlag = (_authToken != null && _authToken!.isNotEmpty) && (prefs.getBool('mr_is_admin') ?? false);
+        final savedCar = prefs.getString('mr_car');
+        _selectedCarId = (savedCar != null && kCarSkins.any((c) => c.id == savedCar))
+            ? savedCar
+            : kCarSkins.first.id;
         final curCarObj = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
         if (curCarObj.isPremiumOnly && !_isPremium) {
           _selectedCarId = kCarSkins.first.id;
-          _syncGarageController();
         }
+        _syncGarageController();
+        final savedTrail = prefs.getString('mr_trail') ?? kTrailSkins.first.id;
+        final curTrailObj = kTrailSkins.firstWhere((t) => t.id == savedTrail, orElse: () => kTrailSkins.first);
+        _selectedTrailId = (curTrailObj.isPremiumOnly && !_isPremium) ? kTrailSkins.first.id : curTrailObj.id;
         if (_authToken != null && _authToken!.isNotEmpty && !_isPremium) {
           ApiService.syncPendingPurchase(token: _authToken!).then((synced) async {
             if (synced && mounted) {
@@ -285,6 +293,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             if (curCarObj.isPremiumOnly && !_isPremium) {
               _selectedCarId = kCarSkins.first.id;
               _syncGarageController();
+            }
+            final curTrailObj = kTrailSkins.firstWhere((t) => t.id == _selectedTrailId, orElse: () => kTrailSkins.first);
+            if (curTrailObj.isPremiumOnly && !_isPremium) {
+              _selectedTrailId = kTrailSkins.first.id;
             }
           });
           await _savePrefs(syncRemote: false);
@@ -801,13 +813,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 _playerName = u.username;
                 _nameCtrl.text = u.username;
                 _selectedAvatarId = u.avatarId;
-                _avatarPhotoB64 = u.avatarPhoto;
                 if (mode == 0 || u.avatarPhoto != null) {
+                  _avatarPhotoB64 = u.avatarPhoto;
                   _avatarImagePath = null;
                 }
                 _selectedCarId = validCar.id;
                 _syncGarageController();
-                _selectedTrailId = u.selectedTrail;
+                final validTrail = kTrailSkins.firstWhere(
+                  (t) => t.id == u.selectedTrail && (!t.isPremiumOnly || u.isPremium),
+                  orElse: () => kTrailSkins.first,
+                );
+                _selectedTrailId = validTrail.id;
                 for (final e in u.medals.entries) {
                   final prev = _medals[e.key] ?? 0;
                   if (e.value > prev) _medals[e.key] = e.value;
@@ -1292,6 +1308,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void _openProfileSheet() {
     _nameCtrl.text = _playerName;
     String? profileError;
+    bool savingProfile = false;
     final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     showModalBottomSheet(
       context: context,
@@ -1660,8 +1677,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(kDriverAvatars.length + 1, (idx) {
+                          final hasPhoto = (_avatarPhotoB64 != null && _avatarPhotoB64!.isNotEmpty) ||
+                              (_avatarImagePath != null && File(_avatarImagePath!).existsSync());
                           if (idx == 0) {
-                            final hasPhoto = _avatarImagePath != null && File(_avatarImagePath!).existsSync();
                             return GestureDetector(
                               onTap: () async {
                                 try {
@@ -1712,7 +1730,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             );
                           }
                           final av = kDriverAvatars[idx - 1];
-                          final hasPhoto = _avatarImagePath != null && File(_avatarImagePath!).existsSync();
                           final sel = !hasPhoto && av.id == _selectedAvatarId;
                           return GestureDetector(
                             onTap: () {
@@ -1766,17 +1783,57 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     const SizedBox(width: 8),
                     GestureDetector(
-                      onTap: () {
-                        final v = _nameCtrl.text.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').trim();
-                        if (v.length < 3 || v.length > 16) {
-                          setSheetState(() => profileError = 'نام راننده باید بین ۳ تا ۱۶ حرف یا عدد انگلیسی باشد');
-                          return;
-                        }
-                        setState(() => _playerName = v);
-                        _nameCtrl.text = v;
-                        _savePrefs();
-                        Navigator.pop(ctx);
-                      },
+                      onTap: savingProfile
+                          ? null
+                          : () async {
+                              final v = _nameCtrl.text.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').trim();
+                              if (v.length < 3 || v.length > 16) {
+                                setSheetState(() => profileError = 'نام راننده باید بین ۳ تا ۱۶ حرف یا عدد انگلیسی باشد');
+                                return;
+                              }
+                              if (_authToken != null && _authToken!.isNotEmpty) {
+                                setSheetState(() {
+                                  savingProfile = true;
+                                  profileError = null;
+                                });
+                                final res = await ApiService.syncProfile(
+                                  token: _authToken!,
+                                  username: v,
+                                  avatarId: _selectedAvatarId,
+                                  avatarPhoto: _avatarPhotoB64,
+                                  selectedCar: _selectedCarId,
+                                  selectedTrail: _selectedTrailId,
+                                  medals: _medals,
+                                  aliases: _myAliases.toList(),
+                                );
+                                if (!mounted) return;
+                                if (!res.ok) {
+                                  if (ctx.mounted) {
+                                    setSheetState(() {
+                                      savingProfile = false;
+                                      profileError = res.message;
+                                    });
+                                  }
+                                  return;
+                                }
+                                final confirmedName = res.user?.username ?? v;
+                                setState(() {
+                                  _playerName = confirmedName;
+                                  _nameCtrl.text = confirmedName;
+                                });
+                                ApiService.clearUserCaches();
+                                await _savePrefs(syncRemote: false);
+                                _loadDailyTop(forceRefresh: true);
+                                if (ctx.mounted) Navigator.pop(ctx);
+                                return;
+                              }
+                              setState(() => _playerName = v);
+                              _nameCtrl.text = v;
+                              ApiService.clearUserCaches();
+                              await _savePrefs(syncRemote: false);
+                              _loadDailyTop(forceRefresh: true);
+                              if (ctx.mounted) Navigator.pop(ctx);
+                            },
                       child: Container(
                         height: 44,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1787,7 +1844,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           border: Border.all(color: const Color(0x88FFFFFF), width: 1),
                           boxShadow: const [BoxShadow(color: Color(0x55A855F7), blurRadius: 10)],
                         ),
-                        child: const Text('ذخیره', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+                        child: savingProfile
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Text('ذخیره', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
                       ),
                     ),
                   ],
@@ -2092,6 +2151,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           if (curCarObj.isPremiumOnly && !_isPremium) {
             _selectedCarId = kCarSkins.first.id;
             _syncGarageController();
+          }
+          final curTrailObj = kTrailSkins.firstWhere((t) => t.id == _selectedTrailId, orElse: () => kTrailSkins.first);
+          if (curTrailObj.isPremiumOnly && !_isPremium) {
+            _selectedTrailId = kTrailSkins.first.id;
           }
         });
         await _savePrefs(syncRemote: false);
@@ -3105,7 +3168,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         Expanded(
                           child: _suggestedTrackCard(
                             modes[r],
-                            buildTrack(modes[r]),
+                            _cachedBuildTrack(modes[r]),
                             _bestTimes[modes[r].id],
                           ),
                         ),
@@ -3114,7 +3177,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           child: (r + 1 < modes.length)
                               ? _suggestedTrackCard(
                                   modes[r + 1],
-                                  buildTrack(modes[r + 1]),
+                                  _cachedBuildTrack(modes[r + 1]),
                                   _bestTimes[modes[r + 1].id],
                                 )
                               : const SizedBox.shrink(),
@@ -3265,15 +3328,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   String _dailyRemainingLabel() {
-    final now = DateTime.now();
-    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    final now = tehranNow();
+    final nextMidnight = DateTime.utc(now.year, now.month, now.day + 1);
     return _formatRemainingDuration(nextMidnight.difference(now));
   }
 
   String _weeklyRemainingLabel() {
-    final now = DateTime.now();
-    final weekIdx = now.difference(DateTime(2026, 1, 1)).inDays ~/ 7;
-    final nextReset = DateTime(2026, 1, 1).add(Duration(days: (weekIdx + 1) * 7));
+    final now = tehranNow();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final diffDays = today.difference(DateTime.utc(2026, 1, 1)).inDays;
+    final weekIdx = diffDays < 0 ? 0 : (diffDays ~/ 7);
+    final nextReset = DateTime.utc(2026, 1, 1).add(Duration(days: (weekIdx + 1) * 7));
     return _formatRemainingDuration(nextReset.difference(now));
   }
 
@@ -3836,7 +3901,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       },
                       itemBuilder: (_, i) {
                         final stage = kCampaignStages[i];
-                        final built = buildTrack(stage);
+                        final built = _cachedBuildTrack(stage);
                         return AnimatedBuilder(
                           animation: pageCtrl,
                           builder: (context, child) {
@@ -5585,16 +5650,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           if (mounted) setState(() => _hasUnreadAnnouncements = false);
         }
       });
-      final cfg = _appConfig;
-      final hasUpdate = _kAppVersionCode < cfg.latestVersionCode;
-
       await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => FutureBuilder<void>(
         future: refreshFuture,
-        builder: (ctx, _) => Directionality(
+        builder: (ctx, _) {
+        final cfg = _appConfig;
+        final hasUpdate = _kAppVersionCode < cfg.latestVersionCode;
+        return Directionality(
         textDirection: TextDirection.rtl,
         child: Container(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.84),
@@ -5944,8 +6009,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
+      );
+        },
       ),
-    ),
     );
     } finally {
       _newsSheetOpen = false;
@@ -7699,7 +7765,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ...kCampaignStages,
     ];
     final currentTrack = options.firstWhere((t) => t.id == _lbTrackId, orElse: () => options.first);
-    final builtTrack = buildTrack(currentTrack);
+    final builtTrack = _cachedBuildTrack(currentTrack);
     const envCol = Color(0xFFA855F7);
     final envLabel = currentTrack.env == 'dirt' ? 'نئون بنفش' : (currentTrack.env == 'track' ? 'پیست' : 'خیابانی');
     final myIdx = _lbEntries.indexWhere((e) => _isMe(e.player));
@@ -8727,7 +8793,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (_, i) {
                           final cfg = tracks[i];
-                          final built = buildTrack(cfg);
+                          final built = _cachedBuildTrack(cfg);
                           final sel = cfg.id == _lbTrackId;
                           final envCol = cfg.env == 'dirt'
                               ? const Color(0xFFFBBF24)
@@ -9184,11 +9250,11 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
   @override
   void initState() {
     super.initState();
-    _lastDay = DateTime.now().day;
+    _lastDay = tehranNow().day;
     _remaining = _calcRemaining();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
-      final now = DateTime.now();
+      final now = tehranNow();
       if (now.day != _lastDay) {
         _lastDay = now.day;
         widget.onDayChanged?.call();
@@ -9204,8 +9270,8 @@ class _DailyChallengePillState extends State<_DailyChallengePill> {
   }
 
   Duration _calcRemaining() {
-    final now = DateTime.now();
-    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    final now = tehranNow();
+    final nextMidnight = DateTime.utc(now.year, now.month, now.day + 1);
     final diff = nextMidnight.difference(now);
     return diff.isNegative ? Duration.zero : diff;
   }
