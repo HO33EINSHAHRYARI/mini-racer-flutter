@@ -71,6 +71,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _showingForceUpdate = false;
   bool _newsSheetOpen = false;
   bool _pendingHangoutRefresh = false;
+  bool _hangoutFetchInFlight = false;
   final Set<int> _hangoutInFlightOptimisticIds = {};
   final TextEditingController _nameCtrl = TextEditingController();
 
@@ -1010,6 +1011,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   void _openProfileSheet() {
     _nameCtrl.text = _playerName;
+    String? profileError;
     final curCar = kCarSkins.firstWhere((c) => c.id == _selectedCarId, orElse: () => kCarSkins.first);
     showModalBottomSheet(
       context: context,
@@ -1384,19 +1386,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     final bytes = await File(picked.path).readAsBytes();
                                     if (!mounted) return;
                                     if (bytes.length > 88000) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('حجم تصویر انتخابی زیاد است؛ لطفاً تصویر دیگری انتخاب کنید'),
-                                          backgroundColor: Color(0xFF9F1239),
-                                        ),
-                                      );
+                                      if (ctx.mounted) {
+                                        setSheetState(() => profileError = 'حجم تصویر انتخابی زیاد است؛ لطفاً تصویر دیگری انتخاب کنید');
+                                      }
                                       return;
                                     }
                                     setState(() {
                                       _avatarImagePath = picked.path;
                                       _avatarPhotoB64 = base64Encode(bytes);
                                     });
-                                    if (ctx.mounted) setSheetState(() {});
+                                    if (ctx.mounted) {
+                                      setSheetState(() => profileError = null);
+                                    }
                                     _savePrefs();
                                   }
                                 } catch (_) {}
@@ -1479,12 +1480,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       onTap: () {
                         final v = _nameCtrl.text.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').trim();
                         if (v.length < 3 || v.length > 16) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('نام راننده باید بین ۳ تا ۱۶ حرف یا عدد انگلیسی باشد'),
-                              backgroundColor: Color(0xFF9F1239),
-                            ),
-                          );
+                          setSheetState(() => profileError = 'نام راننده باید بین ۳ تا ۱۶ حرف یا عدد انگلیسی باشد');
                           return;
                         }
                         setState(() => _playerName = v);
@@ -1507,6 +1503,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ],
                 ),
+                if (profileError != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: const Color(0x33FB7185),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0x88FB7185)),
+                    ),
+                    child: Text(
+                      profileError!,
+                      style: const TextStyle(color: Color(0xFFFDA4AF), fontSize: 11.5, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 Row(
                   children: [
@@ -3606,57 +3618,62 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _loadHangoutFeed({bool silent = false, bool incremental = true}) async {
-    if (_hangoutLoading) {
+    if (_hangoutFetchInFlight) {
       if (silent) _pendingHangoutRefresh = true;
       return;
     }
-    if (!silent) {
-      setState(() {
-        _hangoutLoading = true;
-        _hangoutError = false;
-      });
-    }
-    int sinceId = 0;
-    if (incremental && _hangoutItems.isNotEmpty) {
-      for (final item in _hangoutItems) {
-        if (item.id > sinceId) sinceId = item.id;
+    _hangoutFetchInFlight = true;
+    try {
+      if (!silent) {
+        setState(() {
+          _hangoutLoading = true;
+          _hangoutError = false;
+        });
       }
-    }
-    final res = await ApiService.getHangoutFeed(sinceId: sinceId);
-    if (!mounted) return;
-    setState(() {
-      _hangoutLoading = false;
-      if (res != null) {
-        if (sinceId > 0) {
+      int sinceId = 0;
+      if (incremental && _hangoutItems.isNotEmpty) {
+        for (final item in _hangoutItems) {
+          if (item.id > sinceId) sinceId = item.id;
+        }
+      }
+      final res = await ApiService.getHangoutFeed(sinceId: sinceId);
+      if (!mounted) return;
+      setState(() {
+        _hangoutLoading = false;
+        if (res != null) {
           final pendingOptimistic = _hangoutItems
               .where((old) => old.id < 0 && _hangoutInFlightOptimisticIds.contains(old.id))
               .toList();
-          final merged = <int, HangoutItem>{
-            for (final old in _hangoutItems)
-              if (old.id > 0) old.id: old,
-          };
-          for (final item in res.items) {
-            merged[item.id] = item;
+          if (sinceId > 0) {
+            final merged = <int, HangoutItem>{
+              for (final old in _hangoutItems)
+                if (old.id > 0) old.id: old,
+            };
+            for (final item in res.items) {
+              merged[item.id] = item;
+            }
+            final sorted = merged.values.toList()
+              ..sort((a, b) => b.id.compareTo(a.id));
+            final trimmed = sorted.length > 50 ? sorted.sublist(0, 50) : sorted;
+            _hangoutItems = [...pendingOptimistic, ...trimmed];
+            _hangoutAvatars = {..._hangoutAvatars, ...res.avatars};
+          } else {
+            _hangoutItems = [...pendingOptimistic, ...res.items];
+            _hangoutAvatars = res.avatars;
           }
-          final sorted = merged.values.toList()
-            ..sort((a, b) => b.id.compareTo(a.id));
-          final trimmed = sorted.length > 50 ? sorted.sublist(0, 50) : sorted;
-          _hangoutItems = [...pendingOptimistic, ...trimmed];
-          _hangoutAvatars = {..._hangoutAvatars, ...res.avatars};
-        } else {
-          _hangoutItems = res.items;
-          _hangoutAvatars = res.avatars;
+          final activeIds = _hangoutItems.map((e) => e.id).toSet();
+          _hangoutItemKeys.removeWhere((id, _) => !activeIds.contains(id));
+          _hangoutError = false;
+        } else if (!silent) {
+          _hangoutError = true;
         }
-        final activeIds = _hangoutItems.map((e) => e.id).toSet();
-        _hangoutItemKeys.removeWhere((id, _) => !activeIds.contains(id));
-        _hangoutError = false;
-      } else if (!silent) {
-        _hangoutError = true;
+      });
+    } finally {
+      _hangoutFetchInFlight = false;
+      if (_pendingHangoutRefresh && mounted) {
+        _pendingHangoutRefresh = false;
+        unawaited(_loadHangoutFeed(silent: true));
       }
-    });
-    if (_pendingHangoutRefresh) {
-      _pendingHangoutRefresh = false;
-      unawaited(_loadHangoutFeed(silent: true));
     }
   }
 
@@ -3776,7 +3793,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _loadHangoutFeed(silent: true);
     } else {
       setState(() => _hangoutItems.removeWhere((x) => x.id == optimistic.id));
-      if (cleanText.isNotEmpty && _authToken == sendingToken) _hangoutCtrl.text = cleanText;
+      if (cleanText.isNotEmpty && _authToken == sendingToken && _hangoutCtrl.text.isEmpty) {
+        _hangoutCtrl.text = cleanText;
+      }
       if (res.error == 'device_banned' || res.error == 'account_banned') {
         _showBanCountdownDialog(
           message: res.message ?? 'شما به دلیل نقض قوانین از چت محروم شده‌اید.',
@@ -5197,13 +5216,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (_newsSheetOpen) return;
     _newsSheetOpen = true;
     try {
+      await _loadAppConfig();
+      if (!mounted) return;
       if (_announcements.isNotEmpty) {
         final maxId = _announcements.map((a) => a.id).reduce((a, b) => a > b ? a : b);
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt('mr_last_seen_ann_id', maxId);
         if (mounted) setState(() => _hasUnreadAnnouncements = false);
-      } else {
-        await _loadAppConfig();
       }
       if (!mounted) return;
       final cfg = _appConfig;

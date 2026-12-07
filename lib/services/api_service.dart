@@ -1070,7 +1070,9 @@ class ApiService {
         await prefs.remove(_pendingPurchaseKey);
         return (ok: true, rejected: false, message: msg.isNotEmpty ? msg : 'حساب پریمیوم فعال شد!');
       }
-      if (res.statusCode == 400 || res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 409) {
+      final isClientRejection = (res.statusCode == 200 && json['ok'] == false) ||
+          (res.statusCode >= 400 && res.statusCode < 500 && res.statusCode != 408 && res.statusCode != 429);
+      if (isClientRejection) {
         await prefs.remove(_pendingPurchaseKey);
         return (ok: false, rejected: true, message: msg.isNotEmpty ? msg : 'تأیید خرید توسط سرور انجام نشد.');
       }

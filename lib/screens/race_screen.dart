@@ -89,7 +89,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     WidgetsBinding.instance.addObserver(this);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _sessionBestMs = widget.personalBestMs;
-    _sound.init().then((_) => _sound.startMusic());
+    _sound.init().then((_) {
+      if (mounted) _sound.startMusic();
+    });
     preloadCarSprites();
     track = buildTrack(widget.config);
     _resetRace();
@@ -252,29 +254,57 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     nearestIdx = near.idx;
 
     final halfRoad = track.config.roadWidth * 0.5;
-    final wallLimit = halfRoad + 10;
-    onRoad = near.dist <= halfRoad + 2;
+    final wallLimit = halfRoad + 1.0;
+    onRoad = near.dist <= halfRoad - 4;
+
+    // Continuous segment projection between prev/next track points for smooth barrier collision
+    final ptsLen = track.pts.length;
+    final pCur = track.pts[near.idx];
+    final pPrev = track.pts[(near.idx - 1 + ptsLen) % ptsLen];
+    final pNext = track.pts[(near.idx + 1) % ptsLen];
+    double bestProjX = pCur.x, bestProjY = pCur.y;
+    double bestDistSq = (carX - pCur.x) * (carX - pCur.x) + (carY - pCur.y) * (carY - pCur.y);
+    for (final seg in [(pPrev, pCur), (pCur, pNext)]) {
+      final ax = seg.$1.x, ay = seg.$1.y;
+      final abx = seg.$2.x - ax, aby = seg.$2.y - ay;
+      final abLenSq = abx * abx + aby * aby;
+      if (abLenSq > 0.0001) {
+        final t = (((carX - ax) * abx + (carY - ay) * aby) / abLenSq).clamp(0.0, 1.0);
+        final px = ax + abx * t;
+        final py = ay + aby * t;
+        final dSq = (carX - px) * (carX - px) + (carY - py) * (carY - py);
+        if (dSq < bestDistSq) {
+          bestDistSq = dSq;
+          bestProjX = px;
+          bestProjY = py;
+        }
+      }
+    }
+    final segDist = sqrt(bestDistSq);
 
     if (wallHitCooldown > 0) wallHitCooldown -= dt;
-    final touchingWall = near.dist > wallLimit;
+    final touchingWall = segDist > wallLimit;
     if (touchingWall) {
-      final dx = carX - near.pt.x;
-      final dy = carY - near.pt.y;
-      final nx = dx / (near.dist == 0 ? 1 : near.dist);
-      final ny = dy / (near.dist == 0 ? 1 : near.dist);
-      carX = near.pt.x + nx * wallLimit;
-      carY = near.pt.y + ny * wallLimit;
+      final dx = carX - bestProjX;
+      final dy = carY - bestProjY;
+      final nx = dx / (segDist == 0 ? 1 : segDist);
+      final ny = dy / (segDist == 0 ? 1 : segDist);
+      carX = bestProjX + nx * wallLimit;
+      carY = bestProjY + ny * wallLimit;
       final vDotN = carVx * nx + carVy * ny;
       if (vDotN > 0) {
-        carVx -= vDotN * nx * 1.15;
-        carVy -= vDotN * ny * 1.15;
+        carVx -= vDotN * nx * 1.18;
+        carVy -= vDotN * ny * 1.18;
       }
-      // Gentle tangent deflection so car glances off the barrier instead of sticking
-      final trackAng = atan2(near.pt.ty, near.pt.tx);
-      final angDiff = atan2(sin(trackAng - carAngle), cos(trackAng - carAngle));
+      // Deflect toward nearest track tangent (forward or reverse) without 180-deg flip
+      final fwdAng = atan2(near.pt.ty, near.pt.tx);
+      final fwdDiff = atan2(sin(fwdAng - carAngle), cos(fwdAng - carAngle));
+      final targetAng = fwdDiff.abs() <= (pi / 2) ? fwdAng : (fwdAng + pi);
+      final angDiff = atan2(sin(targetAng - carAngle), cos(targetAng - carAngle));
       carAngle += angDiff * (1.0 - exp(-5.0 * dt));
       if (!wasTouchingWall) {
-        carSpeed = max(55.0, carSpeed * 0.85);
+        final impactPenalty = (vDotN.abs() / maxSpeed).clamp(0.10, 0.42);
+        carSpeed = max(55.0, carSpeed * (1.0 - impactPenalty));
       } else {
         carSpeed = max(55.0, carSpeed * exp(-1.6 * dt));
       }
@@ -657,9 +687,18 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         : 1.0;
     final braking = racePhase == 'countdown' || drifting || wallHitCooldown > 0.25;
     return PopScope(
-      canPop: racePhase != 'racing',
+      canPop: racePhase == 'finished',
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _confirmExitRace();
+        if (didPop) return;
+        if (_paused && !_exitDialogOpen) {
+          setState(() => _paused = false);
+          if (racePhase == 'racing') _sound.startEngine();
+          _sound.startMusic();
+        } else if (racePhase == 'racing') {
+          _confirmExitRace();
+        } else if (racePhase == 'countdown') {
+          Navigator.of(context).pop();
+        }
       },
       child: Scaffold(
       backgroundColor: const Color(0xFF080B12),
@@ -1078,7 +1117,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                             ),
                             onPressed: () {
                               setState(() => _paused = false);
-                              _sound.startEngine();
+                              if (racePhase == 'racing') _sound.startEngine();
                               _sound.startMusic();
                             },
                             child: const Text('ادامه مسابقه', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),

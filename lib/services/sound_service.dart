@@ -19,14 +19,17 @@ class SoundService {
 
   bool get enabled => sfxEnabled;
   bool _ready = false;
+  bool _disposed = false;
   bool _engineShouldPlay = false;
   bool _musicShouldPlay = false;
 
   Future<void> init() async {
+    if (_disposed) return;
     try {
       if (!_soloud.isInitialized) {
         await _soloud.init();
       }
+      if (_disposed) return;
       _engineSrc ??= await _soloud.loadAsset('assets/audio/engine.wav');
       _beepSrc ??= await _soloud.loadAsset('assets/audio/beep.wav');
       _goSrc ??= await _soloud.loadAsset('assets/audio/go.wav');
@@ -34,6 +37,10 @@ class SoundService {
       _finishSrc ??= await _soloud.loadAsset('assets/audio/finish.wav');
       _clickSrc ??= await _soloud.loadAsset('assets/audio/click.wav');
       _musicSrc ??= await _soloud.loadAsset('assets/audio/music.wav');
+      if (_disposed) {
+        dispose();
+        return;
+      }
       _ready = true;
       if (_engineShouldPlay && sfxEnabled) {
         startEngine();
@@ -45,6 +52,7 @@ class SoundService {
   }
 
   Future<void> startMusic() async {
+    if (_disposed) return;
     _musicShouldPlay = true;
     if (!musicEnabled || !_ready || _musicSrc == null) return;
     try {
@@ -66,6 +74,7 @@ class SoundService {
   }
 
   Future<void> startEngine() async {
+    if (_disposed) return;
     _engineShouldPlay = true;
     if (!sfxEnabled || !_ready || _engineSrc == null) return;
     try {
@@ -175,6 +184,8 @@ class SoundService {
   void toggle() => toggleSfx();
 
   void dispose() {
+    _disposed = true;
+    _ready = false;
     _engineShouldPlay = false;
     _musicShouldPlay = false;
     for (final h in [_engineHandle, _musicHandle, _screechHandle]) {
