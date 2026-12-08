@@ -81,6 +81,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _newsSheetOpen = false;
   bool _pendingHangoutRefresh = false;
   bool _hangoutFetchInFlight = false;
+  String _storeName = 'bazaar';
+  String get _storeLabel => _storeName == 'myket' ? 'مایکت' : 'کافه‌بازار';
   Timer? _syncProfileDebounce;
   final Set<int> _hangoutInFlightOptimisticIds = {};
   final TextEditingController _nameCtrl = TextEditingController();
@@ -141,6 +143,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _announcements = initBundle.announcements;
     }
     _loadPrefs();
+    ApiService.getStoreName().then((s) {
+      if (mounted && s != _storeName) setState(() => _storeName = s);
+    });
   }
 
   @override
@@ -5672,7 +5677,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                         child: busy
                             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                            : const Text('👑 خرید پریمیوم از کافه‌بازار • ۱۴۹,۰۰۰ تومان', style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w900)),
+                            : Text('👑 خرید پریمیوم از $_storeLabel • ۱۴۹,۰۰۰ تومان', style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w900)),
                       ),
                     ),
                   ),
@@ -6227,22 +6232,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: const Color(0x6634D399)),
                             ),
-                            child: const Column(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                const Row(
                                   children: [
                                     Icon(Icons.verified_user_rounded, color: Color(0xFF34D399), size: 17),
                                     SizedBox(width: 6),
                                     Text('حریم خصوصی و امنیت حساب', style: TextStyle(color: Color(0xFF6EE7B7), fontSize: 13, fontWeight: FontWeight.w900)),
                                   ],
                                 ),
-                                SizedBox(height: 6),
+                                const SizedBox(height: 6),
                                 Text(
                                   '• به‌جز آدرس ایمیل (جهت ورود، بازیابی اکانت و حفظ خرید پریمیوم) و شناسه فنی دستگاه برای جلوگیری از تقلب، هیچ اطلاعات محرمانه‌ای از شما دریافت نمی‌شود.\n'
-                                  '• پرداخت‌های حساب پریمیوم به‌طور کامل از طریق درگاه رسمی کافه‌بازار انجام می‌شود و اطلاعات بانکی شما در سرورهای Apex Rush ذخیره نمی‌گردد.\n'
+                                  '• پرداخت‌های حساب پریمیوم به‌طور کامل از طریق درگاه رسمی $_storeLabel انجام می‌شود و اطلاعات بانکی شما در سرورهای Apex Rush ذخیره نمی‌گردد.\n'
                                   '• داده‌های کاربران به‌صورت امن نگهداری شده، برای تبلیغات استفاده نمی‌شود و در اختیار هیچ شخص یا سازمانی قرار نخواهد گرفت.',
-                                  style: TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.4, fontWeight: FontWeight.w600, height: 1.55),
+                                  style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.4, fontWeight: FontWeight.w600, height: 1.55),
                                 ),
                               ],
                             ),

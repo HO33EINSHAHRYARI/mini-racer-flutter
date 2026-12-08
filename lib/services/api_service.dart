@@ -1087,6 +1087,22 @@ class ApiService {
 
   static const MethodChannel _billingChannel = MethodChannel('ir.apexrush.game/billing');
   static const String _pendingPurchaseKey = 'mr_pending_bazaar_purchase';
+  static String? _cachedStore;
+
+  static Future<String> getStoreName() async {
+    if (_cachedStore != null) return _cachedStore!;
+    if (kIsWeb) {
+      _cachedStore = 'bazaar';
+      return _cachedStore!;
+    }
+    try {
+      final s = await _billingChannel.invokeMethod<String>('getStore');
+      _cachedStore = (s == 'myket') ? 'myket' : 'bazaar';
+    } catch (_) {
+      _cachedStore = 'bazaar';
+    }
+    return _cachedStore!;
+  }
 
   static Future<({bool ok, bool rejected, String message})> _recordPurchasePayload({
     required String token,
@@ -1182,11 +1198,13 @@ class ApiService {
         isPremium: false,
       );
     }
+    final store = await getStoreName();
+    final storeLabel = store == 'myket' ? 'مایکت' : 'کافه‌بازار';
     if (kIsWeb) {
-      return (ok: false, message: 'پرداخت کافه‌بازار فقط در نسخه اندروید فعال است.', isPremium: false);
+      return (ok: false, message: 'پرداخت $storeLabel فقط در نسخه اندروید فعال است.', isPremium: false);
     }
     try {
-      // Pre-check: if already purchased on this Cafe Bazaar account, verify with server
+      // Pre-check: if already purchased on this store account, verify with server
       final existing = await _billingChannel.invokeMapMethod<String, dynamic>('queryPurchased');
       if (existing != null && existing['ok'] == true) {
         final skus = ((existing['skus'] as List?) ?? const []).map((e) => e.toString()).toList();
@@ -1206,7 +1224,7 @@ class ApiService {
             }
             return (
               ok: true,
-              message: 'خرید قبلی شما در کافه‌بازار یافت و روی حساب شما فعال شد!',
+              message: 'خرید قبلی شما در $storeLabel یافت و روی حساب شما فعال شد!',
               isPremium: true,
             );
           }
@@ -1237,7 +1255,7 @@ class ApiService {
         isPremium: true,
       );
     } catch (e) {
-      return (ok: false, message: 'خطا در ارتباط با درگاه کافه‌بازار', isPremium: false);
+      return (ok: false, message: 'خطا در ارتباط با درگاه $storeLabel', isPremium: false);
     }
   }
 
@@ -1251,6 +1269,8 @@ class ApiService {
         isPremium: false,
       );
     }
+    final store = await getStoreName();
+    final storeLabel = store == 'myket' ? 'مایکت' : 'کافه‌بازار';
     if (kIsWeb) {
       return (ok: false, message: 'فقط در نسخه اندروید پشتیبانی می‌شود.', isPremium: false);
     }
@@ -1266,7 +1286,7 @@ class ApiService {
       final skus = ((res['skus'] as List?) ?? const []).map((e) => e.toString()).toList();
       final hasPrem = skus.contains('premium_pass') || skus.contains('vip_pass');
       if (!hasPrem) {
-        return (ok: true, message: 'خرید پریمیوم قبلی در کافه‌بازار یافت نشد.', isPremium: false);
+        return (ok: true, message: 'خرید پریمیوم قبلی در $storeLabel یافت نشد.', isPremium: false);
       }
       final purchases = ((res['purchases'] as List?) ?? const []).whereType<Map>().toList();
       final match = purchases.cast<Map?>().firstWhere(
@@ -1285,11 +1305,11 @@ class ApiService {
       }
       return (
         ok: true,
-        message: 'حساب پریمیوم شما از کافه‌بازار بازیابی و در سرور ثبت شد!',
+        message: 'حساب پریمیوم شما از $storeLabel بازیابی و در سرور ثبت شد!',
         isPremium: true,
       );
     } catch (_) {
-      return (ok: false, message: 'خطا در بازیابی خرید از کافه‌بازار', isPremium: false);
+      return (ok: false, message: 'خطا در بازیابی خرید از $storeLabel', isPremium: false);
     }
   }
 }

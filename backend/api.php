@@ -563,11 +563,19 @@ function mr_verify_bazaar_signature(string $originalJson, string $sigB64, string
     if ($originalJson === '' || $sigB64 === '') return false;
     $sig = base64_decode($sigB64, true);
     if ($sig === false || $sig === '') return false;
-    $rsaKey = "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwCJ8eqVar/QY+R7fyYr02s7GQjjKRYvcAxrKMLNFGRRpnjem6Dbi6kg/u/RHAFYaZNREhfgfHqEpPDn6vjKT1P/hCqp1ZN0HeDV7APgBV8Wq2D6lTjdq2pwV4mSuad1UEaELwuYMIWpT7U0QH5tJjUzl4P6ro46lt3YkWajsNg9eslIwYVqG7Uon7EYh0sADpcqwOTjq+cOHt5xeaa0hO4MJjZOVcLNVSKOt6WjnWMCAwEAAQ==";
-    $pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split($rsaKey, 64, "\n") . "-----END PUBLIC KEY-----\n";
-    $pubKey = @openssl_pkey_get_public($pem);
-    if (!$pubKey) return false;
-    $verified = @openssl_verify($originalJson, $sig, $pubKey, OPENSSL_ALGO_SHA1);
+    $keys = [
+        "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwCJ8eqVar/QY+R7fyYr02s7GQjjKRYvcAxrKMLNFGRRpnjem6Dbi6kg/u/RHAFYaZNREhfgfHqEpPDn6vjKT1P/hCqp1ZN0HeDV7APgBV8Wq2D6lTjdq2pwV4mSuad1UEaELwuYMIWpT7U0QH5tJjUzl4P6ro46lt3YkWajsNg9eslIwYVqG7Uon7EYh0sADpcqwOTjq+cOHt5xeaa0hO4MJjZOVcLNVSKOt6WjnWMCAwEAAQ==",
+        "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCUdIfLSbfHY8SAgxZHJvdbwXa/aCTiVYnrIZE1InpBXir3IXFsbRjCLPXtAtKbpzF4hoapi9Ifj8mPd4BFyN7ByN1Cm9AK22G0bK37EDYxeV6Tov4ONxajBhJMpEFeblt0YwmZlkthb/60xH7FLEQBsKfJK4F708UwtolaGuSMUQIDAQAB",
+    ];
+    $verified = 0;
+    foreach ($keys as $rsaKey) {
+        $pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split($rsaKey, 64, "\n") . "-----END PUBLIC KEY-----\n";
+        $pubKey = @openssl_pkey_get_public($pem);
+        if ($pubKey && @openssl_verify($originalJson, $sig, $pubKey, OPENSSL_ALGO_SHA1) === 1) {
+            $verified = 1;
+            break;
+        }
+    }
     if ($verified !== 1) return false;
     $data = json_decode($originalJson, true);
     if (!is_array($data)) return false;

@@ -6,91 +6,10 @@ import android.provider.Settings
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import ir.cafebazaar.poolakey.Connection
-import ir.cafebazaar.poolakey.ConnectionState
-import ir.cafebazaar.poolakey.Payment
-import ir.cafebazaar.poolakey.config.PaymentConfiguration
-import ir.cafebazaar.poolakey.config.SecurityCheck
-import ir.cafebazaar.poolakey.request.PurchaseRequest
 import java.security.MessageDigest
 
 class MainActivity : FlutterFragmentActivity() {
-    companion object {
-        private const val BAZAAR_RSA_KEY =
-            "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwCJ8eqVar/QY+R7fyYr02s7GQjjKRYvcAxrKMLNFGRRpnjem6Dbi6kg/u/RHAFYaZNREhfgfHqEpPDn6vjKT1P/hCqp1ZN0HeDV7APgBV8Wq2D6lTjdq2pwV4mSuad1UEaELwuYMIWpT7U0QH5tJjUzl4P6ro46lt3YkWajsNg9eslIwYVqG7Uon7EYh0sADpcqwOTjq+cOHt5xeaa0hO4MJjZOVcLNVSKOt6WjnWMCAwEAAQ=="
-    }
-
-    private var payment: Payment? = null
-    private var paymentConnection: Connection? = null
-    private var isConnectingBazaar = false
-    private val pendingConnectCallbacks = mutableListOf<(Boolean, String?) -> Unit>()
-
-    private fun flushConnectCallbacks(ok: Boolean, err: String?) {
-        val list = pendingConnectCallbacks.toList()
-        pendingConnectCallbacks.clear()
-        isConnectingBazaar = false
-        for (cb in list) {
-            cb(ok, err)
-        }
-    }
-
-    private fun ensureBazaarConnected(onReady: (Boolean, String?) -> Unit) {
-        val pay = payment ?: Payment(
-            context = this,
-            config = PaymentConfiguration(
-                localSecurityCheck = SecurityCheck.Enable(rsaPublicKey = BAZAAR_RSA_KEY)
-            )
-        ).also { payment = it }
-
-        if (paymentConnection?.getState() == ConnectionState.Connected) {
-            onReady(true, null)
-            return
-        }
-
-        pendingConnectCallbacks.add(onReady)
-        if (isConnectingBazaar) return
-        isConnectingBazaar = true
-
-        try {
-            paymentConnection?.disconnect()
-        } catch (_: Throwable) {}
-        paymentConnection = null
-
-        var conn: Connection? = null
-        conn = pay.connect {
-            connectionSucceed {
-                runOnUiThread {
-                    if (isConnectingBazaar) {
-                        flushConnectCallbacks(true, null)
-                    }
-                }
-            }
-            connectionFailed { throwable ->
-                runOnUiThread {
-                    if (paymentConnection === conn) {
-                        paymentConnection = null
-                    }
-                    if (isConnectingBazaar) {
-                        flushConnectCallbacks(
-                            false,
-                            throwable.message ?: "اتصال به کافه‌بازار برقرار نشد. مطمئن شوید برنامه کافه‌بازار نصب است."
-                        )
-                    }
-                }
-            }
-            disconnected {
-                runOnUiThread {
-                    if (paymentConnection === conn) {
-                        paymentConnection = null
-                    }
-                    if (isConnectingBazaar) {
-                        flushConnectCallbacks(false, "اتصال به کافه‌بازار قطع شد")
-                    }
-                }
-            }
-        }
-        paymentConnection = conn
-    }
+    private val storeBilling by lazy { StoreBilling(this) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -139,6 +58,9 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ir.apexrush.game/billing")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "getStore" -> {
+                        result.success(BuildConfig.STORE)
+                    }
                     "purchaseProduct" -> {
                         val sku = call.argument<String>("sku")?.trim() ?: ""
                         val payload = call.argument<String>("payload") ?: ""
@@ -146,86 +68,23 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(mapOf("ok" to false, "status" to "invalid", "message" to "شناسه محصول نامعتبر است"))
                             return@setMethodCallHandler
                         }
-                        ensureBazaarConnected { ok, err ->
-                            if (!ok || payment == null) {
-                                runOnUiThread {
-                                    result.success(mapOf("ok" to false, "status" to "connect_failed", "message" to (err ?: "خطا در اتصال به کافه‌بازار")))
-                                }
-                                return@ensureBazaarConnected
-                            }
-                            var replied = false
-                            fun replyOnce(map: Map<String, Any?>) {
-                                runOnUiThread {
-                                    if (!replied) {
-                                        replied = true
-                                        result.success(map)
-                                    }
-                                }
-                            }
-                            payment!!.purchaseProduct(
-                                registry = activityResultRegistry,
-                                request = PurchaseRequest(
-                                    productId = sku,
-                                    payload = payload,
-                                    dynamicPriceToken = null
-                                )
-                            ) {
-                                failedToBeginFlow { t ->
-                                    replyOnce(mapOf("ok" to false, "status" to "begin_failed", "message" to (t.message ?: "شروع درگاه کافه‌بازار ناموفق بود")))
-                                }
-                                purchaseSucceed { info ->
-                                    replyOnce(
-                                        mapOf(
-                                            "ok" to true,
-                                            "status" to "purchased",
-                                            "sku" to info.productId,
-                                            "purchaseToken" to info.purchaseToken,
-                                            "orderId" to info.orderId,
-                                            "dataSignature" to info.dataSignature,
-                                            "originalJson" to info.originalJson
-                                        )
-                                    )
-                                }
-                                purchaseCanceled {
-                                    replyOnce(mapOf("ok" to false, "status" to "canceled", "message" to "پرداخت توسط شما لغو شد"))
-                                }
-                                purchaseFailed { t ->
-                                    replyOnce(mapOf("ok" to false, "status" to "failed", "message" to (t.message ?: "پرداخت ناموفق بود")))
+                        var replied = false
+                        storeBilling.purchaseProduct(sku, payload) { map ->
+                            runOnUiThread {
+                                if (!replied) {
+                                    replied = true
+                                    result.success(map)
                                 }
                             }
                         }
                     }
                     "queryPurchased" -> {
                         var replied = false
-                        fun replyOnce(payload: Map<String, Any?>) {
+                        storeBilling.queryPurchased { map ->
                             runOnUiThread {
                                 if (!replied) {
                                     replied = true
-                                    result.success(payload)
-                                }
-                            }
-                        }
-                        ensureBazaarConnected { ok, err ->
-                            if (!ok || payment == null) {
-                                replyOnce(mapOf("ok" to false, "message" to (err ?: "خطا در اتصال به کافه‌بازار"), "skus" to emptyList<String>()))
-                                return@ensureBazaarConnected
-                            }
-                            payment!!.getPurchasedProducts {
-                                querySucceed { list ->
-                                    val skus = list.map { it.productId }
-                                    val details = list.map {
-                                        mapOf(
-                                            "sku" to it.productId,
-                                            "purchaseToken" to it.purchaseToken,
-                                            "orderId" to it.orderId,
-                                            "dataSignature" to it.dataSignature,
-                                            "originalJson" to it.originalJson
-                                        )
-                                    }
-                                    replyOnce(mapOf("ok" to true, "skus" to skus, "purchases" to details))
-                                }
-                                queryFailed { t ->
-                                    replyOnce(mapOf("ok" to false, "message" to (t.message ?: "بررسی خریدها ناموفق بود"), "skus" to emptyList<String>()))
+                                    result.success(map)
                                 }
                             }
                         }
@@ -236,8 +95,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
-        paymentConnection?.disconnect()
-        paymentConnection = null
+        storeBilling.dispose()
         super.onDestroy()
     }
 }
